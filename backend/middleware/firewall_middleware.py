@@ -4,6 +4,7 @@ from starlette.responses import JSONResponse
 from services.audit import get_client_ip
 from services.firewall_service import evaluate_request, log_security_event
 from services.endpoint_protection import classify_path, is_endpoint_public, track_public_connection
+from services.security.geo_policy import check_geo_access, log_geo_block, geo_block_message
 import jwt
 import logging
 
@@ -11,6 +12,7 @@ logger = logging.getLogger("firewall.middleware")
 
 # Paths that bypass firewall entirely (health checks, static)
 BYPASS_PATHS = ("/health", "/api/health", "/favicon.ico")
+GEO_EXEMPT_PATHS = ("/api/auth/logout", "/api/security-center/connection")
 
 
 class FirewallMiddleware(BaseHTTPMiddleware):
@@ -30,6 +32,7 @@ class FirewallMiddleware(BaseHTTPMiddleware):
         main_site_id = request.headers.get("X-Main-Site-ID") or None
         is_network_admin = False
         is_authenticated = False
+        geo_user = None
 
         # Try to identify user from token (without failing the request)
         auth_header = request.headers.get("authorization", "")
@@ -38,14 +41,25 @@ class FirewallMiddleware(BaseHTTPMiddleware):
                 token = auth_header.split(" ", 1)[1]
                 payload = jwt.decode(token, self.jwt_secret, algorithms=[self.jwt_algorithm])
                 user_id = payload.get("user_id")
-                if user_id:
+                if user_id and not payload.get("purpose"):
                     is_authenticated = True
                     from database import db
-                    user = await db.users.find_one({"id": user_id}, {"_id": 0, "is_network_admin": 1})
+                    proj = {"_id": 0, "id": 1, "email": 1, "is_network_admin": 1, "is_system_admin": 1}
+                    user = await db.users.find_one({"id": user_id}, proj)
                     if user and user.get("is_network_admin"):
                         is_network_admin = True
+                    # Geo policy applies to the human behind the session (the admin when impersonating)
+                    real_id = payload.get("impersonated_by")
+                    geo_user = (await db.users.find_one({"id": real_id}, proj)) if real_id else user
             except Exception:
                 pass
+
+        # Country allow-list: blocks the whole dashboard for logged-in users outside allowed countries
+        if geo_user and path not in GEO_EXEMPT_PATHS:
+            geo = await check_geo_access(ip, geo_user, main_site_id)
+            if not geo["allowed"]:
+                await log_geo_block("geo_dashboard_blocked", ip, geo_user, geo, main_site_id, path)
+                return JSONResponse(status_code=403, content={"detail": geo_block_message(geo), "code": "GEO_BLOCKED"})
 
         # Firewall IP/geo/rate checks
         result = await evaluate_request(

@@ -3,7 +3,7 @@ import uuid
 from datetime import datetime, timezone, timedelta
 from typing import Optional, List
 from fastapi import APIRouter, Depends, HTTPException, Query
-from pydantic import BaseModel
+from pydantic import BaseModel, Field, field_validator
 from database import db
 from services.auth import get_current_user
 from services.firewall_service import (
@@ -50,8 +50,14 @@ class FirewallSettingsUpdate(BaseModel):
 
 class ManualBlockRequest(BaseModel):
     ip: str
-    reason: str = "Manual block"
-    duration_minutes: Optional[int] = None  # None = permanent
+    reason: str = Field(default="Manual block", max_length=300)
+    duration_minutes: Optional[int] = Field(default=None, ge=1, le=525600)  # None = permanent
+
+    @field_validator("ip")
+    @classmethod
+    def _valid_ip(cls, v):
+        import ipaddress
+        return str(ipaddress.ip_address(v.strip()))
 
 
 # ============== SETTINGS ==============

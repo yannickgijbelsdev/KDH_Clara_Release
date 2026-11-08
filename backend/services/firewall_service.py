@@ -102,6 +102,8 @@ async def get_firewall_settings(main_site_id: str) -> dict:
             "geo_blocking_enabled": False,
             "blocked_countries": [],
         }
+    settings.setdefault("geo_allowlist_enabled", True)
+    settings.setdefault("allowed_countries", ["BE"])
     settings["_cached_at"] = _now_ts()
     _settings_cache[main_site_id] = settings
     return settings

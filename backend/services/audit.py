@@ -3,6 +3,7 @@ from datetime import datetime, timezone
 from typing import Optional
 import uuid
 import asyncio
+import ipaddress
 import logging
 
 from database import db
@@ -118,15 +119,55 @@ async def log_action(
     return log_entry
 
 
+_CLOUDFLARE_NETS = [ipaddress.ip_network(n) for n in (
+    "173.245.48.0/20", "103.21.244.0/22", "103.22.200.0/22", "103.31.4.0/22",
+    "141.101.64.0/18", "108.162.192.0/18", "190.93.240.0/20", "188.114.96.0/20",
+    "197.234.240.0/22", "198.41.128.0/17", "162.158.0.0/15", "104.16.0.0/13",
+    "104.24.0.0/14", "172.64.0.0/13", "131.0.72.0/22",
+    "2400:cb00::/32", "2606:4700::/32", "2803:f800::/32", "2405:b500::/32",
+    "2405:8100::/32", "2a06:98c0::/29", "2c0f:f248::/32",
+)]
+
+
+def _parse_ip(value: str):
+    try:
+        return ipaddress.ip_address(value.strip())
+    except ValueError:
+        return None
+
+
+_GCP_LB_NETS = [ipaddress.ip_network(n) for n in ("35.191.0.0/16", "130.211.0.0/22")]
+
+
+def _is_trusted_proxy(ip, is_last_hop: bool, via: str) -> bool:
+    if not ip.is_global:
+        return True
+    if any(ip in n for n in _CLOUDFLARE_NETS + _GCP_LB_NETS if n.version == ip.version):
+        return True
+    # Google's ingress load balancer appends its own address as the final hop
+    return is_last_hop and "google" in via
+
+
 def get_client_ip(request) -> str:
-    """Extract client IP from request headers."""
-    # Check for forwarded headers (behind proxy/load balancer)
+    """Real client IP: the right-most X-Forwarded-For hop that is not one of our own proxies.
+
+    Left-most entries are client controlled and therefore never trusted.
+    """
     forwarded = request.headers.get("x-forwarded-for")
     if forwarded:
-        return forwarded.split(",")[0].strip()
-    
+        via = (request.headers.get("via") or "").lower()
+        hops = [h.strip() for h in forwarded.split(",") if h.strip()]
+        for idx in range(len(hops) - 1, -1, -1):
+            ip = _parse_ip(hops[idx])
+            if ip is None:
+                continue
+            if not _is_trusted_proxy(ip, idx == len(hops) - 1, via):
+                return hops[idx]
+        if hops:
+            return hops[0]
+
     real_ip = request.headers.get("x-real-ip")
-    if real_ip:
+    if real_ip and _parse_ip(real_ip):
         return real_ip
     
     # Fallback to direct connection

@@ -31,13 +31,25 @@ const ARROW_SPACE = 100;
    ISOMETRIC 3D SERVER RACK (Clara style)
    Each rack is an isometric room card
    ════════════════════════════════════════════════════ */
-const ServerRack3D = ({ rackIndex, sites, isSelected, onClick, width = 320, firewallStatus = {} }) => {
+const RackFirewallStrip = ({ rackIndex, sites, firewallStatus, geoMap }) => {
+  if (!sites.length) return null;
+  const on = sites.filter(s => firewallStatus[s.id] === true).length;
+  const countries = [...new Set(sites.flatMap(s => geoMap[s.id]?.geo_allowlist_enabled === false ? ['ALLE'] : (geoMap[s.id]?.allowed_countries || ['BE'])))];
+  const tone = on === sites.length ? 'bg-emerald-500/90 border-emerald-400/30' : on > 0 ? 'bg-amber-500/90 border-amber-400/30' : 'bg-rose-500/90 border-rose-400/30';
+  const label = on === sites.length ? 'Firewall actief' : on > 0 ? `Firewall ${on}/${sites.length}` : 'Firewall uit';
+  const Icon = on === sites.length ? ShieldCheck : on > 0 ? Shield : ShieldOff;
+  return (
+    <div className={`absolute bottom-2 left-3 right-3 flex items-center gap-1.5 backdrop-blur-lg rounded-lg px-2.5 py-1.5 border shadow-sm ${tone}`} data-testid={`rack-firewall-strip-${rackIndex}`}>
+      <Icon className="w-3.5 h-3.5 text-white flex-shrink-0" />
+      <span className="text-[10px] font-bold text-white tracking-wide flex-1 truncate">{label}</span>
+      <span className="text-[9px] font-bold text-white/90 font-mono bg-white/20 rounded px-1.5 py-0.5" data-testid={`rack-geo-${rackIndex}`}>{countries.join(' ')}</span>
+    </div>
+  );
+};
+
+const ServerRack3D = ({ rackIndex, sites, isSelected, onClick, width = 320, firewallStatus = {}, geoMap = {} }) => {
   const cfg0 = sites[0] ? (SITE_TYPE_CONFIG[sites[0].site_type] || SITE_TYPE_CONFIG.radio) : null;
   const accentColor = cfg0?.color || '#71717a';
-
-  // Check if ALL sites in this rack have firewall enabled
-  const allProtected = sites.length > 0 && sites.every(s => firewallStatus[s.id] === true);
-  const someProtected = sites.some(s => firewallStatus[s.id] === true);
 
   return (
     <motion.div
@@ -78,19 +90,7 @@ const ServerRack3D = ({ rackIndex, sites, isSelected, onClick, width = 320, fire
             <div className="w-2 h-2 rounded-full bg-emerald-500" style={{ boxShadow: '0 0 6px rgba(34,197,94,0.5)' }} />
             <span className="text-[10px] font-semibold text-emerald-600">Online</span>
           </div>
-          {/* Clara Global Protect badge */}
-          {allProtected && (
-            <div className="absolute bottom-2 left-3 right-3 flex items-center gap-1.5 bg-emerald-500/90 backdrop-blur-lg rounded-lg px-2.5 py-1.5 border border-emerald-400/30 shadow-sm" data-testid={`rack-firewall-${rackIndex}`}>
-              <ShieldCheck className="w-3.5 h-3.5 text-white flex-shrink-0" />
-              <span className="text-[10px] font-bold text-white tracking-wide">Clara Global Protect</span>
-            </div>
-          )}
-          {someProtected && !allProtected && (
-            <div className="absolute bottom-2 left-3 right-3 flex items-center gap-1.5 bg-amber-500/90 backdrop-blur-lg rounded-lg px-2.5 py-1.5 border border-amber-400/30 shadow-sm" data-testid={`rack-firewall-partial-${rackIndex}`}>
-              <Shield className="w-3.5 h-3.5 text-white flex-shrink-0" />
-              <span className="text-[10px] font-bold text-white tracking-wide">Partial Protection</span>
-            </div>
-          )}
+          <RackFirewallStrip rackIndex={rackIndex} sites={sites} firewallStatus={firewallStatus} geoMap={geoMap} />
         </div>
 
         {/* Server list */}
@@ -173,6 +173,7 @@ export default function ServerRackView({ sites, onCreateSite, onEditSite, onDele
   const [firewallStatus, setFirewallStatus] = useState({});
   const [firewallLoading, setFirewallLoading] = useState(false);
   const [firewallPanelRack, setFirewallPanelRack] = useState(null);
+  const [geoMap, setGeoMap] = useState({});
 
   const fetchFirewallStatus = () => {
     const token = localStorage.getItem('token');
@@ -183,6 +184,13 @@ export default function ServerRackView({ sites, onCreateSite, onEditSite, onDele
     })
       .then(r => r.ok ? r.json() : null)
       .then(data => { if (data?.status) setFirewallStatus(data.status); })
+      .catch(() => {});
+    if (!sites.length) return;
+    fetch(`${API}/api/security-center/servers?site_ids=${sites.map(s => s.id).join(',')}`, {
+      headers: { Authorization: `Bearer ${token}` },
+    })
+      .then(r => r.ok ? r.json() : null)
+      .then(data => { if (data?.servers) setGeoMap(Object.fromEntries(data.servers.map(s => [s.id, s]))); })
       .catch(() => {});
   };
 
@@ -337,6 +345,7 @@ export default function ServerRackView({ sites, onCreateSite, onEditSite, onDele
                       onClick={() => setSelectedRack(selectedRack === actualIndex ? null : actualIndex)}
                       width={rackWidth}
                       firewallStatus={firewallStatus}
+                      geoMap={geoMap}
                     />
                   </motion.div>
                 );
@@ -433,13 +442,13 @@ export default function ServerRackView({ sites, onCreateSite, onEditSite, onDele
                         {someOn && !allOn && (
                           <p className="text-[10px] text-amber-600 text-center mt-1.5">Some servers are not yet protected</p>
                         )}
-                        {(allOn || someOn) && (
+                        {(
                           <button
-                            onClick={(e) => { e.stopPropagation(); setFirewallPanelRack({ id: selectedRack.id, name: selectedRack.name }); }}
+                            onClick={(e) => { e.stopPropagation(); setFirewallPanelRack({ name: `Rack ${String(selectedRack + 1).padStart(2, '0')}`, sites: selectedRackSites }); }}
                             className="w-full mt-2 flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg text-[11px] font-medium text-zinc-500 hover:text-zinc-700 hover:bg-zinc-100 transition-colors"
                             data-testid="rack-firewall-manage-btn"
                           >
-                            <Shield className="w-3.5 h-3.5" /> Manage Firewall
+                            <Shield className="w-3.5 h-3.5" /> Firewall & landen beheren
                           </button>
                         )}
                       </div>
@@ -535,9 +544,9 @@ export default function ServerRackView({ sites, onCreateSite, onEditSite, onDele
     {/* Firewall Management Panel */}
     {firewallPanelRack && (
       <RackFirewallPanel
-        rackId={firewallPanelRack.id}
+        sites={firewallPanelRack.sites}
         rackName={firewallPanelRack.name}
-        onClose={() => setFirewallPanelRack(null)}
+        onClose={() => { setFirewallPanelRack(null); fetchFirewallStatus(); }}
       />
     )}
     </>

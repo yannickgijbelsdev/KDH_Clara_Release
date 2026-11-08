@@ -71,6 +71,14 @@ const LoginPage = () => {
     });
   }, []);
 
+  useEffect(() => {
+    const geoMsg = sessionStorage.getItem('geo_block_message');
+    if (geoMsg) {
+      sessionStorage.removeItem('geo_block_message');
+      toast.error(geoMsg, { duration: 10000 });
+    }
+  }, []);
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     setIsLoading(true);
@@ -99,7 +107,8 @@ const LoginPage = () => {
       let message = 'Connection error. Please try again.';
       const detail = error.response?.data?.detail;
       if (typeof detail === 'string') {
-        message = detail;
+        message = detail.replace(/^GEO_BLOCKED: /, '');
+        sessionStorage.removeItem('geo_block_message');
       } else if (Array.isArray(detail)) {
         message = detail.map(d => d.msg || d).join(', ');
       } else if (error.response?.status) {

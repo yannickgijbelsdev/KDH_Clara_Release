@@ -5,21 +5,64 @@ from datetime import datetime, timezone
 import bcrypt
 import jwt
 import secrets
+from argon2 import PasswordHasher
+from argon2.exceptions import VerificationError, InvalidHashError
 
 from database import db, JWT_SECRET, JWT_ALGORITHM, JWT_EXPIRATION_HOURS
 
 security = HTTPBearer()
 
 
+_ph = PasswordHasher()  # Argon2id, random 16-byte salt per hash
+_DUMMY_HASH = _ph.hash(secrets.token_urlsafe(16))
+
+SENSITIVE_USER_FIELDS = (
+    "password_hash", "totp_secret", "totp_secret_pending", "backup_codes_hashed",
+    "backup_codes_pending", "reset_temp_hash", "temp_password", "totp_last_code",
+)
+
+# Paths a logged-in user may reach before 2FA is configured
+MFA_SETUP_ALLOWED_PREFIXES = (
+    "/api/auth/me", "/api/auth/2fa/", "/api/auth/logout", "/api/auth/change-password",
+    "/api/branding", "/api/auth/subdomain-config", "/api/security-center/connection",
+)
+
+
 def hash_password(password: str) -> str:
-    return bcrypt.hashpw(password.encode('utf-8'), bcrypt.gensalt()).decode('utf-8')
+    return _ph.hash(password)
 
 
 def verify_password(password: str, hashed: str) -> bool:
-    return bcrypt.checkpw(password.encode('utf-8'), hashed.encode('utf-8'))
+    if not hashed:
+        return False
+    try:
+        if hashed.startswith("$argon2"):
+            return _ph.verify(hashed, password)
+        if hashed.startswith("$2"):
+            return bcrypt.checkpw(password.encode('utf-8'), hashed.encode('utf-8'))
+    except (VerificationError, InvalidHashError, ValueError):
+        return False
+    return False
 
 
-def create_token(user_id: str, expires_minutes: int = None, session_id: str = None) -> tuple[str, float]:
+def password_needs_rehash(hashed: str) -> bool:
+    if not hashed or not hashed.startswith("$argon2"):
+        return True
+    try:
+        return _ph.check_needs_rehash(hashed)
+    except InvalidHashError:
+        return True
+
+
+def dummy_verify(password: str) -> None:
+    """Equalise timing for unknown accounts (prevents account enumeration)."""
+    try:
+        _ph.verify(_DUMMY_HASH, password)
+    except VerificationError:
+        pass
+
+
+def create_token(user_id: str, expires_minutes: int = None, session_id: str = None, purpose: str = None) -> tuple[str, float]:
     """Create JWT token and return token + expiration timestamp.
     
     Args:
@@ -39,6 +82,8 @@ def create_token(user_id: str, expires_minutes: int = None, session_id: str = No
     }
     if session_id:
         payload['session_id'] = session_id
+    if purpose:
+        payload['purpose'] = purpose
     token = jwt.encode(payload, JWT_SECRET, algorithm=JWT_ALGORITHM)
     return token, exp_timestamp
 
@@ -56,8 +101,11 @@ def generate_temp_password() -> str:
     return secrets.token_urlsafe(12)
 
 
-async def get_current_user(credentials: HTTPAuthorizationCredentials = Depends(security)):
+async def get_current_user(request: Request, credentials: HTTPAuthorizationCredentials = Depends(security)):
     payload = decode_token(credentials.credentials)
+    if payload.get('purpose'):
+        # Purpose-bound tokens (e.g. 2FA step-up) are never valid as session tokens
+        raise HTTPException(status_code=401, detail="Invalid token")
     user = await db.users.find_one({"id": payload['user_id']}, {"_id": 0})
     if not user:
         raise HTTPException(status_code=401, detail="User not found")
@@ -69,7 +117,7 @@ async def get_current_user(credentials: HTTPAuthorizationCredentials = Depends(s
     if session_id:
         session = await db.sessions.find_one({"id": session_id}, {"_id": 0, "active": 1})
         if session and not session.get("active", True):
-            raise HTTPException(status_code=401, detail="Session terminated by administrator")
+            raise HTTPException(status_code=401, detail="Session expired or terminated")
     # Check impersonation: verify the impersonating admin still has an active session.
     # NOTE: include `id` in the projection so the returned dict is never an empty
     # {} when the admin has no `is_blocked` field set — an empty dict evaluates
@@ -83,6 +131,14 @@ async def get_current_user(credentials: HTTPAuthorizationCredentials = Depends(s
         )
         if admin_user is None or admin_user.get('is_blocked'):
             raise HTTPException(status_code=401, detail="Impersonation session expired")
+    # Mandatory 2FA: block everything except the 2FA setup flow until enrolled
+    user['totp_enabled'] = bool(user.get('totp_enabled') and user.get('totp_secret'))
+    if not user['totp_enabled'] and not impersonated_by:
+        path = request.url.path
+        if not any(path.startswith(p) for p in MFA_SETUP_ALLOWED_PREFIXES):
+            raise HTTPException(status_code=403, detail="2FA_SETUP_REQUIRED: stel eerst tweestapsverificatie in.")
+    for field in SENSITIVE_USER_FIELDS:
+        user.pop(field, None)
     # Ensure is_network_admin field exists (defaults to False)
     if 'is_network_admin' not in user:
         user['is_network_admin'] = False

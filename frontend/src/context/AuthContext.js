@@ -267,6 +267,11 @@ export const AuthProvider = ({ children }) => {
 
   const logout = useCallback(() => {
     clearSessionTimers();
+    const currentToken = localStorage.getItem('token');
+    if (currentToken) {
+      // End the server-side session too (audited as Logout); ignore failures on expired tokens
+      axios.post(`${API}/auth/logout`, {}, { headers: { Authorization: `Bearer ${currentToken}` } }).catch(() => {});
+    }
     localStorage.removeItem('token');
     localStorage.removeItem('impersonating');
     localStorage.removeItem('session_expires_at');
@@ -280,6 +285,22 @@ export const AuthProvider = ({ children }) => {
     setShowSessionWarning(false);
     setSessionTimeLeft(null);
   }, [clearSessionTimers]);
+
+  // Country allow-list: a GEO_BLOCKED response anywhere ends the session immediately
+  useEffect(() => {
+    const id = axios.interceptors.response.use(
+      (r) => r,
+      (err) => {
+        const detail = err?.response?.data?.detail;
+        if (err?.response?.status === 403 && typeof detail === 'string' && detail.startsWith('GEO_BLOCKED')) {
+          sessionStorage.setItem('geo_block_message', detail.replace('GEO_BLOCKED: ', ''));
+          logout();
+        }
+        return Promise.reject(err);
+      }
+    );
+    return () => axios.interceptors.response.eject(id);
+  }, [logout]);
 
   // Dismiss session warning (user acknowledges but doesn't extend)
   const dismissSessionWarning = () => {

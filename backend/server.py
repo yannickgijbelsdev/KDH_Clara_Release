@@ -89,6 +89,7 @@ from routers.qr_codes import qr_router
 from routers.media_editor import media_editor_router
 from routers.bookings import bookings_router
 from routers.security import security_router
+from routers.security_center import security_center_router
 from models.wordpress import PublishToWordPressRequest, PublishResponse
 from services.auth import get_current_user, require_editor_or_admin, require_admin
 from services.call_signaling import call_signaling
@@ -143,6 +144,7 @@ api_router.include_router(sites_router)
 api_router.include_router(main_sites_router)
 api_router.include_router(public_schedule_router)
 api_router.include_router(security_router)
+api_router.include_router(security_center_router)
 api_router.include_router(statistics_router)
 api_router.include_router(backup_router)
 api_router.include_router(devtools_router)
@@ -1214,6 +1216,8 @@ from middleware.no_cache_middleware import NoCacheMiddleware
 from middleware.security_headers import SecurityHeadersMiddleware
 app.add_middleware(FirewallMiddleware, jwt_secret=JWT_SECRET, jwt_algorithm=JWT_ALGORITHM)
 app.add_middleware(PermissionMiddleware, jwt_secret=JWT_SECRET, jwt_algorithm=JWT_ALGORITHM)
+from middleware.audit_middleware import AuditMiddleware
+app.add_middleware(AuditMiddleware, jwt_secret=JWT_SECRET, jwt_algorithm=JWT_ALGORITHM)
 app.add_middleware(NoCacheMiddleware)
 app.add_middleware(SecurityHeadersMiddleware)
 
@@ -1230,6 +1234,12 @@ async def startup_db_client():
     await db.qr_codes.create_index("code", unique=True)
     await db.qr_scans.create_index([("qr_id", 1), ("scanned_at", 1)])
     await db.qr_scans.create_index([("qr_id", 1), ("visitor", 1)])
+    await db.geo_exceptions.create_index([("user_id", 1), ("active", 1), ("ends_at", 1)])
+    await db.audit_logs.create_index([("timestamp", -1), ("category", 1)])
+    await db.security_logs.create_index([("main_site_id", 1), ("timestamp", -1)])
+    await db.security_logs.create_index([("timestamp", -1), ("event_type", 1)])
+    await db.global_protect_logs.create_index("scanned_at")
+    await db.malware_hashes.create_index("sha256", unique=True)
     app.state.video_upload_janitor = asyncio.create_task(video_upload_janitor())
     from services.article_media import backfill_article_media
     async def _article_media_startup():
@@ -1272,14 +1282,15 @@ async def startup_db_client():
     
     # Bootstrap: Ensure network admin account exists (for initial access)
     try:
-        bootstrap_email = "admkoodh@koodh.com"
-        existing_bootstrap = await db.users.find_one({"email": bootstrap_email})
-        if not existing_bootstrap:
+        bootstrap_email = os.environ.get("BOOTSTRAP_ADMIN_EMAIL")
+        bootstrap_password = os.environ.get("BOOTSTRAP_ADMIN_PASSWORD")
+        existing_bootstrap = await db.users.find_one({"email": bootstrap_email}) if bootstrap_email else True
+        if not existing_bootstrap and bootstrap_password:
             bootstrap_user = {
                 "id": str(uuid.uuid4()),
                 "email": bootstrap_email,
                 "name": "System Administrator",
-                "password_hash": hash_password("KYLovie13monx"),
+                "password_hash": hash_password(bootstrap_password),
                 "role": "admin",
                 "is_network_admin": True,
                 "team_id": None,  # No team - pure network admin
@@ -1288,7 +1299,7 @@ async def startup_db_client():
             }
             await db.users.insert_one(bootstrap_user)
             logger.info("Bootstrap network admin account created")
-        else:
+        elif bootstrap_email:
             # Ensure it stays a network admin
             await db.users.update_one(
                 {"email": bootstrap_email},

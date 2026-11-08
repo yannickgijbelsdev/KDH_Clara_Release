@@ -13,11 +13,13 @@ import { Shield, ShieldAlert, ChevronRight } from 'lucide-react';
 import axios from 'axios';
 import { toast } from 'sonner';
 import TwoFactorSetup from './TwoFactorSetup';
+import { useAuth } from '../context/AuthContext';
 
 const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
-const MAX_SKIPS = 3;
+const MAX_SKIPS = 0; // 2FA is mandatory for every account
 
 const TwoFactorEnforcement = ({ user, onComplete, onSkipped }) => {
+  const { logout } = useAuth();
   const [showSetup, setShowSetup] = useState(false);
   const [skipping, setSkipping] = useState(false);
   const skipCount = user?.totp_skip_count || 0;
@@ -81,12 +83,12 @@ const TwoFactorEnforcement = ({ user, onComplete, onSkipped }) => {
             </div>
           </div>
           <DialogTitle className="text-center text-xl">
-            {canSkip ? 'Secure your account' : 'Two-factor authentication required'}
+            {canSkip ? 'Secure your account' : 'Tweestapsverificatie vereist'}
           </DialogTitle>
           <DialogDescription className="text-center mt-2">
             {canSkip
               ? 'Enable two-factor authentication to protect your account. You can use an authenticator app like Google Authenticator or Authy.'
-              : 'For the security of your account, two-factor authentication is now required. Please set it up to continue.'
+              : 'Stel tweestapsverificatie in met een authenticator-app (Google Authenticator, Microsoft Authenticator of Authy) om verder te gaan.'
             }
           </DialogDescription>
         </DialogHeader>
@@ -115,10 +117,13 @@ const TwoFactorEnforcement = ({ user, onComplete, onSkipped }) => {
           )}
 
           {!canSkip && (
-            <p className="text-center text-xs text-[#7380b6]/80">
-              You have skipped the maximum number of times. 2FA setup is now mandatory.
+            <p className="text-center text-xs text-[#7380b6]/80" data-testid="2fa-mandatory-note">
+              Tweestapsverificatie is verplicht voor alle Clara-accounts. Zonder 2FA heb je geen toegang.
             </p>
           )}
+          <Button variant="ghost" onClick={logout} className="w-full h-9 text-xs text-zinc-400" data-testid="2fa-enforcement-logout-btn">
+            Afmelden
+          </Button>
         </div>
       </DialogContent>
     </Dialog>

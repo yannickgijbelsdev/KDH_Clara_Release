@@ -168,6 +168,8 @@ class ScanResult:
         self.detected_mime = None
         self.file_size = 0
         self.scan_time_ms = 0
+        self.engines = []
+        self.sha256 = None
 
     def fail(self, threat: str):
         self.passed = False
@@ -184,6 +186,8 @@ class ScanResult:
             "file_type": self.file_type,
             "detected_mime": self.detected_mime,
             "file_size": self.file_size,
+            "engines": self.engines,
+            "sha256": self.sha256,
         }
 
 
@@ -224,6 +228,9 @@ async def scan_file(
 
     # 6. Double extension check
     _check_double_extension(result, filename)
+
+    # 7. Local antivirus engines (YARA rules + ClamAV daemon when installed)
+    await _run_av_engines(result, file_content)
 
     result.scan_time_ms = round((time.monotonic() - start) * 1000, 2)
 
@@ -381,6 +388,26 @@ def _check_suspicious_patterns(result: ScanResult, content: bytes, ext: str, mim
             return
 
 
+async def _run_av_engines(result: ScanResult, content: bytes):
+    import asyncio
+    import hashlib
+    from services.security.malware_engines import yara_scan, clamav_scan, engine_names
+
+    def _scan():
+        sha = hashlib.sha256(content).hexdigest()
+        hits = yara_scan(content)
+        _, clam_hits = clamav_scan(content)
+        return sha, hits + clam_hits
+
+    result.sha256, threats = await asyncio.to_thread(_scan)
+    result.engines = engine_names()
+    known = await db.malware_hashes.find_one({"sha256": result.sha256}, {"_id": 0, "name": 1})
+    if known:
+        threats.append(f"Known malware hash: {known.get('name', 'blocklisted')}")
+    for t in threats:
+        result.fail(t)
+
+
 def _check_double_extension(result: ScanResult, filename: str):
     for pattern in DOUBLE_EXT_PATTERNS:
         if pattern.search(filename):
@@ -407,8 +434,28 @@ async def _log_scan(result: ScanResult, filename: str, main_site_id: Optional[st
             "user_name": user_name or "",
             "scanned_at": _now(),
             "action": "allowed" if result.passed else "blocked",
+            "engines": result.engines,
+            "sha256": result.sha256,
         }
         await db.global_protect_logs.insert_one({**doc})
+        user = await db.users.find_one({"id": user_id}, {"_id": 0, "email": 1, "name": 1}) if user_id else None
+        await db.audit_logs.insert_one({
+            "id": str(uuid.uuid4()),
+            "timestamp": doc["scanned_at"],
+            "action": "File Uploaded" if result.passed else "Upload Blocked - Malware Scan",
+            "category": "upload",
+            "user_id": user_id,
+            "user_name": user_name or (user or {}).get("name", ""),
+            "user_email": (user or {}).get("email", ""),
+            "main_site_id": main_site_id,
+            "details": {
+                "filename": filename, "size": result.file_size, "mime": result.detected_mime,
+                "scan_result": "clean" if result.passed else "blocked", "threats": result.threats,
+                "warnings": result.warnings, "engines": result.engines, "sha256": result.sha256,
+                "scan_time_ms": result.scan_time_ms,
+            },
+            "target_type": "file", "target_id": doc["id"], "target_name": filename,
+        })
     except Exception as e:
         logger.error(f"Failed to log scan result: {e}")
 

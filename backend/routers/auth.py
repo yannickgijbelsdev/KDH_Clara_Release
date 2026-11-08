@@ -10,8 +10,11 @@ from models.auth import (
     UserCreate, TokenResponse, UserWithTeamResponse
 )
 from services.auth import (
-    hash_password, verify_password, create_token, get_current_user
+    hash_password, verify_password, create_token, get_current_user,
+    dummy_verify, password_needs_rehash,
 )
+from services.security.rate_limit import enforce as enforce_rate_limit
+from services.security.geo_policy import check_geo_access, log_geo_block, geo_block_message
 from services.audit import log_action, get_client_ip
 from services.firewall_service import handle_failed_login, handle_successful_login, check_ip_blocked
 from services.zt_guard import verify_zt_access
@@ -26,31 +29,8 @@ from services.permissions import get_user_permissions
 
 
 async def check_user_requires_2fa(user: dict) -> bool:
-    """Check if a user is required to set up 2FA.
-    
-    2FA is required if:
-    1. The user is a Network Admin.
-    2. Any main_site the user belongs to has require_2fa=True.
-    """
-    if user.get('is_network_admin'):
-        return True
-    
-    # Check if any of the user's main sites require 2FA
-    user_sites = await db.main_site_users.find(
-        {"user_id": user["id"]},
-        {"_id": 0, "main_site_id": 1}
-    ).to_list(100)
-    
-    if user_sites:
-        site_ids = [s["main_site_id"] for s in user_sites]
-        enforcing_site = await db.main_sites.find_one(
-            {"id": {"$in": site_ids}, "require_2fa": True},
-            {"_id": 0, "id": 1}
-        )
-        if enforcing_site:
-            return True
-    
-    return False
+    """Platform policy: two-factor authentication is mandatory for every account."""
+    return True
 
 
 auth_router = APIRouter(prefix="/auth", tags=["Authentication"])
@@ -84,7 +64,10 @@ class LoginResponse(BaseModel):
 
 @auth_router.post("/register", response_model=TokenResponse)
 async def register(user_data: UserCreate, request: Request):
-    """Register a new user. First user creates a team and becomes admin."""
+    """Bootstrap registration: only allowed while the platform has no users yet."""
+    enforce_rate_limit("register", get_client_ip(request), 5, 3600)
+    if await db.users.count_documents({}, limit=1) > 0:
+        raise HTTPException(status_code=403, detail="Public registration is disabled. Ask an administrator for an account.")
     existing = await db.users.find_one({"email": user_data.email})
     if existing:
         raise HTTPException(status_code=400, detail="Email already registered")
@@ -157,6 +140,7 @@ async def login(credentials: TwoFactorLoginRequest, request: Request):
     4. If 2FA not enabled: return full token with warning flag
     """
     client_ip = get_client_ip(request)
+    enforce_rate_limit("login-ip", client_ip, 30, 300)
 
     # Check if IP is blocked (brute force protection)
     block = await check_ip_blocked(client_ip)
@@ -174,7 +158,34 @@ async def login(credentials: TwoFactorLoginRequest, request: Request):
         )
 
     user = await db.users.find_one({"email": credentials.email}, {"_id": 0})
-    if not user or not verify_password(credentials.password, user['password_hash']):
+
+    # Country allow-list (per server rack, default Belgium only). Evaluated before the
+    # password so blocked regions get no credential oracle and no account enumeration.
+    geo = await check_geo_access(client_ip, user or {"id": None})
+    if not geo["allowed"]:
+        stub = user or {"id": None, "email": credentials.email}
+        await log_geo_block("geo_login_blocked", client_ip, stub, geo, path="/api/auth/login")
+        await log_action(
+            action="Login Blocked - Country",
+            category="auth",
+            user_id=stub.get('id'),
+            user_name=stub.get('name'),
+            user_email=credentials.email,
+            ip_address=client_ip,
+            details={"country": geo.get("country_code"), "country_name": geo.get("country_name")},
+        )
+        raise HTTPException(status_code=403, detail=geo_block_message(geo))
+    password_ok = False
+    used_reset_credential = False
+    if not user:
+        dummy_verify(credentials.password)
+    else:
+        password_ok = verify_password(credentials.password, user.get('password_hash', ''))
+        if not password_ok and user.get('reset_temp_hash'):
+            expires = user.get('reset_temp_expires_at') or ''
+            if expires > datetime.now(timezone.utc).isoformat() and verify_password(credentials.password, user['reset_temp_hash']):
+                password_ok = used_reset_credential = True
+    if not password_ok:
         # Record failed attempt for brute force detection (both IP-level and identity-level)
         await handle_failed_login(client_ip, credentials.email)
         await record_login_failure(identity_key, client_ip, "invalid_credentials")
@@ -190,6 +201,7 @@ async def login(credentials: TwoFactorLoginRequest, request: Request):
     # Check if user is blocked
     if user.get('is_blocked'):
         raise HTTPException(status_code=403, detail="Account is blocked. Contact your administrator.")
+
     
     team = await db.teams.find_one({"id": user.get('team_id')}, {"_id": 0})
     team_name = team['name'] if team else "Unknown Team"
@@ -198,14 +210,14 @@ async def login(credentials: TwoFactorLoginRequest, request: Request):
     team_id = user.get('team_id', '')
     
     # Check if 2FA is enabled
-    totp_enabled = user.get('totp_enabled', False)
     totp_secret = user.get('totp_secret')
+    totp_enabled = bool(user.get('totp_enabled') and totp_secret)
     
     if totp_enabled and totp_secret:
         # 2FA is enabled - check if code was provided
         if not credentials.totp_code and not credentials.backup_code:
             # No code provided - return temp token for 2FA step
-            temp_token, _ = create_token(user['id'], expires_minutes=5)  # Short-lived token
+            temp_token, _ = create_token(user['id'], expires_minutes=5, purpose="2fa")  # Not a session token
             return {
                 "requires_2fa": True,
                 "temp_token": temp_token,
@@ -220,6 +232,14 @@ async def login(credentials: TwoFactorLoginRequest, request: Request):
         
         if credentials.totp_code:
             code_valid = verify_totp(totp_secret, credentials.totp_code)
+            normalized = credentials.totp_code.replace(" ", "").replace("-", "")
+            if code_valid:
+                # Replay protection: a TOTP code can only be used once
+                res = await db.users.update_one(
+                    {"id": user['id'], "totp_last_code": {"$ne": normalized}},
+                    {"$set": {"totp_last_code": normalized}},
+                )
+                code_valid = res.modified_count == 1
         elif credentials.backup_code:
             backup_codes = user.get('backup_codes_hashed', [])
             code_valid, matched_hash = verify_backup_code(credentials.backup_code, backup_codes)
@@ -272,6 +292,16 @@ async def login(credentials: TwoFactorLoginRequest, request: Request):
     await handle_successful_login(client_ip, user['id'], user['email'])
     await record_login_success(identity_key, client_ip)
 
+    # Transparent migration to Argon2id + consume single-use reset credential
+    if used_reset_credential:
+        await db.users.update_one(
+            {"id": user['id']},
+            {"$set": {"force_password_change": True}, "$unset": {"reset_temp_hash": "", "reset_temp_expires_at": ""}},
+        )
+        user['force_password_change'] = True
+    elif password_needs_rehash(user.get('password_hash', '')):
+        await db.users.update_one({"id": user['id']}, {"$set": {"password_hash": hash_password(credentials.password)}})
+
     # Zero Trust: record device fingerprint and emit alert on new device
     try:
         await record_login_device(
@@ -292,7 +322,9 @@ async def login(credentials: TwoFactorLoginRequest, request: Request):
         user_email=user['email'],
         team_id=team_id,
         ip_address=client_ip,
-        details={"role": role, "2fa_enabled": totp_enabled}
+        details={"role": role, "2fa_enabled": totp_enabled, "country": geo.get("country_code"),
+                 "city": geo.get("city"), "via_geo_exception": geo.get("via_exception", False),
+                 "user_agent": (request.headers.get("user-agent") or "")[:200]}
     )
     
     # Create session tracking record
@@ -349,10 +381,13 @@ async def login(credentials: TwoFactorLoginRequest, request: Request):
 
 @auth_router.post("/logout")
 async def logout(request: Request, current_user: dict = Depends(get_current_user)):
-    """Log out the current user."""
-    # Mark all active sessions for this user as inactive
+    """Log out: invalidate the session bound to this token."""
+    from services.auth import decode_token
+    token = request.headers.get("authorization", "").split(" ", 1)[-1]
+    session_id = decode_token(token).get("session_id")
+    query = {"id": session_id} if session_id else {"user_id": current_user['id'], "active": True}
     await db.sessions.update_many(
-        {"user_id": current_user['id'], "active": True},
+        query,
         {"$set": {"active": False, "ended_at": datetime.now(timezone.utc).isoformat()}}
     )
     await log_action(
@@ -665,19 +700,8 @@ async def get_my_permissions(request: Request, current_user: dict = Depends(get_
 
 @auth_router.post("/2fa/skip")
 async def skip_2fa_setup(current_user: dict = Depends(get_current_user)):
-    """Skip 2FA setup. Users can skip up to 3 times, then it becomes mandatory."""
-    current_skips = max(0, current_user.get('totp_skip_count', 0))
-    
-    if current_skips >= 3:
-        raise HTTPException(status_code=400, detail="Maximum skips reached. 2FA setup is now required.")
-    
-    new_count = current_skips + 1
-    await db.users.update_one(
-        {"id": current_user['id']},
-        {"$set": {"totp_skip_count": new_count}}
-    )
-    
-    return {"totp_skip_count": new_count, "skips_remaining": 3 - new_count}
+    """2FA is mandatory for all accounts — skipping is no longer possible."""
+    raise HTTPException(status_code=400, detail="2FA is verplicht voor alle accounts en kan niet overgeslagen worden.")
 
 
 class ChangePasswordRequest(BaseModel):
@@ -699,12 +723,14 @@ async def change_password(
     user = await db.users.find_one({"id": current_user['id']})
     if not verify_password(body.current_password, user['password_hash']):
         raise HTTPException(status_code=400, detail="Invalid current password")
+    if len(body.new_password) < 8:
+        raise HTTPException(status_code=400, detail="Password must be at least 8 characters")
     
     await db.users.update_one(
         {"id": current_user['id']},
         {
             "$set": {"password_hash": hash_password(body.new_password), "password_changed_at": datetime.now(timezone.utc).isoformat()},
-            "$unset": {"temp_password": "", "force_password_change": ""}
+            "$unset": {"temp_password": "", "force_password_change": "", "reset_temp_hash": "", "reset_temp_expires_at": ""}
         }
     )
     
@@ -733,21 +759,24 @@ async def forgot_password(body: ForgotPasswordRequest, request: Request):
     import secrets
     from services.email_service import send_temp_password_email
 
+    client_ip = get_client_ip(request)
+    enforce_rate_limit("forgot-ip", client_ip, 5, 900)
+    enforce_rate_limit("forgot-email", body.email.lower().strip(), 3, 3600)
     user = await db.users.find_one({"email": body.email}, {"_id": 0})
     if not user:
         # Return success even if user not found (security: don't reveal if email exists)
         return {"message": "If the email exists, a temporary password has been sent."}
 
-    # Generate random temporary password
+    # Single-use, 30-minute temporary credential. The existing password keeps
+    # working, so nobody can lock another user out by requesting a reset.
     temp_password = secrets.token_urlsafe(10)
-
-    # Update user: set temp password hash and force password change
+    now = datetime.now(timezone.utc)
     await db.users.update_one(
         {"id": user["id"]},
         {"$set": {
-            "password_hash": hash_password(temp_password),
-            "force_password_change": True,
-            "temp_password_issued_at": datetime.now(timezone.utc).isoformat(),
+            "reset_temp_hash": hash_password(temp_password),
+            "reset_temp_expires_at": (now + timedelta(minutes=30)).isoformat(),
+            "temp_password_issued_at": now.isoformat(),
         }}
     )
 
@@ -866,38 +895,7 @@ async def disable_2fa(
     
     Requires a valid 2FA code to confirm.
     """
-    user = await db.users.find_one({"id": current_user['id']}, {"_id": 0})
-    
-    if not user.get('totp_enabled'):
-        raise HTTPException(status_code=400, detail="2FA is not enabled")
-    
-    # Verify the code
-    if not verify_totp(user.get('totp_secret', ''), verify_data.code):
-        raise HTTPException(status_code=400, detail="Invalid verification code")
-    
-    # Disable 2FA
-    await db.users.update_one(
-        {"id": current_user['id']},
-        {
-            "$set": {"totp_enabled": False},
-            "$unset": {
-                "totp_secret": "",
-                "backup_codes_hashed": "",
-                "totp_enabled_at": ""
-            }
-        }
-    )
-    
-    await log_action(
-        action="2FA Disabled",
-        category="auth",
-        user_id=current_user['id'],
-        user_name=current_user['name'],
-        user_email=current_user['email'],
-        ip_address=get_client_ip(request)
-    )
-    
-    return {"message": "2FA disabled successfully"}
+    raise HTTPException(status_code=400, detail="2FA is verplicht en kan niet uitgeschakeld worden. Een beheerder kan je 2FA resetten.")
 
 
 @auth_router.get("/2fa/status")

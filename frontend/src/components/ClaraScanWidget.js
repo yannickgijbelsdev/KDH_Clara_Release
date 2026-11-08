@@ -6,6 +6,7 @@ import {
   Shield, Activity, Minimize2, AlertTriangle, ChevronRight,
   Wrench, ArrowRight, ArrowLeft, RotateCcw, Play
 } from 'lucide-react';
+import { ClaraSecurityReport } from './security/ClaraSecurityReport';
 
 const API = process.env.REACT_APP_BACKEND_URL;
 
@@ -1160,6 +1161,7 @@ export default function ClaraScanWidget({ token, isAdmin, userPreferences }) {
             </div>
           )}
         </section>
+        {isAdmin && rDone && <ClaraSecurityReport refreshKey={rackScan.summary} />}
       </div>
 
       {/* Footer with Fix All + Re-run */}
