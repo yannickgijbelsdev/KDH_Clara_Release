@@ -1,0 +1,37 @@
+{
+  "summary": "Iteration 190: retest of the iteration 189 fixes, plus new path-traversal, file-proxy and password checks, plus a regression run after the dependency upgrades (PyJWT 2.12.1, python-multipart 0.0.31, Pillow 12.3.0, axios ^1.20.0 confirmed installed). Backend: new suite test_security_iter190.py passes 19/19 and the iter189 suite passes 15/15 again (34/34). (1) One clean upload now creates exactly ONE 'File Uploaded' audit row with user admkoodh and the original filename, and one global_protect_logs row. The old 'Onbekend' storage-key duplicates exist only in history (2026-11-08). (2) Code review: check_geo_access only uses X-Main-Site-ID when the site is in _sites_for_user(user). (3) After a login with step N, the same code and the code for step N-1 are both rejected (401), and totp_last_step is stored. (4) 'ADMKOODH@koodh.com' logs in through both the API and the UI. (5) Path traversal: /api/uploads/{media,featured_images,avatars,branding,editor-files}/..%2F.. return 404 with no file contents. The /etc/passwd patterns are stopped by Cloudflare with a 400 before they reach the app. Against localhost:8001 with curl --path-as-is the app itself returns 404 for all of them. Also checked: /api/files/clara-radio/* with no token or a garbage token returns 401, and with the wrong prefix 404. /api/branding/file/<non-branding> returns 404. /api/task-boards/attachments/download/<non task_attachments> returns 404. /api/uploads/editor-files/s3/../x returns 404. The branding logo URL loads (200). A 5-character admin password reset returns 400 'at least 8 characters' and the hash is unchanged. Frontend: the login page loads (logo shows). Login with the uppercase email and 2FA works. The /network rack view shows firewall strips. 'Firewall & landen beheren' (rack-firewall-manage-btn) is visible as a full-width tinted button. All 5 firewall panel tabs open. The mixed-settings warning shows: I set Yannick Test to BE+NL for the test and restored it to BE afterwards. 'Geen land gevonden' shows for 'zzqx', and searching 'NL' finds the Netherlands. Exception rows show the email (admkoodh@koodh.com / yannick.gijbels@koodh.com). The Clara Scan expanded report shows a score of 70% and '+3 servers meer in het volledige rapport' (9 servers). The full report dialog opens and all 5 tabs can be clicked. A media library upload through the UI returns 201 and the item appears with its thumbnail; I then deleted it (204). No console errors except the Radix DialogTitle accessibility warning.",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "services/security/geo_policy.check_geo_access", "issue": "When there is no valid site header (for example at login), the user is allowed if ANY of their sites has geo disabled or allows the country. For network/system admins this covers all sites. So turning geo off on a single server opens login and the dashboard for admins everywhere. This may be intended, but it is permissive. Site membership is also cached (_user_sites_cache TTL), so removing a membership does not take effect immediately."},
+      {"endpoint": "services/security/ssrf.py", "issue": "assert_public_url resolves DNS and then httpx resolves it again. This leaves a DNS-rebinding TOCTOU window. Low risk; pin the resolved IP if stricter protection is needed."},
+      {"endpoint": "GET /api/task-boards/attachments/download/{key}, GET /api/branding/file/{key}", "issue": "Both are unauthenticated presigned redirects (prefix-restricted). Branding must be public for the login page. Task attachments are protected only by an unguessable key; consider requiring auth."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "RackFirewallPanel > Uitzonderingen / Landen", "issues": ["Still uses a native <input type=datetime-local> and native <select> elements (user select, target select) instead of the shadcn Calendar/Select (already reported in iteration 189)", "The header summary briefly shows '0/0 servers beschermd' before the data loads", "With mixed settings, the summary line shows only the first server's list (BE) next to the warning"]},
+      {"screen": "Global", "issues": ["Radix warning: DialogContent is missing a DialogTitle (accessibility)"]}
+    ]
+  },
+  "test_report_links": ["/app/backend/tests/test_security_iter190.py", "/app/backend/tests/test_security_hardening_iter189.py", "/app/backend/tests/fresh_totp.py", "/app/test_reports/pytest/pytest_iter190.xml"],
+  "action_items": [
+    "Optional: decide whether the geo check should require ALL of an admin's sites to allow the country (or use the strictest policy) when no site header is sent",
+    "Optional: replace the native datetime-local/select inputs in the firewall panel with shadcn components",
+    "Update /app/memory/test_credentials.md: the yannick.gijbels/'test' password is invalid (carried over from iteration 189)"
+  ],
+  "critical_code_review_comments": [
+    "safe_path() uses resolve() and a parents check. Correct, and it also handles symlinks and absolute keys",
+    "The TOTP replay check is an atomic update_one with the condition totp_last_step < step. Correct and race-safe",
+    "The S3 proxy routes use startswith(prefix) plus a '..' check. Fine for S3 keys",
+    "_recent_scans dedupe is per process, in memory. With multiple workers or pods the duplicate can come back, but it is harmless because the router and the storage layer run in the same process"
+  ],
+  "updated_files": ["/app/backend/tests/test_security_iter190.py (new)", "/app/backend/tests/fresh_totp.py (new helper)", "/app/backend/tests/test_security_hardening_iter189.py (fresh_code now waits for a step newer than users.totp_last_step, needed by the stricter replay protection)"],
+  "success_rate": {"backend": "100% (34/34)", "frontend": "100%"},
+  "seed_data_creation": "None kept. The media uploads (TEST_iter190_*.png, TEST_clean.png, TEST_ui_iter190.png) were deleted. The Yannick Test geo policy was changed temporarily to BE+NL and restored to enabled+['BE']. The US geo exceptions were not touched. No IP blocks remain (firewall_blocked_ips=0). The UI session was logged out.",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "Replay protection is now step-based: you cannot log in twice in the same 30s step (or with an older step). Use /root/.venv/bin/python /app/backend/tests/fresh_totp.py <email>, which waits for a step newer than users.totp_last_step and prints the code. Cloudflare returns 400 for '/etc/passwd' URL patterns, so check those against localhost:8001 to test the app itself. In UI tests, log in once and reuse the token through localStorage ('token', 'session_expires_at') to avoid TOTP waits. Rack 02 contains the Yannick Test site (d5de0ecc), which is useful for the mixed-policy check. The pre-existing media asset 'TEST_QR article – image 1.png' is not from this run."
+}

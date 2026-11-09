@@ -478,3 +478,8 @@ Chrome then silently blocked those `<img>` requests → the Programma's page sho
 - DONE: Media Library shows in which articles each file is used; deleting is blocked while in use.
 - DONE: Media editor: audio/video multitrack (cut, move, volume, fades) and image editor (crop, rotate, flip, resize, colours, text); always asks new vs overwrite.
 - Backlog: P1 Radio Automation Phase 2, P1 Calendar integration (Google/Outlook), P2 Payments for License Manager, P2 Stream Monitor VU meters, P2 split large components, re-mount audio_trigger_router (decision needed), VDC auto-deploy upstream 404 (blocked).
+
+## Security (2026-06)
+- Requirements: per-rack visible firewall; default all countries blocked except Belgium (login + dashboard), configurable per server; temporary per-user exceptions; mandatory 2FA; local malware scan with audit; full audit log; security report in Clara Scan results; OWASP ASVS L2 hardening.
+- Implemented: see CHANGELOG 2026-06 and SECURITY_REPORT.md. Tested iterations 189-190.
+- Backlog (security): JWT→HttpOnly cookies, FastAPI/Starlette upgrade, ClamAV sidecar, rotate admin password/JWT secret, distributed rate limiting, session rotation on own password change, auth on task attachments.

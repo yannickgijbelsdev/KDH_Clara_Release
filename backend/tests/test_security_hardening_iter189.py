@@ -34,7 +34,15 @@ def totp(email):
 
 def fresh_code(email):
     """Return a TOTP code not used yet by this test run (waits for the next window if needed)."""
+    from pymongo import MongoClient
+    env = dict(l.strip().split("=", 1) for l in open("/app/backend/.env") if "=" in l)
+    db = MongoClient(env["MONGO_URL"].strip('"'))[env["DB_NAME"].strip('"')]
     for _ in range(40):
+        # step-based replay protection (iter190): wait for a step newer than users.totp_last_step
+        last = (db.users.find_one({"email": email}, {"totp_last_step": 1}) or {}).get("totp_last_step", -1)
+        if int(time.time()) // 30 <= last:
+            time.sleep(2)
+            continue
         c = totp(email)
         if c != _used_codes.get(email):
             _used_codes[email] = c

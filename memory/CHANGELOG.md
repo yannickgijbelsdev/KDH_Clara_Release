@@ -675,3 +675,13 @@ grk.fm / mfy.fm players embed `<img src="/api/rds/grk/image.jpg">` directly. Whe
 - NEW backend/routers/media_editor.py (`/api/media-editor`): signed same-origin source streaming with Range (`source-url/{id}` → `source/{id}?exp&sig`), so the browser can decode, play and draw without S3 CORS. `POST /render` builds an FFmpeg timeline (atrim/volume/afade/adelay → amix; video: black 1920x1080 base + overlay of track-0 video clips) and runs it in the background (Semaphore 1, progress via `GET /jobs/{id}`). Saves as a new asset (same folder) or overwrites the original (same key; only supported containers). `POST /image` stores browser-edited images (PNG/JPEG/WebP, checked with PIL; overwrite must keep the format and the original must be an image).
 - Frontend components/editor/: MediaEditorDialog (full screen, Esc asks for confirmation), TimelineEditor + TimelineClip + useTimelinePlayer (Web Audio preview with volume and fades, waveform, cut at the playhead (S), move across tracks, trim edges, + track, add from library, zoom, Space/Delete shortcuts; video preview is a synced muted <video>), ImageEditor (rotate, flip, crop with ratios, resize, brightness/contrast/saturation, draggable text), SaveModeDialog (always asks new vs overwrite, warns when used in articles). Media Library menu: "Edit audio|video|image" for everyone; thumbnails cache-bust with updated_at.
 - Tested: iteration_188 (backend 15/16 → fixed image validation; frontend core flows pass) + fixes verified by curl and screenshot.
+
+## 2026-06 — Security hardening & Security Center
+- Country allow-list per server (default BE only) for login + whole dashboard; temporary per-user geo exceptions (`geo_exceptions`)
+- Mandatory 2FA for all accounts (backend-enforced), TOTP replay protection, 2FA temp-token bypass fixed
+- Argon2id password hashing with transparent migration; non-destructive single-use password reset; public registration closed
+- Audit middleware (every authenticated change), login/logout/upload/scan audit, authorization-denied security events
+- YARA malware engine (+ ClamAV if daemon present) on all uploads, SHA-256 dedupe
+- Fixed critical path traversal on /api/uploads/*, locked down S3 proxy routes, SSRF guard, XFF anti-spoofing
+- New Rack firewall panel (Servers / Landen / Uitzonderingen / Gebeurtenissen / Geblokkeerde IP's), firewall strip on every rack
+- Security Report in Clara Scan results + full report dialog; dependency upgrades. Full report: memory/SECURITY_REPORT.md

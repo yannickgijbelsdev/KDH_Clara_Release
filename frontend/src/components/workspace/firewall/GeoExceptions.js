@@ -3,6 +3,7 @@ import { Plane, Trash2, Loader2, Plus } from 'lucide-react';
 import { toast } from 'sonner';
 import { Input } from '../../ui/input';
 import { Button } from '../../ui/button';
+import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from '../../ui/select';
 import { secApi, errMsg, fmtDate } from './api';
 
 const defaultEnd = () => {
@@ -45,10 +46,12 @@ const ExceptionForm = ({ onCreated }) => {
     <div className="rounded-xl border border-zinc-200 p-3 space-y-2 bg-zinc-50/60" data-testid="fw-exception-form">
       <p className="text-xs font-semibold text-zinc-700">Nieuwe uitzondering (bv. iemand op reis)</p>
       <Input value={q} onChange={e => setQ(e.target.value)} placeholder="Zoek gebruiker op naam of e-mail" className="h-8 text-sm bg-white" data-testid="fw-exception-user-search" />
-      <select value={userId} onChange={e => setUserId(e.target.value)} className="w-full h-8 rounded-md border border-zinc-200 bg-white px-2 text-sm" data-testid="fw-exception-user-select">
-        <option value="">Kies gebruiker…</option>
-        {users.map(u => <option key={u.id} value={u.id}>{u.name} — {u.email}</option>)}
-      </select>
+      <Select value={userId} onValueChange={setUserId}>
+        <SelectTrigger className="h-8 text-sm bg-white" data-testid="fw-exception-user-select"><SelectValue placeholder="Kies gebruiker…" /></SelectTrigger>
+        <SelectContent className="z-[200]">
+          {users.map(u => <SelectItem key={u.id} value={u.id}>{u.name} — {u.email}</SelectItem>)}
+        </SelectContent>
+      </Select>
       <div className="grid grid-cols-2 gap-2">
         <Input value={countries} onChange={e => setCountries(e.target.value.toUpperCase())} placeholder="Landcodes, bv. ES, FR" className="h-8 text-sm bg-white" data-testid="fw-exception-countries" />
         <Input type="datetime-local" value={endsAt} onChange={e => setEndsAt(e.target.value)} className="h-8 text-sm bg-white" data-testid="fw-exception-ends" />

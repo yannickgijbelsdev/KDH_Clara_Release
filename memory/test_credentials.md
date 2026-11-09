@@ -10,7 +10,7 @@
 
 ## Network Admin (Test Account)
 - Email: yannick.gijbels@koodh.com
-- Password: test
+- Password: UNKNOWN — 'test' no longer works (verified iteration 189/190). Use the System Administrator account for tests.
 - 2FA enabled — generate code the same way: `python3 /tmp/totp.py yannick.gijbels@koodh.com`
 
 ## Geo allow-list (default: Belgium only)

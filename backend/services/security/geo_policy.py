@@ -32,6 +32,7 @@ def invalidate_geo_caches(user_id: str = None):
     if user_id:
         _exceptions_cache.pop(user_id, None)
         _user_sites_cache.pop(user_id, None)
+        _user_sites_cache.pop(f"direct:{user_id}", None)
     else:
         _exceptions_cache.clear()
         _user_sites_cache.clear()
@@ -67,6 +68,15 @@ async def _sites_for_user(user: dict) -> list:
     return ids
 
 
+async def _has_direct_membership(user_id: str) -> bool:
+    cached = _user_sites_cache.get(f"direct:{user_id}")
+    if cached and time.time() - cached[0] < _CACHE_TTL:
+        return cached[1]
+    has = await db.main_site_users.count_documents({"user_id": user_id}, limit=1) > 0
+    _user_sites_cache[f"direct:{user_id}"] = (time.time(), has)
+    return has
+
+
 async def check_geo_access(ip: str, user: dict, main_site_id: str = None, strict_unknown: bool = False) -> dict:
     """Return {allowed, country_code, country_name, reason, via_exception, site_id}.
 
@@ -77,6 +87,7 @@ async def check_geo_access(ip: str, user: dict, main_site_id: str = None, strict
     base = {"country_code": cc, "country_name": geo.get("country_name", ""), "city": geo.get("city", "")}
 
     user_sites = await _sites_for_user(user) if user.get("id") else []
+    admin_scope = bool(user.get("id")) and not await _has_direct_membership(user["id"]) and bool(user_sites)
     # Only honour the client-supplied site header for sites the user actually belongs to
     site_ids = [main_site_id] if main_site_id and main_site_id in user_sites else user_sites
     base["site_id"] = site_ids[0] if site_ids else None
@@ -88,10 +99,15 @@ async def check_geo_access(ip: str, user: dict, main_site_id: str = None, strict
             return {**base, "allowed": False, "reason": "unknown_location", "via_exception": False,
                     "country_name": "een onbekende locatie"}
         return {**base, "allowed": True, "reason": "unknown_location", "via_exception": False}
-    for sid in site_ids:
-        enabled, allowed = site_geo_policy(await get_firewall_settings(sid))
-        if not enabled or cc in allowed:
-            return {**base, "allowed": True, "reason": "allowed_country", "via_exception": False}
+    policies = [site_geo_policy(await get_firewall_settings(sid)) for sid in site_ids]
+    if admin_scope and len(site_ids) > 1:
+        # Platform admins (no station membership): a server with the block switched off must not
+        # open every server, so only explicit allow-lists count
+        country_ok = any(en and cc in allowed for en, allowed in policies) or not any(en for en, _ in policies)
+    else:
+        country_ok = any(not en or cc in allowed for en, allowed in policies)
+    if country_ok:
+        return {**base, "allowed": True, "reason": "allowed_country", "via_exception": False}
 
     for exc in await active_exceptions(user.get("id")):
         countries = [c.upper() for c in exc.get("countries", [])]

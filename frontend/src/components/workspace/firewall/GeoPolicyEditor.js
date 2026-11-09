@@ -4,6 +4,7 @@ import { toast } from 'sonner';
 import { Input } from '../../ui/input';
 import { Button } from '../../ui/button';
 import { Switch } from '../../ui/switch';
+import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from '../../ui/select';
 import { secApi, errMsg } from './api';
 
 export const GeoPolicyEditor = ({ servers, countries, onSaved }) => {
@@ -42,17 +43,20 @@ export const GeoPolicyEditor = ({ servers, countries, onSaved }) => {
   return (
     <div className="space-y-3" data-testid="fw-geo-editor">
       <div className="flex items-center gap-2">
-        <select value={target} onChange={e => setTarget(e.target.value)} className="flex-1 h-9 rounded-lg border border-zinc-200 bg-zinc-50 px-2 text-sm" data-testid="fw-geo-target">
-          <option value="all">Alle servers in deze rack</option>
-          {servers.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}
-        </select>
+        <Select value={target} onValueChange={setTarget}>
+          <SelectTrigger className="flex-1 h-9 text-sm bg-zinc-50" data-testid="fw-geo-target"><SelectValue /></SelectTrigger>
+          <SelectContent className="z-[200]">
+            <SelectItem value="all">Alle servers in deze rack</SelectItem>
+            {servers.map(s => <SelectItem key={s.id} value={s.id}>{s.name}</SelectItem>)}
+          </SelectContent>
+        </Select>
         <label className="flex items-center gap-2 text-xs text-zinc-600">
           <Switch checked={enabled} onCheckedChange={setEnabled} data-testid="fw-geo-enabled-switch" /> Blokkade aan
         </label>
       </div>
       <div className="rounded-xl bg-[#7380b6]/5 border border-[#7380b6]/15 p-3 text-xs text-zinc-600">
         {enabled
-          ? <>Alle landen zijn geblokkeerd voor inloggen én het dashboard, behalve: <b data-testid="fw-geo-allowed-summary">{allowed.join(', ') || 'geen'}</b></>
+          ? <>Alle landen zijn geblokkeerd voor inloggen én het dashboard, behalve: <b data-testid="fw-geo-allowed-summary">{allowed.join(', ') || 'geen'}</b>{target === 'all' && mixed ? ' (na opslaan voor alle servers)' : ''}</>
           : 'Landenblokkade staat uit: Clara is vanuit elk land bereikbaar voor deze server(s).'}
       </div>
       {target === 'all' && mixed && (

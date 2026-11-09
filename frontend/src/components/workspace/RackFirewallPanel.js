@@ -40,7 +40,7 @@ export default function RackFirewallPanel({ sites = [], rackName, onClose }) {
           </div>
           <div className="flex-1 min-w-0">
             <h2 className="text-base font-bold text-zinc-900">Firewall · {rackName}</h2>
-            <p className="text-xs text-zinc-400" data-testid="rack-firewall-summary">{protectedCount}/{data.servers.length} servers beschermd</p>
+            <p className="text-xs text-zinc-400" data-testid="rack-firewall-summary">{loading ? 'Laden…' : `${protectedCount}/${data.servers.length} servers beschermd`}</p>
           </div>
           <button onClick={onClose} className="w-8 h-8 rounded-lg flex items-center justify-center hover:bg-zinc-100" data-testid="close-firewall-panel">
             <X className="w-4 h-4 text-zinc-400" />

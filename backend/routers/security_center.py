@@ -149,6 +149,7 @@ async def update_geo_policy(body: GeoPolicyUpdate, request: Request, current_use
             upsert=True,
         )
         invalidate_cache(sid)
+    invalidate_geo_caches()
     await log_action(
         action="Geo Policy Updated", category="firewall", user_id=current_user["id"],
         user_name=current_user.get("name"), user_email=current_user.get("email"),
