@@ -27,6 +27,7 @@ import mimetypes
 
 # Local imports
 from database import db, client, JWT_SECRET, UPLOADS_DIR, MEDIA_UPLOADS_DIR, AVATARS_DIR, SHOW_IMAGES_DIR
+from services.security.safe_paths import safe_path
 from services.websocket import ws_manager
 from services.wp_scheduler import wp_scheduler
 from services.rds_scheduler import rds_scheduler
@@ -197,10 +198,19 @@ async def health():
 
 
 @api_router.get("/files/{path:path}")
-async def serve_file(path: str, auth: str = None):
-    """Serve a file from object storage. Supports ?auth=token for img src usage."""
+async def serve_file(path: str, auth: str = None, request: Request = None):
+    """Serve a file from object storage. Requires a session token (?auth= for img src usage)."""
     from fastapi import Response
     from services.object_storage import get_object
+    from services.auth import decode_token
+    header = (request.headers.get("authorization", "") if request else "").removeprefix("Bearer ").strip()
+    token = auth or header
+    if not token:
+        raise HTTPException(status_code=401, detail="Authentication required")
+    if decode_token(token).get("purpose"):
+        raise HTTPException(status_code=401, detail="Invalid token")
+    if not path.startswith("clara-radio/") or ".." in path:
+        raise HTTPException(status_code=404, detail="File not found")
     try:
         data, content_type = await asyncio.to_thread(get_object, path)
         return Response(content=data, media_type=content_type)
@@ -558,7 +568,7 @@ async def get_featured_image_file(file_key: str):
         return RedirectResponse(url=presigned, status_code=302)
     
     # Local file
-    file_path = UPLOADS_DIR / file_key
+    file_path = safe_path(UPLOADS_DIR, file_key)
     if not file_path.exists():
         from fastapi import HTTPException
         raise HTTPException(status_code=404, detail="File not found")
@@ -579,7 +589,7 @@ async def get_media_file(file_key: str):
         return RedirectResponse(url=presigned, status_code=302)
     
     # Local file
-    file_path = MEDIA_UPLOADS_DIR / file_key
+    file_path = safe_path(MEDIA_UPLOADS_DIR, file_key)
     if not file_path.exists():
         from fastapi import HTTPException
         raise HTTPException(status_code=404, detail="File not found")
@@ -591,7 +601,7 @@ async def get_media_file(file_key: str):
 @api_router.get("/uploads/show_images/{file_key}")
 async def get_show_image_file(file_key: str):
     """Serve a show image file."""
-    file_path = SHOW_IMAGES_DIR / file_key
+    file_path = safe_path(SHOW_IMAGES_DIR, file_key)
     if not file_path.exists():
         from fastapi import HTTPException
         raise HTTPException(status_code=404, detail="File not found")
@@ -604,7 +614,7 @@ async def get_show_image_file(file_key: str):
 @api_router.get("/uploads/avatars/{file_key}")
 async def get_avatar_file(file_key: str):
     """Serve a user avatar file."""
-    file_path = AVATARS_DIR / file_key
+    file_path = safe_path(AVATARS_DIR, file_key)
     if not file_path.exists():
         from fastapi import HTTPException
         raise HTTPException(status_code=404, detail="File not found")
@@ -617,7 +627,7 @@ async def get_avatar_file(file_key: str):
 async def get_vmix_logo_file(file_key: str):
     """Serve a vMix logo file."""
     import pathlib
-    file_path = pathlib.Path(UPLOADS_DIR) / "vmix_logos" / file_key
+    file_path = safe_path(pathlib.Path(UPLOADS_DIR) / "vmix_logos", file_key)
     if not file_path.exists():
         from fastapi import HTTPException
         raise HTTPException(status_code=404, detail="File not found")
@@ -629,7 +639,7 @@ async def get_vmix_logo_file(file_key: str):
 async def get_branding_file(file_key: str):
     """Serve a branding file (logo, favicon, login images)."""
     import pathlib
-    file_path = pathlib.Path("/app/backend/uploads/branding") / file_key
+    file_path = safe_path(pathlib.Path(__file__).parent / "uploads" / "branding", file_key)
     if not file_path.exists():
         from fastapi import HTTPException
         raise HTTPException(status_code=404, detail="File not found")
@@ -641,7 +651,7 @@ async def get_branding_file(file_key: str):
 async def get_site_logo(file_key: str):
     """Serve a site logo file."""
     import pathlib
-    file_path = pathlib.Path("/app/backend/uploads/site_logos") / file_key
+    file_path = safe_path(pathlib.Path(__file__).parent / "uploads" / "site_logos", file_key)
     if not file_path.exists():
         from fastapi import HTTPException
         raise HTTPException(status_code=404, detail="File not found")
@@ -672,7 +682,7 @@ async def get_shared_file(share_token: str):
         return RedirectResponse(url=s3_url)
     
     # Fall back to local file
-    file_path = MEDIA_UPLOADS_DIR / asset.get("file_storage_key", "")
+    file_path = safe_path(MEDIA_UPLOADS_DIR, asset.get("file_storage_key", ""))
     if not file_path.exists():
         raise HTTPException(status_code=404, detail="File not found")
     
@@ -691,7 +701,7 @@ async def get_show_title_image_file(file_key: str):
     """Serve a show title image file."""
     from database import UPLOADS_DIR
     show_title_images_dir = UPLOADS_DIR.parent / 'show_title_images'
-    file_path = show_title_images_dir / file_key
+    file_path = safe_path(show_title_images_dir, file_key)
     if not file_path.exists():
         from fastapi import HTTPException
         raise HTTPException(status_code=404, detail="File not found")
@@ -806,6 +816,8 @@ async def get_editor_file_s3(file_key: str):
     
     if not is_s3_configured():
         raise HTTPException(status_code=404, detail="S3 not configured")
+    if not file_key.startswith("editor/") or ".." in file_key:
+        raise HTTPException(status_code=404, detail="File not found")
     
     try:
         presigned_url = await generate_presigned_url(file_key, expiration=3600)
@@ -837,7 +849,7 @@ async def get_editor_file_raw(file_key: str):
 @api_router.get("/uploads/editor-files/{file_key}")
 async def get_editor_file(file_key: str):
     """Serve an editor uploaded file from local storage."""
-    file_path = EDITOR_UPLOADS_DIR / file_key
+    file_path = safe_path(EDITOR_UPLOADS_DIR, file_key)
     if not file_path.exists():
         from fastapi import HTTPException
         raise HTTPException(status_code=404, detail="File not found")

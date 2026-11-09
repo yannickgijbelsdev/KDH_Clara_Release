@@ -115,7 +115,8 @@ async def _step_http(cfg: Dict[str, Any]) -> Dict[str, Any]:
                 json_body = json.loads(body)
             except (ValueError, TypeError):
                 raw_body = body
-    async with httpx.AsyncClient(timeout=15.0, follow_redirects=True) as client:
+    from services.security.ssrf import ssrf_request_hook
+    async with httpx.AsyncClient(timeout=15.0, follow_redirects=True, event_hooks={"request": [ssrf_request_hook]}) as client:
         resp = await client.request(
             method, url, headers=headers, json=json_body, content=raw_body
         )

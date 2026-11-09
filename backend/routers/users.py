@@ -317,7 +317,10 @@ async def update_user(
     if not user:
         raise HTTPException(status_code=404, detail="User not found")
     
-    # Only allow updating name and email
+    # Only allow updating name and email (strings only — blocks operator injection)
+    for key in ("name", "email"):
+        if key in user_data and not isinstance(user_data[key], str):
+            raise HTTPException(status_code=400, detail=f"Invalid {key}")
     update_fields = {}
     changes = {}
     if "name" in user_data and user_data["name"]:
@@ -372,15 +375,20 @@ async def reset_user_password(
         raise HTTPException(status_code=404, detail="User not found")
     
     new_password = password_data.get("password")
-    if not new_password or len(new_password) < 6:
-        raise HTTPException(status_code=400, detail="Password must be at least 6 characters")
+    if not isinstance(new_password, str) or len(new_password) < 8:
+        raise HTTPException(status_code=400, detail="Password must be at least 8 characters")
     
     await db.users.update_one(
         {"id": user_id},
         {
             "$set": {"password_hash": hash_password(new_password)},
-            "$unset": {"temp_password": ""}
+            "$unset": {"temp_password": "", "reset_temp_hash": "", "reset_temp_expires_at": ""}
         }
+    )
+    # Invalidate all existing sessions of the target user
+    await db.sessions.update_many(
+        {"user_id": user_id, "active": True},
+        {"$set": {"active": False, "ended_at": datetime.now(timezone.utc).isoformat()}},
     )
     
     # Log the action

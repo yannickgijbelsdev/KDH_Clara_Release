@@ -236,6 +236,8 @@ async def serve_branding_file(file_key: str):
 
     if not s3_ok():
         raise HTTPException(status_code=404, detail="S3 not configured")
+    if not file_key.startswith("branding/") or ".." in file_key:
+        raise HTTPException(status_code=404, detail="File not found")
 
     try:
         url = await generate_presigned_url(file_key, expiration=3600)

@@ -607,6 +607,8 @@ async def download_attachment(file_key: str):
 
     if not is_s3_configured():
         raise HTTPException(status_code=404, detail="S3 not configured")
+    if not file_key.startswith("task_attachments/") or ".." in file_key:
+        raise HTTPException(status_code=404, detail="File not found")
 
     try:
         url = await generate_presigned_url(file_key, expiration=3600)

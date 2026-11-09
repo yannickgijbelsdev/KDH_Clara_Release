@@ -79,7 +79,7 @@ export const GeoExceptions = () => {
         <div key={x.id} className="flex items-center gap-3 p-3 rounded-xl border border-zinc-200" data-testid={`fw-exception-${x.id}`}>
           <Plane className="w-4 h-4 text-[#7380b6] flex-shrink-0" />
           <div className="flex-1 min-w-0">
-            <p className="text-sm font-medium text-zinc-800 truncate">{x.user_name || x.user_email} <span className="font-mono text-[11px] text-[#5f6ca3]">{x.countries.join(', ')}</span></p>
+            <p className="text-sm font-medium text-zinc-800 truncate">{x.user_name || x.user_email} <span className="text-[11px] text-zinc-400">{x.user_email}</span> <span className="font-mono text-[11px] text-[#5f6ca3]">{x.countries.join(', ')}</span></p>
             <p className="text-[11px] text-zinc-400 truncate">t/m {fmtDate(x.ends_at)}{x.reason ? ` · ${x.reason}` : ''} · door {x.created_by}</p>
           </div>
           <button onClick={() => revoke(x.id)} className="w-7 h-7 rounded-lg flex items-center justify-center text-zinc-400 hover:text-rose-600 hover:bg-rose-50" data-testid={`fw-exception-revoke-${x.id}`}>

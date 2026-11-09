@@ -15,6 +15,7 @@ from typing import Optional
 from database import db
 
 logger = logging.getLogger("global_protect")
+_recent_scans = {}  # sha256 -> (timestamp, ScanResult)
 
 # Try python-magic for MIME detection
 try:
@@ -204,7 +205,13 @@ async def scan_file(
     Returns ScanResult with pass/fail and threat details.
     """
     import time
+    import hashlib
     start = time.monotonic()
+    digest = hashlib.sha256(file_content).hexdigest()
+    cached = _recent_scans.get(digest)
+    if cached and time.time() - cached[0] < 300 and cached[1].passed:
+        # Same bytes were just scanned (router + storage layer) — don't scan or log twice
+        return cached[1]
     result = ScanResult()
     result.file_size = len(file_content)
 
@@ -236,6 +243,10 @@ async def scan_file(
 
     # Log scan result
     await _log_scan(result, filename, main_site_id, user_id, user_name)
+    _recent_scans[digest] = (time.time(), result)
+    if len(_recent_scans) > 500:
+        for k in sorted(_recent_scans, key=lambda k: _recent_scans[k][0])[:250]:
+            _recent_scans.pop(k, None)
 
     if not result.passed:
         logger.warning(f"Global Protect BLOCKED: {filename} — {', '.join(result.threats)}")

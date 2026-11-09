@@ -1,4 +1,5 @@
 """Country allow-list enforcement per server (main site) with temporary per-user exceptions."""
+import ipaddress
 import time
 from datetime import datetime, timezone
 
@@ -12,6 +13,13 @@ _exceptions_cache = {}
 _user_sites_cache = {}
 _all_sites_cache = {"ts": 0, "ids": []}
 _log_throttle = {}
+
+
+def _is_public(ip: str) -> bool:
+    try:
+        return ipaddress.ip_address(ip).is_global
+    except ValueError:
+        return False
 
 
 def site_geo_policy(settings: dict) -> tuple[bool, list]:
@@ -59,17 +67,27 @@ async def _sites_for_user(user: dict) -> list:
     return ids
 
 
-async def check_geo_access(ip: str, user: dict, main_site_id: str = None) -> dict:
-    """Return {allowed, country_code, country_name, reason, via_exception}."""
+async def check_geo_access(ip: str, user: dict, main_site_id: str = None, strict_unknown: bool = False) -> dict:
+    """Return {allowed, country_code, country_name, reason, via_exception, site_id}.
+
+    strict_unknown: fail closed when a public IP cannot be located (used for logins).
+    """
     geo = await get_geo_info(ip)
     cc = (geo.get("country_code") or "XX").upper()
     base = {"country_code": cc, "country_name": geo.get("country_name", ""), "city": geo.get("city", "")}
-    if cc == "XX":
-        return {**base, "allowed": True, "reason": "unknown_location", "via_exception": False}
 
-    site_ids = [main_site_id] if main_site_id else await _sites_for_user(user)
+    user_sites = await _sites_for_user(user) if user.get("id") else []
+    # Only honour the client-supplied site header for sites the user actually belongs to
+    site_ids = [main_site_id] if main_site_id and main_site_id in user_sites else user_sites
+    base["site_id"] = site_ids[0] if site_ids else None
     if not site_ids:
         site_ids = [GLOBAL_POLICY_ID]
+
+    if cc == "XX":
+        if strict_unknown and _is_public(ip):
+            return {**base, "allowed": False, "reason": "unknown_location", "via_exception": False,
+                    "country_name": "een onbekende locatie"}
+        return {**base, "allowed": True, "reason": "unknown_location", "via_exception": False}
     for sid in site_ids:
         enabled, allowed = site_geo_policy(await get_firewall_settings(sid))
         if not enabled or cc in allowed:

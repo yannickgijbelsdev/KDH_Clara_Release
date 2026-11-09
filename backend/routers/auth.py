@@ -4,6 +4,7 @@ from pydantic import BaseModel
 from typing import Optional, List
 from datetime import datetime, timezone, timedelta
 import uuid
+import re
 
 from database import db, JWT_EXPIRATION_HOURS
 from models.auth import (
@@ -21,7 +22,7 @@ from services.zt_guard import verify_zt_access
 from services.security.brute_force import is_locked as is_identity_locked, record_failure as record_login_failure, record_success as record_login_success
 from services.security.device_trust import record_login_device
 from services.two_factor import (
-    generate_totp_secret, generate_qr_code_base64, verify_totp,
+    generate_totp_secret, generate_qr_code_base64, verify_totp, matched_totp_step,
     generate_backup_codes, hash_backup_code, verify_backup_code
 )
 
@@ -157,14 +158,16 @@ async def login(credentials: TwoFactorLoginRequest, request: Request):
             headers={"Retry-After": str(retry)},
         )
 
-    user = await db.users.find_one({"email": credentials.email}, {"_id": 0})
+    user = await db.users.find_one(
+        {"email": {"$regex": f"^{re.escape(credentials.email.strip())}$", "$options": "i"}}, {"_id": 0}
+    )
 
     # Country allow-list (per server rack, default Belgium only). Evaluated before the
     # password so blocked regions get no credential oracle and no account enumeration.
-    geo = await check_geo_access(client_ip, user or {"id": None})
+    geo = await check_geo_access(client_ip, user or {"id": None}, strict_unknown=True)
     if not geo["allowed"]:
         stub = user or {"id": None, "email": credentials.email}
-        await log_geo_block("geo_login_blocked", client_ip, stub, geo, path="/api/auth/login")
+        await log_geo_block("geo_login_blocked", client_ip, stub, geo, main_site_id=geo.get("site_id"), path="/api/auth/login")
         await log_action(
             action="Login Blocked - Country",
             category="auth",
@@ -231,13 +234,13 @@ async def login(credentials: TwoFactorLoginRequest, request: Request):
         used_backup = False
         
         if credentials.totp_code:
-            code_valid = verify_totp(totp_secret, credentials.totp_code)
-            normalized = credentials.totp_code.replace(" ", "").replace("-", "")
-            if code_valid:
-                # Replay protection: a TOTP code can only be used once
+            step = matched_totp_step(totp_secret, credentials.totp_code)
+            code_valid = False
+            if step is not None:
+                # Replay protection: each time-step can be used once and never an older one
                 res = await db.users.update_one(
-                    {"id": user['id'], "totp_last_code": {"$ne": normalized}},
-                    {"$set": {"totp_last_code": normalized}},
+                    {"id": user['id'], "$or": [{"totp_last_step": {"$exists": False}}, {"totp_last_step": {"$lt": step}}]},
+                    {"$set": {"totp_last_step": step}},
                 )
                 code_valid = res.modified_count == 1
         elif credentials.backup_code:

@@ -44,6 +44,7 @@ export const ClaraSecurityReport = ({ refreshKey }) => {
             <Counter icon={ShieldCheck} label="IP-blokken" value={s.active_ip_blocks} testId="sr-blocks" />
           </div>
           <ServerFirewallTable servers={report.servers.slice(0, 6)} />
+          {report.servers.length > 6 && <p className="text-[10px] text-zinc-400" data-testid="sr-more-servers">+{report.servers.length - 6} servers meer in het volledige rapport</p>}
           <button onClick={() => setOpen(true)} className="w-full flex items-center justify-center gap-1.5 py-2 rounded-lg border border-zinc-200 text-[11px] font-semibold text-zinc-600 hover:bg-zinc-50" data-testid="open-security-report-btn">
             <FileText className="w-3.5 h-3.5" /> Volledig rapport & audit log
           </button>

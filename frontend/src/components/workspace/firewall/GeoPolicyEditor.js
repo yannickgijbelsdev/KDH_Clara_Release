@@ -25,6 +25,8 @@ export const GeoPolicyEditor = ({ servers, countries, onSaved }) => {
   }, [countries, search, allowed]);
 
   const toggle = (code) => setAllowed(prev => prev.includes(code) ? prev.filter(c => c !== code) : [...prev, code]);
+  const policyKey = (s) => `${s.geo_allowlist_enabled}:${[...s.allowed_countries].sort().join(',')}`;
+  const mixed = new Set(servers.map(policyKey)).size > 1;
 
   const save = async () => {
     setSaving(true);
@@ -53,11 +55,17 @@ export const GeoPolicyEditor = ({ servers, countries, onSaved }) => {
           ? <>Alle landen zijn geblokkeerd voor inloggen én het dashboard, behalve: <b data-testid="fw-geo-allowed-summary">{allowed.join(', ') || 'geen'}</b></>
           : 'Landenblokkade staat uit: Clara is vanuit elk land bereikbaar voor deze server(s).'}
       </div>
+      {target === 'all' && mixed && (
+        <p className="text-[11px] text-amber-700 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2" data-testid="fw-geo-mixed-warning">
+          Let op: de servers in deze rack hebben verschillende landeninstellingen. Opslaan past deze lijst toe op alle servers.
+        </p>
+      )}
       <div className="relative">
         <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-300" />
         <Input value={search} onChange={e => setSearch(e.target.value)} placeholder="Zoek land..." className="pl-9 h-9 text-sm bg-zinc-50" data-testid="fw-geo-search" />
       </div>
       <div className="max-h-[260px] overflow-y-auto space-y-1 pr-1">
+        {filtered.length === 0 && <p className="text-xs text-zinc-400 text-center py-4" data-testid="fw-geo-no-results">Geen land gevonden — zoek op Engelse naam of landcode (bv. NL)</p>}
         {filtered.map(c => {
           const on = allowed.includes(c.code);
           return (

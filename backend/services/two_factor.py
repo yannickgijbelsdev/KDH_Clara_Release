@@ -5,6 +5,8 @@ import io
 import base64
 import secrets
 import string
+import hmac
+from datetime import datetime, timezone
 from typing import Optional, List, Tuple
 
 # App name shown in authenticator apps
@@ -45,6 +47,19 @@ def generate_qr_code_base64(secret: str, email: str) -> str:
     buffer.seek(0)
     
     return base64.b64encode(buffer.getvalue()).decode('utf-8')
+
+
+def matched_totp_step(secret: str, code: str) -> Optional[int]:
+    """Return the TOTP time-step the code belongs to (±1 window), or None if invalid."""
+    if not secret or not code:
+        return None
+    code = code.replace(" ", "").replace("-", "")
+    totp = pyotp.TOTP(secret)
+    now_step = totp.timecode(datetime.now(timezone.utc))
+    for step in (now_step, now_step - 1, now_step + 1):
+        if hmac.compare_digest(totp.generate_otp(step), code):
+            return step
+    return None
 
 
 def verify_totp(secret: str, code: str) -> bool:

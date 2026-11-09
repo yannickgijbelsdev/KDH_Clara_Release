@@ -58,7 +58,7 @@ class FirewallMiddleware(BaseHTTPMiddleware):
         if geo_user and path not in GEO_EXEMPT_PATHS:
             geo = await check_geo_access(ip, geo_user, main_site_id)
             if not geo["allowed"]:
-                await log_geo_block("geo_dashboard_blocked", ip, geo_user, geo, main_site_id, path)
+                await log_geo_block("geo_dashboard_blocked", ip, geo_user, geo, geo.get("site_id"), path)
                 return JSONResponse(status_code=403, content={"detail": geo_block_message(geo), "code": "GEO_BLOCKED"})
 
         # Firewall IP/geo/rate checks

@@ -77,7 +77,8 @@ async def mirror_url_to_s3(
 
     try:
         timeout = httpx.Timeout(30.0, connect=10.0)
-        async with httpx.AsyncClient(timeout=timeout, follow_redirects=True) as client:
+        from services.security.ssrf import ssrf_request_hook
+        async with httpx.AsyncClient(timeout=timeout, follow_redirects=True, event_hooks={"request": [ssrf_request_hook]}) as client:
             r = await client.get(url, headers={"User-Agent": "Clara/1.0 (+koodh.com)"})
             r.raise_for_status()
     except Exception as exc:  # noqa: BLE001

@@ -76,7 +76,27 @@ async def get_geo_info(ip: str) -> dict:
     except Exception as e:
         logger.debug(f"Geo lookup failed for {ip}: {e}")
 
-    fallback = {"country_code": "XX", "country_name": "Unknown", "city": "Unknown", "cached_at": _now_ts()}
+    # Secondary provider so a single outage/rate-limit does not leave the IP unlocated
+    try:
+        async with httpx.AsyncClient(timeout=3) as client:
+            resp = await client.get(f"https://ipwho.is/{ip}?fields=success,country,country_code,city,region")
+            data = resp.json() if resp.status_code == 200 else {}
+            if data.get("success"):
+                result = {
+                    "country_code": data.get("country_code", "XX"),
+                    "country_name": data.get("country", "Unknown"),
+                    "city": data.get("city", "Unknown"),
+                    "region": data.get("region", ""),
+                    "cached_at": _now_ts(),
+                }
+                _geo_cache[ip] = result
+                return result
+    except Exception as e:
+        logger.debug(f"Secondary geo lookup failed for {ip}: {e}")
+
+    # Cache failures briefly only (60s instead of the normal hour)
+    fallback = {"country_code": "XX", "country_name": "Unknown", "city": "Unknown",
+                "cached_at": _now_ts() - GEO_CACHE_TTL + 60}
     _geo_cache[ip] = fallback
     return fallback
 
