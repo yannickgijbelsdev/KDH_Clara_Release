@@ -83,12 +83,12 @@ const TwoFactorEnforcement = ({ user, onComplete, onSkipped }) => {
             </div>
           </div>
           <DialogTitle className="text-center text-xl">
-            {canSkip ? 'Secure your account' : 'Tweestapsverificatie vereist'}
+            {canSkip ? 'Secure your account' : 'Two-factor authentication required'}
           </DialogTitle>
           <DialogDescription className="text-center mt-2">
             {canSkip
               ? 'Enable two-factor authentication to protect your account. You can use an authenticator app like Google Authenticator or Authy.'
-              : 'Stel tweestapsverificatie in met een authenticator-app (Google Authenticator, Microsoft Authenticator of Authy) om verder te gaan.'
+              : 'Set up two-factor authentication with an authenticator app (Google Authenticator, Microsoft Authenticator or Authy) to continue.'
             }
           </DialogDescription>
         </DialogHeader>
@@ -118,11 +118,11 @@ const TwoFactorEnforcement = ({ user, onComplete, onSkipped }) => {
 
           {!canSkip && (
             <p className="text-center text-xs text-[#7380b6]/80" data-testid="2fa-mandatory-note">
-              Tweestapsverificatie is verplicht voor alle Clara-accounts. Zonder 2FA heb je geen toegang.
+              Two-factor authentication is required for all Clara accounts. Without 2FA you have no access.
             </p>
           )}
           <Button variant="ghost" onClick={logout} className="w-full h-9 text-xs text-zinc-400" data-testid="2fa-enforcement-logout-btn">
-            Afmelden
+            Log out
           </Button>
         </div>
       </DialogContent>

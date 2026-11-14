@@ -105,7 +105,7 @@ export const AuthProvider = ({ children }) => {
       headers: { ...COOKIE_REQ.headers, ...(currentToken ? { Authorization: `Bearer ${currentToken}` } : {}) },
     }).catch(() => {});
     if (reason === 'idle') {
-      sessionStorage.setItem('logout_message', 'Je werd afgemeld na 60 minuten inactiviteit.');
+      sessionStorage.setItem('logout_message', 'You were logged out after 60 minutes of inactivity.');
     }
     localStorage.removeItem('impersonating');
     sessionStorage.removeItem('login_wizard_shown');

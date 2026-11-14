@@ -139,7 +139,7 @@ async def get_current_user(request: Request, credentials: HTTPAuthorizationCrede
     if not user['totp_enabled'] and not impersonated_by:
         path = request.url.path
         if not any(path.startswith(p) for p in MFA_SETUP_ALLOWED_PREFIXES):
-            raise HTTPException(status_code=403, detail="2FA_SETUP_REQUIRED: stel eerst tweestapsverificatie in.")
+            raise HTTPException(status_code=403, detail="2FA_SETUP_REQUIRED: set up two-factor authentication first.")
     for field in SENSITIVE_USER_FIELDS:
         user.pop(field, None)
     # Ensure is_network_admin field exists (defaults to False)

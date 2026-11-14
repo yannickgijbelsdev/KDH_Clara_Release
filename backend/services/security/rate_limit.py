@@ -16,7 +16,7 @@ def enforce(bucket: str, key: str, limit: int, window_seconds: int) -> None:
         retry = int(q[0] + window_seconds - now) + 1
         raise HTTPException(
             status_code=429,
-            detail=f"Te veel pogingen. Probeer opnieuw over {retry}s.",
+            detail=f"Too many attempts. Try again in {retry}s.",
             headers={"Retry-After": str(retry)},
         )
     q.append(now)

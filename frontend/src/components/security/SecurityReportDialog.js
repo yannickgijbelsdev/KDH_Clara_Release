@@ -6,10 +6,10 @@ import { secApi, fmtDate } from '../workspace/firewall/api';
 import { HardeningList, ServerFirewallTable, AuditList, UploadScanList } from './ReportSections';
 
 const TABS = [
-  ['overview', 'Overzicht'], ['firewall', 'Firewall per server'], ['audit', 'Audit log'],
+  ['overview', 'Overview'], ['firewall', 'Firewall per server'], ['audit', 'Audit log'],
   ['uploads', 'Uploads & malware'], ['mfa', '2FA'],
 ];
-const CATS = [['', 'Alles'], ['auth', 'In-/uitloggen'], ['change', 'Aanpassingen'], ['upload', 'Uploads'], ['firewall', 'Firewall']];
+const CATS = [['', 'All'], ['auth', 'Login / logout'], ['change', 'Changes'], ['upload', 'Uploads'], ['firewall', 'Firewall']];
 
 const AuditBrowser = () => {
   const [cat, setCat] = useState('');
@@ -28,7 +28,7 @@ const AuditBrowser = () => {
       </div>
       <div className="relative">
         <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-300" />
-        <Input value={q} onChange={e => setQ(e.target.value)} placeholder="Zoek op gebruiker, actie of bestand" className="pl-9 h-9 text-sm" data-testid="report-audit-search" />
+        <Input value={q} onChange={e => setQ(e.target.value)} placeholder="Search by user, action or file" className="pl-9 h-9 text-sm" data-testid="report-audit-search" />
       </div>
       {logs === null ? <Loader2 className="w-5 h-5 animate-spin text-zinc-300 mx-auto" /> : <AuditList logs={logs} />}
     </div>
@@ -43,7 +43,7 @@ export const SecurityReportDialog = ({ open, onOpenChange, report }) => {
       <DialogContent className="max-w-3xl max-h-[88vh] flex flex-col bg-white z-[130]" data-testid="security-report-dialog">
         <DialogHeader>
           <DialogTitle>Clara Security Report — score {report.score}%</DialogTitle>
-          <DialogDescription>Gegenereerd {fmtDate(report.generated_at)} · laatste {report.period_hours} uur · jouw verbinding: {report.connection?.country_name || 'onbekend'}</DialogDescription>
+          <DialogDescription>Generated {fmtDate(report.generated_at)} · last {report.period_hours} hours · your connection: {report.connection?.country_name || 'unknown'}</DialogDescription>
         </DialogHeader>
         <div className="flex gap-1 border-b border-zinc-100 overflow-x-auto">
           {TABS.map(([id, label]) => (
@@ -57,7 +57,7 @@ export const SecurityReportDialog = ({ open, onOpenChange, report }) => {
           {tab === 'uploads' && <UploadScanList scans={report.uploads.recent} />}
           {tab === 'mfa' && (
             <div className="space-y-2" data-testid="report-mfa">
-              <p className="text-sm text-zinc-700"><b>{report.mfa.enabled}/{report.mfa.total_users}</b> accounts hebben 2FA ingesteld. Accounts zonder 2FA moeten het instellen bij hun volgende login.</p>
+              <p className="text-sm text-zinc-700"><b>{report.mfa.enabled}/{report.mfa.total_users}</b> accounts have 2FA set up. Accounts without 2FA must set it up at their next login.</p>
               {report.mfa.missing.map(u => <p key={u.email} className="text-xs text-zinc-500">• {u.name} — {u.email}</p>)}
             </div>
           )}

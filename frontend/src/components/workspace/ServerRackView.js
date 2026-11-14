@@ -35,9 +35,9 @@ const ARROW_SPACE = 100;
 const RackFirewallStrip = ({ rackIndex, sites, firewallStatus, geoMap }) => {
   if (!sites.length) return null;
   const on = sites.filter(s => firewallStatus[s.id] === true).length;
-  const countries = [...new Set(sites.flatMap(s => geoMap[s.id]?.geo_allowlist_enabled === false ? ['ALLE'] : (geoMap[s.id]?.allowed_countries || ['BE'])))];
+  const countries = [...new Set(sites.flatMap(s => geoMap[s.id]?.geo_allowlist_enabled === false ? ['ALL'] : (geoMap[s.id]?.allowed_countries || ['BE'])))];
   const tone = on === sites.length ? 'bg-emerald-500/90 border-emerald-400/30' : on > 0 ? 'bg-amber-500/90 border-amber-400/30' : 'bg-rose-500/90 border-rose-400/30';
-  const label = on === sites.length ? 'Firewall actief' : on > 0 ? `Firewall ${on}/${sites.length}` : 'Firewall uit';
+  const label = on === sites.length ? 'Firewall active' : on > 0 ? `Firewall ${on}/${sites.length}` : 'Firewall off';
   const Icon = on === sites.length ? ShieldCheck : on > 0 ? Shield : ShieldOff;
   return (
     <div className={`absolute bottom-2 left-3 right-3 flex items-center gap-1.5 backdrop-blur-lg rounded-lg px-2.5 py-1.5 border shadow-sm ${tone}`} data-testid={`rack-firewall-strip-${rackIndex}`}>
@@ -449,7 +449,7 @@ export default function ServerRackView({ sites, onCreateSite, onEditSite, onDele
                             className="w-full mt-2 flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold text-[#5f6ca3] bg-[#7380b6]/10 border border-[#7380b6]/20 hover:bg-[#7380b6]/15 transition-colors"
                             data-testid="rack-firewall-manage-btn"
                           >
-                            <Shield className="w-3.5 h-3.5" /> Firewall & landen beheren
+                            <Shield className="w-3.5 h-3.5" /> Manage firewall & countries
                           </button>
                         )}
                       </div>

@@ -691,3 +691,5 @@ grk.fm / mfy.fm players embed `<img src="/api/rds/grk/image.jpg">` directly. Whe
 - POST /api/auth/refresh (CSRF header + Origin check), logout ends session + clears cookie, legacy tokens invalid
 - Idle warning at 55 min ("Ik ben er nog"), auto logout at 60 min; axios + fetch 401 → refresh → retry
 - Impersonation stored in server session (survives reload); fixed exit-impersonation privilege escalation
+
+## 2026-06 — Security features translated to English (firewall panel, security report, 2FA/session modals, API messages)

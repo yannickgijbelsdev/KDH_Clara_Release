@@ -8,10 +8,10 @@ import { SecurityEvents, BlockedIps } from './firewall/SecurityEvents';
 
 const TABS = [
   { id: 'servers', label: 'Servers', icon: Server },
-  { id: 'geo', label: 'Landen', icon: Globe },
-  { id: 'exceptions', label: 'Uitzonderingen', icon: Plane },
-  { id: 'events', label: 'Gebeurtenissen', icon: Clock },
-  { id: 'blocked', label: "Geblokkeerde IP's", icon: Ban },
+  { id: 'geo', label: 'Countries', icon: Globe },
+  { id: 'exceptions', label: 'Exceptions', icon: Plane },
+  { id: 'events', label: 'Events', icon: Clock },
+  { id: 'blocked', label: 'Blocked IPs', icon: Ban },
 ];
 
 export default function RackFirewallPanel({ sites = [], rackName, onClose }) {
@@ -40,7 +40,7 @@ export default function RackFirewallPanel({ sites = [], rackName, onClose }) {
           </div>
           <div className="flex-1 min-w-0">
             <h2 className="text-base font-bold text-zinc-900">Firewall · {rackName}</h2>
-            <p className="text-xs text-zinc-400" data-testid="rack-firewall-summary">{loading ? 'Laden…' : `${protectedCount}/${data.servers.length} servers beschermd`}</p>
+            <p className="text-xs text-zinc-400" data-testid="rack-firewall-summary">{loading ? 'Loading…' : `${protectedCount}/${data.servers.length} servers protected`}</p>
           </div>
           <button onClick={onClose} className="w-8 h-8 rounded-lg flex items-center justify-center hover:bg-zinc-100" data-testid="close-firewall-panel">
             <X className="w-4 h-4 text-zinc-400" />

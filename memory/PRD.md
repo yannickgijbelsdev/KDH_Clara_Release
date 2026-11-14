@@ -484,3 +484,6 @@ Chrome then silently blocked those `<img>` requests → the Programma's page sho
 - Implemented: see CHANGELOG 2026-06 and SECURITY_REPORT.md. Tested iterations 189-190.
 - Done: HttpOnly session cookies (12h / 60 min idle).
 - Backlog (security): FastAPI/Starlette upgrade, ClamAV sidecar, rotate admin password/JWT secret, distributed rate limiting, session rotation on own password change, auth on task attachments.
+
+## UI language rule
+- All app UI text and API error messages must be in ENGLISH (user communicates in Dutch, but the product UI is English).

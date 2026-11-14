@@ -97,7 +97,7 @@ async def check_geo_access(ip: str, user: dict, main_site_id: str = None, strict
     if cc == "XX":
         if strict_unknown and _is_public(ip):
             return {**base, "allowed": False, "reason": "unknown_location", "via_exception": False,
-                    "country_name": "een onbekende locatie"}
+                    "country_name": "an unknown location"}
         return {**base, "allowed": True, "reason": "unknown_location", "via_exception": False}
     policies = [site_geo_policy(await get_firewall_settings(sid)) for sid in site_ids]
     if admin_scope and len(site_ids) > 1:
@@ -125,11 +125,11 @@ async def log_geo_block(event_type: str, ip: str, user: dict, result: dict, main
     _log_throttle[key] = time.time()
     await log_security_event(event_type, ip, main_site_id, {
         "country": result.get("country_code"), "country_name": result.get("country_name"),
-        "path": path, "reason": f"Land niet toegestaan: {result.get('country_name') or result.get('country_code')}",
+        "path": path, "reason": f"Country not allowed: {result.get('country_name') or result.get('country_code')}",
     }, user_id=user.get("id"), user_email=user.get("email"))
 
 
 def geo_block_message(result: dict) -> str:
     name = result.get("country_name") or result.get("country_code")
-    return (f"GEO_BLOCKED: Clara is niet toegankelijk vanuit {name}. "
-            "Vraag je beheerder om een tijdelijke uitzondering.")
+    return (f"GEO_BLOCKED: Clara is not accessible from {name}. "
+            "Ask your administrator for a temporary exception.")

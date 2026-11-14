@@ -429,7 +429,7 @@ async def refresh_session(request: Request, response: Response):
     last_active = datetime.fromisoformat(session.get("last_active") or session["started_at"])
     if now - last_active > timedelta(minutes=IDLE_MINUTES):
         await end_session(session["id"], "idle_timeout")
-        reject("SESSION_IDLE: je werd afgemeld na 60 minuten inactiviteit")
+        reject("SESSION_IDLE: you were logged out after 60 minutes of inactivity")
     user = await db.users.find_one({"id": session["user_id"]}, {"_id": 0, "id": 1, "email": 1, "is_blocked": 1,
                                                                "is_network_admin": 1, "is_system_admin": 1})
     if not user or user.get("is_blocked"):
@@ -736,7 +736,7 @@ async def get_my_permissions(request: Request, current_user: dict = Depends(get_
 @auth_router.post("/2fa/skip")
 async def skip_2fa_setup(current_user: dict = Depends(get_current_user)):
     """2FA is mandatory for all accounts — skipping is no longer possible."""
-    raise HTTPException(status_code=400, detail="2FA is verplicht voor alle accounts en kan niet overgeslagen worden.")
+    raise HTTPException(status_code=400, detail="2FA is required for all accounts and cannot be skipped.")
 
 
 class ChangePasswordRequest(BaseModel):
@@ -930,7 +930,7 @@ async def disable_2fa(
     
     Requires a valid 2FA code to confirm.
     """
-    raise HTTPException(status_code=400, detail="2FA is verplicht en kan niet uitgeschakeld worden. Een beheerder kan je 2FA resetten.")
+    raise HTTPException(status_code=400, detail="2FA is required and cannot be disabled. An administrator can reset your 2FA.")
 
 
 @auth_router.get("/2fa/status")

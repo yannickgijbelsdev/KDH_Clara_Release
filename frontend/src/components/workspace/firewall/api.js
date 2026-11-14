@@ -17,11 +17,11 @@ export const secApi = {
   audit: (params) => axios.get(`${BASE}/security-center/audit`, { params }).then(r => r.data.logs || []),
 };
 
-export const errMsg = (e, fallback = 'Er ging iets mis') => {
+export const errMsg = (e, fallback = 'Something went wrong') => {
   const d = e?.response?.data?.detail;
   if (typeof d === 'string') return d;
   if (Array.isArray(d)) return d.map(x => x.msg || x).join(', ');
   return fallback;
 };
 
-export const fmtDate = (iso) => (iso ? new Date(iso).toLocaleString('nl-BE', { dateStyle: 'short', timeStyle: 'short' }) : '—');
+export const fmtDate = (iso) => (iso ? new Date(iso).toLocaleString('en-GB', { dateStyle: 'short', timeStyle: 'short' }) : '—');

@@ -108,7 +108,7 @@ async def _server_overview(site_ids: Optional[List[str]] = None, hours: int = 24
             "firewall_enabled": bool(st.get("enabled", True)),
             "geo_allowlist_enabled": geo_on, "allowed_countries": allowed,
             "rate_limit": f"{st.get('rate_limit_requests', 200)}/{st.get('rate_limit_window_seconds', 60)}s",
-            "brute_force": f"{st.get('brute_force_max_attempts', 5)} pogingen / {st.get('brute_force_window_minutes', 15)} min",
+            "brute_force": f"{st.get('brute_force_max_attempts', 5)} attempts / {st.get('brute_force_window_minutes', 15)} min",
             "rules_count": rules_map.get(s["id"], 0),
             "active_blocks": blocks_map.get(s["id"], 0),
             "events": {
@@ -139,7 +139,7 @@ async def servers_overview(site_ids: str = Query(""), hours: int = Query(24, ge=
 async def update_geo_policy(body: GeoPolicyUpdate, request: Request, current_user: dict = Depends(get_current_user)):
     _require_admin(current_user)
     if body.geo_allowlist_enabled and not body.allowed_countries:
-        raise HTTPException(status_code=400, detail="Kies minstens één toegestaan land")
+        raise HTTPException(status_code=400, detail="Select at least one allowed country")
     now = datetime.now(timezone.utc).isoformat()
     for sid in body.site_ids:
         await db.firewall_settings.update_one(
@@ -185,14 +185,14 @@ async def create_geo_exception(body: GeoExceptionCreate, request: Request, curre
     _require_admin(current_user)
     target = await db.users.find_one({"id": body.user_id}, {"_id": 0, "id": 1, "name": 1, "email": 1})
     if not target:
-        raise HTTPException(status_code=404, detail="Gebruiker niet gevonden")
+        raise HTTPException(status_code=404, detail="User not found")
     now = datetime.now(timezone.utc)
     starts = (body.starts_at or now).astimezone(timezone.utc)
     ends = body.ends_at.astimezone(timezone.utc)
     if ends <= max(starts, now):
-        raise HTTPException(status_code=400, detail="Einddatum moet in de toekomst en na de startdatum liggen")
+        raise HTTPException(status_code=400, detail="End date must be in the future and after the start date")
     if ends - starts > timedelta(days=90):
-        raise HTTPException(status_code=400, detail="Een uitzondering kan maximaal 90 dagen duren")
+        raise HTTPException(status_code=400, detail="An exception can last at most 90 days")
     doc = {
         "id": str(uuid.uuid4()), "user_id": target["id"], "user_name": target.get("name"),
         "user_email": target.get("email"), "countries": body.countries,
@@ -216,7 +216,7 @@ async def revoke_geo_exception(exception_id: str, request: Request, current_user
     _require_admin(current_user)
     doc = await db.geo_exceptions.find_one({"id": exception_id}, {"_id": 0})
     if not doc:
-        raise HTTPException(status_code=404, detail="Uitzondering niet gevonden")
+        raise HTTPException(status_code=404, detail="Exception not found")
     await db.geo_exceptions.update_one({"id": exception_id}, {"$set": {
         "active": False, "revoked_at": datetime.now(timezone.utc).isoformat(), "revoked_by": current_user.get("email")}})
     invalidate_geo_caches(doc["user_id"])
@@ -250,27 +250,27 @@ async def _hardening_checks(servers: list, mfa: dict) -> list:
     argon = await db.users.count_documents({"password_hash": {"$regex": "^\\$argon2"}})
     cors = os.environ.get("CORS_ORIGINS", "")
     checks = [
-        ("password_hashing", "Wachtwoorden gehasht met Argon2id",
+        ("password_hashing", "Passwords hashed with Argon2id",
          "pass" if argon == mfa["total_users"] else "warn",
-         f"{argon}/{mfa['total_users']} accounts gemigreerd (rest migreert automatisch bij volgende login, legacy bcrypt blijft veilig)"),
-        ("mfa", "Tweestapsverificatie verplicht voor iedereen",
+         f"{argon}/{mfa['total_users']} accounts migrated (the rest migrate automatically at next login; legacy bcrypt remains secure)"),
+        ("mfa", "Two-factor authentication required for everyone",
          "pass" if mfa["enabled"] == mfa["total_users"] else "warn",
-         f"{mfa['enabled']}/{mfa['total_users']} accounts hebben 2FA ({round(mfa['enabled'] * 100 / total_users)}%) — zonder 2FA geen toegang"),
-        ("geo", "Landenblokkade actief op alle servers",
+         f"{mfa['enabled']}/{mfa['total_users']} accounts have 2FA ({round(mfa['enabled'] * 100 / total_users)}%) — no access without 2FA"),
+        ("geo", "Country blocking active on all servers",
          "pass" if servers and all(s["geo_allowlist_enabled"] for s in servers) else "fail",
-         f"{sum(1 for s in servers if s['geo_allowlist_enabled'])}/{len(servers)} servers met land-allowlist"),
-        ("firewall", "Firewall actief op alle servers",
+         f"{sum(1 for s in servers if s['geo_allowlist_enabled'])}/{len(servers)} servers with country allow-list"),
+        ("firewall", "Firewall active on all servers",
          "pass" if servers and all(s["firewall_enabled"] for s in servers) else "warn",
-         f"{sum(1 for s in servers if s['firewall_enabled'])}/{len(servers)} servers beschermd"),
-        ("cors", "CORS beperkt tot vertrouwde domeinen", "pass" if cors and "*" not in cors else "fail",
-         "Expliciete allow-list" if cors and "*" not in cors else "CORS staat open voor alle origins"),
-        ("jwt", "Sterke JWT-sleutel", "pass" if len(JWT_SECRET or "") >= 32 else "fail",
-         "Lengte ≥ 32 tekens" if len(JWT_SECRET or "") >= 32 else "JWT-sleutel is te kort — roteer in productie"),
-        ("malware", "Malwarescan op alle uploads", "pass" if clamav_available() else "warn",
-         ", ".join(engine_names()) + ("" if clamav_available() else " — ClamAV-daemon niet geïnstalleerd op deze server")),
-        ("registration", "Publieke registratie uitgeschakeld", "pass", "Accounts worden enkel door beheerders aangemaakt"),
-        ("headers", "Security headers (HSTS, CSP, X-Frame-Options)", "pass", "Actief op alle API-responses"),
-        ("bruteforce", "Brute-force en rate limiting", "pass", "IP- en account-lockout + limiet op login/wachtwoord-reset"),
+         f"{sum(1 for s in servers if s['firewall_enabled'])}/{len(servers)} servers protected"),
+        ("cors", "CORS restricted to trusted domains", "pass" if cors and "*" not in cors else "fail",
+         "Explicit allow-list" if cors and "*" not in cors else "CORS is open to all origins"),
+        ("jwt", "Strong JWT secret", "pass" if len(JWT_SECRET or "") >= 32 else "fail",
+         "Length ≥ 32 characters" if len(JWT_SECRET or "") >= 32 else "JWT secret is too short — rotate in production"),
+        ("malware", "Malware scan on all uploads", "pass" if clamav_available() else "warn",
+         ", ".join(engine_names()) + ("" if clamav_available() else " — ClamAV daemon not installed on this server")),
+        ("registration", "Public registration disabled", "pass", "Accounts are created by administrators only"),
+        ("headers", "Security headers (HSTS, CSP, X-Frame-Options)", "pass", "Active on all API responses"),
+        ("bruteforce", "Brute-force and rate limiting", "pass", "IP and account lockout + limits on login/password reset"),
     ]
     return [{"id": c[0], "label": c[1], "status": c[2], "detail": c[3]} for c in checks]
 

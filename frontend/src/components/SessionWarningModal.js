@@ -27,11 +27,11 @@ const SessionWarningModal = () => {
         <DialogHeader>
           <DialogTitle className="text-zinc-900 flex items-center gap-2">
             <Clock className="w-5 h-5 text-[#7380b6]" />
-            Je sessie verloopt bijna
+            Your session is about to expire
           </DialogTitle>
           <DialogDescription className="text-zinc-400">
-            Je wordt over <span className="text-[#7380b6] font-bold" data-testid="session-warning-time">{formatTime(sessionTimeLeft)}</span> automatisch afgemeld
-            (na 60 minuten inactiviteit of na een werkdag van 12 uur).
+            You will be logged out automatically in <span className="text-[#7380b6] font-bold" data-testid="session-warning-time">{formatTime(sessionTimeLeft)}</span>
+            (after 60 minutes of inactivity or after a 12-hour workday).
           </DialogDescription>
         </DialogHeader>
         
@@ -40,7 +40,7 @@ const SessionWarningModal = () => {
             <span className="text-3xl font-bold text-[#7380b6]">{formatTime(sessionTimeLeft)}</span>
           </div>
           <p className="text-sm text-zinc-400">
-            Klik op "Ik ben er nog" om verder te werken.
+            Click "I'm still here" to keep working.
           </p>
         </div>
         
@@ -51,7 +51,7 @@ const SessionWarningModal = () => {
             className="text-zinc-600"
             data-testid="session-warning-stay-btn"
           >
-            Ik ben er nog
+            I'm still here
           </Button>
           <Button
             onClick={() => logout()}
@@ -59,7 +59,7 @@ const SessionWarningModal = () => {
             data-testid="session-warning-logout-btn"
           >
             <LogOut className="w-4 h-4 mr-2" />
-            Nu afmelden
+            Log out now
           </Button>
         </DialogFooter>
       </DialogContent>
