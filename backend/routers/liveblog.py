@@ -5,7 +5,7 @@ CRUD + S3 upload + publish toggle for entries on a content_item with
 ``liveblog:{content_id}`` room so multiple editors stay in sync.
 """
 from datetime import datetime, timezone
-from typing import List, Optional
+from typing import List
 from uuid import uuid4
 
 from fastapi import APIRouter, Depends, HTTPException, Request, UploadFile, File

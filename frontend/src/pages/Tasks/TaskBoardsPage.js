@@ -27,6 +27,7 @@ import {
   DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger
 } from '../../components/ui/dropdown-menu';
 import { getAvatarUrl } from '../../utils/avatar';
+import { getAuthToken } from '../../lib/authToken';
 
 const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
 
@@ -873,7 +874,7 @@ export default function TaskBoardsPage() {
   const [boards, setBoards] = useState([]);
 
   const headers = {
-    Authorization: `Bearer ${localStorage.getItem('token')}`,
+    Authorization: `Bearer ${getAuthToken()}`,
     'X-Main-Site-ID': mainSite?.id || '',
   };
 

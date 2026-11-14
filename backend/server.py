@@ -470,15 +470,16 @@ async def switch_to_user(
         from fastapi import HTTPException
         raise HTTPException(status_code=404, detail="User not found")
     
-    # Create a new token for the target user with impersonation marker
-    exp_timestamp = datetime.now(timezone.utc).timestamp() + 3600 * 4  # 4 hour expiry
-    token_payload = {
-        "user_id": target_user['id'],
-        "email": target_user['email'],
-        "impersonated_by": current_user['id'],  # Track who is impersonating
-        "exp": exp_timestamp
-    }
-    new_token = jwt.encode(token_payload, JWT_SECRET, algorithm="HS256")
+    # Impersonation lives inside the admin's own server session (cookie refresh keeps it going)
+    from services.auth import create_token, decode_token
+    from services.security.session_cookies import ACCESS_MINUTES
+    admin_payload = decode_token(request.headers.get("authorization", "").removeprefix("Bearer ").strip())
+    session_id = admin_payload.get("session_id")
+    await db.sessions.update_one({"id": session_id}, {"$set": {"impersonating_user_id": target_user['id']}})
+    new_token, exp_timestamp = create_token(target_user['id'], session_id=session_id,
+                                            expires_minutes=ACCESS_MINUTES, impersonated_by=current_user['id'])
+    for field in ("totp_secret", "totp_secret_pending", "backup_codes_hashed", "backup_codes_pending", "reset_temp_hash"):
+        target_user.pop(field, None)
     
     # Get team name
     team = await db.teams.find_one({"id": target_user.get('team_id')}, {"_id": 0})
@@ -500,49 +501,22 @@ async def switch_to_user(
 async def exit_impersonation(request: Request, current_user: dict = Depends(get_current_user)):
     """Exit impersonation and return to original admin account."""
     from fastapi import HTTPException
-    from services.main_site_context import get_main_site_id_from_header
     
-    main_site_id = await get_main_site_id_from_header(request)
-    
-    # Get current user's full data
-    user = await db.users.find_one({"id": current_user['id']}, {"_id": 0, "password_hash": 0})
-    if not user:
-        raise HTTPException(status_code=404, detail="User not found")
-    
-    # Find admin to return to - try network admin first, then site admin, then team admin
-    admin_user = None
-    
-    # Check for network admin first
-    admin_user = await db.users.find_one(
-        {"is_network_admin": True},
-        {"_id": 0, "password_hash": 0}
-    )
-    
-    # If in multisite context and no network admin, find main site admin
-    if not admin_user and main_site_id:
-        admin_access = await db.main_site_users.find_one({"main_site_id": main_site_id, "role": "admin"})
-        if admin_access:
-            admin_user = await db.users.find_one({"id": admin_access["user_id"]}, {"_id": 0, "password_hash": 0})
-    
-    # Fallback to team admin
-    if not admin_user and current_user.get('team_id'):
-        admin_user = await db.users.find_one(
-            {"team_id": current_user['team_id'], "role": "admin"},
-            {"_id": 0, "password_hash": 0}
-        )
-    
-    if not admin_user:
+    # Only an impersonation token can be exchanged back — and only for the admin who started it
+    from services.auth import create_token, decode_token
+    from services.security.session_cookies import ACCESS_MINUTES
+    payload = decode_token(request.headers.get("authorization", "").removeprefix("Bearer ").strip())
+    admin_id = payload.get("impersonated_by")
+    if not admin_id:
+        raise HTTPException(status_code=400, detail="Not impersonating")
+    admin_user = await db.users.find_one({"id": admin_id}, {"_id": 0, "password_hash": 0, "totp_secret": 0,
+                                                            "backup_codes_hashed": 0, "totp_secret_pending": 0})
+    if not admin_user or admin_user.get("is_blocked"):
         raise HTTPException(status_code=404, detail="Admin not found")
-    
-    # Create token for admin with 4 hour expiry
-    exp_timestamp = datetime.now(timezone.utc).timestamp() + 3600 * 4
-    token_payload = {
-        "user_id": admin_user['id'],
-        "email": admin_user['email'],
-        "exp": exp_timestamp
-    }
-    new_token = jwt.encode(token_payload, JWT_SECRET, algorithm="HS256")
-    
+    session_id = payload.get("session_id")
+    await db.sessions.update_one({"id": session_id}, {"$unset": {"impersonating_user_id": ""}})
+    new_token, exp_timestamp = create_token(admin_id, session_id=session_id, expires_minutes=ACCESS_MINUTES)
+
     # Get team name if available
     if admin_user.get('team_id'):
         team = await db.teams.find_one({"id": admin_user['team_id']}, {"_id": 0})

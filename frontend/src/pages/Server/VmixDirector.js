@@ -12,6 +12,7 @@ import {
   Link2, RefreshCw, Loader2, ExternalLink, Grid, Check, ChevronRight, CheckCircle
 } from 'lucide-react';
 import { ConnectionStatus } from '../../components/ConnectionStatus';
+import { getAuthToken } from '../../lib/authToken';
 
 const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
 const BASE = process.env.REACT_APP_BACKEND_URL;
@@ -170,7 +171,7 @@ export default function VmixDirector() {
     if (!mainSite) return;
     setLoading(true);
     try {
-      const token = localStorage.getItem('token');
+      const token = getAuthToken();
       const headers = { Authorization: `Bearer ${token}`, 'X-Main-Site-ID': mainSite.id };
       const [cfgRes, msgRes, srvRes] = await Promise.all([
         axios.get(`${API}/vmix/config`, { headers }),
@@ -205,7 +206,7 @@ export default function VmixDirector() {
     if (!config || !mainSite) return;
     setSaving(true);
     try {
-      const token = localStorage.getItem('token');
+      const token = getAuthToken();
       const headers = { Authorization: `Bearer ${token}`, 'X-Main-Site-ID': mainSite.id };
       const { data } = await axios.put(`${API}/vmix/config`, config, { headers });
       setConfig(data);
@@ -220,7 +221,7 @@ export default function VmixDirector() {
     const form = new FormData();
     form.append('file', file);
     try {
-      const token = localStorage.getItem('token');
+      const token = getAuthToken();
       const { data } = await axios.post(`${API}/vmix/logo/upload`, form, {
         headers: { Authorization: `Bearer ${token}`, 'X-Main-Site-ID': mainSite.id },
       });
@@ -236,7 +237,7 @@ export default function VmixDirector() {
     form.append('file', file);
     form.append('element', elementKey);
     try {
-      const token = localStorage.getItem('token');
+      const token = getAuthToken();
       const { data } = await axios.post(`${API}/vmix/background/upload`, form, {
         headers: { Authorization: `Bearer ${token}`, 'X-Main-Site-ID': mainSite.id },
       });
@@ -250,7 +251,7 @@ export default function VmixDirector() {
   const addMessage = async () => {
     if (!newMessage.trim()) return;
     try {
-      const token = localStorage.getItem('token');
+      const token = getAuthToken();
       const { data } = await axios.post(`${API}/vmix/ticker-messages`, {
         text: newMessage.trim(), order: messages.length, active: true
       }, { headers: { Authorization: `Bearer ${token}`, 'X-Main-Site-ID': mainSite.id } });
@@ -264,7 +265,7 @@ export default function VmixDirector() {
 
   const deleteMessage = async (id) => {
     try {
-      const token = localStorage.getItem('token');
+      const token = getAuthToken();
       await axios.delete(`${API}/vmix/ticker-messages/${id}`, {
         headers: { Authorization: `Bearer ${token}`, 'X-Main-Site-ID': mainSite.id },
       });
@@ -277,7 +278,7 @@ export default function VmixDirector() {
 
   const toggleMessage = async (msg) => {
     try {
-      const token = localStorage.getItem('token');
+      const token = getAuthToken();
       const { data } = await axios.put(`${API}/vmix/ticker-messages/${msg.id}`, {
         active: !msg.active
       }, { headers: { Authorization: `Bearer ${token}`, 'X-Main-Site-ID': mainSite.id } });
@@ -373,7 +374,7 @@ export default function VmixDirector() {
       {/* Connection Status - Auto-check */}
       <ConnectionStatus
         testUrl={`${API}/vmix/test-connection`}
-        headers={{ Authorization: `Bearer ${localStorage.getItem('token')}`, 'X-Main-Site-ID': mainSite?.id }}
+        headers={{ Authorization: `Bearer ${getAuthToken()}`, 'X-Main-Site-ID': mainSite?.id }}
         label="VMix Overlay"
         autoCheck={true}
       />

@@ -2,166 +2,65 @@
 import { createContext, useContext, useState, useEffect, useCallback, useRef } from 'react';
 import axios from 'axios';
 import { extractAndCleanExchangeToken, redeemExchangeToken } from '../services/subdomainAuth';
+import { getAuthToken, setAuthToken } from '../lib/authToken';
 
 const AuthContext = createContext(null);
 
 const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
 
-// Session warning time - 5 minutes before expiry
+// Session policy (enforced server-side too): 12h absolute via HttpOnly cookie, 60 min idle
 const SESSION_WARNING_MINUTES = 5;
+const IDLE_LIMIT_MS = 60 * 60 * 1000;
+const IDLE_WARNING_MS = 55 * 60 * 1000;
+const REFRESH_LEAD_MS = 2 * 60 * 1000;
+const RECENT_ACTIVITY_MS = 15 * 60 * 1000;
+const COOKIE_REQ = { withCredentials: true, headers: { 'X-Requested-With': 'XMLHttpRequest' } };
 
 export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(null);
-  const [token, setToken] = useState(localStorage.getItem('token'));
+  const [token, setToken] = useState(null);
   const [loading, setLoading] = useState(true);
   const [connectionError, setConnectionError] = useState(false);
   const [impersonating, setImpersonating] = useState(null); // Original user when impersonating
   const [sessionExpiresAt, setSessionExpiresAt] = useState(null);
   const [showSessionWarning, setShowSessionWarning] = useState(false);
   const [sessionTimeLeft, setSessionTimeLeft] = useState(null);
-  const sessionTimerRef = useRef(null);
-  const warningTimerRef = useRef(null);
-  // When switchToUser / exitImpersonation set a fresh user manually, flip this
-  // flag so the token-watching useEffect does not fire a second /auth/me call
-  // (which can race the state swap and briefly nuke the user).
-  const skipNextTokenFetchRef = useRef(false);
+  const lastActivityRef = useRef(Date.now());
+  const accessExpRef = useRef(0);
+  const refreshTimerRef = useRef(null);
+  const refreshPromiseRef = useRef(null);
+  const sessionExpRef = useRef(null);
 
-  // Clear all session timers
-  const clearSessionTimers = useCallback(() => {
-    if (sessionTimerRef.current) {
-      clearTimeout(sessionTimerRef.current);
-      sessionTimerRef.current = null;
-    }
-    if (warningTimerRef.current) {
-      clearInterval(warningTimerRef.current);
-      warningTimerRef.current = null;
-    }
+  const applyToken = useCallback((newToken, expiresAt) => {
+    setAuthToken(newToken);
+    if (newToken) axios.defaults.headers.common['Authorization'] = `Bearer ${newToken}`;
+    else delete axios.defaults.headers.common['Authorization'];
+    accessExpRef.current = expiresAt ? expiresAt * 1000 : 0;
+    setToken(newToken);
   }, []);
 
-  // Setup session expiration timers
-  const setupSessionTimers = useCallback((expiresAt) => {
-    clearSessionTimers();
-    
-    if (!expiresAt) return;
-    
-    const now = Date.now();
-    const expiryTime = expiresAt * 1000; // Convert to milliseconds
-    const timeUntilExpiry = expiryTime - now;
-    const warningTime = SESSION_WARNING_MINUTES * 60 * 1000;
-    
-    if (timeUntilExpiry <= 0) {
-      // Already expired
-      logout();
-      return;
-    }
-    
-    // Set up warning timer (5 minutes before expiry)
-    const timeUntilWarning = timeUntilExpiry - warningTime;
-    if (timeUntilWarning > 0) {
-      sessionTimerRef.current = setTimeout(() => {
-        setShowSessionWarning(true);
-        // Start countdown
-        warningTimerRef.current = setInterval(() => {
-          const remaining = Math.max(0, Math.floor((expiryTime - Date.now()) / 1000));
-          setSessionTimeLeft(remaining);
-          if (remaining <= 0) {
-            clearSessionTimers();
-            logout();
-          }
-        }, 1000);
-      }, timeUntilWarning);
-    } else if (timeUntilExpiry > 0) {
-      // Less than 5 minutes left, show warning immediately
-      setShowSessionWarning(true);
-      warningTimerRef.current = setInterval(() => {
-        const remaining = Math.max(0, Math.floor((expiryTime - Date.now()) / 1000));
-        setSessionTimeLeft(remaining);
-        if (remaining <= 0) {
-          clearSessionTimers();
-          logout();
-        }
-      }, 1000);
-    }
-    
-    // Set up auto-logout timer
-    sessionTimerRef.current = setTimeout(() => {
-      logout();
-    }, timeUntilExpiry);
-    
-  }, [clearSessionTimers]);
+  const applySessionExpiry = useCallback((exp) => {
+    sessionExpRef.current = exp || null;
+    setSessionExpiresAt(exp || null);
+  }, []);
 
-  useEffect(() => {
-    // Check for exchange token in URL (cross-subdomain auth)
-    const exchangeToken = extractAndCleanExchangeToken();
-    if (exchangeToken) {
-      redeemExchangeToken(exchangeToken).then(result => {
-        if (result?.token) {
-          localStorage.setItem('token', result.token);
-          if (result.expires_at) {
-            localStorage.setItem('session_expires_at', result.expires_at.toString());
-            setSessionExpiresAt(result.expires_at);
-            setupSessionTimers(result.expires_at);
-          }
-          axios.defaults.headers.common['Authorization'] = `Bearer ${result.token}`;
-          setToken(result.token);
-          setUser(result.user);
-          setLoading(false);
-          // Trigger login wizard for exchange token logins too
-          sessionStorage.setItem('show_login_wizard', 'true');
-          window.dispatchEvent(new Event('show-login-wizard'));
-        } else {
-          setLoading(false);
+  // Exchange the HttpOnly session cookie for a fresh in-memory access token (deduplicated)
+  const refreshAccessToken = useCallback(() => {
+    if (refreshPromiseRef.current) return refreshPromiseRef.current;
+    const p = axios.post(`${API}/auth/refresh`, {}, COOKIE_REQ)
+      .then((r) => {
+        applyToken(r.data.token, r.data.expires_at);
+        applySessionExpiry(r.data.session_expires_at);
+        if (!r.data.impersonating) {
+          localStorage.removeItem('impersonating');
+          setImpersonating(null);
         }
-      }).catch(() => setLoading(false));
-      return;
-    }
-
-    // Guard against stale impersonation tokens:
-    // If there's a token but no 'impersonating' flag in localStorage,
-    // check if the token was created by impersonation (has 'impersonated_by' claim).
-    // If so, clear it — the impersonation session was not properly ended.
-    if (token) {
-      try {
-        const parts = token.split('.');
-        if (parts.length === 3) {
-          const payload = JSON.parse(atob(parts[1]));
-          if (payload.impersonated_by && !localStorage.getItem('impersonating')) {
-            console.warn('Stale impersonation token detected, clearing session');
-            localStorage.removeItem('token');
-            localStorage.removeItem('session_expires_at');
-            delete axios.defaults.headers.common['Authorization'];
-            setToken(null);
-            setUser(null);
-            setLoading(false);
-            return;
-          }
-        }
-      } catch {
-        // Token decode failed, let fetchUser handle it
-      }
-
-      axios.defaults.headers.common['Authorization'] = `Bearer ${token}`;
-      if (skipNextTokenFetchRef.current) {
-        // switchToUser / exitImpersonation already applied the user payload.
-        skipNextTokenFetchRef.current = false;
-        setLoading(false);
-      } else {
-        fetchUser();
-      }
-      
-      // Restore session expiration from localStorage
-      const storedExpiry = localStorage.getItem('session_expires_at');
-      if (storedExpiry) {
-        const expiresAt = parseFloat(storedExpiry);
-        setSessionExpiresAt(expiresAt);
-        setupSessionTimers(expiresAt);
-      }
-    } else {
-      setLoading(false);
-    }
-    
-    return () => clearSessionTimers();
-  }, [token, setupSessionTimers, clearSessionTimers]);
+        return r.data.token;
+      })
+      .finally(() => { refreshPromiseRef.current = null; });
+    refreshPromiseRef.current = p;
+    return p;
+  }, [applyToken, applySessionExpiry]);
 
   const fetchUser = async (opts = {}) => {
     const { silent = false } = opts;
@@ -183,108 +82,179 @@ export const AuthProvider = ({ children }) => {
       }
       setConnectionError(false);
       setUser(response.data);
-      
-      // Check if we're impersonating (stored in localStorage)
       const impersonatingData = localStorage.getItem('impersonating');
-      if (impersonatingData) {
-        setImpersonating(JSON.parse(impersonatingData));
-      }
+      if (impersonatingData) setImpersonating(JSON.parse(impersonatingData));
     } catch (error) {
       console.error('Failed to fetch user:', error);
       const status = error?.response?.status;
-      // Only hard-logout on auth failures. A transient 5xx / network glitch
-      // during impersonation must NOT redirect the admin to the login page.
       if (status === 401 || status === 403) {
         logout();
       } else if (!silent) {
-        // Server unreachable or overloaded: keep the session and show a retry screen.
         setConnectionError(true);
-      } else if (silent) {
-        // Keep whatever user we already have (switchToUser already set it)
-        // so the UI doesn't flash the loading state.
       }
     } finally {
       setLoading(false);
     }
   };
 
-  const retryConnection = useCallback(() => {
-    fetchUser();
+  const logout = useCallback((reason) => {
+    const currentToken = getAuthToken();
+    // End the server-side session and clear the HttpOnly cookie (audited as Logout)
+    axios.post(`${API}/auth/logout`, {}, {
+      ...COOKIE_REQ,
+      headers: { ...COOKIE_REQ.headers, ...(currentToken ? { Authorization: `Bearer ${currentToken}` } : {}) },
+    }).catch(() => {});
+    if (reason === 'idle') {
+      sessionStorage.setItem('logout_message', 'Je werd afgemeld na 60 minuten inactiviteit.');
+    }
+    localStorage.removeItem('impersonating');
+    sessionStorage.removeItem('login_wizard_shown');
+    sessionStorage.removeItem('show_login_wizard');
+    applyToken(null);
+    applySessionExpiry(null);
+    setUser(null);
+    setImpersonating(null);
+    setShowSessionWarning(false);
+    setSessionTimeLeft(null);
+  }, [applyToken, applySessionExpiry]);
+
+  // Boot: legacy tokens in localStorage are discarded; the session comes from the cookie only
+  useEffect(() => {
+    localStorage.removeItem('token');
+    localStorage.removeItem('session_expires_at');
+    const exchangeToken = extractAndCleanExchangeToken();
+    if (exchangeToken) {
+      redeemExchangeToken(exchangeToken).then(result => {
+        if (result?.token) {
+          applyToken(result.token, result.expires_at);
+          applySessionExpiry(result.session_expires_at);
+          setUser(result.user);
+          sessionStorage.setItem('show_login_wizard', 'true');
+          window.dispatchEvent(new Event('show-login-wizard'));
+        }
+        setLoading(false);
+      }).catch(() => setLoading(false));
+      return;
+    }
+    refreshAccessToken()
+      .then(() => fetchUser())
+      .catch(() => setLoading(false));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  // Keep the access token fresh while the user is active; let it lapse while idle
+  useEffect(() => {
+    if (!token) return undefined;
+    clearTimeout(refreshTimerRef.current);
+    const delay = Math.max(5000, accessExpRef.current - Date.now() - REFRESH_LEAD_MS);
+    refreshTimerRef.current = setTimeout(() => {
+      if (Date.now() - lastActivityRef.current < RECENT_ACTIVITY_MS) {
+        refreshAccessToken().catch((e) => { if (e?.response?.status === 401) logout(); });
+      }
+    }, delay);
+    return () => clearTimeout(refreshTimerRef.current);
+  }, [token, refreshAccessToken, logout]);
+
+  // Activity tracking + idle (60 min) and absolute (12h) session warnings
+  useEffect(() => {
+    if (!user) return undefined;
+    let last = 0;
+    const onActivity = () => {
+      const now = Date.now();
+      if (now - last < 5000) return;
+      last = now;
+      lastActivityRef.current = now;
+      if (accessExpRef.current - now < REFRESH_LEAD_MS) {
+        refreshAccessToken().catch((e) => { if (e?.response?.status === 401) logout('idle'); });
+      }
+    };
+    const events = ['mousemove', 'mousedown', 'keydown', 'scroll', 'touchstart', 'wheel'];
+    events.forEach((e) => window.addEventListener(e, onActivity, { passive: true }));
+    const tick = setInterval(() => {
+      const now = Date.now();
+      const idle = now - lastActivityRef.current;
+      const absLeft = sessionExpRef.current ? sessionExpRef.current * 1000 - now : Infinity;
+      if (idle >= IDLE_LIMIT_MS) { logout('idle'); return; }
+      if (absLeft <= 0) { logout(); return; }
+      const idleLeft = IDLE_LIMIT_MS - idle;
+      if (idle >= IDLE_WARNING_MS || absLeft <= SESSION_WARNING_MINUTES * 60 * 1000) {
+        setShowSessionWarning(true);
+        setSessionTimeLeft(Math.floor(Math.min(idleLeft, absLeft) / 1000));
+      } else {
+        setShowSessionWarning(false);
+      }
+    }, 1000);
+    return () => {
+      events.forEach((e) => window.removeEventListener(e, onActivity));
+      clearInterval(tick);
+    };
+  }, [user, refreshAccessToken, logout]);
+
+  // Expired access token on any axios call: refresh once from the cookie and retry
+  useEffect(() => {
+    const id = axios.interceptors.response.use(
+      (r) => r,
+      async (err) => {
+        const cfg = err?.config;
+        const url = cfg?.url || '';
+        if (err?.response?.status === 401 && cfg && !cfg._retried && !url.includes('/auth/') && getAuthToken()) {
+          cfg._retried = true;
+          try {
+            const fresh = await refreshAccessToken();
+            cfg.headers = { ...(cfg.headers || {}), Authorization: `Bearer ${fresh}` };
+            return axios(cfg);
+          } catch {
+            logout();
+          }
+        }
+        return Promise.reject(err);
+      }
+    );
+    return () => axios.interceptors.response.eject(id);
+  }, [refreshAccessToken, logout]);
+
+  const retryConnection = useCallback(() => {
+    refreshAccessToken().then(() => fetchUser()).catch(() => fetchUser());
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const startSession = (data, userData) => {
+    lastActivityRef.current = Date.now();
+    applyToken(data.token, data.expires_at);
+    applySessionExpiry(data.session_expires_at);
+    setUser(userData);
+    setShowSessionWarning(false);
+  };
+
   const login = async (email, password, totpCode = null, backupCode = null) => {
-    const response = await axios.post(`${API}/auth/login`, { 
-      email, 
+    const response = await axios.post(`${API}/auth/login`, {
+      email,
       password,
       totp_code: totpCode,
       backup_code: backupCode
-    });
-    
-    const { requires_2fa, token: newToken, user: userData, expires_at, temp_token, force_password_change, force_2fa } = response.data;
-    
-    // If 2FA is required and no code was provided, return the flag
+    }, { withCredentials: true });
+
+    const { requires_2fa, token: newToken, user: userData, temp_token, force_password_change, force_2fa } = response.data;
     if (requires_2fa && !newToken) {
       return { requires_2fa: true, temp_token };
     }
-    
-    // Full login successful
-    localStorage.setItem('token', newToken);
-    localStorage.removeItem('impersonating'); // Clear any impersonation
-    if (expires_at) {
-      localStorage.setItem('session_expires_at', expires_at.toString());
-      setSessionExpiresAt(expires_at);
-      setupSessionTimers(expires_at);
-    }
-    axios.defaults.headers.common['Authorization'] = `Bearer ${newToken}`;
-    setToken(newToken);
-    setUser({ ...userData, force_password_change: force_password_change || false, force_2fa: force_2fa || false });
+    localStorage.removeItem('impersonating');
     setImpersonating(null);
-    setShowSessionWarning(false);
-    return { ...userData, force_password_change: force_password_change || false, force_2fa: force_2fa || false };
+    const full = { ...userData, force_password_change: force_password_change || false, force_2fa: force_2fa || false };
+    startSession(response.data, full);
+    return full;
   };
 
   const register = async (email, password, name, teamName) => {
-    const response = await axios.post(`${API}/auth/register`, { 
-      email, 
-      password, 
+    const response = await axios.post(`${API}/auth/register`, {
+      email,
+      password,
       name,
-      team_name: teamName 
-    });
-    const { token: newToken, user: userData, expires_at } = response.data;
-    localStorage.setItem('token', newToken);
-    if (expires_at) {
-      localStorage.setItem('session_expires_at', expires_at.toString());
-      setSessionExpiresAt(expires_at);
-      setupSessionTimers(expires_at);
-    }
-    axios.defaults.headers.common['Authorization'] = `Bearer ${newToken}`;
-    setToken(newToken);
-    setUser(userData);
-    setShowSessionWarning(false);
-    return userData;
+      team_name: teamName
+    }, { withCredentials: true });
+    startSession(response.data, response.data.user);
+    return response.data.user;
   };
-
-  const logout = useCallback(() => {
-    clearSessionTimers();
-    const currentToken = localStorage.getItem('token');
-    if (currentToken) {
-      // End the server-side session too (audited as Logout); ignore failures on expired tokens
-      axios.post(`${API}/auth/logout`, {}, { headers: { Authorization: `Bearer ${currentToken}` } }).catch(() => {});
-    }
-    localStorage.removeItem('token');
-    localStorage.removeItem('impersonating');
-    localStorage.removeItem('session_expires_at');
-    sessionStorage.removeItem('login_wizard_shown');
-    sessionStorage.removeItem('show_login_wizard');
-    delete axios.defaults.headers.common['Authorization'];
-    setToken(null);
-    setUser(null);
-    setImpersonating(null);
-    setSessionExpiresAt(null);
-    setShowSessionWarning(false);
-    setSessionTimeLeft(null);
-  }, [clearSessionTimers]);
 
   // Country allow-list: a GEO_BLOCKED response anywhere ends the session immediately
   useEffect(() => {
@@ -302,9 +272,11 @@ export const AuthProvider = ({ children }) => {
     return () => axios.interceptors.response.eject(id);
   }, [logout]);
 
-  // Dismiss session warning (user acknowledges but doesn't extend)
+  // "Ik ben er nog": counts as activity and renews the access token
   const dismissSessionWarning = () => {
+    lastActivityRef.current = Date.now();
     setShowSessionWarning(false);
+    refreshAccessToken().catch(() => {});
   };
 
   // Refresh user data from API
@@ -344,22 +316,11 @@ export const AuthProvider = ({ children }) => {
       const response = await axios.post(`${API}/admin/switch-user/${userId}`, undefined, { headers });
       const { token: newToken, user: targetUser, original_user, expires_at } = response.data;
 
-      // Flag the useEffect token-watcher so it does NOT trigger a redundant
-      // fetchUser() — we already have the fresh user payload from the backend.
-      skipNextTokenFetchRef.current = true;
-
-      // Store original user info for returning later
+      // Store original user info for the banner; the impersonation itself lives in the server session
       localStorage.setItem('impersonating', JSON.stringify(original_user));
-      localStorage.setItem('token', newToken);
-      if (expires_at) {
-        localStorage.setItem('session_expires_at', expires_at.toString());
-        setSessionExpiresAt(expires_at);
-        setupSessionTimers(expires_at);
-      }
-      axios.defaults.headers.common['Authorization'] = `Bearer ${newToken}`;
+      applyToken(newToken, expires_at);
 
       setImpersonating(original_user);
-      setToken(newToken);
       setUser(targetUser);
       setShowSessionWarning(false);
       setLoading(false);
@@ -376,19 +337,10 @@ export const AuthProvider = ({ children }) => {
       const response = await axios.post(`${API}/admin/exit-impersonation`);
       const { token: newToken, user: originalUser, expires_at } = response.data;
 
-      skipNextTokenFetchRef.current = true;
-
       localStorage.removeItem('impersonating');
-      localStorage.setItem('token', newToken);
-      if (expires_at) {
-        localStorage.setItem('session_expires_at', expires_at.toString());
-        setSessionExpiresAt(expires_at);
-        setupSessionTimers(expires_at);
-      }
-      axios.defaults.headers.common['Authorization'] = `Bearer ${newToken}`;
+      applyToken(newToken, expires_at);
 
       setImpersonating(null);
-      setToken(newToken);
       setUser(originalUser);
       setShowSessionWarning(false);
       setLoading(false);

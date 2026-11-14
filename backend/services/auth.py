@@ -62,7 +62,8 @@ def dummy_verify(password: str) -> None:
         pass
 
 
-def create_token(user_id: str, expires_minutes: int = None, session_id: str = None, purpose: str = None) -> tuple[str, float]:
+def create_token(user_id: str, expires_minutes: int = None, session_id: str = None, purpose: str = None,
+                 impersonated_by: str = None) -> tuple[str, float]:
     """Create JWT token and return token + expiration timestamp.
     
     Args:
@@ -78,8 +79,11 @@ def create_token(user_id: str, expires_minutes: int = None, session_id: str = No
     
     payload = {
         'user_id': user_id,
-        'exp': exp_timestamp
+        'exp': exp_timestamp,
+        'type': 'purpose' if purpose else 'access',
     }
+    if impersonated_by:
+        payload['impersonated_by'] = impersonated_by
     if session_id:
         payload['session_id'] = session_id
     if purpose:
@@ -103,8 +107,8 @@ def generate_temp_password() -> str:
 
 async def get_current_user(request: Request, credentials: HTTPAuthorizationCredentials = Depends(security)):
     payload = decode_token(credentials.credentials)
-    if payload.get('purpose'):
-        # Purpose-bound tokens (e.g. 2FA step-up) are never valid as session tokens
+    if payload.get('purpose') or payload.get('type') != 'access' or not payload.get('session_id'):
+        # Only session-bound access tokens are accepted (2FA step-up / refresh / legacy tokens are not)
         raise HTTPException(status_code=401, detail="Invalid token")
     user = await db.users.find_one({"id": payload['user_id']}, {"_id": 0})
     if not user:
@@ -114,10 +118,9 @@ async def get_current_user(request: Request, credentials: HTTPAuthorizationCrede
         raise HTTPException(status_code=403, detail="Account is blocked. Contact your administrator.")
     # Check if session was terminated
     session_id = payload.get('session_id')
-    if session_id:
-        session = await db.sessions.find_one({"id": session_id}, {"_id": 0, "active": 1})
-        if session and not session.get("active", True):
-            raise HTTPException(status_code=401, detail="Session expired or terminated")
+    session = await db.sessions.find_one({"id": session_id}, {"_id": 0, "active": 1, "expires_at": 1})
+    if not session or not session.get("active", True) or session.get("expires_at", "") < datetime.now(timezone.utc).isoformat():
+        raise HTTPException(status_code=401, detail="Session expired or terminated")
     # Check impersonation: verify the impersonating admin still has an active session.
     # NOTE: include `id` in the projection so the returned dict is never an empty
     # {} when the admin has no `is_blocked` field set — an empty dict evaluates

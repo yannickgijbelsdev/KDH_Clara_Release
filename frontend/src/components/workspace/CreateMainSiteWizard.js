@@ -17,6 +17,7 @@ import { Label } from '../../components/ui/label';
 import WizardStepIndicator from './WizardStepIndicator';
 import ClaraErrorButton from '../ClaraErrorButton';
 import { claraToast } from '../../utils/claraToast';
+import { getAuthToken } from '../../lib/authToken';
 
 const API = process.env.REACT_APP_BACKEND_URL;
 
@@ -536,7 +537,7 @@ const StepWordPress = ({ wpConfig, onWpConfigChange }) => {
     setTestLoading(true);
     setTestResult(null);
     try {
-      const token = localStorage.getItem('token');
+      const token = getAuthToken();
       const res = await fetch(`${WP_API}/clara-test/test-wordpress`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },

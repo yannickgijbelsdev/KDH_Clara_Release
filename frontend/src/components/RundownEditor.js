@@ -27,6 +27,7 @@ import RundownItemDialog from './RundownItemDialog';
 import useRundownWebSocket from '../hooks/useRundownWebSocket';
 import { useMainSite } from '../context/MainSiteContext';
 import { getAvatarUrl } from '../utils/avatar';
+import { getAuthToken } from '../lib/authToken';
 
 const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
 
@@ -122,7 +123,7 @@ const RundownEditor = ({ showId, canEdit = true, showStartTime = null, presenter
   const mainSiteId = mainSite?.id || '';
 
   // WebSocket presence for live viewers + live edits
-  const token = localStorage.getItem('token');
+  const token = getAuthToken();
   const wsType = occurrenceId ? 'occurrence' : 'show';
   const wsId = occurrenceId || showId;
 

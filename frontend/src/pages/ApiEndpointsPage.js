@@ -20,6 +20,7 @@ import { useMainSite } from '../context/MainSiteContext';
 import { Input } from '../components/ui/input';
 import { Button } from '../components/ui/button';
 import { toast } from 'sonner';
+import { getAuthToken } from '../lib/authToken';
 
 const API = process.env.REACT_APP_BACKEND_URL;
 
@@ -150,7 +151,7 @@ export default function ApiEndpointsPage() {
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [query, setQuery] = useState('');
-  const token = localStorage.getItem('token');
+  const token = getAuthToken();
 
   const load = useCallback(async () => {
     if (!mainSite?.id) return;

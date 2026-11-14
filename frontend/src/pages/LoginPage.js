@@ -9,6 +9,7 @@ import { Label } from '../components/ui/label';
 import { toast } from 'sonner';
 import { Shield, ArrowLeft, KeyRound, Mail, Loader2, Radio, Code2, Newspaper, Cloud, Calendar, Sparkles, Globe, BarChart3, Activity, Mic2, Server, Shield as ShieldIcon, Gauge, Waves, ListChecks, FileCheck2, Lock, Search, Wand2, HeartPulse, FileText, ChevronLeft } from 'lucide-react';
 import { getRedirectParam, createExchangeToken, buildAppRedirectUrl, fetchSubdomainConfig } from '../services/subdomainAuth';
+import { getAuthToken } from '../lib/authToken';
 
 const API = process.env.REACT_APP_BACKEND_URL;
 
@@ -77,6 +78,11 @@ const LoginPage = () => {
       sessionStorage.removeItem('geo_block_message');
       toast.error(geoMsg, { duration: 10000 });
     }
+    const logoutMsg = sessionStorage.getItem('logout_message');
+    if (logoutMsg) {
+      sessionStorage.removeItem('logout_message');
+      toast.info(logoutMsg, { duration: 10000 });
+    }
   }, []);
 
   const handleSubmit = async (e) => {
@@ -92,7 +98,7 @@ const LoginPage = () => {
       } else {
         const redirectUrl = getRedirectParam();
         if (redirectUrl) {
-          const token = localStorage.getItem('token');
+          const token = getAuthToken();
           const subConfig = await fetchSubdomainConfig();
           const exchangeResult = await createExchangeToken(token, redirectUrl);
           if (exchangeResult?.exchange_token) {

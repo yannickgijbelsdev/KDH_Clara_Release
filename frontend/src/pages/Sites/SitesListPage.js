@@ -25,6 +25,7 @@ import {
 import { toast } from 'sonner';
 import axios from 'axios';
 import { useMainSite } from '../../context/MainSiteContext';
+import { getAuthToken } from '../../lib/authToken';
 
 const API = process.env.REACT_APP_BACKEND_URL;
 
@@ -48,7 +49,7 @@ export default function SitesListPage() {
 
   const fetchSites = async () => {
     try {
-      const token = localStorage.getItem('token');
+      const token = getAuthToken();
       // Use axios which automatically includes the X-Main-Site-ID header via interceptor
       const res = await axios.get(`${API}/api/sites`, {
         headers: { Authorization: `Bearer ${token}` }
@@ -69,7 +70,7 @@ export default function SitesListPage() {
 
     setCreating(true);
     try {
-      const token = localStorage.getItem('token');
+      const token = getAuthToken();
       // Use axios which automatically includes the X-Main-Site-ID header via interceptor
       const res = await axios.post(`${API}/api/sites`, newSite, {
         headers: { 
@@ -93,7 +94,7 @@ export default function SitesListPage() {
 
   const deleteSite = async (siteId) => {
     try {
-      const token = localStorage.getItem('token');
+      const token = getAuthToken();
       // Use axios which automatically includes the X-Main-Site-ID header via interceptor
       await axios.delete(`${API}/api/sites/${siteId}`, {
         headers: { Authorization: `Bearer ${token}` }

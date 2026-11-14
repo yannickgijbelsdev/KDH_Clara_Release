@@ -28,6 +28,7 @@ import { Input } from '../components/ui/input';
 import { Label } from '../components/ui/label';
 import { Switch } from '../components/ui/switch';
 import { toast } from 'sonner';
+import { getAuthToken } from '../lib/authToken';
 
 const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
 
@@ -75,7 +76,7 @@ const RDSSettingsPage = () => {
 
   const fetchData = useCallback(async () => {
     try {
-      const token = localStorage.getItem('token');
+      const token = getAuthToken();
       const authHeaders = { Authorization: `Bearer ${token}` };
 
       // First get main site ID and stations

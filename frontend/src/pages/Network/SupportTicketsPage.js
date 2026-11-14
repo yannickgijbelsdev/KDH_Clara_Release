@@ -142,9 +142,9 @@ export default function SupportTicketsPage({ inline, onClose }) {
 
   const handleImpersonate = async (userId, mainSiteId) => {
     try {
-      const res = await axios.post(`${API}/api/admin/impersonate`, { user_id: userId, main_site_id: mainSiteId }, { headers });
-      const { token: newToken, user: targetUser, original_user } = res.data;
-      localStorage.setItem('token', newToken);
+      const res = await axios.post(`${API}/api/admin/switch-user/${userId}`, undefined, { headers: { ...headers, 'X-Main-Site-ID': mainSiteId } });
+      const { original_user } = res.data;
+      // The impersonation is stored in the server-side session; a reload picks it up via the session cookie
       localStorage.setItem('impersonating', JSON.stringify(original_user));
       window.location.href = ticketDetail?.page_url || '/';
     } catch { /* noop */ }

@@ -36,6 +36,7 @@ import { Switch } from '../components/ui/switch';
 import { toast } from 'sonner';
 import RDSOutputManager from '../components/rds/RDSOutputManager';
 import { Users } from 'lucide-react';
+import { getAuthToken } from '../lib/authToken';
 
 const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
 
@@ -626,7 +627,7 @@ const RDSBuilderPage = () => {
   useEffect(() => {
     const fetchStations = async () => {
       try {
-        const token = localStorage.getItem('token');
+        const token = getAuthToken();
         // First get main site ID from slug
         const siteRes = await fetch(`${API}/main-sites/by-slug/${mainSiteSlug}`, {
           headers: { Authorization: `Bearer ${token}` },

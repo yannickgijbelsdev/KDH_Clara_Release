@@ -23,15 +23,15 @@ const SessionWarningModal = () => {
 
   return (
     <Dialog open={showSessionWarning} onOpenChange={dismissSessionWarning}>
-      <DialogContent className="bg-zinc-100 border-zinc-200 sm:max-w-md">
+      <DialogContent className="bg-zinc-100 border-zinc-200 sm:max-w-md" data-testid="session-warning-modal">
         <DialogHeader>
           <DialogTitle className="text-zinc-900 flex items-center gap-2">
             <Clock className="w-5 h-5 text-[#7380b6]" />
-            Session Expiring Soon
+            Je sessie verloopt bijna
           </DialogTitle>
           <DialogDescription className="text-zinc-400">
-            Your session will expire in <span className="text-[#7380b6] font-bold">{formatTime(sessionTimeLeft)}</span>.
-            You will be logged out automatically when the session expires.
+            Je wordt over <span className="text-[#7380b6] font-bold" data-testid="session-warning-time">{formatTime(sessionTimeLeft)}</span> automatisch afgemeld
+            (na 60 minuten inactiviteit of na een werkdag van 12 uur).
           </DialogDescription>
         </DialogHeader>
         
@@ -40,7 +40,7 @@ const SessionWarningModal = () => {
             <span className="text-3xl font-bold text-[#7380b6]">{formatTime(sessionTimeLeft)}</span>
           </div>
           <p className="text-sm text-zinc-400">
-            To continue working, please save your work and log in again.
+            Klik op "Ik ben er nog" om verder te werken.
           </p>
         </div>
         
@@ -48,16 +48,18 @@ const SessionWarningModal = () => {
           <Button
             variant="ghost"
             onClick={dismissSessionWarning}
-            className="text-zinc-400"
+            className="text-zinc-600"
+            data-testid="session-warning-stay-btn"
           >
-            Dismiss
+            Ik ben er nog
           </Button>
           <Button
-            onClick={logout}
+            onClick={() => logout()}
             className="bg-[#7380b6] hover:bg-[#5f6ca3]"
+            data-testid="session-warning-logout-btn"
           >
             <LogOut className="w-4 h-4 mr-2" />
-            Log Out Now
+            Nu afmelden
           </Button>
         </DialogFooter>
       </DialogContent>

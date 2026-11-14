@@ -19,6 +19,7 @@ import {
   Timer,
 } from 'lucide-react';
 import { Button } from '../components/ui/button';
+import { getAuthToken } from '../lib/authToken';
 
 const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
 
@@ -64,7 +65,7 @@ const TroubleshootButton = ({ station }) => {
     setLoading(true);
     setResult(null);
     try {
-      const token = localStorage.getItem('token');
+      const token = getAuthToken();
       const r = await axios.get(`${API}/rds/troubleshoot/${station}`, {
         headers: { Authorization: `Bearer ${token}` },
       });
@@ -422,7 +423,7 @@ const RDSMonitorPage = () => {
   useEffect(() => {
     const fetchStations = async () => {
       try {
-        const token = localStorage.getItem('token');
+        const token = getAuthToken();
         const siteRes = await fetch(`${API}/main-sites/by-slug/${mainSiteSlug}`, {
           headers: { Authorization: `Bearer ${token}` },
         });

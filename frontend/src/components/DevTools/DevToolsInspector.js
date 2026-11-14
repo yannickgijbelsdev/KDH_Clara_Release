@@ -2,6 +2,7 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { useDevTools } from '../../context/DevToolsContext';
 import { X, FileCode, Code, Layers, ExternalLink } from 'lucide-react';
+import { getAuthToken } from '../../lib/authToken';
 
 const API = process.env.REACT_APP_BACKEND_URL;
 
@@ -160,7 +161,7 @@ export default function DevToolsInspector() {
     setCodeModal(filePath);
     setCodeLoading(true);
     try {
-      const token = localStorage.getItem('token') || sessionStorage.getItem('token');
+      const token = getAuthToken();
       const res = await fetch(`${API}/api/devtools/source?file=${encodeURIComponent(filePath)}`, {
         headers: { Authorization: `Bearer ${token}` },
       });

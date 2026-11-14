@@ -14,6 +14,7 @@ import { Switch } from '../../components/ui/switch';
 import { Slider } from '../../components/ui/slider';
 import { toast } from 'sonner';
 import axios from 'axios';
+import { getAuthToken } from '../../lib/authToken';
 
 const API = process.env.REACT_APP_BACKEND_URL;
 
@@ -53,7 +54,7 @@ export default function SiteDashboard() {
 
   const fetchSite = useCallback(async () => {
     try {
-      const token = localStorage.getItem('token');
+      const token = getAuthToken();
       const res = await axios.get(`${API}/api/sites/${siteId}`, {
         headers: { Authorization: `Bearer ${token}` }
       });
@@ -67,7 +68,7 @@ export default function SiteDashboard() {
 
   const fetchSubmissions = useCallback(async (silent = false) => {
     try {
-      const token = localStorage.getItem('token');
+      const token = getAuthToken();
       const res = await fetch(`${API}/api/sites/${siteId}/submissions`, {
         headers: { Authorization: `Bearer ${token}` }
       });
@@ -88,7 +89,7 @@ export default function SiteDashboard() {
 
   const markSubmissionsViewed = useCallback(async () => {
     try {
-      const token = localStorage.getItem('token');
+      const token = getAuthToken();
       await fetch(`${API}/api/sites/${siteId}/submissions/mark-viewed`, {
         method: 'POST',
         headers: { Authorization: `Bearer ${token}` }
@@ -102,7 +103,7 @@ export default function SiteDashboard() {
 
   const fetchSiteUsers = useCallback(async () => {
     try {
-      const token = localStorage.getItem('token');
+      const token = getAuthToken();
       const res = await fetch(`${API}/api/sites/${siteId}/users`, {
         headers: { Authorization: `Bearer ${token}` }
       });
@@ -117,7 +118,7 @@ export default function SiteDashboard() {
 
   const fetchTeamUsers = useCallback(async () => {
     try {
-      const token = localStorage.getItem('token');
+      const token = getAuthToken();
       const res = await fetch(`${API}/api/users`, {
         headers: { Authorization: `Bearer ${token}` }
       });
@@ -159,7 +160,7 @@ export default function SiteDashboard() {
   const handleSave = async () => {
     setSaving(true);
     try {
-      const token = localStorage.getItem('token');
+      const token = getAuthToken();
       const res = await fetch(`${API}/api/sites/${siteId}`, {
         method: 'PUT',
         headers: {
@@ -190,7 +191,7 @@ export default function SiteDashboard() {
     formData.append('file', file);
 
     try {
-      const token = localStorage.getItem('token');
+      const token = getAuthToken();
       const res = await fetch(`${API}/api/sites/${siteId}/logo`, {
         method: 'POST',
         headers: { Authorization: `Bearer ${token}` },
@@ -214,7 +215,7 @@ export default function SiteDashboard() {
     formData.append('file', file);
 
     try {
-      const token = localStorage.getItem('token');
+      const token = getAuthToken();
       const res = await fetch(`${API}/api/sites/${siteId}/header`, {
         method: 'POST',
         headers: { Authorization: `Bearer ${token}` },
@@ -238,7 +239,7 @@ export default function SiteDashboard() {
     formData.append('file', file);
 
     try {
-      const token = localStorage.getItem('token');
+      const token = getAuthToken();
       const res = await fetch(`${API}/api/sites/${siteId}/audio`, {
         method: 'POST',
         headers: { Authorization: `Bearer ${token}` },
@@ -297,7 +298,7 @@ export default function SiteDashboard() {
 
   const deleteSubmission = async (submissionId) => {
     try {
-      const token = localStorage.getItem('token');
+      const token = getAuthToken();
       await fetch(`${API}/api/sites/${siteId}/submissions/${submissionId}`, {
         method: 'DELETE',
         headers: { Authorization: `Bearer ${token}` }
@@ -311,7 +312,7 @@ export default function SiteDashboard() {
 
   const addUserToSite = async (userId, role) => {
     try {
-      const token = localStorage.getItem('token');
+      const token = getAuthToken();
       await fetch(`${API}/api/sites/${siteId}/users`, {
         method: 'POST',
         headers: {
@@ -329,7 +330,7 @@ export default function SiteDashboard() {
 
   const removeUserFromSite = async (userId) => {
     try {
-      const token = localStorage.getItem('token');
+      const token = getAuthToken();
       await fetch(`${API}/api/sites/${siteId}/users/${userId}`, {
         method: 'DELETE',
         headers: { Authorization: `Bearer ${token}` }

@@ -9,6 +9,7 @@ import {
 } from 'lucide-react';
 import { Button } from '../../components/ui/button';
 import RackFirewallPanel from './RackFirewallPanel';
+import { getAuthToken } from '../../lib/authToken';
 
 const SITE_TYPE_CONFIG = {
   radio:          { icon: Radio,        color: '#7380b6', label: 'Radio' },
@@ -176,7 +177,7 @@ export default function ServerRackView({ sites, onCreateSite, onEditSite, onDele
   const [geoMap, setGeoMap] = useState({});
 
   const fetchFirewallStatus = () => {
-    const token = localStorage.getItem('token');
+    const token = getAuthToken();
     if (!token) return;
     const API = process.env.REACT_APP_BACKEND_URL;
     fetch(`${API}/api/firewall/status/bulk`, {
@@ -198,7 +199,7 @@ export default function ServerRackView({ sites, onCreateSite, onEditSite, onDele
   useEffect(() => { fetchFirewallStatus(); }, [sites]);
 
   const handleToggleRackFirewall = async (rackSites, enable) => {
-    const token = localStorage.getItem('token');
+    const token = getAuthToken();
     if (!token || !rackSites.length) return;
     setFirewallLoading(true);
     try {

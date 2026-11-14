@@ -6,6 +6,7 @@ import {
   Maximize2, Minimize2, Code, Clock, ArrowRight, Camera,
   Layers, FileCode,
 } from 'lucide-react';
+import { getAuthToken } from '../../lib/authToken';
 
 const METHOD_COLORS = {
   GET: 'text-green-400',
@@ -275,7 +276,7 @@ function SnapshotsTabContent() {
 
   const fetchSnapshots = useCallback(async () => {
     try {
-      const token = localStorage.getItem('token') || sessionStorage.getItem('token');
+      const token = getAuthToken();
       // First get main site ID from slug
       const siteRes = await fetch(`${API}/api/main-sites/by-slug/${mainSiteSlug}`, {
         headers: { Authorization: `Bearer ${token}` },
@@ -300,7 +301,7 @@ function SnapshotsTabContent() {
   const createSnapshot = async () => {
     setCreating(true);
     try {
-      const token = localStorage.getItem('token') || sessionStorage.getItem('token');
+      const token = getAuthToken();
       const siteRes = await fetch(`${API}/api/main-sites/by-slug/${mainSiteSlug}`, {
         headers: { Authorization: `Bearer ${token}` },
       });
@@ -320,7 +321,7 @@ function SnapshotsTabContent() {
   const restoreSnapshot = async (backupId) => {
     setRestoring(backupId);
     try {
-      const token = localStorage.getItem('token') || sessionStorage.getItem('token');
+      const token = getAuthToken();
       const siteRes = await fetch(`${API}/api/main-sites/by-slug/${mainSiteSlug}`, {
         headers: { Authorization: `Bearer ${token}` },
       });

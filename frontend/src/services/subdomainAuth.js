@@ -88,6 +88,7 @@ export async function redeemExchangeToken(exchangeToken) {
   try {
     const res = await fetch(`${API}/api/auth/exchange-token/redeem`, {
       method: 'POST',
+      credentials: 'include',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ exchange_token: exchangeToken }),
     });

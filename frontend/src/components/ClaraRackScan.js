@@ -6,6 +6,7 @@ import {
   ChevronRight, Loader2, Globe, Radio, Key, Lock, Sparkles
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
+import { getAuthToken } from '../lib/authToken';
 
 const API = process.env.REACT_APP_BACKEND_URL;
 
@@ -35,7 +36,7 @@ export default function ClaraRackScan() {
       return;
     }
 
-    const token = localStorage.getItem('token');
+    const token = getAuthToken();
     if (!token) return;
 
     // Wait for health scan to be dismissed first

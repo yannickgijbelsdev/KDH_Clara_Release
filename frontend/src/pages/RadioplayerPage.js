@@ -11,6 +11,7 @@ import RadioplayerIcon from '../components/icons/RadioplayerIcon';
 import { ConnectionStatus } from '../components/ConnectionStatus';
 import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';
+import { getAuthToken } from '../lib/authToken';
 
 const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
 
@@ -175,7 +176,7 @@ const RadioplayerPage = () => {
         {hasCredentials && hasStation && (
           <ConnectionStatus
             testUrl={`${API}/radioplayer/test-connection`}
-            headers={{ Authorization: `Bearer ${localStorage.getItem('token')}` }}
+            headers={{ Authorization: `Bearer ${getAuthToken()}` }}
             label="Radioplayer API"
             autoCheck={true}
           />

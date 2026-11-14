@@ -1,12 +1,18 @@
 """Authentication routes."""
-from fastapi import APIRouter, HTTPException, Depends, Request
+from fastapi import APIRouter, HTTPException, Depends, Request, Response
+import jwt as pyjwt
+from database import JWT_SECRET, JWT_ALGORITHM
+from services.security.session_cookies import (
+    create_session, set_session_cookie, clear_session_cookie, read_session_cookie, end_session,
+    assert_csrf_safe, ACCESS_MINUTES, IDLE_MINUTES,
+)
 from pydantic import BaseModel
 from typing import Optional, List
 from datetime import datetime, timezone, timedelta
 import uuid
 import re
 
-from database import db, JWT_EXPIRATION_HOURS
+from database import db
 from models.auth import (
     UserCreate, TokenResponse, UserWithTeamResponse
 )
@@ -64,7 +70,7 @@ class LoginResponse(BaseModel):
 
 
 @auth_router.post("/register", response_model=TokenResponse)
-async def register(user_data: UserCreate, request: Request):
+async def register(user_data: UserCreate, request: Request, response: Response):
     """Bootstrap registration: only allowed while the platform has no users yet."""
     enforce_rate_limit("register", get_client_ip(request), 5, 3600)
     if await db.users.count_documents({}, limit=1) > 0:
@@ -116,7 +122,9 @@ async def register(user_data: UserCreate, request: Request):
         details={"role": role, "team_name": team_name}
     )
     
-    token, expires_at = create_token(user_id)
+    session = await create_session(request, {"id": user_id, "name": user_data.name, "email": user_data.email}, team_id, "register")
+    set_session_cookie(response, session)
+    token, expires_at = create_token(user_id, session_id=session["id"], expires_minutes=ACCESS_MINUTES)
     user_response = UserWithTeamResponse(
         id=user_id,
         email=user_data.email,
@@ -131,7 +139,7 @@ async def register(user_data: UserCreate, request: Request):
 
 
 @auth_router.post("/login")
-async def login(credentials: TwoFactorLoginRequest, request: Request):
+async def login(credentials: TwoFactorLoginRequest, request: Request, response: Response):
     """Login with optional 2FA support.
     
     Flow:
@@ -330,26 +338,11 @@ async def login(credentials: TwoFactorLoginRequest, request: Request):
                  "user_agent": (request.headers.get("user-agent") or "")[:200]}
     )
     
-    # Create session tracking record
-    session_id = str(uuid.uuid4())
-    user_agent = request.headers.get("user-agent", "Unknown")
-    session_expires = datetime.now(timezone.utc) + timedelta(hours=JWT_EXPIRATION_HOURS)
-    session_doc = {
-        "id": session_id,
-        "user_id": user['id'],
-        "user_name": user.get('name', ''),
-        "user_email": user.get('email', ''),
-        "ip": client_ip,
-        "user_agent": user_agent,
-        "started_at": datetime.now(timezone.utc).isoformat(),
-        "last_active": datetime.now(timezone.utc).isoformat(),
-        "expires_at": session_expires.isoformat(),
-        "active": True,
-        "team_id": team_id,
-    }
-    await db.sessions.insert_one({**session_doc})
-
-    token, expires_at = create_token(user['id'], session_id=session_id)
+    # Server-side session (12h absolute / 60 min idle) held in an HttpOnly cookie;
+    # the response only carries a short-lived access token that the SPA keeps in memory.
+    session = await create_session(request, user, team_id, "password")
+    set_session_cookie(response, session)
+    token, expires_at = create_token(user['id'], session_id=session["id"], expires_minutes=ACCESS_MINUTES)
     user_response = UserWithTeamResponse(
         id=user['id'],
         email=user['email'],
@@ -375,6 +368,7 @@ async def login(credentials: TwoFactorLoginRequest, request: Request):
         "token": token,
         "user": user_response,
         "expires_at": expires_at,
+        "session_expires_at": datetime.fromisoformat(session["expires_at"]).timestamp(),
         "temp_token": None,
         "totp_skip_count": user.get('totp_skip_count', 0),
         "force_password_change": user.get('force_password_change', False),
@@ -383,26 +377,82 @@ async def login(credentials: TwoFactorLoginRequest, request: Request):
 
 
 @auth_router.post("/logout")
-async def logout(request: Request, current_user: dict = Depends(get_current_user)):
-    """Log out: invalidate the session bound to this token."""
-    from services.auth import decode_token
-    token = request.headers.get("authorization", "").split(" ", 1)[-1]
-    session_id = decode_token(token).get("session_id")
-    query = {"id": session_id} if session_id else {"user_id": current_user['id'], "active": True}
-    await db.sessions.update_many(
-        query,
-        {"$set": {"active": False, "ended_at": datetime.now(timezone.utc).isoformat()}}
-    )
-    await log_action(
-        action="Logout",
-        category="auth",
-        user_id=current_user['id'],
-        user_name=current_user['name'],
-        user_email=current_user['email'],
-        team_id=current_user.get('team_id'),
-        ip_address=get_client_ip(request)
-    )
+async def logout(request: Request, response: Response):
+    """Log out: end the server-side session (from cookie or bearer token) and clear the cookie."""
+    session_id = None
+    cookie = read_session_cookie(request)
+    if cookie:
+        session_id = cookie.get("session_id")
+    else:
+        bearer = request.headers.get("authorization", "").removeprefix("Bearer ").strip()
+        try:
+            session_id = pyjwt.decode(bearer, JWT_SECRET, algorithms=[JWT_ALGORITHM],
+                                      options={"verify_exp": False}).get("session_id") if bearer else None
+        except pyjwt.PyJWTError:
+            session_id = None
+    clear_session_cookie(response)
+    if not session_id:
+        return {"message": "Logged out"}
+    session = await db.sessions.find_one({"id": session_id}, {"_id": 0})
+    await end_session(session_id, "logout")
+    if session:
+        await log_action(
+            action="Logout",
+            category="auth",
+            user_id=session.get("user_id"),
+            user_name=session.get("user_name"),
+            user_email=session.get("user_email"),
+            team_id=session.get("team_id"),
+            ip_address=get_client_ip(request),
+        )
     return {"message": "Logged out successfully"}
+
+
+@auth_router.post("/refresh")
+async def refresh_session(request: Request, response: Response):
+    """Issue a fresh in-memory access token from the HttpOnly session cookie."""
+    assert_csrf_safe(request)
+    cookie = read_session_cookie(request)
+    if not cookie:
+        clear_session_cookie(response)
+        raise HTTPException(status_code=401, detail="No active session")
+    session = await db.sessions.find_one({"id": cookie.get("session_id")}, {"_id": 0})
+    now = datetime.now(timezone.utc)
+
+    def reject(detail: str):
+        clear_session_cookie(response)
+        raise HTTPException(status_code=401, detail=detail, headers={"set-cookie": response.headers.get("set-cookie", "")})
+
+    if not session or not session.get("active", True) or session.get("expires_at", "") < now.isoformat():
+        reject("Session expired")
+    last_active = datetime.fromisoformat(session.get("last_active") or session["started_at"])
+    if now - last_active > timedelta(minutes=IDLE_MINUTES):
+        await end_session(session["id"], "idle_timeout")
+        reject("SESSION_IDLE: je werd afgemeld na 60 minuten inactiviteit")
+    user = await db.users.find_one({"id": session["user_id"]}, {"_id": 0, "id": 1, "email": 1, "is_blocked": 1,
+                                                               "is_network_admin": 1, "is_system_admin": 1})
+    if not user or user.get("is_blocked"):
+        await end_session(session["id"], "blocked")
+        reject("Session ended")
+    client_ip = get_client_ip(request)
+    geo = await check_geo_access(client_ip, user)
+    if not geo["allowed"]:
+        await log_geo_block("geo_dashboard_blocked", client_ip, user, geo, geo.get("site_id"), "/api/auth/refresh")
+        raise HTTPException(status_code=403, detail=geo_block_message(geo))
+
+    await db.sessions.update_one({"id": session["id"]}, {"$set": {"last_active": now.isoformat(), "ip": client_ip}})
+    target = session.get("impersonating_user_id")
+    if target:
+        token, expires_at = create_token(target, session_id=session["id"], expires_minutes=ACCESS_MINUTES,
+                                         impersonated_by=user["id"])
+    else:
+        token, expires_at = create_token(user["id"], session_id=session["id"], expires_minutes=ACCESS_MINUTES)
+    return {
+        "token": token,
+        "expires_at": expires_at,
+        "session_expires_at": datetime.fromisoformat(session["expires_at"]).timestamp(),
+        "impersonating": bool(target),
+    }
 
 
 # ---------- ZeroTier Guard Configuration ----------
@@ -501,7 +551,7 @@ async def create_exchange_token(
 
 
 @auth_router.post("/exchange-token/redeem")
-async def redeem_exchange_token(data: ExchangeTokenRedeemRequest, request: Request):
+async def redeem_exchange_token(data: ExchangeTokenRedeemRequest, request: Request, response: Response):
     """Redeem an exchange token for a real JWT session.
     
     This is called by the target subdomain (e.g. clara.koodh.com) after
@@ -542,29 +592,10 @@ async def redeem_exchange_token(data: ExchangeTokenRedeemRequest, request: Reque
     role = user.get("role", "editor")
     team_id = user.get("team_id", "")
     
-    # Create a new session
-    session_id = str(uuid.uuid4())
     client_ip = get_client_ip(request)
-    user_agent = request.headers.get("user-agent", "Unknown")
-    session_expires = datetime.now(timezone.utc) + timedelta(hours=JWT_EXPIRATION_HOURS)
-    
-    session_doc = {
-        "id": session_id,
-        "user_id": user["id"],
-        "user_name": user.get("name", ""),
-        "user_email": user.get("email", ""),
-        "ip": client_ip,
-        "user_agent": user_agent,
-        "started_at": datetime.now(timezone.utc).isoformat(),
-        "last_active": datetime.now(timezone.utc).isoformat(),
-        "expires_at": session_expires.isoformat(),
-        "active": True,
-        "team_id": team_id,
-        "auth_method": "exchange_token",
-    }
-    await db.sessions.insert_one({**session_doc})
-    
-    token, expires_at = create_token(user["id"], session_id=session_id)
+    session = await create_session(request, user, team_id, "exchange_token")
+    set_session_cookie(response, session)
+    token, expires_at = create_token(user["id"], session_id=session["id"], expires_minutes=ACCESS_MINUTES)
     
     totp_enabled = user.get("totp_enabled", False)
     user_response = UserWithTeamResponse(
