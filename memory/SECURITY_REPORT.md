@@ -28,6 +28,9 @@ Validation: testing agent iterations 189 + 190 (backend 34/34 pytest, frontend f
 | 19 | MEDIUM | `X-Main-Site-ID` header kon geo-beleid omzeilen | geo_policy.py | Header enkel voor sites waarvan je lid bent | Fixed & verified |
 | 20 | LOW | Dubbele malwarescan/audit per upload | global_protect.py | SHA-256 dedupe | Fixed & verified |
 | 21 | INFO | Login case-sensitive e-mail | auth.py | Case-insensitive | Fixed |
+| 22 | HIGH | Sessietoken (4u geldig) in `localStorage` → steelbaar via XSS | AuthContext.js + 17 bestanden | HttpOnly Secure cookie `clara_session` (12u absoluut, 60 min idle, server-side afgedwongen) + access token van 15 min enkel in geheugen; `/auth/refresh` met CSRF-header + Origin-check | Fixed & verified (iter 191) |
+| 23 | CRITICAL | `POST /api/admin/exit-impersonation` gaf elke ingelogde gebruiker een netwerk-admin token | server.py | Enkel met impersonation-token, terug naar de admin die het startte | Fixed & verified |
+| 24 | MEDIUM | Legacy tokens zonder sessie bleven geldig | services/auth.py | Alleen `type=access` + actieve, niet-verlopen sessie | Fixed & verified |
 
 ## 2. Nieuwe beveiligingsfuncties
 - Landen-allowlist per server (standaard **alleen BE**) voor login én volledig dashboard; tijdelijke uitzonderingen per gebruiker (max 90 dagen).
@@ -45,8 +48,8 @@ Geüpgraded: PyJWT 2.12.1, python-multipart 0.0.31, Pillow 12.3.0, cryptography 
 - **Fixed & verified:** 1,2,3,4,5,6,7,9,10,11,12,13,17,19,20 + geo/2FA/audit/malware features.
 - **Fixed, niet volledig geverifieerd:** 8 (rotatie nodig), 14, 15, 16, 18, 21.
 - **Geïdentificeerd, niet opgelost:**
-  - JWT in `localStorage` (geen HttpOnly-cookie) — migratie vereist groot frontend-refactor; CSP beperkt XSS-impact.
   - CSP bevat `unsafe-inline`/`unsafe-eval` (vereist door CRA/TinyMCE).
+  - Preview-ingress herschrijft de cookie naar `SameSite=None; Partitioned` (backend stuurt Strict) — CSRF-header + Origin-check blijven de verdediging.
   - `Access-Control-Allow-Origin: *` wordt door de preview-ingress toegevoegd (backend zelf staat alleen whitelist toe).
   - Rate limiter & geo-caches zijn per proces (multi-pod → per pod).
   - Task-attachments: ongeauthenticeerde presigned redirect (enkel onraadbare key + prefix).

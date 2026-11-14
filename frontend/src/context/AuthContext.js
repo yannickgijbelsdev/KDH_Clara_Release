@@ -213,6 +213,26 @@ export const AuthProvider = ({ children }) => {
     return () => axios.interceptors.response.eject(id);
   }, [refreshAccessToken, logout]);
 
+  // Same retry for fetch()-based callers that read getAuthToken()
+  useEffect(() => {
+    const originalFetch = window.fetch;
+    window.fetch = async (input, init = {}) => {
+      const res = await originalFetch(input, init);
+      const url = typeof input === 'string' ? input : input?.url || '';
+      const headers = new Headers(init.headers || (typeof input !== 'string' ? input.headers : undefined));
+      const auth = headers.get('Authorization');
+      if (res.status !== 401 || !auth || !url.startsWith(API) || url.includes('/auth/') || init._retried) return res;
+      try {
+        const fresh = await refreshAccessToken();
+        headers.set('Authorization', `Bearer ${fresh}`);
+        return originalFetch(input, { ...init, headers, _retried: true });
+      } catch {
+        return res;
+      }
+    };
+    return () => { window.fetch = originalFetch; };
+  }, [refreshAccessToken]);
+
   const retryConnection = useCallback(() => {
     refreshAccessToken().then(() => fetchUser()).catch(() => fetchUser());
     // eslint-disable-next-line react-hooks/exhaustive-deps

@@ -685,3 +685,9 @@ grk.fm / mfy.fm players embed `<img src="/api/rds/grk/image.jpg">` directly. Whe
 - Fixed critical path traversal on /api/uploads/*, locked down S3 proxy routes, SSRF guard, XFF anti-spoofing
 - New Rack firewall panel (Servers / Landen / Uitzonderingen / Gebeurtenissen / Geblokkeerde IP's), firewall strip on every rack
 - Security Report in Clara Scan results + full report dialog; dependency upgrades. Full report: memory/SECURITY_REPORT.md
+
+## 2026-06 — Secure session cookies
+- Session in HttpOnly Secure cookie `clara_session` (path /api/auth, 12h absolute, 60 min idle server-side); 15-min access token in memory only (`lib/authToken.js`), no token in localStorage
+- POST /api/auth/refresh (CSRF header + Origin check), logout ends session + clears cookie, legacy tokens invalid
+- Idle warning at 55 min ("Ik ben er nog"), auto logout at 60 min; axios + fetch 401 → refresh → retry
+- Impersonation stored in server session (survives reload); fixed exit-impersonation privilege escalation

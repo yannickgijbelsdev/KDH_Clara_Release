@@ -368,13 +368,16 @@ function App() {
 }
 
 const TwoFactorEnforcementWrapper = () => {
-  const { user, refreshUser } = useAuth();
+  const { user, refreshUser, impersonating } = useAuth();
   const [dismissed, setDismissed] = useState(false);
 
   // Reset dismissed state when user changes (new login)
   useEffect(() => {
     setDismissed(false);
   }, [user?.id]);
+
+  // Admins impersonating someone already passed their own 2FA
+  if (impersonating) return null;
 
   // Only show if: user exists, 2FA not enabled, force_2fa is true, and not dismissed
   if (!user || user.totp_enabled || dismissed || !user.force_2fa) return null;

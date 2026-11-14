@@ -379,6 +379,7 @@ async def login(credentials: TwoFactorLoginRequest, request: Request, response: 
 @auth_router.post("/logout")
 async def logout(request: Request, response: Response):
     """Log out: end the server-side session (from cookie or bearer token) and clear the cookie."""
+    assert_csrf_safe(request)
     session_id = None
     cookie = read_session_cookie(request)
     if cookie:
