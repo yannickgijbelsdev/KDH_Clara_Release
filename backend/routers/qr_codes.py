@@ -13,7 +13,7 @@ import os
 import re
 import secrets
 from datetime import datetime, timezone, timedelta
-from typing import Optional
+from typing import Literal, Optional
 from urllib.parse import unquote
 
 import httpx
@@ -39,16 +39,22 @@ SCAN_FIELDS = {"_id": 0, "id": 1, "scanned_at": 1, "device_type": 1, "os": 1, "b
 
 
 class QrCreate(BaseModel):
-    target_url: str
+    target_url: Optional[str] = None
     label: Optional[str] = None
     content_id: Optional[str] = None
     tracking_enabled: bool = True
+    destination_type: Literal["url", "article"] = "url"
+    target_content_id: Optional[str] = None
+    fallback_url: Optional[str] = None
 
 
 class QrUpdate(BaseModel):
     target_url: Optional[str] = None
     label: Optional[str] = None
     tracking_enabled: Optional[bool] = None
+    destination_type: Optional[Literal["url", "article"]] = None
+    target_content_id: Optional[str] = None
+    fallback_url: Optional[str] = None
 
 
 def _now() -> datetime:
@@ -62,6 +68,52 @@ def _validate_url(url: str) -> str:
     return url
 
 
+async def resolve_article_url(content_id: str) -> Optional[str]:
+    """Live public URL of a Clara article, or None when it is deleted / offline."""
+    item = await db.content_items.find_one({"id": content_id}, {"_id": 0, "deleted_at": 1, "status": 1, "source_url": 1})
+    if not item or item.get("deleted_at"):
+        return None
+    pub = await db.content_item_publishes.find_one(
+        {"content_item_id": content_id, "wp_status": "publish", "wp_permalink": {"$nin": [None, ""]}},
+        {"_id": 0, "wp_permalink": 1}, sort=[("updated_at", -1)],
+    )
+    if pub:
+        return pub["wp_permalink"]
+    src = (item.get("source_url") or "").strip()
+    return src if URL_RE.match(src) else None
+
+
+async def _redirect_target(qr: dict) -> Optional[str]:
+    if qr.get("destination_type") == "article" and qr.get("target_content_id"):
+        return await resolve_article_url(qr["target_content_id"]) or qr.get("fallback_url")
+    return qr.get("target_url")
+
+
+async def _destination_fields(body, current: dict) -> dict:
+    """Validate destination settings; the QR image (short link) never changes."""
+    dest = body.destination_type or current.get("destination_type") or "url"
+    out = {"destination_type": dest}
+    if body.fallback_url is not None:
+        out["fallback_url"] = _validate_url(body.fallback_url) if body.fallback_url.strip() else None
+    if dest == "article":
+        cid = body.target_content_id or current.get("target_content_id")
+        item = await db.content_items.find_one({"id": cid}, {"_id": 0, "title": 1}) if cid else None
+        if not item:
+            raise HTTPException(status_code=400, detail="Choose an article to link the QR code to")
+        fallback = out.get("fallback_url", current.get("fallback_url"))
+        if not fallback:
+            raise HTTPException(status_code=400, detail="A fallback URL is required for article destinations")
+        out.update(target_content_id=cid, target_content_title=item.get("title"))
+        out["target_url"] = await resolve_article_url(cid) or fallback
+    else:
+        if body.target_url is not None:
+            out["target_url"] = _validate_url(body.target_url)
+        elif not current.get("target_url"):
+            raise HTTPException(status_code=400, detail="Enter a destination URL")
+        out.update(target_content_id=None, target_content_title=None)
+    return out
+
+
 def _links(base: str, qr: dict) -> dict:
     return {
         "tracking_url": f"{base}/api/q/{qr['code']}",
@@ -72,7 +124,8 @@ def _links(base: str, qr: dict) -> dict:
 
 def _public_qr(base: str, qr: dict) -> dict:
     keys = ("id", "code", "label", "target_url", "content_id", "tracking_enabled",
-            "scan_count", "unique_scan_count", "last_scan_at", "created_at", "updated_at")
+            "scan_count", "unique_scan_count", "last_scan_at", "created_at", "updated_at",
+            "destination_type", "target_content_id", "target_content_title", "fallback_url")
     return {**{k: qr.get(k) for k in keys}, **_links(base, qr)}
 
 
@@ -102,7 +155,7 @@ async def create_qr_code(body: QrCreate, request: Request, current_user: dict = 
     now = _now().isoformat()
     qr = {
         "id": secrets.token_hex(12), "code": await _new_code(), "api_token": secrets.token_urlsafe(24),
-        "target_url": _validate_url(body.target_url), "label": (body.label or "").strip()[:120] or None,
+        **await _destination_fields(body, {}), "label": (body.label or "").strip()[:120] or None,
         "content_id": body.content_id, "tracking_enabled": body.tracking_enabled,
         "team_id": current_user.get("team_id"), "main_site_id": await get_main_site_id_from_header(request),
         "created_by": current_user.get("id"), "scan_count": 0, "unique_scan_count": 0,
@@ -125,7 +178,11 @@ async def list_qr_codes(request: Request, content_id: Optional[str] = None,
 
 @qr_router.get("/qr-codes/{qr_id}")
 async def get_qr_code(qr_id: str, request: Request, current_user: dict = Depends(require_editor_or_admin)):
-    return _public_qr(_public_base_url(request), await _owned_qr(qr_id, current_user))
+    qr = await _owned_qr(qr_id, current_user)
+    live = await _redirect_target(qr)
+    return {**_public_qr(_public_base_url(request), {**qr, "target_url": live or qr.get("target_url")}),
+            "article_available": bool(qr.get("destination_type") != "article" or
+                                      await resolve_article_url(qr.get("target_content_id") or ""))}
 
 
 @qr_router.patch("/qr-codes/{qr_id}")
@@ -133,8 +190,8 @@ async def update_qr_code(qr_id: str, body: QrUpdate, request: Request,
                          current_user: dict = Depends(require_editor_or_admin)):
     qr = await _owned_qr(qr_id, current_user)
     patch = {"updated_at": _now().isoformat()}
-    if body.target_url is not None:
-        patch["target_url"] = _validate_url(body.target_url)
+    if any(v is not None for v in (body.target_url, body.destination_type, body.target_content_id, body.fallback_url)):
+        patch.update(await _destination_fields(body, qr))
     if body.label is not None:
         patch["label"] = body.label.strip()[:120] or None
     if body.tracking_enabled is not None:
@@ -248,13 +305,17 @@ async def _record_scan(qr_id: str, ua: str, ip: str, geo: dict):
 
 @qr_router.api_route("/q/{code}", methods=["GET", "HEAD"])
 async def qr_redirect(code: str, request: Request, background: BackgroundTasks):
-    qr = await db.qr_codes.find_one({"code": code}, {"_id": 0, "id": 1, "target_url": 1, "tracking_enabled": 1})
+    qr = await db.qr_codes.find_one({"code": code}, {"_id": 0, "id": 1, "target_url": 1, "tracking_enabled": 1,
+                                                    "destination_type": 1, "target_content_id": 1, "fallback_url": 1})
     if not qr:
         raise HTTPException(status_code=404, detail="QR code not found")
+    target = await _redirect_target(qr)
+    if not target:
+        raise HTTPException(status_code=404, detail="QR destination not available")
     ua = request.headers.get("user-agent") or ""
     if qr.get("tracking_enabled") and request.method == "GET" and not BOT_RE.search(ua):
         background.add_task(_record_scan, qr["id"], ua, _client_ip(request), _header_geo(request))
-    return RedirectResponse(qr["target_url"], status_code=302, headers={"Cache-Control": "no-store"})
+    return RedirectResponse(target, status_code=302, headers={"Cache-Control": "no-store"})
 
 
 # ── Public read API for Clara Campaigns ──

@@ -14,6 +14,10 @@ export const DEFAULT_QR = {
   trackingEnabled: true,
   qrId: '',
   trackingUrl: '',
+  destType: 'url',
+  articleId: '',
+  articleTitle: '',
+  fallbackUrl: '',
 };
 
 export const isUrl = (t) => /^https?:\/\/\S+$/i.test((t || '').trim());

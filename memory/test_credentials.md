@@ -14,5 +14,5 @@
 - 2FA enabled — generate code the same way: `python3 /tmp/totp.py yannick.gijbels@koodh.com`
 
 ## Geo allow-list (default: Belgium only)
-- Preview tests run from the US. Both accounts above have a temporary geo exception (country US, 7 days,
+- Preview tests run from the US. Both accounts above have a temporary geo exception (country US, 7 days — if expired, extend `ends_at` in db.geo_exceptions,
   collection `geo_exceptions`, reason "Geautomatiseerde tests (preview-omgeving)"). Without it, login returns 403 GEO_BLOCKED.
