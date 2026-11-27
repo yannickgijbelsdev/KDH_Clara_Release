@@ -70,7 +70,7 @@ export const QrCodeDialog = ({ open, initialConfig, contentId, onClose, onInsert
       axios.get(`${API}/qr-codes/${next.qrId}`).then((r) => {
         setTracking(r.data);
         const d = r.data;
-        const custom = d.destination_type !== 'article' && !!d.fallback_url && d.target_url !== d.fallback_url;
+        const custom = next.destType === 'custom' && d.destination_type !== 'article' && !!d.fallback_url;
         // The server is the source of truth for where the short link points
         setCfg((c) => ({
           ...c,
