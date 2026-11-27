@@ -10,7 +10,7 @@ import { Switch } from './ui/switch';
 import { Slider } from './ui/slider';
 import { DEFAULT_QR, renderQrPng, renderQrSvg, blobToDataUrl, downloadBlob, isUrl } from '../utils/qrRender';
 import { QrTrackingPanel } from './QrTrackingPanel';
-import { QrArticlePicker } from './QrArticlePicker';
+import { QrRedirectSection } from './QrRedirectSection';
 
 const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
 const keyFromUrl = (url) => (url.match(/(editor\/[^?#]+)$/) || [])[1] || '';
@@ -54,9 +54,10 @@ export const QrCodeDialog = ({ open, initialConfig, contentId, onClose, onInsert
   const [tracking, setTracking] = useState(null);
   const previewUrl = useRef('');
   const set = (patch) => setCfg((c) => ({ ...c, ...patch }));
-  const isArticle = cfg.trackingEnabled && cfg.destType === 'article';
-  // What gets rendered: in article mode the QR always encodes the tracking link (fallback URL only for the preview)
-  const rcfg = isArticle ? { ...cfg, text: tracking?.target_url || cfg.fallbackUrl.trim() } : cfg;
+  const isLink = isUrl(cfg.text);
+  // A redirect only swaps where the tracking link points; the QR itself always encodes the tracking link
+  const isArticle = cfg.trackingEnabled && isLink && cfg.destType === 'article';
+  const rcfg = cfg;
 
   useEffect(() => {
     if (!open) return;
@@ -70,12 +71,14 @@ export const QrCodeDialog = ({ open, initialConfig, contentId, onClose, onInsert
         // The server is the source of truth for where the short link points
         setCfg((c) => ({
           ...c,
+          trackingEnabled: r.data.tracking_enabled ? true : c.trackingEnabled,
+          trackingUrl: r.data.tracking_enabled ? r.data.tracking_url : c.trackingUrl,
           destType: r.data.destination_type || 'url',
           articleId: r.data.target_content_id || '',
           articleTitle: r.data.target_content_title || '',
           wpSiteId: r.data.target_wp_site_id || '',
           fallbackUrl: r.data.fallback_url || '',
-          text: r.data.destination_type === 'article' ? c.text : (r.data.target_url || c.text),
+          text: r.data.destination_type === 'article' ? (c.text || r.data.fallback_url || '') : (r.data.target_url || c.text),
         }));
       }).catch(() => {});
     }
@@ -120,8 +123,7 @@ export const QrCodeDialog = ({ open, initialConfig, contentId, onClose, onInsert
 
   // Create/update the tracking record so the QR encodes the short link; returns the config to render.
   const ensureTracking = async () => {
-    const link = isArticle || isUrl(cfg.text);
-    if (!link || !cfg.trackingEnabled) {
+    if (!isLink || !cfg.trackingEnabled) {
       if (cfg.qrId && tracking?.tracking_enabled) {
         const { data } = await axios.patch(`${API}/qr-codes/${cfg.qrId}`, { tracking_enabled: false });
         setTracking(data);
@@ -129,19 +131,19 @@ export const QrCodeDialog = ({ open, initialConfig, contentId, onClose, onInsert
       return cfg;
     }
     const dest = isArticle
-      ? { destination_type: 'article', target_content_id: cfg.articleId, target_wp_site_id: cfg.wpSiteId || '', fallback_url: cfg.fallbackUrl.trim() }
+      ? { destination_type: 'article', target_content_id: cfg.articleId, target_wp_site_id: cfg.wpSiteId || '', fallback_url: cfg.fallbackUrl.trim() || cfg.text.trim() }
       : { destination_type: 'url', target_url: cfg.text.trim() };
-    const label = (cfg.captionEnabled && cfg.caption.trim()) || (isArticle ? cfg.articleTitle : cfg.text.trim());
+    const label = (cfg.captionEnabled && cfg.caption.trim()) || cfg.text.trim();
     const { data } = cfg.qrId
       ? await axios.patch(`${API}/qr-codes/${cfg.qrId}`, { ...dest, tracking_enabled: true })
       : await axios.post(`${API}/qr-codes`, { ...dest, label, content_id: contentId || null, tracking_enabled: true });
     setTracking(data);
     const next = { ...cfg, qrId: data.id, trackingUrl: data.tracking_url };
     setCfg(next);
-    return isArticle ? { ...next, text: data.target_url } : next;
+    return next;
   };
 
-  const fileBase = () => `qr-${((isArticle ? cfg.articleTitle : cfg.text) || 'code').replace(/^https?:\/\//, '').replace(/[^a-z0-9]+/gi, '-').slice(0, 40)}`;
+  const fileBase = () => `qr-${(cfg.text || 'code').replace(/^https?:\/\//, '').replace(/[^a-z0-9]+/gi, '-').slice(0, 40)}`;
   const withTracking = (fn) => async () => {
     try {
       await fn(await ensureTracking());
@@ -168,7 +170,7 @@ export const QrCodeDialog = ({ open, initialConfig, contentId, onClose, onInsert
     }
   };
 
-  const destReady = isArticle ? !!cfg.articleId && isUrl(cfg.fallbackUrl) : !!cfg.text.trim();
+  const destReady = !!cfg.text.trim() && (!isArticle || (!!cfg.articleId && (!cfg.fallbackUrl.trim() || isUrl(cfg.fallbackUrl))));
   const canUse = destReady && !logoUploading && !(cfg.logoEnabled && !logoDataUrl);
 
   return (
@@ -180,42 +182,12 @@ export const QrCodeDialog = ({ open, initialConfig, contentId, onClose, onInsert
         </DialogHeader>
         <div className="grid gap-6 md:grid-cols-[1fr_260px]">
           <div className="space-y-4 min-w-0">
-            {cfg.trackingEnabled && (
-              <div className="space-y-1.5">
-                <Label className="text-xs text-zinc-600">Destination</Label>
-                <div className="inline-flex rounded-md border border-zinc-200 p-0.5" data-testid="qr-dest-switch">
-                  {[['url', 'Link'], ['article', 'Clara article']].map(([id, label]) => (
-                    <button key={id} type="button" onClick={() => set({ destType: id })}
-                      className={`rounded px-3 py-1 text-xs font-medium transition-colors ${cfg.destType === id ? 'bg-[#7380b6] text-white' : 'text-zinc-600 hover:bg-zinc-50'}`}
-                      data-testid={`qr-dest-${id}`}>{label}</button>
-                  ))}
-                </div>
-                {cfg.qrId && (
-                  <p className="text-[11px] leading-snug text-emerald-700" data-testid="qr-dest-stable-note">
-                    The QR code stays the same — changing the destination only updates where the tracking link redirects.
-                  </p>
-                )}
-              </div>
-            )}
-            {isArticle ? (
-              <div className="space-y-3 rounded-md border border-zinc-200 p-3">
-                <QrArticlePicker articleId={cfg.articleId} articleTitle={cfg.articleTitle} wpSiteId={cfg.wpSiteId}
-                  onPick={(a, site) => set({ articleId: a.id, articleTitle: a.title || '', wpSiteId: site || '' })} />
-                {tracking?.destination_type === 'article' && (
-                  <p className={`text-[11px] ${tracking.article_available === false ? 'text-amber-700' : 'text-zinc-500'}`} data-testid="qr-article-live-url">
-                    {tracking.article_available === false ? 'Article is offline — scans go to the fallback URL' : `Currently redirects to ${tracking.target_url}`}
-                  </p>
-                )}
-                <div className="space-y-1.5">
-                  <Label className="text-xs text-zinc-600">Fallback URL (used when the article is deleted or offline)</Label>
-                  <Input value={cfg.fallbackUrl} onChange={(e) => set({ fallbackUrl: e.target.value })} placeholder="https://yourstation.com" className="h-9" data-testid="qr-fallback-input" />
-                </div>
-              </div>
-            ) : (
-              <div className="space-y-1.5">
-                <Label className="text-xs text-zinc-600">Link or text</Label>
-                <Input autoFocus value={cfg.text} onChange={(e) => set({ text: e.target.value })} placeholder="https://…" data-testid="qr-text-input" />
-              </div>
+            <div className="space-y-1.5">
+              <Label className="text-xs text-zinc-600">Link or text</Label>
+              <Input autoFocus value={cfg.text} onChange={(e) => set({ text: e.target.value })} placeholder="https://…" data-testid="qr-text-input" />
+            </div>
+            {cfg.trackingEnabled && isLink && (
+              <QrRedirectSection cfg={cfg} set={set} tracking={tracking} isArticle={isArticle} />
             )}
             <div className="grid grid-cols-2 gap-3">
               <ColorField label="QR colour" value={cfg.fg} onChange={(fg) => set({ fg })} testId="qr-fg" />
@@ -227,7 +199,7 @@ export const QrCodeDialog = ({ open, initialConfig, contentId, onClose, onInsert
             </div>
             <div className="space-y-2">
               <OptionToggle label="Track scans (Clara Campaigns API)" checked={cfg.trackingEnabled} onChange={(v) => set({ trackingEnabled: v })} testId="qr-toggle-tracking">
-                <QrTrackingPanel text={isArticle ? (cfg.articleTitle || 'the article') : cfg.text.trim()} isLink={isArticle || isUrl(cfg.text)} info={tracking?.tracking_enabled ? tracking : null} />
+                <QrTrackingPanel text={isArticle ? (cfg.articleTitle || 'the article') : cfg.text.trim()} isLink={isLink} info={tracking?.tracking_enabled ? tracking : null} />
               </OptionToggle>
               <OptionToggle label="Transparent background" checked={cfg.transparentEnabled} onChange={(v) => set({ transparentEnabled: v })} testId="qr-toggle-transparent" />
               <OptionToggle label="Rounded dots" checked={cfg.roundedEnabled} onChange={(v) => set({ roundedEnabled: v })} testId="qr-toggle-rounded" />
@@ -245,7 +217,7 @@ export const QrCodeDialog = ({ open, initialConfig, contentId, onClose, onInsert
                 ? <img src={preview} alt={isArticle ? `QR code: ${cfg.articleTitle}` : 'QR preview'} className="max-h-full max-w-full object-contain" data-testid="qr-preview-image" />
                 : <span className="px-4 text-center text-xs text-zinc-400">Enter a link or text to see the preview</span>}
             </div>
-            {cfg.trackingEnabled && (isArticle || isUrl(cfg.text)) && !cfg.trackingUrl && (
+            {cfg.trackingEnabled && isLink && !cfg.trackingUrl && (
               <p className="text-[11px] leading-snug text-zinc-500" data-testid="qr-preview-tracking-note">
                 Preview only — the final code points to the tracking link (created when you insert or download).
               </p>
