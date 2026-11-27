@@ -693,3 +693,7 @@ grk.fm / mfy.fm players embed `<img src="/api/rds/grk/image.jpg">` directly. Whe
 - Impersonation stored in server session (survives reload); fixed exit-impersonation privilege escalation
 
 ## 2026-06 — Security features translated to English (firewall panel, security report, 2FA/session modals, API messages)
+
+## 2026-11 — QR codes with changeable destination
+- Tracked QR codes can point to a URL or a Clara article (title search, paste article URL, station choice) with a fallback URL when the article is deleted/offline; the QR image/tracking link/API link never change
+- New GET /api/qr-article-options; qr_codes fields destination_type, target_content_id, target_wp_site_id, fallback_url

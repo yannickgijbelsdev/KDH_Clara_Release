@@ -28,6 +28,15 @@ export const QrArticlePicker = ({ articleId, articleTitle, wpSiteId, onPick }) =
   const [selected, setSelected] = useState(null);
   const [loading, setLoading] = useState(false);
 
+  // Reopening an existing QR: load the linked article so its station chips are shown
+  useEffect(() => {
+    if (!articleId || selected?.id === articleId) return;
+    axios.get(`${API}/qr-article-options`, { params: { id: articleId } })
+      .then((r) => { if (r.data.items?.[0]) setSelected(r.data.items[0]); })
+      .catch(() => {});
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [articleId]);
+
   useEffect(() => {
     const t = setTimeout(() => {
       setLoading(true);
@@ -49,7 +58,7 @@ export const QrArticlePicker = ({ articleId, articleTitle, wpSiteId, onPick }) =
   }, [q]);
 
   const current = selected?.id === articleId ? selected : items.find((a) => a.id === articleId);
-  const pick = (a) => { setSelected(a); onPick(a, a.published?.length === 1 ? a.published[0].wp_site_id : ''); };
+  const pick = (a) => { setSelected(a); onPick(a, a.published?.[0]?.wp_site_id || ''); };
 
   return (
     <div className="space-y-1.5" data-testid="qr-article-picker">

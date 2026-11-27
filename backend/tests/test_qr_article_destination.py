@@ -93,11 +93,65 @@ def test_real_article_redirect(s):
     assert loc and loc.startswith("https://") and "wereldkampioen" in loc
 
 
-def test_real_article_redirect_prefers_main_site_domain(s):
-    # MFY main site: article published on mfy.be AND grk.fm; QR made on MFY should go to mfy.be
-    r = _create(s, destination_type="article", target_content_id=REAL_ARTICLE, fallback_url="https://example.com/fb")
-    loc = _go(r.json()["tracking_url"]).headers.get("location")
-    assert "mfy.be" in loc, f"redirects to another station's site: {loc}"
+MFY_WP, GRK_WP = "ec9c28fc-ee5d-4de5-a4f5-92000ea0ed6d", "909f83f6-ab2d-4173-9e13-6de4add054e8"
+MFY_URL = "https://mfy.be/nieuws-uit-de-buurt/wereldkampioen-sledehondenrennen-stefan-goris-traint-in-zutendaalse-sneeuw/"
+
+
+# Station choice: target_wp_site_id drives the redirect
+@pytest.mark.parametrize("site,domain", [(MFY_WP, "mfy.be"), (GRK_WP, "grk.fm")])
+def test_real_article_station_choice(s, site, domain):
+    r = _create(s, destination_type="article", target_content_id=REAL_ARTICLE, target_wp_site_id=site, fallback_url="https://example.com/fb")
+    assert r.status_code == 200, r.text
+    d = r.json()
+    assert d["target_wp_site_id"] == site and domain in d["target_url"]
+    got = s.get(f"{BASE_URL}/api/qr-codes/{d['id']}").json()
+    assert domain in got["target_url"]
+    loc = _go(d["tracking_url"]).headers.get("location")
+    assert domain in loc, f"redirect ignores station {site}: {loc}"
+
+
+def test_patch_station_switch_keeps_link(s):
+    d = _create(s, destination_type="article", target_content_id=REAL_ARTICLE, target_wp_site_id=MFY_WP, fallback_url="https://example.com/fb").json()
+    p = s.patch(f"{BASE_URL}/api/qr-codes/{d['id']}", json={"target_wp_site_id": GRK_WP})
+    assert p.status_code == 200, p.text
+    assert p.json()["tracking_url"] == d["tracking_url"] and p.json()["target_wp_site_id"] == GRK_WP
+    assert "grk.fm" in _go(d["tracking_url"]).headers["location"]
+
+
+# Light picker endpoint
+def test_options_title_search(s):
+    r = s.get(f"{BASE_URL}/api/qr-article-options", params={"search": "sledehonden"})
+    assert r.status_code == 200, r.text
+    items = r.json()["items"]
+    hit = [i for i in items if i["id"] == REAL_ARTICLE]
+    assert hit, [i["title"] for i in items]
+    sites = {p["site_name"] for p in hit[0]["published"]}
+    assert {"MFY", "GRK"} <= sites
+    assert all("sledehonden" in (i["title"] or "").lower() for i in items)
+    assert set(hit[0]["published"][0]) == {"wp_site_id", "site_name", "url"}
+
+
+def test_options_url_paste(s):
+    r = s.get(f"{BASE_URL}/api/qr-article-options", params={"search": MFY_URL})
+    d = r.json()
+    assert [i["id"] for i in d["items"]] == [REAL_ARTICLE] and d["matched_wp_site_id"] == MFY_WP
+    r2 = s.get(f"{BASE_URL}/api/qr-article-options", params={"search": MFY_URL.rstrip("/") + "?utm=x#a"}).json()
+    assert [i["id"] for i in r2["items"]] == [REAL_ARTICLE]
+    r3 = s.get(f"{BASE_URL}/api/qr-article-options", params={"search": "https://mfy.be/does-not-exist/"}).json()
+    assert r3["items"] == [] and r3["matched_wp_site_id"] is None
+
+
+def test_options_empty_and_regex_safe(s):
+    r = s.get(f"{BASE_URL}/api/qr-article-options")
+    assert r.status_code == 200 and len(r.json()["items"]) <= 30
+    assert s.get(f"{BASE_URL}/api/qr-article-options", params={"search": "(.*[]"}).status_code == 200
+    assert requests.get(f"{BASE_URL}/api/qr-article-options").status_code in (401, 403)
+
+
+def test_source_url_not_used(s):
+    cid = _mk_article(source_url="https://old-wp.example/dead")
+    d = _create(s, destination_type="article", target_content_id=cid, fallback_url="https://example.com/fbsrc").json()
+    assert _go(d["tracking_url"]).headers["location"] == "https://example.com/fbsrc"
 
 
 def test_deleted_article_goes_to_fallback(s):

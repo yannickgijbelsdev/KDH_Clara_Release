@@ -75,8 +75,8 @@ LIVE_PUBLISH = {"wp_status": "publish", "wp_permalink": {"$nin": [None, ""]}}
 
 async def resolve_article_url(content_id: str, wp_site_id: Optional[str] = None) -> Optional[str]:
     """Live public URL of a Clara article (preferring the chosen station), or None when deleted / offline."""
-    item = await db.content_items.find_one({"id": content_id}, {"_id": 0, "deleted_at": 1})
-    if not item or item.get("deleted_at"):
+    item = await db.content_items.find_one({"id": content_id}, {"_id": 0, "id": 1, "deleted_at": 1})
+    if item is None or item.get("deleted_at"):
         return None
     query = {"content_item_id": content_id, **LIVE_PUBLISH}
     pub = None
@@ -193,17 +193,19 @@ async def get_qr_code(qr_id: str, request: Request, current_user: dict = Depends
 
 
 @qr_router.get("/qr-article-options")
-async def qr_article_options(request: Request, search: str = Query("", max_length=500),
+async def qr_article_options(request: Request, search: str = Query("", max_length=500), id: str = Query("", max_length=100),
                              current_user: dict = Depends(require_editor_or_admin)):
     """Light article picker: title search, or paste an article URL to find it."""
     main_site_id = await get_main_site_id_from_header(request)
     scope = {"deleted_at": None, **({"main_site_id": main_site_id} if main_site_id else {"team_id": current_user.get("team_id")})}
     term = search.strip()
     matched_site = None
-    if URL_RE.match(term):
+    if id:
+        query = {**scope, "id": id}
+    elif URL_RE.match(term):
         url = term.split("#")[0].split("?")[0].rstrip("/")
         pub = await db.content_item_publishes.find_one(
-            {"wp_permalink": {"$regex": f"^{re.escape(url)}/?$", "$options": "i"}},
+            {"wp_status": "publish", "wp_permalink": {"$regex": f"^{re.escape(url)}/?$", "$options": "i"}},
             {"_id": 0, "content_item_id": 1, "wordpress_site_id": 1})
         ids = [pub["content_item_id"]] if pub else []
         matched_site = pub.get("wordpress_site_id") if pub else None
@@ -346,7 +348,8 @@ async def _record_scan(qr_id: str, ua: str, ip: str, geo: dict):
 @qr_router.api_route("/q/{code}", methods=["GET", "HEAD"])
 async def qr_redirect(code: str, request: Request, background: BackgroundTasks):
     qr = await db.qr_codes.find_one({"code": code}, {"_id": 0, "id": 1, "target_url": 1, "tracking_enabled": 1,
-                                                    "destination_type": 1, "target_content_id": 1, "fallback_url": 1})
+                                                    "destination_type": 1, "target_content_id": 1, "target_wp_site_id": 1,
+                                                    "fallback_url": 1})
     if not qr:
         raise HTTPException(status_code=404, detail="QR code not found")
     target = await _redirect_target(qr)
