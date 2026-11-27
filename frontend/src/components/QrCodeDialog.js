@@ -57,6 +57,7 @@ export const QrCodeDialog = ({ open, initialConfig, contentId, onClose, onInsert
   const isLink = isUrl(cfg.text);
   // A redirect only swaps where the tracking link points; the QR itself always encodes the tracking link
   const isArticle = cfg.trackingEnabled && isLink && cfg.destType === 'article';
+  const isCustom = cfg.trackingEnabled && isLink && cfg.destType === 'custom';
   const rcfg = cfg;
 
   useEffect(() => {
@@ -68,17 +69,20 @@ export const QrCodeDialog = ({ open, initialConfig, contentId, onClose, onInsert
     if (next.qrId) {
       axios.get(`${API}/qr-codes/${next.qrId}`).then((r) => {
         setTracking(r.data);
+        const d = r.data;
+        const custom = d.destination_type !== 'article' && !!d.fallback_url && d.target_url !== d.fallback_url;
         // The server is the source of truth for where the short link points
         setCfg((c) => ({
           ...c,
           trackingEnabled: r.data.tracking_enabled ? true : c.trackingEnabled,
           trackingUrl: r.data.tracking_enabled ? r.data.tracking_url : c.trackingUrl,
-          destType: r.data.destination_type || 'url',
+          destType: custom ? 'custom' : (d.destination_type || 'url'),
+          redirectUrl: custom ? d.target_url : c.redirectUrl,
           articleId: r.data.target_content_id || '',
           articleTitle: r.data.target_content_title || '',
           wpSiteId: r.data.target_wp_site_id || '',
           fallbackUrl: r.data.fallback_url || '',
-          text: r.data.destination_type === 'article' ? (c.text || r.data.fallback_url || '') : (r.data.target_url || c.text),
+          text: d.destination_type === 'article' || custom ? (d.fallback_url || c.text || '') : (d.target_url || c.text),
         }));
       }).catch(() => {});
     }
@@ -132,7 +136,9 @@ export const QrCodeDialog = ({ open, initialConfig, contentId, onClose, onInsert
     }
     const dest = isArticle
       ? { destination_type: 'article', target_content_id: cfg.articleId, target_wp_site_id: cfg.wpSiteId || '', fallback_url: cfg.fallbackUrl.trim() || cfg.text.trim() }
-      : { destination_type: 'url', target_url: cfg.text.trim() };
+      : isCustom
+        ? { destination_type: 'url', target_url: cfg.redirectUrl.trim(), fallback_url: cfg.text.trim() }
+        : { destination_type: 'url', target_url: cfg.text.trim(), fallback_url: '' };
     const label = (cfg.captionEnabled && cfg.caption.trim()) || cfg.text.trim();
     const { data } = cfg.qrId
       ? await axios.patch(`${API}/qr-codes/${cfg.qrId}`, { ...dest, tracking_enabled: true })
@@ -170,7 +176,8 @@ export const QrCodeDialog = ({ open, initialConfig, contentId, onClose, onInsert
     }
   };
 
-  const destReady = !!cfg.text.trim() && (!isArticle || (!!cfg.articleId && (!cfg.fallbackUrl.trim() || isUrl(cfg.fallbackUrl))));
+  const destReady = !!cfg.text.trim() && (!isArticle || (!!cfg.articleId && (!cfg.fallbackUrl.trim() || isUrl(cfg.fallbackUrl))))
+    && (!isCustom || isUrl(cfg.redirectUrl));
   const canUse = destReady && !logoUploading && !(cfg.logoEnabled && !logoDataUrl);
 
   return (
@@ -187,7 +194,7 @@ export const QrCodeDialog = ({ open, initialConfig, contentId, onClose, onInsert
               <Input autoFocus value={cfg.text} onChange={(e) => set({ text: e.target.value })} placeholder="https://…" data-testid="qr-text-input" />
             </div>
             {cfg.trackingEnabled && isLink && (
-              <QrRedirectSection cfg={cfg} set={set} tracking={tracking} isArticle={isArticle} />
+              <QrRedirectSection cfg={cfg} set={set} tracking={tracking} />
             )}
             <div className="grid grid-cols-2 gap-3">
               <ColorField label="QR colour" value={cfg.fg} onChange={(fg) => set({ fg })} testId="qr-fg" />

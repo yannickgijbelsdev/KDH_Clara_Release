@@ -15,6 +15,7 @@ export const DEFAULT_QR = {
   qrId: '',
   trackingUrl: '',
   destType: 'url',
+  redirectUrl: '',
   articleId: '',
   articleTitle: '',
   wpSiteId: '',

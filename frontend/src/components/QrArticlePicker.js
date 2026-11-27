@@ -8,7 +8,7 @@ const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
 
 const StationChoice = ({ article, wpSiteId, onPick }) => {
   if (!article?.published?.length) {
-    return <p className="text-[11px] text-amber-700" data-testid="qr-article-not-published">Not published on a website yet — scans go to the fallback URL until it is.</p>;
+    return <p className="text-[11px] text-amber-700" data-testid="qr-article-not-published">This article has no live web address in Clara yet, so scans go to the fallback URL. Choose "Other page (URL)" to paste the page address instead.</p>;
   }
   if (article.published.length === 1) return null;
   return (
