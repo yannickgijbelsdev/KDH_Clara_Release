@@ -44,7 +44,7 @@ const RichTextEditor = ({
     const editor = editorRef.current;
     const height = Math.round(cfg.size * (cfg.captionEnabled && cfg.caption.trim() ? 1.16 : 1));
     const { apiUrl, ...savedCfg } = cfg;
-    const attrs = { src: url, class: 'clara-qr', 'data-qr': JSON.stringify(savedCfg), width: cfg.size, height, alt: `QR code: ${cfg.text}` };
+    const attrs = { src: url, class: 'clara-qr', 'data-qr': JSON.stringify(savedCfg), width: cfg.size, height, alt: `QR code: ${cfg.destType === 'article' && cfg.articleTitle ? cfg.articleTitle : cfg.text}` };
     if (qr.node && editor.dom.isChildOf(qr.node, editor.getBody())) {
       editor.undoManager.transact(() => editor.dom.setAttribs(qr.node, attrs));
       editor.nodeChanged();

@@ -73,6 +73,7 @@ export const QrCodeDialog = ({ open, initialConfig, contentId, onClose, onInsert
           destType: r.data.destination_type || 'url',
           articleId: r.data.target_content_id || '',
           articleTitle: r.data.target_content_title || '',
+          wpSiteId: r.data.target_wp_site_id || '',
           fallbackUrl: r.data.fallback_url || '',
           text: r.data.destination_type === 'article' ? c.text : (r.data.target_url || c.text),
         }));
@@ -128,7 +129,7 @@ export const QrCodeDialog = ({ open, initialConfig, contentId, onClose, onInsert
       return cfg;
     }
     const dest = isArticle
-      ? { destination_type: 'article', target_content_id: cfg.articleId, fallback_url: cfg.fallbackUrl.trim() }
+      ? { destination_type: 'article', target_content_id: cfg.articleId, target_wp_site_id: cfg.wpSiteId || '', fallback_url: cfg.fallbackUrl.trim() }
       : { destination_type: 'url', target_url: cfg.text.trim() };
     const label = (cfg.captionEnabled && cfg.caption.trim()) || (isArticle ? cfg.articleTitle : cfg.text.trim());
     const { data } = cfg.qrId
@@ -198,8 +199,8 @@ export const QrCodeDialog = ({ open, initialConfig, contentId, onClose, onInsert
             )}
             {isArticle ? (
               <div className="space-y-3 rounded-md border border-zinc-200 p-3">
-                <QrArticlePicker articleId={cfg.articleId} articleTitle={cfg.articleTitle}
-                  onPick={(a) => set({ articleId: a.id, articleTitle: a.title || '' })} />
+                <QrArticlePicker articleId={cfg.articleId} articleTitle={cfg.articleTitle} wpSiteId={cfg.wpSiteId}
+                  onPick={(a, site) => set({ articleId: a.id, articleTitle: a.title || '', wpSiteId: site || '' })} />
                 {tracking?.destination_type === 'article' && (
                   <p className={`text-[11px] ${tracking.article_available === false ? 'text-amber-700' : 'text-zinc-500'}`} data-testid="qr-article-live-url">
                     {tracking.article_available === false ? 'Article is offline — scans go to the fallback URL' : `Currently redirects to ${tracking.target_url}`}
@@ -241,7 +242,7 @@ export const QrCodeDialog = ({ open, initialConfig, contentId, onClose, onInsert
           <div className="space-y-3">
             <div className="flex aspect-square items-center justify-center rounded-lg border border-zinc-200 bg-[repeating-conic-gradient(#f4f4f5_0%_25%,#fff_0%_50%)] bg-[length:16px_16px] p-3" data-testid="qr-preview">
               {rcfg.text.trim() && preview
-                ? <img src={preview} alt="QR preview" className="max-h-full max-w-full object-contain" data-testid="qr-preview-image" />
+                ? <img src={preview} alt={isArticle ? `QR code: ${cfg.articleTitle}` : 'QR preview'} className="max-h-full max-w-full object-contain" data-testid="qr-preview-image" />
                 : <span className="px-4 text-center text-xs text-zinc-400">Enter a link or text to see the preview</span>}
             </div>
             {cfg.trackingEnabled && (isArticle || isUrl(cfg.text)) && !cfg.trackingUrl && (

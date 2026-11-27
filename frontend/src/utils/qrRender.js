@@ -17,12 +17,13 @@ export const DEFAULT_QR = {
   destType: 'url',
   articleId: '',
   articleTitle: '',
+  wpSiteId: '',
   fallbackUrl: '',
 };
 
 export const isUrl = (t) => /^https?:\/\/\S+$/i.test((t || '').trim());
 // What actually goes into the QR: the tracking short link when tracking is active.
-export const encodedText = (cfg) => (cfg.trackingEnabled && isUrl(cfg.text) && cfg.trackingUrl ? cfg.trackingUrl : cfg.text);
+export const encodedText = (cfg) => (cfg.trackingEnabled && cfg.trackingUrl && (cfg.destType === 'article' || isUrl(cfg.text)) ? cfg.trackingUrl : cfg.text);
 
 const CAPTION_FONT = "600 {px}px Outfit, 'Helvetica Neue', Arial, sans-serif";
 const captionHeight = (px) => Math.round(px * 0.16);

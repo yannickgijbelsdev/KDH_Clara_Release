@@ -45,6 +45,7 @@ class QrCreate(BaseModel):
     tracking_enabled: bool = True
     destination_type: Literal["url", "article"] = "url"
     target_content_id: Optional[str] = None
+    target_wp_site_id: Optional[str] = None
     fallback_url: Optional[str] = None
 
 
@@ -54,6 +55,7 @@ class QrUpdate(BaseModel):
     tracking_enabled: Optional[bool] = None
     destination_type: Optional[Literal["url", "article"]] = None
     target_content_id: Optional[str] = None
+    target_wp_site_id: Optional[str] = None
     fallback_url: Optional[str] = None
 
 
@@ -68,24 +70,26 @@ def _validate_url(url: str) -> str:
     return url
 
 
-async def resolve_article_url(content_id: str) -> Optional[str]:
-    """Live public URL of a Clara article, or None when it is deleted / offline."""
-    item = await db.content_items.find_one({"id": content_id}, {"_id": 0, "deleted_at": 1, "status": 1, "source_url": 1})
+LIVE_PUBLISH = {"wp_status": "publish", "wp_permalink": {"$nin": [None, ""]}}
+
+
+async def resolve_article_url(content_id: str, wp_site_id: Optional[str] = None) -> Optional[str]:
+    """Live public URL of a Clara article (preferring the chosen station), or None when deleted / offline."""
+    item = await db.content_items.find_one({"id": content_id}, {"_id": 0, "deleted_at": 1})
     if not item or item.get("deleted_at"):
         return None
-    pub = await db.content_item_publishes.find_one(
-        {"content_item_id": content_id, "wp_status": "publish", "wp_permalink": {"$nin": [None, ""]}},
-        {"_id": 0, "wp_permalink": 1}, sort=[("updated_at", -1)],
-    )
-    if pub:
-        return pub["wp_permalink"]
-    src = (item.get("source_url") or "").strip()
-    return src if URL_RE.match(src) else None
+    query = {"content_item_id": content_id, **LIVE_PUBLISH}
+    pub = None
+    if wp_site_id:
+        pub = await db.content_item_publishes.find_one({**query, "wordpress_site_id": wp_site_id}, {"_id": 0, "wp_permalink": 1})
+    if not pub:
+        pub = await db.content_item_publishes.find_one(query, {"_id": 0, "wp_permalink": 1}, sort=[("updated_at", -1)])
+    return pub["wp_permalink"] if pub else None
 
 
 async def _redirect_target(qr: dict) -> Optional[str]:
     if qr.get("destination_type") == "article" and qr.get("target_content_id"):
-        return await resolve_article_url(qr["target_content_id"]) or qr.get("fallback_url")
+        return await resolve_article_url(qr["target_content_id"], qr.get("target_wp_site_id")) or qr.get("fallback_url")
     return qr.get("target_url")
 
 
@@ -103,14 +107,16 @@ async def _destination_fields(body, current: dict) -> dict:
         fallback = out.get("fallback_url", current.get("fallback_url"))
         if not fallback:
             raise HTTPException(status_code=400, detail="A fallback URL is required for article destinations")
-        out.update(target_content_id=cid, target_content_title=item.get("title"))
-        out["target_url"] = await resolve_article_url(cid) or fallback
+        site = body.target_wp_site_id if body.target_wp_site_id is not None else (
+            current.get("target_wp_site_id") if cid == current.get("target_content_id") else None)
+        out.update(target_content_id=cid, target_content_title=item.get("title"), target_wp_site_id=site or None)
+        out["target_url"] = await resolve_article_url(cid, site) or fallback
     else:
         if body.target_url is not None:
             out["target_url"] = _validate_url(body.target_url)
         elif not current.get("target_url"):
             raise HTTPException(status_code=400, detail="Enter a destination URL")
-        out.update(target_content_id=None, target_content_title=None)
+        out.update(target_content_id=None, target_content_title=None, target_wp_site_id=None)
     return out
 
 
@@ -125,7 +131,7 @@ def _links(base: str, qr: dict) -> dict:
 def _public_qr(base: str, qr: dict) -> dict:
     keys = ("id", "code", "label", "target_url", "content_id", "tracking_enabled",
             "scan_count", "unique_scan_count", "last_scan_at", "created_at", "updated_at",
-            "destination_type", "target_content_id", "target_content_title", "fallback_url")
+            "destination_type", "target_content_id", "target_content_title", "target_wp_site_id", "fallback_url")
     return {**{k: qr.get(k) for k in keys}, **_links(base, qr)}
 
 
@@ -179,10 +185,43 @@ async def list_qr_codes(request: Request, content_id: Optional[str] = None,
 @qr_router.get("/qr-codes/{qr_id}")
 async def get_qr_code(qr_id: str, request: Request, current_user: dict = Depends(require_editor_or_admin)):
     qr = await _owned_qr(qr_id, current_user)
-    live = await _redirect_target(qr)
+    is_article = qr.get("destination_type") == "article"
+    article_url = await resolve_article_url(qr.get("target_content_id") or "", qr.get("target_wp_site_id")) if is_article else None
+    live = (article_url or qr.get("fallback_url")) if is_article else qr.get("target_url")
     return {**_public_qr(_public_base_url(request), {**qr, "target_url": live or qr.get("target_url")}),
-            "article_available": bool(qr.get("destination_type") != "article" or
-                                      await resolve_article_url(qr.get("target_content_id") or ""))}
+            "article_available": bool(not is_article or article_url)}
+
+
+@qr_router.get("/qr-article-options")
+async def qr_article_options(request: Request, search: str = Query("", max_length=500),
+                             current_user: dict = Depends(require_editor_or_admin)):
+    """Light article picker: title search, or paste an article URL to find it."""
+    main_site_id = await get_main_site_id_from_header(request)
+    scope = {"deleted_at": None, **({"main_site_id": main_site_id} if main_site_id else {"team_id": current_user.get("team_id")})}
+    term = search.strip()
+    matched_site = None
+    if URL_RE.match(term):
+        url = term.split("#")[0].split("?")[0].rstrip("/")
+        pub = await db.content_item_publishes.find_one(
+            {"wp_permalink": {"$regex": f"^{re.escape(url)}/?$", "$options": "i"}},
+            {"_id": 0, "content_item_id": 1, "wordpress_site_id": 1})
+        ids = [pub["content_item_id"]] if pub else []
+        matched_site = pub.get("wordpress_site_id") if pub else None
+        query = {**scope, "id": {"$in": ids}}
+    elif term:
+        query = {**scope, "title": {"$regex": re.escape(term), "$options": "i"}}
+    else:
+        query = scope
+    items = await db.content_items.find(query, {"_id": 0, "id": 1, "title": 1, "status": 1}).sort("updated_at", -1).to_list(30)
+    pubs = await db.content_item_publishes.find(
+        {"content_item_id": {"$in": [i["id"] for i in items]}, **LIVE_PUBLISH},
+        {"_id": 0, "content_item_id": 1, "wordpress_site_id": 1, "wp_permalink": 1}).to_list(300)
+    site_ids = list({p.get("wordpress_site_id") for p in pubs if p.get("wordpress_site_id")})
+    names = {w["id"]: w.get("name") for w in await db.wordpress_sites.find({"id": {"$in": site_ids}}, {"_id": 0, "id": 1, "name": 1}).to_list(100)}
+    for i in items:
+        i["published"] = [{"wp_site_id": p.get("wordpress_site_id"), "site_name": names.get(p.get("wordpress_site_id"), ""),
+                           "url": p["wp_permalink"]} for p in pubs if p["content_item_id"] == i["id"]]
+    return {"items": items, "matched_wp_site_id": matched_site}
 
 
 @qr_router.patch("/qr-codes/{qr_id}")
@@ -190,7 +229,8 @@ async def update_qr_code(qr_id: str, body: QrUpdate, request: Request,
                          current_user: dict = Depends(require_editor_or_admin)):
     qr = await _owned_qr(qr_id, current_user)
     patch = {"updated_at": _now().isoformat()}
-    if any(v is not None for v in (body.target_url, body.destination_type, body.target_content_id, body.fallback_url)):
+    if any(v is not None for v in (body.target_url, body.destination_type, body.target_content_id,
+                                   body.target_wp_site_id, body.fallback_url)):
         patch.update(await _destination_fields(body, qr))
     if body.label is not None:
         patch["label"] = body.label.strip()[:120] or None

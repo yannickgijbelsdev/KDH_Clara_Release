@@ -6,21 +6,50 @@ import { Label } from './ui/label';
 
 const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
 
-export const QrArticlePicker = ({ articleId, articleTitle, onPick }) => {
+const StationChoice = ({ article, wpSiteId, onPick }) => {
+  if (!article?.published?.length) {
+    return <p className="text-[11px] text-amber-700" data-testid="qr-article-not-published">Not published on a website yet — scans go to the fallback URL until it is.</p>;
+  }
+  if (article.published.length === 1) return null;
+  return (
+    <div className="flex flex-wrap gap-1.5" data-testid="qr-article-stations">
+      {article.published.map((p) => (
+        <button key={p.wp_site_id} type="button" onClick={() => onPick(article, p.wp_site_id)}
+          className={`rounded-full border px-2.5 py-0.5 text-[11px] ${wpSiteId === p.wp_site_id ? 'border-[#7380b6] bg-[#7380b6] text-white' : 'border-zinc-200 text-zinc-600'}`}
+          data-testid={`qr-article-station-${p.wp_site_id}`}>{p.site_name || 'Website'}</button>
+      ))}
+    </div>
+  );
+};
+
+export const QrArticlePicker = ({ articleId, articleTitle, wpSiteId, onPick }) => {
   const [q, setQ] = useState('');
   const [items, setItems] = useState([]);
+  const [selected, setSelected] = useState(null);
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
     const t = setTimeout(() => {
       setLoading(true);
-      axios.get(`${API}/content`, { params: { search: q || undefined } })
-        .then((r) => setItems((r.data || []).slice(0, 30)))
+      axios.get(`${API}/qr-article-options`, { params: { search: q } })
+        .then((r) => {
+          const list = r.data.items || [];
+          setItems(list);
+          // Pasting an article URL selects that article (and that station) directly
+          if (/^https?:\/\//i.test(q.trim()) && list.length === 1) {
+            setSelected(list[0]);
+            onPick(list[0], r.data.matched_wp_site_id || '');
+          }
+        })
         .catch(() => setItems([]))
         .finally(() => setLoading(false));
-    }, 250);
+    }, 300);
     return () => clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [q]);
+
+  const current = selected?.id === articleId ? selected : items.find((a) => a.id === articleId);
+  const pick = (a) => { setSelected(a); onPick(a, a.published?.length === 1 ? a.published[0].wp_site_id : ''); };
 
   return (
     <div className="space-y-1.5" data-testid="qr-article-picker">
@@ -30,19 +59,20 @@ export const QrArticlePicker = ({ articleId, articleTitle, onPick }) => {
           <FileText className="h-3.5 w-3.5 text-[#7380b6]" /><span className="truncate font-medium">{articleTitle || 'Selected article'}</span>
         </div>
       )}
+      {current && <StationChoice article={current} wpSiteId={wpSiteId} onPick={onPick} />}
       <div className="relative">
         <Search className="absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-zinc-400" />
-        <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search articles…" className="h-8 pl-8 text-xs" data-testid="qr-article-search" />
+        <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search by title or paste the article URL…" className="h-8 pl-8 text-xs" data-testid="qr-article-search" />
       </div>
       <div className="max-h-40 overflow-y-auto rounded-md border border-zinc-200">
         {loading && <p className="px-3 py-2 text-[11px] text-zinc-400">Loading…</p>}
         {!loading && items.length === 0 && <p className="px-3 py-2 text-[11px] text-zinc-400" data-testid="qr-article-empty">No articles found</p>}
         {!loading && items.map((a) => (
-          <button key={a.id} type="button" onClick={() => onPick(a)}
+          <button key={a.id} type="button" onClick={() => pick(a)}
             className={`flex w-full items-center gap-2 px-3 py-1.5 text-left text-xs hover:bg-zinc-50 ${a.id === articleId ? 'bg-[#7380b6]/10' : ''}`}
             data-testid={`qr-article-option-${a.id}`}>
             <span className="flex-1 truncate text-zinc-800">{a.title || 'Untitled'}</span>
-            <span className="text-[10px] uppercase text-zinc-400">{a.status}</span>
+            <span className="text-[10px] text-zinc-400">{a.published?.length ? a.published.map((p) => p.site_name).join(', ') : a.status}</span>
             {a.id === articleId && <Check className="h-3.5 w-3.5 text-[#7380b6]" />}
           </button>
         ))}
