@@ -697,3 +697,8 @@ grk.fm / mfy.fm players embed `<img src="/api/rds/grk/image.jpg">` directly. Whe
 ## 2026-11 — QR codes with changeable destination
 - Tracked QR codes can point to a URL or a Clara article (title search, paste article URL, station choice) with a fallback URL when the article is deleted/offline; the QR image/tracking link/API link never change
 - New GET /api/qr-article-options; qr_codes fields destination_type, target_content_id, target_wp_site_id, fallback_url
+
+## 2026-11 — QR redirect without changing the QR
+- QR dialog: "Link or text" always stays the QR's link; new toggle "Redirect the tracking link to a Clara article" (QrRedirectSection.js). QR image always encodes the unchanged tracking URL (/api/q/{code}); verified by decoding all PNGs (iteration_194).
+- Fallback URL optional, defaults to the original link. Switching redirect off restores the original link (also server-side).
+- Warning shown when turning tracking off on an existing (printed) QR.

@@ -473,6 +473,8 @@ Chrome then silently blocked those `<img>` requests → the Programma's page sho
 - DONE: 21 blocking lint errors (pod-local storage, ObjectId) resolved.
 - DONE: QR code generator in the content editor (colours, background, transparent, logo, caption, rounded dots, PNG/SVG download, editable afterwards).
 - DONE: QR scan tracking with a per-QR API link for Clara Campaigns (pull only, no IP stored).
+- DONE: QR redirect to a Clara article without changing the QR (the tracking link stays the same, the fallback defaults to the original link).
+
 - DONE: White screen fix (no more blocking calls on the event loop + error/loading screens with retry). Watch backend.err.log for "Event loop blocked" to find any new blockers.
 - DONE: Uploads for every user (audio/video/images) + article S3 files mirrored into the Media Library (Artikels/<article>).
 - DONE: Media Library shows in which articles each file is used; deleting is blocked while in use.

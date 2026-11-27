@@ -201,6 +201,11 @@ export const QrCodeDialog = ({ open, initialConfig, contentId, onClose, onInsert
               <OptionToggle label="Track scans (Clara Campaigns API)" checked={cfg.trackingEnabled} onChange={(v) => set({ trackingEnabled: v })} testId="qr-toggle-tracking">
                 <QrTrackingPanel text={isArticle ? (cfg.articleTitle || 'the article') : cfg.text.trim()} isLink={isLink} info={tracking?.tracking_enabled ? tracking : null} />
               </OptionToggle>
+              {cfg.qrId && tracking?.tracking_enabled && !cfg.trackingEnabled && (
+                <p className="rounded-md border border-amber-300 bg-amber-50 px-3 py-2 text-[11px] leading-snug text-amber-800" data-testid="qr-untrack-warning">
+                  Warning: turning tracking off changes the QR code into the raw link. Printed copies of this QR code will stop being tracked and can no longer be redirected.
+                </p>
+              )}
               <OptionToggle label="Transparent background" checked={cfg.transparentEnabled} onChange={(v) => set({ transparentEnabled: v })} testId="qr-toggle-transparent" />
               <OptionToggle label="Rounded dots" checked={cfg.roundedEnabled} onChange={(v) => set({ roundedEnabled: v })} testId="qr-toggle-rounded" />
               <OptionToggle label="Logo in the middle" checked={cfg.logoEnabled} onChange={(v) => set({ logoEnabled: v })} testId="qr-toggle-logo">

@@ -114,6 +114,8 @@ async def _destination_fields(body, current: dict) -> dict:
     else:
         if body.target_url is not None:
             out["target_url"] = _validate_url(body.target_url)
+        elif current.get("destination_type") == "article" and current.get("fallback_url"):
+            out["target_url"] = current["fallback_url"]
         elif not current.get("target_url"):
             raise HTTPException(status_code=400, detail="Enter a destination URL")
         out.update(target_content_id=None, target_content_title=None, target_wp_site_id=None)
