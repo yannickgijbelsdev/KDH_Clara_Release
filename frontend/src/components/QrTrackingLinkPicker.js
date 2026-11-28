@@ -23,7 +23,7 @@ export const QrTrackingLinkPicker = ({ qrId, link, onChoose }) => {
   }, [items, link, qrId, manual]);
   return (
     <div className="space-y-1.5">
-      <label className="text-xs text-zinc-600" htmlFor="qr-tracking-select">Tracking link inside the QR code</label>
+      <label className="text-xs text-zinc-600" htmlFor="qr-tracking-select">Tracking link inside the QR code (stays fixed)</label>
       <select id="qr-tracking-select" value={qrId || ''} disabled={items === null}
         onChange={(e) => setManual(true) || onChoose(e.target.value ? items.find((q) => q.id === e.target.value) : null)}
         className="h-9 w-full rounded-md border border-zinc-200 bg-white px-2 text-xs text-zinc-800 focus:outline-none focus:ring-2 focus:ring-[#7380b6]/40"

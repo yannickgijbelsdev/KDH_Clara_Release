@@ -11,6 +11,7 @@ import { Slider } from './ui/slider';
 import { DEFAULT_QR, renderQrPng, renderQrSvg, blobToDataUrl, downloadBlob, isUrl, encodedText } from '../utils/qrRender';
 import { QrTrackingPanel } from './QrTrackingPanel';
 import { QrTrackingLinkPicker } from './QrTrackingLinkPicker';
+import { QrRedirectCard } from './QrRedirectCard';
 
 const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
 // The server is the source of truth for where the tracking link points
@@ -62,6 +63,7 @@ export const QrCodeDialog = ({ open, initialConfig, contentId, onClose, onInsert
   const [busy, setBusy] = useState(false);
   const [tracking, setTracking] = useState(null);
   const previewUrl = useRef('');
+  const [wasUntracked, setWasUntracked] = useState(false);
   const set = (patch) => setCfg((c) => ({ ...c, ...patch }));
   const isLink = isUrl(cfg.text);
   // A redirect only swaps where the tracking link points; the QR itself always encodes the tracking link
@@ -70,6 +72,9 @@ export const QrCodeDialog = ({ open, initialConfig, contentId, onClose, onInsert
   useEffect(() => {
     if (!open) return;
     const next = { ...DEFAULT_QR, ...(initialConfig || {}) };
+    // Tracking is always on by default, also when reopening an older QR made without it
+    setWasUntracked(!!initialConfig && !initialConfig.trackingEnabled && isUrl(next.text));
+    next.trackingEnabled = true;
     setCfg(next);
     setLogoDataUrl('');
     setTracking(null);
@@ -182,16 +187,25 @@ export const QrCodeDialog = ({ open, initialConfig, contentId, onClose, onInsert
         </DialogHeader>
         <div className="grid gap-6 md:grid-cols-[1fr_260px]">
           <div className="space-y-4 min-w-0">
-            <div className="space-y-1.5">
-              <Label className="text-xs text-zinc-600">{cfg.trackingEnabled ? 'Where should scans go? (URL of the web article)' : 'Link or text'}</Label>
-              <Input autoFocus value={cfg.text} onChange={(e) => set({ text: e.target.value })} placeholder="https://…" data-testid="qr-text-input" />
-            </div>
+            {cfg.trackingEnabled ? (
+              <QrRedirectCard value={cfg.text} onChange={(text) => set({ text })} tracking={tracking} hasTracking={!!cfg.qrId && tracking?.id === cfg.qrId} />
+            ) : (
+              <div className="space-y-1.5">
+                <Label className="text-xs text-zinc-600">Link or text</Label>
+                <Input autoFocus value={cfg.text} onChange={(e) => set({ text: e.target.value })} placeholder="https://…" data-testid="qr-text-input" />
+              </div>
+            )}
+            {wasUntracked && cfg.trackingEnabled && isLink && (
+              <p className="rounded-md border border-amber-300 bg-amber-50 px-3 py-2 text-[11px] leading-snug text-amber-800" data-testid="qr-was-untracked-note">
+                This QR code was made without tracking, so it contains the direct link. Tracking is now on: after Update it gets a tracking link and can be redirected anytime — but the QR code changes once. Turn tracking off to keep the old code.
+              </p>
+            )}
             <OptionToggle label="Track scans (Clara Campaigns API)" checked={cfg.trackingEnabled} onChange={(v) => set({ trackingEnabled: v })} testId="qr-toggle-tracking">
               {isLink || !cfg.text.trim() ? (
                 <div className="space-y-3">
                   <QrTrackingLinkPicker qrId={cfg.qrId} link={cfg.text} onChoose={chooseTracking} />
                   {cfg.qrId && <p className="text-[11px] leading-snug text-emerald-700" data-testid="qr-dest-stable-note">
-                    The QR code contains this tracking link. Changing the URL above only changes where scans land — the QR code itself never changes.
+                    This tracking link is inside the QR code and never changes. Change "Redirect scans to" above to send scans somewhere else.
                   </p>}
                   <QrTrackingPanel text={cfg.text.trim()} isLink info={tracking?.id && cfg.qrId === tracking.id ? tracking : null} />
                 </div>
