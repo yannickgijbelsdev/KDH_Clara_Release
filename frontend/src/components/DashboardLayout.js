@@ -389,7 +389,7 @@ const DashboardLayout = () => {
 
   return (
     <TooltipProvider delayDuration={0}>
-      <div className="min-h-screen bg-[#F0F0F2]">
+      <div className="min-h-screen">
         {/* Impersonation Banner */}
         {impersonating && (
           <div className="fixed top-0 left-0 right-0 z-[60] bg-[#7380b6] !text-white [&_svg]:!text-white px-4 py-2">

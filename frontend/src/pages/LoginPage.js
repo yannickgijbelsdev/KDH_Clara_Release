@@ -23,7 +23,6 @@ const ROOMS_IMG = '/images/clara_rooms.png'; // legacy hero fallback — kept fo
 import { Layers } from 'lucide-react';
 
 // Static brand background — KOODH bears cosmic pattern
-const BRAND_BG = 'https://customer-assets-wrfwihn1.emergentagent.net/job_71374c9d-1a09-460c-bde4-7c6ea6759f1a/artifacts/6521b807ad9a6de5_Neon%20winteravond%20met%20_oodh-billboard.png';
 
 // Feature speech bubbles that pop up at fixed positions on the brand background.
 // Each bubble has a position (% from left/top) and a short description.
@@ -167,26 +166,10 @@ const LoginPage = () => {
 
   return (
     <div
-      className="min-h-screen flex items-center justify-center relative overflow-hidden bg-[#F5F6F8] p-6"
+      className="min-h-screen flex items-center justify-center relative overflow-hidden p-6"
       onMouseMove={handleMouseMove}
       data-testid="login-page"
     >
-      {/* Fullscreen brand background — KOODH bears cosmic pattern */}
-      <div className="absolute inset-0 z-0 overflow-hidden bg-[#F5F6F8]" data-testid="login-hero-rooms">
-        <img
-          src={BRAND_BG}
-          alt=""
-          className="w-full h-full select-none"
-          draggable={false}
-          style={{
-            objectFit: 'cover',
-            objectPosition: '50% 50%',
-            transform: `scale(1.02) translate3d(${mousePos.x * -10}px, ${mousePos.y * -7}px, 0)`,
-            transition: 'transform 0.4s cubic-bezier(0.25, 0.1, 0.25, 1)',
-          }}
-        />
-      </div>
-
       {/* Legacy fallback reference (not rendered) */}
       {false && <img src={ROOMS_IMG} alt="" style={{ display: 'none' }} />}
 

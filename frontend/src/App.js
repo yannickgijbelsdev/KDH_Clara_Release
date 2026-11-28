@@ -1,4 +1,5 @@
 /* eslint-disable */
+import KoodhWinterBackground from './components/KoodhWinterBackground';
 import { BrowserRouter, Routes, Route, Navigate, useNavigate } from 'react-router-dom';
 import { useEffect, useState } from 'react';
 import { AuthProvider, useAuth } from './context/AuthContext';
@@ -338,6 +339,7 @@ function ClaraNavigationListener() {
 function App() {
   return (
     <AppErrorBoundary>
+    <KoodhWinterBackground />
     <BrowserRouter>
       <AuthProvider>
         <TopLoaderProvider>
