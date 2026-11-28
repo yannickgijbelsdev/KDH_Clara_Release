@@ -23,7 +23,7 @@ const ROOMS_IMG = '/images/clara_rooms.png'; // legacy hero fallback — kept fo
 import { Layers } from 'lucide-react';
 
 // Static brand background — KOODH bears cosmic pattern
-const BRAND_BG = '/clara-login-bg-koodh.png';
+const BRAND_BG = 'https://customer-assets-wrfwihn1.emergentagent.net/job_71374c9d-1a09-460c-bde4-7c6ea6759f1a/artifacts/6521b807ad9a6de5_Neon%20winteravond%20met%20_oodh-billboard.png';
 
 // Feature speech bubbles that pop up at fixed positions on the brand background.
 // Each bubble has a position (% from left/top) and a short description.
