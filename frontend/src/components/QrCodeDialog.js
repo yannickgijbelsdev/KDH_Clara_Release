@@ -187,12 +187,12 @@ export const QrCodeDialog = ({ open, initialConfig, contentId, onClose, onInsert
               <Input autoFocus value={cfg.text} onChange={(e) => set({ text: e.target.value })} placeholder="https://…" data-testid="qr-text-input" />
             </div>
             <OptionToggle label="Track scans (Clara Campaigns API)" checked={cfg.trackingEnabled} onChange={(v) => set({ trackingEnabled: v })} testId="qr-toggle-tracking">
-              {isLink ? (
+              {isLink || !cfg.text.trim() ? (
                 <div className="space-y-3">
                   <QrTrackingLinkPicker qrId={cfg.qrId} link={cfg.text} onChoose={chooseTracking} />
-                  <p className="text-[11px] leading-snug text-emerald-700" data-testid="qr-dest-stable-note">
+                  {cfg.qrId && <p className="text-[11px] leading-snug text-emerald-700" data-testid="qr-dest-stable-note">
                     The QR code contains this tracking link. Changing the URL above only changes where scans land — the QR code itself never changes.
-                  </p>
+                  </p>}
                   <QrTrackingPanel text={cfg.text.trim()} isLink info={tracking?.id && cfg.qrId === tracking.id ? tracking : null} />
                 </div>
               ) : <QrTrackingPanel isLink={false} />}
