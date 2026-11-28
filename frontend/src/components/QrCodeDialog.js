@@ -8,7 +8,7 @@ import { Input } from './ui/input';
 import { Label } from './ui/label';
 import { Switch } from './ui/switch';
 import { Slider } from './ui/slider';
-import { DEFAULT_QR, renderQrPng, renderQrSvg, blobToDataUrl, downloadBlob, isUrl } from '../utils/qrRender';
+import { DEFAULT_QR, renderQrPng, renderQrSvg, blobToDataUrl, downloadBlob, isUrl, encodedText } from '../utils/qrRender';
 import { QrTrackingPanel } from './QrTrackingPanel';
 import { QrTrackingLinkPicker } from './QrTrackingLinkPicker';
 
@@ -227,6 +227,17 @@ export const QrCodeDialog = ({ open, initialConfig, contentId, onClose, onInsert
                 ? <img src={preview} alt="QR preview" className="max-h-full max-w-full object-contain" data-testid="qr-preview-image" />
                 : <span className="px-4 text-center text-xs text-zinc-400">Enter a link or text to see the preview</span>}
             </div>
+            {cfg.text.trim() && (
+              <div className="rounded-md bg-zinc-50 px-2.5 py-2 text-[11px] leading-snug" data-testid="qr-encoded-value">
+                <span className="text-zinc-500">This QR code contains:</span>{' '}
+                <span className="break-all font-mono text-zinc-800">{encodedText(cfg)}</span>
+                {!(cfg.trackingEnabled && cfg.trackingUrl) && isLink && (
+                  <p className="mt-1 text-amber-700" data-testid="qr-direct-link-note">
+                    This is a direct link, so Clara cannot redirect it later. Only QR codes that contain a tracking link (…/api/q/…) can be redirected without changing.
+                  </p>
+                )}
+              </div>
+            )}
             {cfg.trackingEnabled && isLink && !cfg.trackingUrl && (
               <p className="text-[11px] leading-snug text-zinc-500" data-testid="qr-preview-tracking-note">
                 Preview only — the final code points to the tracking link (created when you insert or download).
