@@ -197,7 +197,7 @@ async def list_qr_codes(request: Request, content_id: Optional[str] = None,
     return [_public_qr(base, q) for q in items]
 
 
-@qr_router.get("/qr-codes/by-code/{code}")
+@qr_router.get("/qr-codes/by-code/{code:path}")
 async def get_qr_by_code(code: str, request: Request, current_user: dict = Depends(require_editor_or_admin)):
     """Look up an existing (e.g. already printed) tracking link by its code or full /api/q/ URL."""
     code = unquote(code).strip().rstrip("/").split("/")[-1].split("?")[0]
@@ -253,6 +253,7 @@ async def qr_article_options(request: Request, search: str = Query("", max_lengt
         i["published"] = [{"wp_site_id": p.get("wordpress_site_id"), "site_name": names.get(p.get("wordpress_site_id"), ""),
                            "url": p["wp_permalink"]} for p in pubs if p["content_item_id"] == i["id"]]
         i["site_url"] = await _site_article_url(i, templates)
+        i["url_template"] = templates.get(i.get("main_site_id"))
         i["is_public"] = i.get("status") == "published" and i.get("approval_status") == "approved"
     return {"items": items, "matched_wp_site_id": matched_site,
             "article_url_template": templates.get(main_site_id) if main_site_id else None}

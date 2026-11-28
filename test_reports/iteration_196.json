@@ -1,0 +1,36 @@
+{
+  "summary": "Tested the Clara QR features: (1) the website-address template for articles on a Clara Custom site (not WordPress) and (2) 'Already printed? Use an existing tracking link'. Tested on the backend and end to end in the UI (TinyMCE editor on TEST_ host articles). Found and fixed one bug: GET /api/qr-codes/by-code/{code} returned 404 when the full tracking URL was pasted. The frontend encodeURIComponent()s the URL, Starlette decodes %2F into '/', and the single-segment route no longer matched. I changed the route to {code:path}. With that fix, every requested flow passes. New backend file tests/test_qr_site_template_existing.py: 8/8 pass after the fix (7/8 before). Regression: test_qr_article_destination.py 17/17, test_qr_redirect_toggle.py 7/7, test_qr_redirect_modes.py 7/7. UI results: (a) Unpublished article: qr-article-not-published shows and qr-site-address does not. (b) Published and approved article, no WordPress publication, no template: qr-site-address shows, prefilled with 'https://grk.fm/nieuws/{slug}' (the origin of the link text). Save is disabled without {slug}. Saving 'grk.fm/{slug}' shows a toast with the 400 detail. Saving a valid template shows 'Scans go to https://grk.fm/nieuws/test-qr196-site-slug'. After Insert, the record has target_url set to that address and HEAD /api/q/{code} gives a 302 there. (c) In a new dialog in a different article (host B): an unknown code shows the toast 'No tracking link found with that code'. Pasting the full tracking URL or just the code (with spaces) links the record. qr-tracking-url-input shows the same tracking URL, the text field holds the record's link, and the article/custom mode is restored. The preview QR decodes (zxing) to exactly that tracking URL. Switching to custom and inserting created no new qr_codes record (count unchanged, same code), and /api/q gives a 302 to the custom URL. Reopening shows 'Edit QR code' with the same tracking URL and 'Currently redirects to …'. (d) A WordPress-published article (sledehonden) shows the station chips and no site-address panel. Toggling the redirect off and updating sends a 302 back to the original link, with the same code. All test data was cleaned up. article_url_template was unset on main site 63154708 (Radiogroep MFY/GRK), and no main site has the field now.",
+  "backend_issues": {
+    "critical": [
+      {"endpoint": "GET /api/qr-codes/by-code/{code}", "issue": "Returned 404 'Not Found' (route mismatch) when the full tracking URL was pasted. The frontend encodeURIComponent()s it, and %2F is decoded to '/' before routing. This breaks the main 'paste the tracking link from the printed QR' flow. FIXED by me with the path converter {code:path}, then verified through the ingress.", "priority": "HIGH"}
+    ],
+    "minor": [
+      {"endpoint": "PUT /api/qr-article-url-template", "issue": "Users without a team (platform admins) can set the template on any article's main site, because there is no main_site scope check. It also rewrites a site-wide setting from inside one article's dialog without confirmation, and there is no UI to view, change or unset it later (once set, qr-site-address never shows again)."},
+      {"endpoint": "GET /api/qr-codes/by-code/{code}", "issue": "Linking an existing record from another article does not update its content_id, so it still belongs to the original article (list /api/qr-codes?content_id= of the new article won't show it). Probably acceptable; confirm intent."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "QR dialog article picker", "issues": ["The site-address panel uses small amber 11px text on a light amber background. It is readable but small.", "After an article is picked, the search list stays expanded below the selected article and pushes the fallback field down."]}
+    ]
+  },
+  "test_report_links": ["/app/backend/tests/test_qr_site_template_existing.py", "/app/backend/tests/test_qr_article_destination.py", "/app/backend/tests/test_qr_redirect_toggle.py", "/app/backend/tests/test_qr_redirect_modes.py"],
+  "action_items": [
+    "Keep the {code:path} fix in routers/qr_codes.py get_qr_by_code, or switch the frontend to a query param (?code=) instead of encoding a URL into the path.",
+    "Optional: add a place (e.g. main site settings) to view or edit article_url_template, and scope PUT /api/qr-article-url-template to the current X-Main-Site-ID for users without a team."
+  ],
+  "critical_code_review_comments": [
+    "qr_codes.py get_qr_by_code: the path segment {code} cannot carry an encoded URL (fixed with {code:path}).",
+    "set_article_url_template: for users without a team the content_items lookup has no scope, so any article's main site can be modified.",
+    "_site_article_url falls back to item id when the slug is missing, which gives a likely-404 address. Consider returning None so scans go to the fallback.",
+    "QrCodeDialog fromServer for linked records: wantCustom relies on target_url !== fallback_url. A custom record whose target equals the fallback opens in plain url mode. This is an edge case and harmless."
+  ],
+  "updated_files": ["/app/backend/routers/qr_codes.py (route by-code/{code} -> by-code/{code:path})", "/app/backend/tests/test_qr_site_template_existing.py (new)"],
+  "success_rate": {"backend": "100% after fix (39/39 across 4 QR files; 1 failure before the fix)", "frontend": "100% of tested flows"},
+  "seed_data_creation": "Temporary only, all deleted: TEST_QR196 hostA/hostB (via POST /api/content), TEST_QR196 pub/unpub targets (mongo), QR record 5dv8dk86, and the backend tests' own TEST_site_* main site with its articles and QRs. article_url_template on main site 63154708 was set via the UI and then unset. Uploaded editor PNGs from Insert remain in storage (no delete endpoint used).",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Admin login needs TOTP via /app/backend/scripts/totp_code.py; each code works once, so wait about 30s between logins (run the QR pytest files sequentially with -p no:xdist -o addopts=''). The geo exception is valid until 2026-12-04. Editor: /radiogroep/content/{id}, then edit-content-btn, then button[aria-label='QR code']. Decode previews with tests/helpers_qr_decode.py (base64 on stdin). test_qr_site_template_existing.py uses its own TEST_ main site, so it never touches real article_url_template values. Use curl -sI (HEAD) on /api/q so no scans are recorded."
+}

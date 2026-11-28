@@ -9,7 +9,7 @@ const originOf = (url) => { try { return new URL(url).origin; } catch { return '
 
 // Lets the editor tell Clara how its own website addresses articles, so article QR redirects resolve.
 export const QrSiteAddress = ({ article, defaultUrl, onSaved }) => {
-  const [tpl, setTpl] = useState(`${originOf(defaultUrl)}/nieuws/{slug}`);
+  const [tpl, setTpl] = useState(article.url_template || `${originOf(defaultUrl)}/nieuws/{slug}`);
   const [busy, setBusy] = useState(false);
   const save = async () => {
     setBusy(true);
@@ -26,7 +26,7 @@ export const QrSiteAddress = ({ article, defaultUrl, onSaved }) => {
   return (
     <div className="space-y-1.5 rounded-md border border-amber-200 bg-amber-50/60 p-2.5" data-testid="qr-site-address">
       <p className="text-[11px] leading-snug text-amber-800">
-        Clara does not know yet where this site shows its articles. Enter the article address once — <code>{'{slug}'}</code> is replaced by the article's slug.
+        Enter where this site's website shows its articles (applies to all articles of this site) — <code>{'{slug}'}</code> is replaced by the article's slug.
       </p>
       <div className="flex gap-2">
         <Input value={tpl} onChange={(e) => setTpl(e.target.value)} className="h-8 text-xs" data-testid="qr-site-address-input" />

@@ -703,3 +703,5 @@ grk.fm / mfy.fm players embed `<img src="/api/rds/grk/image.jpg">` directly. Whe
 - Fallback URL optional, defaults to the original link. Switching redirect off restores the original link (also server-side).
 - Warning shown when turning tracking off on an existing (printed) QR.
 - Redirect modes: "Clara article" or "Other page (URL)" (destType 'custom' in data-qr; server: destination_type url, target_url=redirect, fallback_url=original link). Articles without a live WP publication fall back to the original link. Tested iteration_195.
+- Articles on Clara Custom (non-WordPress) sites: per-main-site `article_url_template` (e.g. https://site.be/nieuws/{slug}) set from QR dialog; resolve_article_url uses it for published+approved articles.
+- "Already printed? Use an existing tracking link": GET /api/qr-codes/by-code/{code:path} re-attaches a printed tracking record in the dialog so no new code is created. Tested iteration_196.

@@ -7,9 +7,20 @@ import { QrSiteAddress } from './QrSiteAddress';
 
 const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
 
+const SiteUrlInfo = ({ article, defaultUrl, onReload }) => {
+  const [edit, setEdit] = useState(false);
+  if (edit) return <QrSiteAddress article={article} defaultUrl={defaultUrl} onSaved={() => { setEdit(false); onReload(); }} />;
+  return (
+    <p className="text-[11px] text-zinc-500" data-testid="qr-article-site-url">
+      Scans go to {article.site_url}{' '}
+      <button type="button" onClick={() => setEdit(true)} className="font-medium text-[#7380b6] hover:underline" data-testid="qr-site-address-change">Change</button>
+    </p>
+  );
+};
+
 const StationChoice = ({ article, wpSiteId, onPick, defaultUrl, onReload }) => {
   if (!article?.published?.length) {
-    if (article.site_url) return <p className="text-[11px] text-zinc-500" data-testid="qr-article-site-url">Scans go to {article.site_url}</p>;
+    if (article.site_url) return <SiteUrlInfo article={article} defaultUrl={defaultUrl} onReload={onReload} />;
     if (!article.is_public) {
       return <p className="text-[11px] text-amber-700" data-testid="qr-article-not-published">This article is not published yet, so scans go to the fallback URL until it is.</p>;
     }
