@@ -75,7 +75,8 @@ LIVE_PUBLISH = {"wp_status": "publish", "wp_permalink": {"$nin": [None, ""]}}
 
 async def resolve_article_url(content_id: str, wp_site_id: Optional[str] = None) -> Optional[str]:
     """Live public URL of a Clara article (preferring the chosen station), or None when deleted / offline."""
-    item = await db.content_items.find_one({"id": content_id}, {"_id": 0, "id": 1, "deleted_at": 1})
+    item = await db.content_items.find_one({"id": content_id}, {"_id": 0, "id": 1, "deleted_at": 1, "slug": 1, "status": 1,
+                                                               "approval_status": 1, "main_site_id": 1})
     if item is None or item.get("deleted_at"):
         return None
     query = {"content_item_id": content_id, **LIVE_PUBLISH}
@@ -84,7 +85,19 @@ async def resolve_article_url(content_id: str, wp_site_id: Optional[str] = None)
         pub = await db.content_item_publishes.find_one({**query, "wordpress_site_id": wp_site_id}, {"_id": 0, "wp_permalink": 1})
     if not pub:
         pub = await db.content_item_publishes.find_one(query, {"_id": 0, "wp_permalink": 1}, sort=[("updated_at", -1)])
-    return pub["wp_permalink"] if pub else None
+    return pub["wp_permalink"] if pub else await _site_article_url(item)
+
+
+async def _site_article_url(item: dict, templates: Optional[dict] = None) -> Optional[str]:
+    """Address of a published article on its own (non-WordPress) website, from the site's article URL template."""
+    if item.get("deleted_at") or item.get("status") != "published" or item.get("approval_status") != "approved":
+        return None
+    if templates is None:
+        site = await db.main_sites.find_one({"id": item.get("main_site_id")}, {"_id": 0, "article_url_template": 1})
+        tpl = (site or {}).get("article_url_template")
+    else:
+        tpl = templates.get(item.get("main_site_id"))
+    return tpl.replace("{slug}", item.get("slug") or item["id"]) if tpl else None
 
 
 async def _redirect_target(qr: dict) -> Optional[str]:
@@ -184,6 +197,16 @@ async def list_qr_codes(request: Request, content_id: Optional[str] = None,
     return [_public_qr(base, q) for q in items]
 
 
+@qr_router.get("/qr-codes/by-code/{code}")
+async def get_qr_by_code(code: str, request: Request, current_user: dict = Depends(require_editor_or_admin)):
+    """Look up an existing (e.g. already printed) tracking link by its code or full /api/q/ URL."""
+    code = unquote(code).strip().rstrip("/").split("/")[-1].split("?")[0]
+    qr = await db.qr_codes.find_one({"code": code, **_scope(current_user)}, {"_id": 0, "id": 1})
+    if not qr:
+        raise HTTPException(status_code=404, detail="No tracking link found with that code")
+    return await get_qr_code(qr["id"], request, current_user)
+
+
 @qr_router.get("/qr-codes/{qr_id}")
 async def get_qr_code(qr_id: str, request: Request, current_user: dict = Depends(require_editor_or_admin)):
     qr = await _owned_qr(qr_id, current_user)
@@ -216,7 +239,11 @@ async def qr_article_options(request: Request, search: str = Query("", max_lengt
         query = {**scope, "title": {"$regex": re.escape(term), "$options": "i"}}
     else:
         query = scope
-    items = await db.content_items.find(query, {"_id": 0, "id": 1, "title": 1, "status": 1}).sort("updated_at", -1).to_list(30)
+    items = await db.content_items.find(query, {"_id": 0, "id": 1, "title": 1, "status": 1, "slug": 1, "approval_status": 1,
+                                                "main_site_id": 1}).sort("updated_at", -1).to_list(30)
+    msids = list({i.get("main_site_id") for i in items if i.get("main_site_id")} | ({main_site_id} if main_site_id else set()))
+    templates = {m["id"]: m.get("article_url_template") for m in await db.main_sites.find(
+        {"id": {"$in": msids}}, {"_id": 0, "id": 1, "article_url_template": 1}).to_list(100)}
     pubs = await db.content_item_publishes.find(
         {"content_item_id": {"$in": [i["id"] for i in items]}, **LIVE_PUBLISH},
         {"_id": 0, "content_item_id": 1, "wordpress_site_id": 1, "wp_permalink": 1}).to_list(300)
@@ -225,7 +252,30 @@ async def qr_article_options(request: Request, search: str = Query("", max_lengt
     for i in items:
         i["published"] = [{"wp_site_id": p.get("wordpress_site_id"), "site_name": names.get(p.get("wordpress_site_id"), ""),
                            "url": p["wp_permalink"]} for p in pubs if p["content_item_id"] == i["id"]]
-    return {"items": items, "matched_wp_site_id": matched_site}
+        i["site_url"] = await _site_article_url(i, templates)
+        i["is_public"] = i.get("status") == "published" and i.get("approval_status") == "approved"
+    return {"items": items, "matched_wp_site_id": matched_site,
+            "article_url_template": templates.get(main_site_id) if main_site_id else None}
+
+
+class ArticleUrlTemplate(BaseModel):
+    content_id: str
+    template: str
+
+
+@qr_router.put("/qr-article-url-template")
+async def set_article_url_template(body: ArticleUrlTemplate, current_user: dict = Depends(require_editor_or_admin)):
+    """Set how a site's own website builds article addresses, e.g. https://example.be/nieuws/{slug}."""
+    tpl = body.template.strip()
+    if "{slug}" not in tpl or not URL_RE.match(tpl.replace("{slug}", "x")):
+        raise HTTPException(status_code=400, detail="Enter a web address that contains {slug}, e.g. https://example.be/nieuws/{slug}")
+    item = await db.content_items.find_one({"id": body.content_id, "deleted_at": None,
+                                            **({"team_id": current_user["team_id"]} if current_user.get("team_id") else {})},
+                                           {"_id": 0, "main_site_id": 1})
+    if not item or not item.get("main_site_id"):
+        raise HTTPException(status_code=404, detail="Article not found")
+    await db.main_sites.update_one({"id": item["main_site_id"]}, {"$set": {"article_url_template": tpl}})
+    return {"main_site_id": item["main_site_id"], "article_url_template": tpl}
 
 
 @qr_router.patch("/qr-codes/{qr_id}")

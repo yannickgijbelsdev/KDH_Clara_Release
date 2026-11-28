@@ -3,12 +3,17 @@ import axios from 'axios';
 import { FileText, Search, Check } from 'lucide-react';
 import { Input } from './ui/input';
 import { Label } from './ui/label';
+import { QrSiteAddress } from './QrSiteAddress';
 
 const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
 
-const StationChoice = ({ article, wpSiteId, onPick }) => {
+const StationChoice = ({ article, wpSiteId, onPick, defaultUrl, onReload }) => {
   if (!article?.published?.length) {
-    return <p className="text-[11px] text-amber-700" data-testid="qr-article-not-published">This article has no live web address in Clara yet, so scans go to the fallback URL. Choose "Other page (URL)" to paste the page address instead.</p>;
+    if (article.site_url) return <p className="text-[11px] text-zinc-500" data-testid="qr-article-site-url">Scans go to {article.site_url}</p>;
+    if (!article.is_public) {
+      return <p className="text-[11px] text-amber-700" data-testid="qr-article-not-published">This article is not published yet, so scans go to the fallback URL until it is.</p>;
+    }
+    return <QrSiteAddress article={article} defaultUrl={defaultUrl} onSaved={onReload} />;
   }
   if (article.published.length === 1) return null;
   return (
@@ -22,18 +27,19 @@ const StationChoice = ({ article, wpSiteId, onPick }) => {
   );
 };
 
-export const QrArticlePicker = ({ articleId, articleTitle, wpSiteId, onPick }) => {
+export const QrArticlePicker = ({ articleId, articleTitle, wpSiteId, onPick, defaultUrl }) => {
   const [q, setQ] = useState('');
   const [items, setItems] = useState([]);
   const [selected, setSelected] = useState(null);
   const [loading, setLoading] = useState(false);
 
   // Reopening an existing QR: load the linked article so its station chips are shown
+  const reload = () => axios.get(`${API}/qr-article-options`, { params: { id: articleId } })
+    .then((r) => { if (r.data.items?.[0]) setSelected(r.data.items[0]); })
+    .catch(() => {});
   useEffect(() => {
     if (!articleId || selected?.id === articleId) return;
-    axios.get(`${API}/qr-article-options`, { params: { id: articleId } })
-      .then((r) => { if (r.data.items?.[0]) setSelected(r.data.items[0]); })
-      .catch(() => {});
+    reload();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [articleId]);
 
@@ -68,7 +74,7 @@ export const QrArticlePicker = ({ articleId, articleTitle, wpSiteId, onPick }) =
           <FileText className="h-3.5 w-3.5 text-[#7380b6]" /><span className="truncate font-medium">{articleTitle || 'Selected article'}</span>
         </div>
       )}
-      {current && <StationChoice article={current} wpSiteId={wpSiteId} onPick={onPick} />}
+      {current && <StationChoice article={current} wpSiteId={wpSiteId} onPick={onPick} defaultUrl={defaultUrl} onReload={reload} />}
       <div className="relative">
         <Search className="absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-zinc-400" />
         <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search by title or paste the article URL…" className="h-8 pl-8 text-xs" data-testid="qr-article-search" />

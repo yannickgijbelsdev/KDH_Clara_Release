@@ -11,8 +11,26 @@ import { Slider } from './ui/slider';
 import { DEFAULT_QR, renderQrPng, renderQrSvg, blobToDataUrl, downloadBlob, isUrl } from '../utils/qrRender';
 import { QrTrackingPanel } from './QrTrackingPanel';
 import { QrRedirectSection } from './QrRedirectSection';
+import { QrExistingLink } from './QrExistingLink';
 
 const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
+// The server is the source of truth for where the short link points
+const fromServer = (d, c, wantCustom) => {
+  const custom = wantCustom && d.destination_type !== 'article' && !!d.fallback_url;
+  return {
+    ...c,
+    qrId: d.id,
+    trackingEnabled: d.tracking_enabled ? true : c.trackingEnabled,
+    trackingUrl: d.tracking_enabled ? d.tracking_url : c.trackingUrl,
+    destType: custom ? 'custom' : (d.destination_type || 'url'),
+    redirectUrl: custom ? d.target_url : c.redirectUrl,
+    articleId: d.target_content_id || '',
+    articleTitle: d.target_content_title || '',
+    wpSiteId: d.target_wp_site_id || '',
+    fallbackUrl: d.fallback_url || '',
+    text: d.destination_type === 'article' || custom ? (d.fallback_url || c.text || '') : (d.target_url || c.text),
+  };
+};
 const keyFromUrl = (url) => (url.match(/(editor\/[^?#]+)$/) || [])[1] || '';
 
 const ColorField = ({ label, value, onChange, disabled, testId }) => (
@@ -69,21 +87,7 @@ export const QrCodeDialog = ({ open, initialConfig, contentId, onClose, onInsert
     if (next.qrId) {
       axios.get(`${API}/qr-codes/${next.qrId}`).then((r) => {
         setTracking(r.data);
-        const d = r.data;
-        const custom = next.destType === 'custom' && d.destination_type !== 'article' && !!d.fallback_url;
-        // The server is the source of truth for where the short link points
-        setCfg((c) => ({
-          ...c,
-          trackingEnabled: r.data.tracking_enabled ? true : c.trackingEnabled,
-          trackingUrl: r.data.tracking_enabled ? r.data.tracking_url : c.trackingUrl,
-          destType: custom ? 'custom' : (d.destination_type || 'url'),
-          redirectUrl: custom ? d.target_url : c.redirectUrl,
-          articleId: r.data.target_content_id || '',
-          articleTitle: r.data.target_content_title || '',
-          wpSiteId: r.data.target_wp_site_id || '',
-          fallbackUrl: r.data.fallback_url || '',
-          text: d.destination_type === 'article' || custom ? (d.fallback_url || c.text || '') : (d.target_url || c.text),
-        }));
+        setCfg((c) => fromServer(r.data, c, next.destType === 'custom'));
       }).catch(() => {});
     }
     if (next.logoKey) {
@@ -193,6 +197,10 @@ export const QrCodeDialog = ({ open, initialConfig, contentId, onClose, onInsert
               <Label className="text-xs text-zinc-600">Link or text</Label>
               <Input autoFocus value={cfg.text} onChange={(e) => set({ text: e.target.value })} placeholder="https://…" data-testid="qr-text-input" />
             </div>
+            <QrExistingLink onLinked={(d) => {
+              setTracking(d);
+              setCfg((c) => ({ ...fromServer({ ...d, tracking_enabled: true }, c, d.destination_type !== 'article' && !!d.fallback_url && d.target_url !== d.fallback_url), trackingEnabled: true }));
+            }} />
             {cfg.trackingEnabled && isLink && (
               <QrRedirectSection cfg={cfg} set={set} tracking={tracking} />
             )}

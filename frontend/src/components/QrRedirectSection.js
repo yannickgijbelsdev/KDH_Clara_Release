@@ -8,6 +8,7 @@ const MODES = [['article', 'Clara article'], ['custom', 'Other page (URL)']];
 const ArticleTarget = ({ cfg, set, tracking }) => (
   <>
     <QrArticlePicker articleId={cfg.articleId} articleTitle={cfg.articleTitle} wpSiteId={cfg.wpSiteId}
+      defaultUrl={cfg.fallbackUrl || cfg.text}
       onPick={(a, site) => set({ articleId: a.id, articleTitle: a.title || '', wpSiteId: site || '' })} />
     {tracking?.destination_type === 'article' && tracking.target_content_id === cfg.articleId && tracking.article_available && (
       <p className="text-[11px] text-zinc-500" data-testid="qr-article-live-url">Currently redirects to {tracking.target_url}</p>
