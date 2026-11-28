@@ -1,0 +1,25 @@
+{
+  "summary": "Frontend-only test of the reworked Clara QR dialog in the TinyMCE editor, on TEST_QR197 host A and B articles plus a TEST_ tracking record vd4y4v6s. All 5 requested items PASS. (1) New QR: qr-toggle-tracking is checked by default. qr-redirect-card 'Redirect scans to' sits at the top with the 'change anytime, QR stays the same' explanation. qr-text-input is inside the card and has autofocus. The select label reads 'Tracking link inside the QR code (stays fixed)'. (2) With tracking off, the card disappears, the plain 'Link or text' input shows, and qr-text-input works: preview and encoded value are the raw https://example.com/untracked-x. (3) Inserted that QR untracked (data-qr trackingEnabled=false). On reopen, tracking is ON and qr-was-untracked-note shows. Turning tracking off hides the note, and both qr-encoded-value and the decoded preview are the raw link. qr-untrack-warning does not show (correct, there is no server record). Also checked: clicking Update with tracking ON creates one new record (3msp4dpy). The image decodes to /api/q/3msp4dpy, and on reopen the note is gone and it shows 'Now redirects to https://example.com/untracked-x'. (4) Tracked QR: qr-redirect-current shows 'Now redirects to https://example.com/test-qr197-a'. After editing to https://example.org/redir199 it reads '... — click Update to redirect to the new URL.', while the select and preview stay on vd4y4v6s. Update created no new qr_codes record, GET /api/q/vd4y4v6s returns 302 to https://example.org/redir199, the inserted PNG (curl + zxing) decodes to .../api/q/vd4y4v6s, and on reopen it shows 'Now redirects to https://example.org/redir199'. (5) Regression: typing the URL key by key auto-selected vd4y4v6s (encoded value is the tracking URL, stable note shows), and Insert created no new record. '+ New tracking link' with a new URL created a new record (j8bknen2).",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "QR dialog preview column (tracking ON, before the first Insert)", "issues": ["qr-direct-link-note ('This is a direct link, so Clara cannot redirect it later...') shows together with qr-preview-tracking-note ('Preview only — the final code points to the tracking link'). This happens for every new tracked QR and when reopening an untracked QR with tracking on. The two messages contradict each other, which works against the goal of making redirects clearer. Suggest showing qr-direct-link-note only when tracking is OFF (condition: !cfg.trackingEnabled && isLink)."]},
+      {"screen": "QR dialog close animation", "issues": ["Cosmetic: while the Edit dialog fades out after Cancel or Update, the title briefly flips to 'Insert QR code', because initialConfig is reset before the animation ends."]}
+    ]
+  },
+  "test_report_links": ["/app/backend/tests/helpers_qr197_setup.py", "/app/backend/tests/helpers_qr_decode.py"],
+  "action_items": ["Optional: hide qr-direct-link-note while tracking is ON (it contradicts qr-preview-tracking-note)."],
+  "critical_code_review_comments": [
+    "QrCodeDialog: 'rcfg = cfg' is now a no-op alias; remove it.",
+    "qr-direct-link-note condition !(trackingEnabled && trackingUrl) && isLink is true for every new tracked QR before the first Insert, so the message is misleading.",
+    "The edge case from iteration_198 is still open: the picker's 'manual' flag resets when it unmounts during non-URL typing."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "skipped (frontend only)", "frontend": "100% (5/5 requested items + untracked-to-tracked Update path)"},
+  "seed_data_creation": "Temporary only, all deleted: TEST_QR197 host A (e0d345d0...) and host B (e7b3c285...) articles (DELETE returned 200), and qr_codes 08b0ea37eb7b369816b73fe1/vd4y4v6s, c892f9bab54650c6ffee3207/j8bknen2 and ba7f5a0b062c0e7f3a16ddd0/3msp4dpy, deleted by id (no qr_scans rows). qr_codes count is back to 2. gm7j6d5v and nhxevwcr were not touched. Uploaded editor PNGs remain in object storage.",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Same setup as iteration_197/198. The admin geo exception is valid until 2026-12-04. The TOTP code can be generated inside the browser_automation script via subprocess. Editor state is not saved between sessions (the article was never saved), so reopen tests must run within the same browser session. Images inserted in the iframe: locate them by their data-qr attribute."
+}

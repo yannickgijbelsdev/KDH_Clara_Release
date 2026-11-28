@@ -245,7 +245,7 @@ export const QrCodeDialog = ({ open, initialConfig, contentId, onClose, onInsert
               <div className="rounded-md bg-zinc-50 px-2.5 py-2 text-[11px] leading-snug" data-testid="qr-encoded-value">
                 <span className="text-zinc-500">This QR code contains:</span>{' '}
                 <span className="break-all font-mono text-zinc-800">{encodedText(cfg)}</span>
-                {!(cfg.trackingEnabled && cfg.trackingUrl) && isLink && (
+                {!cfg.trackingEnabled && isLink && (
                   <p className="mt-1 text-amber-700" data-testid="qr-direct-link-note">
                     This is a direct link, so Clara cannot redirect it later. Only QR codes that contain a tracking link (…/api/q/…) can be redirected without changing.
                   </p>
