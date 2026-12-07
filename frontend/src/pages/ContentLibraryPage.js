@@ -38,6 +38,7 @@ import {
   DropdownMenuTrigger,
 } from '../components/ui/dropdown-menu';
 import CreateContentDialog from '../components/CreateContentDialog';
+import { defaultAvatar } from '../utils/avatar';
 import ShareToSocialDialog from '../components/social/ShareToSocialDialog';
 
 const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
@@ -923,7 +924,7 @@ const ContentLibraryPage = () => {
                           title={`Created by ${item.created_by_name || 'Unknown'} on ${format(parseISO(item.created_at), 'MMM d, yyyy — HH:mm')}`}
                         >
                           <img
-                            src={item.created_by_avatar || '/koodh-avatar.png'}
+                            src={item.created_by_avatar || defaultAvatar(item.created_by_name, item.created_by)}
                             alt={item.created_by_name || 'Unknown'}
                             className="w-4 h-4 rounded-full object-cover border border-zinc-200"
                           />
@@ -935,7 +936,7 @@ const ContentLibraryPage = () => {
                           title={`Last updated by ${item.updated_by_name || item.created_by_name || 'Unknown'} on ${format(parseISO(item.updated_at), 'MMM d, yyyy — HH:mm')}`}
                         >
                           <img
-                            src={item.updated_by_avatar || item.created_by_avatar || '/koodh-avatar.png'}
+                            src={item.updated_by_avatar || (item.updated_by_name ? defaultAvatar(item.updated_by_name, item.updated_by) : item.created_by_avatar || defaultAvatar(item.created_by_name, item.created_by))}
                             alt={item.updated_by_name || item.created_by_name || 'Unknown'}
                             className="w-4 h-4 rounded-full object-cover border border-zinc-200"
                           />
