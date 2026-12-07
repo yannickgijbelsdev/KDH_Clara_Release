@@ -606,62 +606,28 @@ const RDSMonitorPage = () => {
   const hasStaleCache = monitorData?.stations && Object.values(monitorData.stations).some(s => s?.cache_stale);
 
   return (
-    <div className="min-h-screen bg-white p-6">
+    <div>
       <div className="space-y-6">
         {/* Toolbar */}
-        <div className="flex items-center justify-between flex-wrap gap-4">
-          <div className="flex items-center gap-2 text-sm text-zinc-400">
-            <span>Real-time RDS output monitoring</span>
-            {lastAutoSync && (
-              <span className="text-green-500">
-                &bull; Last auto-sync: {lastAutoSync.toLocaleTimeString('en-GB')}
-              </span>
-            )}
+        <div className="flex items-center justify-between flex-wrap gap-3">
+          <div className="flex items-center gap-2 text-[13px] text-zinc-500">
+            <Clock className="w-4 h-4" />
+            <span className="tabular-nums">{monitorData?.timestamp_formatted}</span>
+            {lastAutoSync && <span className="text-zinc-400">· synced {lastAutoSync.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}</span>}
           </div>
-          <div className="flex items-center gap-3 flex-wrap">
-            <div className="flex items-center gap-2 text-sm text-zinc-400">
-              <Clock className="w-4 h-4" />
-              {monitorData?.timestamp_formatted} ({monitorData?.date_formatted})
-            </div>
-            <Button
-              variant="destructive"
-              size="sm"
-              onClick={() => forceRefresh(false)}
-              disabled={forceRefreshing}
-              className="gap-2 bg-amber-600 hover:bg-amber-700"
-              data-testid="force-refresh-btn"
-            >
-              <RefreshCw className={`w-4 h-4 ${forceRefreshing ? 'animate-spin' : ''}`} />
-              Force Refresh
-            </Button>
-            <Button
-              variant={autoSync ? "default" : "outline"}
-              size="sm"
-              onClick={() => setAutoSync(!autoSync)}
-              className={`gap-2 ${autoSync ? 'bg-green-600 hover:bg-green-700' : ''}`}
-              data-testid="auto-sync-toggle"
-            >
-              <CheckCircle className={`w-4 h-4 ${hasStaleCache && autoSync ? 'animate-pulse' : ''}`} />
-              Auto-Sync {autoSync ? 'ON' : 'OFF'}
-            </Button>
-            <Button
-              variant={autoRefresh ? "default" : "outline"}
-              size="sm"
-              onClick={() => setAutoRefresh(!autoRefresh)}
-              className="gap-2"
-              data-testid="auto-refresh-toggle"
-            >
-              <RefreshCw className={`w-4 h-4 ${autoRefresh ? 'animate-spin' : ''}`} />
-              {autoRefresh ? 'Auto' : 'Paused'}
-            </Button>
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={fetchMonitorData}
-              data-testid="manual-refresh"
-            >
-              <RefreshCw className="w-4 h-4" />
-            </Button>
+          <div className="flex items-center gap-1 p-1 rounded-full bg-zinc-100">
+            <button type="button" onClick={() => setAutoRefresh(!autoRefresh)} className={`h-8 px-3 rounded-full text-[12.5px] font-medium inline-flex items-center gap-1.5 ${autoRefresh ? 'bg-white text-zinc-900 shadow-sm' : 'text-zinc-500 hover:text-zinc-900'}`} data-testid="auto-refresh-toggle" title="Refresh every 5 seconds">
+              <span className={`w-1.5 h-1.5 rounded-full ${autoRefresh ? 'bg-emerald-500 animate-pulse' : 'bg-zinc-400'}`} />{autoRefresh ? 'Live' : 'Paused'}
+            </button>
+            <button type="button" onClick={() => setAutoSync(!autoSync)} className={`h-8 px-3 rounded-full text-[12.5px] font-medium inline-flex items-center gap-1.5 ${autoSync ? 'bg-white text-zinc-900 shadow-sm' : 'text-zinc-500 hover:text-zinc-900'}`} data-testid="auto-sync-toggle" title="Rebuild a stale show cache automatically">
+              <CheckCircle className={`w-3.5 h-3.5 ${autoSync ? 'text-emerald-600' : ''} ${hasStaleCache && autoSync ? 'animate-pulse' : ''}`} />Auto-sync
+            </button>
+            <button type="button" onClick={fetchMonitorData} className="h-8 w-8 rounded-full text-zinc-500 hover:text-zinc-900 hover:bg-white inline-flex items-center justify-center" data-testid="manual-refresh" title="Refresh now">
+              <RefreshCw className="w-3.5 h-3.5" />
+            </button>
+            <button type="button" onClick={() => forceRefresh(false)} disabled={forceRefreshing} className="h-8 px-3 rounded-full text-[12.5px] font-medium text-zinc-600 hover:text-zinc-900 hover:bg-white inline-flex items-center gap-1.5 disabled:opacity-50" data-testid="force-refresh-btn" title="Rebuild the show cache and RDS text now">
+              <RefreshCw className={`w-3.5 h-3.5 ${forceRefreshing ? 'animate-spin' : ''}`} />Force refresh
+            </button>
           </div>
         </div>
 

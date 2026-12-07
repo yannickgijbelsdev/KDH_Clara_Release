@@ -179,6 +179,64 @@ async def get_rds_output_json(station: str):
     return {"station": station, "field": "rds_text", "value": "", "updated_at": None}
 
 
+# ─── RT+ (artist and title on separate lines on modern receivers) ──────────
+# Point Magic RDS 4 at /rtplus/{station}.txt with "Enable RT+" ticked; the
+# JSON variant serves /Current/Artist and /Current/Title for element mapping.
+
+async def _rtplus_state(station: str, slug: Optional[str]):
+    if slug:
+        cfg = await db.rds_outputs.find_one({"station": station, "slug": slug}, {"_id": 0, "id": 1, "enabled": 1})
+        if not cfg or not cfg.get("enabled"):
+            return "", ""
+        state = await db.rds_output_states.find_one({"output_id": cfg["id"]}, {"_id": 0}) or {}
+    else:
+        state = await db.rds_builder_output.find_one({"station": station}, {"_id": 0}) or {}
+    return state.get("current_text", "") or "", state.get("current_item_type", "") or ""
+
+
+def _rtplus_json(station: str, text: str, item_type: str) -> dict:
+    from services.rtplus import describe, tagged
+    f = describe(text, item_type)
+    return {
+        "station": station,
+        "Current": {
+            "Text": f["text"], "Artist": f["artist"] or "", "Title": f["title"] or "",
+            "Programme": f["programme"] or "", "Host": f["host"] or "", "Type": f["type"],
+        },
+        "rtplus": tagged(text, item_type),
+    }
+
+
+@rds_builder_router.get("/rtplus/{station}.txt")
+async def rtplus_txt(station: str):
+    """Public: current Radiotext with Magic RDS 4 inline RT+ tags."""
+    from fastapi.responses import PlainTextResponse
+    from services.rtplus import tagged
+    text, item_type = await _rtplus_state(station, None)
+    return PlainTextResponse(content=tagged(text, item_type), media_type="text/plain; charset=utf-8")
+
+
+@rds_builder_router.get("/rtplus/{station}.json")
+async def rtplus_json(station: str):
+    """Public: current Radiotext split into RT+ fields (/Current/Artist, /Current/Title…)."""
+    text, item_type = await _rtplus_state(station, None)
+    return _rtplus_json(station, text, item_type)
+
+
+@rds_builder_router.get("/rtplus/{station}/{slug}.txt")
+async def rtplus_named_txt(station: str, slug: str):
+    from fastapi.responses import PlainTextResponse
+    from services.rtplus import tagged
+    text, item_type = await _rtplus_state(station, slug)
+    return PlainTextResponse(content=tagged(text, item_type), media_type="text/plain; charset=utf-8")
+
+
+@rds_builder_router.get("/rtplus/{station}/{slug}.json")
+async def rtplus_named_json(station: str, slug: str):
+    text, item_type = await _rtplus_state(station, slug)
+    return _rtplus_json(station, text, item_type)
+
+
 @rds_builder_router.get("/debug/{station}")
 async def debug_output(station: str):
     """Debug endpoint to check output data."""
@@ -544,9 +602,11 @@ async def get_rds_monitor_data(stations: str = None):
         from services.rds_builder_scheduler import get_active_scheduled_text_for_station
         active_scheduled = await get_active_scheduled_text_for_station(db, station)
         
+        from services.rtplus import describe as _rt_describe
         stations_data[station] = {
             "current_text": output.get("current_text", "") if output else "",
             "current_item_type": output.get("current_item_type", "") if output else "",
+            "rtplus": _rt_describe(output.get("current_text", "") if output else "", output.get("current_item_type", "") if output else ""),
             "sequence_enabled": sequence.get("enabled", False) if sequence else False,
             "scheduled_text_active": output.get("scheduled_text_active", False) if output else False,
             "scheduled_text_info": scheduled_text_info,

@@ -81,6 +81,7 @@ import { usePermissions } from '../context/PermissionsContext';
 import RichTextEditor from '../components/RichTextEditor';
 import StockPhotoPicker from '../components/stock/StockPhotoPicker';
 import ArticleCollab from '../components/content/ArticleCollab';
+import { Notice } from '../components/ui/notice';
 import { getAvatarUrl } from '../utils/avatar';
 import { confirmAction, promptText } from '../lib/dialogs';
 
@@ -1062,70 +1063,42 @@ const ContentDetailPage = () => {
         )}
       </div>
 
-      {/* Publish-blocker notification banner */}
-      {isEditor && (isPublishBlocked || (!isPublishBlocked && !hasFeaturedImage) || (!isPublishBlocked && hasFeaturedImage && rightsMissing)) && (
-        <div
-          className="mb-6 flex items-start gap-3 rounded-2xl bg-amber-50 border border-amber-200 px-4 py-3"
+      {/* What still blocks publishing */}
+      {isEditor && (isPublishBlocked || !hasFeaturedImage || rightsMissing) && (
+        <Notice
+          tone="warning"
+          className="mb-6"
           data-testid="publish-warning-banner"
+          title={isPublishBlocked ? 'Waiting for approval' : !hasFeaturedImage ? 'Add a cover image to publish' : `${imageRights.missing} image${imageRights.missing !== 1 ? 's' : ''} without rights`}
+          action={(
+            <>
+              {!isPublishBlocked && !hasFeaturedImage && (
+                <button type="button" onClick={() => setStockOpen(true)} className="clara-toast-action">Find a photo</button>
+              )}
+              {!isPublishBlocked && hasFeaturedImage && rightsMissing && (
+                <button type="button" onClick={() => setShowRightsModal(true)} className="clara-toast-action" data-testid="rights-blocked-warning">Fill in rights</button>
+              )}
+              {content?.status === 'published' && (
+                <button type="button" onClick={() => unpublishViaClara()} disabled={claraPublishBusy} className="clara-toast-cancel" data-testid="unpublish-clara-btn">Unpublish from News API</button>
+              )}
+            </>
+          )}
         >
-          <AlertCircle className="w-5 h-5 text-amber-500 flex-shrink-0 mt-0.5" />
-          <div className="flex-1 flex flex-wrap items-center gap-2 text-sm text-amber-900">
-            {isPublishBlocked && (
-              <span>
-                <strong>Admin approval required</strong> — this content is still pending review and cannot be published yet.
-              </span>
-            )}
-            {!isPublishBlocked && !hasFeaturedImage && (
-              <span>
-                <strong>Featured image required</strong> — upload a cover image in the section below before publishing.
-              </span>
-            )}
-            {!isPublishBlocked && hasFeaturedImage && rightsMissing && (
-              <>
-                <span>
-                  <strong>{imageRights.missing} image{imageRights.missing !== 1 ? 's' : ''} missing rights</strong> — publishing to the News API is disabled until every photo has a source and license.
-                </span>
-                <button
-                  type="button"
-                  onClick={() => setShowRightsModal(true)}
-                  data-testid="rights-blocked-warning"
-                  className="ml-auto inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-500 hover:bg-amber-600 !text-white text-xs font-semibold transition [&_svg]:!text-white"
-                >
-                  <Copyright className="w-3.5 h-3.5" />
-                  Fill in rights
-                </button>
-              </>
-            )}
-            {content?.status === 'published' && (
-              <button
-                onClick={() => unpublishViaClara()}
-                disabled={claraPublishBusy}
-                className="text-xs text-zinc-500 hover:text-zinc-800 underline ml-auto"
-                data-testid="unpublish-clara-btn"
-              >
-                Unpublish from News API
-              </button>
-            )}
-          </div>
-        </div>
+          {isPublishBlocked
+            ? 'An admin still has to approve this article before it can go out.'
+            : !hasFeaturedImage
+              ? 'The News API needs a featured image. Upload one below or pick a stock photo.'
+              : 'Every photo needs a source and a license before the article can go to the News API.'}
+        </Notice>
       )}
 
       <ArticleCollab contentId={contentId} editing={isEditing} />
 
-      {/* Rejection Notice */}
       {isRejected && content.approval_notes && (
-        <div className="mb-6 p-4 bg-[#7380b6]/10 border border-[#7380b6]/30 rounded-xl">
-          <div className="flex items-start gap-3">
-            <AlertCircle className="w-5 h-5 text-[#7380b6] flex-shrink-0 mt-0.5" />
-            <div>
-              <p className="text-[#7380b6] font-medium">Content Rejected</p>
-              <p className="text-sm text-zinc-400 mt-1">{content.approval_notes}</p>
-              {content.approved_by_name && (
-                <p className="text-xs text-zinc-500 mt-2">By {content.approved_by_name}</p>
-              )}
-            </div>
-          </div>
-        </div>
+        <Notice tone="error" className="mb-6" title="Sent back" data-testid="rejection-notice">
+          {content.approval_notes}
+          {content.approved_by_name && <span className="block mt-1 text-xs opacity-80">By {content.approved_by_name}</span>}
+        </Notice>
       )}
 
       {/* WordPress Publish Statuses */}
