@@ -8,7 +8,7 @@ import {
   Globe, Crown, Network, Shield, Bell, Paintbrush,
   Server, ChevronDown, LogOut, ShieldAlert, UserCog,
   HardDrive, Code, Menu, X, LifeBuoy, Upload, Key, HelpCircle, ChevronLeft,
-  Check, Moon, Sun,
+  Check, Moon, Sun, SunMoon,
 } from 'lucide-react';
 import {
   DropdownMenu,
@@ -25,7 +25,8 @@ import { useBranding } from '../context/BrandingContext';
 import FloatingRail from './shell/FloatingRail';
 import RailSwitcher from './shell/RailSwitcher';
 import ProfileDock from './shell/ProfileDock';
-import { useTheme } from '../lib/theme';
+import { useThemeMode } from './shell/ThemeSync';
+import { nextChange, formatTime } from '../lib/theme';
 
 const API = process.env.REACT_APP_BACKEND_URL;
 
@@ -64,7 +65,7 @@ export default function NetworkHeader({
   const [internalEnvId, setInternalEnvId] = useState(null);
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [supportCount, setSupportCount] = useState(0);
-  const [theme, setTheme] = useTheme();
+  const { theme, mode: themeMode, label: themeLabel, cycle: cycleTheme } = useThemeMode();
 
   const isSystemAdmin = user?.is_system_admin === true;
   const brandLogoUrl = branding.logo_type === 'image' && branding.logo_url
@@ -246,10 +247,11 @@ export default function NetworkHeader({
         <DropdownMenuItem onClick={() => handleNavClick({ id: 'security' })} className="cursor-pointer rounded-xl text-zinc-600 focus:text-zinc-900 focus:bg-zinc-100">
           <Shield className="w-4 h-4 mr-2" />Account security
         </DropdownMenuItem>
-        <DropdownMenuItem onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')} className="cursor-pointer rounded-xl text-zinc-600 focus:text-zinc-900 focus:bg-zinc-100" data-testid="theme-toggle">
-          {theme === 'dark' ? <Sun className="w-4 h-4 mr-2" /> : <Moon className="w-4 h-4 mr-2" />}
-          {theme === 'dark' ? 'Light mode' : 'Dark mode'}
-        </DropdownMenuItem>
+        <DropdownMenuItem onSelect={(e) => { e.preventDefault(); cycleTheme(); }} className="cursor-pointer rounded-xl text-zinc-600 focus:text-zinc-900 focus:bg-zinc-100" data-testid="theme-toggle">
+            {themeMode === 'auto' ? <SunMoon className="w-4 h-4 mr-2" /> : themeMode === 'light' ? <Sun className="w-4 h-4 mr-2" /> : <Moon className="w-4 h-4 mr-2" />}
+            <span className="flex-1">Theme</span>
+            <span className="text-xs text-zinc-400 ml-3">{themeMode === 'auto' ? `Auto · ${theme === 'light' ? 'dark' : 'light'} at ${formatTime(nextChange())}` : themeLabel}</span>
+          </DropdownMenuItem>
         <DropdownMenuSeparator className="bg-zinc-100" />
         <DropdownMenuItem onClick={handleLogout} className="cursor-pointer rounded-xl text-[#7380b6] focus:text-[#5f6ca3] focus:bg-[#7380b6]/10">
           <LogOut className="w-4 h-4 mr-2" />Sign out

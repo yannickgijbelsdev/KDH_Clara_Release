@@ -25,7 +25,7 @@ import {
   UserCog, ArrowLeftRight, FileCheck, Radio, Headphones, Wand2, Play,
   ArrowLeft, Send, Palette, Network, Activity, Shield, Phone, Monitor,
   KeyRound, FileCode, Video, Ban, Lock, Check, Search, Image, Loader2, Sparkles, Terminal, Plug, Zap, DoorOpen, HelpCircle, CornerDownLeft,
-  Moon, Sun
+  Moon, Sun, SunMoon
 } from 'lucide-react';
 import { Button } from './ui/button';
 import RadioplayerIcon from './icons/RadioplayerIcon';
@@ -56,7 +56,8 @@ import { LayoutDashboard, Disc3, Share2 } from 'lucide-react';
 import FloatingRail from './shell/FloatingRail';
 import RailSwitcher from './shell/RailSwitcher';
 import ProfileDock from './shell/ProfileDock';
-import { useTheme } from '../lib/theme';
+import { useThemeMode } from './shell/ThemeSync';
+import { nextChange, formatTime } from '../lib/theme';
 
 const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
 
@@ -314,7 +315,7 @@ const MainSiteDashboardContent = () => {
   const [searchActiveIdx, setSearchActiveIdx] = useState(0);
   const cliTriggerRef = useRef(null);
   const pillNavRef = useRef(null);
-  const [theme, setTheme] = useTheme();
+  const { theme, mode: themeMode, label: themeLabel, cycle: cycleTheme } = useThemeMode();
   const flatNavItemsRef = useRef([]);
   const [visibleNavCount, setVisibleNavCount] = useState(4);
   const searchInputRef = useCallback(node => { if (node) node.focus(); }, []);
@@ -1565,9 +1566,10 @@ const MainSiteDashboardContent = () => {
             <UserCog className="w-4 h-4 mr-2" />
             Personal Settings
           </DropdownMenuItem>
-          <DropdownMenuItem onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')} className="cursor-pointer rounded-xl text-zinc-600 focus:text-zinc-900 focus:bg-zinc-100" data-testid="theme-toggle">
-            {theme === 'dark' ? <Sun className="w-4 h-4 mr-2" /> : <Moon className="w-4 h-4 mr-2" />}
-            {theme === 'dark' ? 'Light mode' : 'Dark mode'}
+          <DropdownMenuItem onSelect={(e) => { e.preventDefault(); cycleTheme(); }} className="cursor-pointer rounded-xl text-zinc-600 focus:text-zinc-900 focus:bg-zinc-100" data-testid="theme-toggle">
+            {themeMode === 'auto' ? <SunMoon className="w-4 h-4 mr-2" /> : themeMode === 'light' ? <Sun className="w-4 h-4 mr-2" /> : <Moon className="w-4 h-4 mr-2" />}
+            <span className="flex-1">Theme</span>
+            <span className="text-xs text-zinc-400 ml-3">{themeMode === 'auto' ? `Auto · ${theme === 'light' ? 'dark' : 'light'} at ${formatTime(nextChange())}` : themeLabel}</span>
           </DropdownMenuItem>
           <DropdownMenuSeparator className="bg-zinc-100" />
           <DropdownMenuItem onClick={handleLogout} className="cursor-pointer rounded-xl text-[#7380b6] focus:text-[#5f6ca3] focus:bg-[#7380b6]/10">

@@ -19,6 +19,7 @@ import { toast } from 'sonner';
 import { useAuth } from '../context/AuthContext';
 import { getAvatarUrl } from '../utils/avatar';
 import TwoFactorSetup from '../components/TwoFactorSetup';
+import AppearanceSettings from '../components/settings/AppearanceSettings';
 
 const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
 
@@ -158,11 +159,13 @@ const PersonalSettingsPage = () => {
       <div className="bg-white border border-zinc-200 rounded-xl p-6 mb-6">
         <h2 className="text-lg font-semibold text-zinc-900 mb-4 flex items-center gap-2">
           <Shield className="w-5 h-5 text-[#7380b6]0" />
-          Beveiliging
+          Security
         </h2>
         
         <TwoFactorSetup user={user} onUpdate={refreshUser} />
       </div>
+
+      <AppearanceSettings />
 
       {/* Clara Login Scan */}
       <div className="bg-white border border-zinc-200 rounded-xl p-6 mb-6">

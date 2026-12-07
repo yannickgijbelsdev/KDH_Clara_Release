@@ -4,9 +4,9 @@ import ReactDOM from "react-dom/client";
 import "@/index.css";
 import "@/styles/theme-dark.css";
 import App from "@/App";
-import { applyTheme } from "@/lib/theme";
+import { startThemeClock } from "@/lib/theme";
 
-applyTheme();
+startThemeClock();
 
 const root = ReactDOM.createRoot(document.getElementById("root"));
 root.render(

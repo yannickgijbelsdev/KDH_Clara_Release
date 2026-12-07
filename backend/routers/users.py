@@ -633,10 +633,12 @@ async def update_user_preferences(
     current_user: dict = Depends(get_current_user)
 ):
     """Update current user's preferences."""
-    allowed_prefs = ['grouped_menu', 'network_view_mode', 'show_pwa_prompt', 'show_login_scan']  # Whitelist of allowed preference keys
+    allowed_prefs = ['grouped_menu', 'network_view_mode', 'show_pwa_prompt', 'show_login_scan', 'theme_mode']  # Whitelist of allowed preference keys
     
     # Filter to only allowed preferences
     filtered_prefs = {k: v for k, v in preferences.items() if k in allowed_prefs}
+    if 'theme_mode' in filtered_prefs and filtered_prefs['theme_mode'] not in ('auto', 'light', 'dark'):
+        raise HTTPException(status_code=400, detail="theme_mode must be auto, light or dark")
     
     if not filtered_prefs:
         raise HTTPException(status_code=400, detail="No valid preferences provided")
