@@ -11,6 +11,7 @@ import { confirmAction } from '../lib/dialogs';
 import { Avatar, ThreadAvatar } from '../components/chat/ChatAvatar';
 import MessageList from '../components/chat/MessageList';
 import Composer from '../components/chat/Composer';
+import CallButtons from '../components/calls/CallButtons';
 import { API, preview, shortTime, threadSubtitle, threadTitle, useConversation } from '../components/chat/chatShared';
 
 const SECTIONS = [
@@ -323,6 +324,7 @@ export default function ChatPage() {
                   )}
                 </div>
               )}
+              <CallButtons thread={active} userId={userId} siteMembers={people} />
               {(active.type === 'group' || active.type === 'private') && (
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>

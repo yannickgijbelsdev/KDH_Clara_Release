@@ -11,6 +11,8 @@ import ThemeSync from './components/shell/ThemeSync';
 import DialogHost from './components/shell/DialogHost';
 import { ImpersonationBar } from './components/shell/Impersonation';
 import { InboxProvider } from './lib/inbox';
+import { TeamCallProvider } from './lib/teamCalls';
+import TeamCallLayer from './components/calls/TeamCallLayer';
 import { InboxLayer } from './components/inbox/NotificationCenter';
 import { SupportLayer, SupportRoute } from './components/support/SupportCenter';
 import Announcements from './components/shell/Announcements';
@@ -339,6 +341,7 @@ function App() {
           <JourneyProvider>
             <CallProvider>
             <InboxProvider>
+            <TeamCallProvider>
               <ClaraNavigationListener />
               <TwoFactorEnforcementWrapper />
               <ForcePasswordChangeModal />
@@ -356,6 +359,8 @@ function App() {
               <InboxLayer />
               <SupportLayer />
               <Announcements />
+              <TeamCallLayer />
+            </TeamCallProvider>
             </InboxProvider>
             </CallProvider>
           </JourneyProvider>

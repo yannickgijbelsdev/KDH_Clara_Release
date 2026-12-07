@@ -14,6 +14,7 @@ export const KIND_LABELS = {
   social: 'Social',
   system: 'System',
   flow: 'Clara Flows',
+  call: 'Calls',
 };
 
 const InboxContext = createContext(null);

@@ -7,6 +7,7 @@ import { useAuth } from '../../context/AuthContext';
 import { ThreadAvatar } from './ChatAvatar';
 import MessageList from './MessageList';
 import Composer from './Composer';
+import CallButtons from '../calls/CallButtons';
 import { API, preview, threadSubtitle, threadTitle, useConversation } from './chatShared';
 
 const RECENT_MS = 24 * 60 * 60 * 1000;
@@ -37,6 +38,7 @@ function MiniChat({ thread, userId, onClose, onOpenFull }) {
           <div className="text-sm font-semibold text-zinc-900 truncate">{threadTitle(thread, userId)}</div>
           <div className="text-[11px] text-zinc-500 truncate">{threadSubtitle(thread, userId)}</div>
         </div>
+        <CallButtons thread={thread} userId={userId} small />
         <button type="button" onClick={onOpenFull} className="w-8 h-8 rounded-full flex items-center justify-center text-zinc-400 hover:text-zinc-900 hover:bg-zinc-100" title="Open in Team Chat">
           <Maximize2 className="w-4 h-4" />
         </button>

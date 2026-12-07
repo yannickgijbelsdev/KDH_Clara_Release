@@ -121,6 +121,7 @@ logging.basicConfig(
     level=logging.INFO,
     format='%(asctime)s - %(name)s - %(levelname)s - %(message)s'
 )
+from routers.team_calls import team_calls_router
 logger = logging.getLogger(__name__)
 
 
@@ -136,6 +137,7 @@ api_router.include_router(wordpress_router)
 api_router.include_router(series_router)
 api_router.include_router(occurrences_router)
 api_router.include_router(chat_router)
+api_router.include_router(team_calls_router)
 api_router.include_router(folders_router)  # Must be before media_router for /folders path
 api_router.include_router(media_router)
 api_router.include_router(logs_router)
@@ -1165,6 +1167,60 @@ async def inbox_websocket(websocket: WebSocket):
         pass
     finally:
         await db.user_presence.update_one({"user_id": uid}, {"$set": {"online_until": datetime.now(timezone.utc).isoformat()}})
+
+
+# ============== TEAM CALLS (colleagues on the same site) ==============
+
+@app.websocket("/ws/team-calls")
+async def team_calls_websocket(websocket: WebSocket):
+    """Ringing, joining and the WebRTC handshake for internal calls."""
+    from services import team_calls
+    token = websocket.query_params.get("token")
+    try:
+        payload = jwt.decode(token or "", JWT_SECRET, algorithms=["HS256"])
+        user = await db.users.find_one({"id": payload.get("user_id")}, {"_id": 0, "password": 0, "password_hash": 0})
+    except Exception:
+        user = None
+    if not user:
+        await websocket.close(code=4001, reason="Invalid token")
+        return
+    await websocket.accept()
+    team_calls.register(user["id"], websocket)
+    pump = asyncio.create_task(team_calls.pump(user["id"], websocket))
+    try:
+        while True:
+            msg = await websocket.receive_json()
+            kind = msg.get("type")
+            call_id = msg.get("call_id")
+            reply = None
+            if kind == "ping":
+                reply = {"type": "pong"}
+            elif kind == "start":
+                reply = await team_calls.start(user, msg.get("main_site_id"), msg.get("user_ids") or [], msg.get("video", False), msg.get("thread_id"))
+            elif kind == "accept":
+                reply = await team_calls.accept(user, call_id)
+            elif kind == "decline":
+                reply = await team_calls.decline(user, call_id)
+            elif kind == "leave":
+                reply = await team_calls.leave(user, call_id, msg.get("reason") or "left")
+            elif kind == "invite":
+                reply = await team_calls.invite(user, call_id, msg.get("user_ids") or [])
+            elif kind == "signal":
+                await team_calls.relay(user, call_id, msg.get("to"), msg.get("data") or {})
+            elif kind == "state":
+                await team_calls.broadcast_state(user, call_id, msg.get("state") or {})
+            if reply:
+                if msg.get("ref"):
+                    reply = {**reply, "ref": msg["ref"]}
+                await websocket.send_json(reply)
+    except WebSocketDisconnect:
+        pass
+    except Exception as e:
+        logger.warning(f"team call socket closed: {e}")
+    finally:
+        pump.cancel()
+        team_calls.unregister(user["id"], websocket)
+        await team_calls.drop_user(user)
 
 
 # ============== CALL SIGNALING WEBSOCKET ==============
