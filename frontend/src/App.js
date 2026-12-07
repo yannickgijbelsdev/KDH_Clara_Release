@@ -12,6 +12,7 @@ import DialogHost from './components/shell/DialogHost';
 import { ImpersonationBar } from './components/shell/Impersonation';
 import { InboxProvider } from './lib/inbox';
 import { InboxLayer } from './components/inbox/NotificationCenter';
+import { SupportLayer, SupportRoute } from './components/support/SupportCenter';
 import ClaraGuideOverlay from './components/ClaraGuideOverlay';
 import { TopLoaderProvider } from './components/TopLoader';
 import SessionWarningModal from './components/SessionWarningModal';
@@ -300,6 +301,8 @@ const AppRoutes = () => {
         <Route path="room-bookings" element={<RoomBookingsPage />} />
       </Route>
 
+      <Route path="/support/:ticketId" element={<ProtectedRoute><SupportRoute /></ProtectedRoute>} />
+
       {/* Public Call Page - /call/:callToken (no auth required) */}
       <Route path="/call/:callToken" element={<PublicCallPage />} />
 
@@ -362,6 +365,7 @@ function App() {
               <ClaraIntro />
               <ThemeSync />
               <InboxLayer />
+              <SupportLayer />
             </InboxProvider>
             </CallProvider>
           </JourneyProvider>

@@ -1,4 +1,5 @@
 import { Component } from 'react';
+import { logError } from '../lib/trail';
 
 const isChunkError = (error) => /Loading chunk|ChunkLoadError|dynamically imported module|Importing a module script failed/i.test(
   `${error?.name || ''} ${error?.message || ''}`,
@@ -17,6 +18,7 @@ export class AppErrorBoundary extends Component {
 
   componentDidCatch(error, info) {
     console.error('Clara crashed:', error, info?.componentStack);
+    try { logError(error?.message || String(error), { stack: String(error?.stack || '').slice(0, 1200), crash: true }); } catch { /* never break the fallback */ }
     // After a new release old JS chunks disappear: reload once to get the new build.
     if (isChunkError(error) && !sessionStorage.getItem('clara_chunk_reload')) {
       sessionStorage.setItem('clara_chunk_reload', '1');
@@ -36,6 +38,21 @@ export class AppErrorBoundary extends Component {
           <div className="mt-6 flex justify-center gap-2">
             <button onClick={() => window.location.reload()} className="rounded-full bg-[#7380b6] px-5 py-2 text-sm font-medium text-white hover:bg-[#5f6ba3]" data-testid="app-error-reload-btn">Reload</button>
             <button onClick={() => { window.location.href = '/'; }} className="rounded-full border border-zinc-300 px-5 py-2 text-sm text-zinc-700 hover:bg-zinc-50" data-testid="app-error-home-btn">Go to start</button>
+          </div>
+          <div className="mt-3">
+            <button
+              onClick={() => {
+                try {
+                  const e = this.state.error;
+                  sessionStorage.setItem('clara-pending-report', JSON.stringify({ t: Date.now(), type: 'error', crash: true, message: String(e?.message || e).slice(0, 300), stack: String(e?.stack || '').slice(0, 1200) }));
+                } catch { /* storage full */ }
+                window.location.reload();
+              }}
+              className="text-sm font-medium text-[#5f6ba3] hover:underline"
+              data-testid="app-error-report-btn"
+            >
+              Reload and report this to support
+            </button>
           </div>
         </div>
       </div>

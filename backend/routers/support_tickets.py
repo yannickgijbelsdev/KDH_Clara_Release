@@ -3,7 +3,8 @@ import uuid
 import asyncio
 import logging
 from datetime import datetime, timezone
-from fastapi import APIRouter, Depends, HTTPException, UploadFile, File, Query, Response
+from fastapi import APIRouter, Depends, HTTPException, UploadFile, File, Query, Request, Response
+import json
 from pydantic import BaseModel
 from typing import Optional, List
 from database import db
@@ -25,6 +26,7 @@ class CreateTicketBody(BaseModel):
     steps_tried: Optional[str] = ""
     page_url: Optional[str] = ""
     main_site_id: Optional[str] = ""
+    diagnostics: Optional[dict] = None  # environment, detected problem and the page/API trail from the browser
 
 class UpdateStatusBody(BaseModel):
     status: str  # open, searching, solved, closed
@@ -86,12 +88,39 @@ def _ticket_email_html(ticket_id: str, ticket_subject: str, action: str, detail:
     </div>
     """
 
+MAX_DIAGNOSTICS = 400_000
+
+
+def _clean_diagnostics(diag: Optional[dict]) -> Optional[dict]:
+    """Keep the browser's report within bounds; drop the oldest trail events first."""
+    if not isinstance(diag, dict):
+        return None
+    out = {
+        "environment": diag.get("environment") if isinstance(diag.get("environment"), dict) else {},
+        "problem": diag.get("problem") if isinstance(diag.get("problem"), dict) else None,
+        "trail": [e for e in (diag.get("trail") or []) if isinstance(e, dict)][-300:],
+        "received_at": datetime.now(timezone.utc).isoformat(),
+    }
+    while out["trail"] and len(json.dumps(out, default=str)) > MAX_DIAGNOSTICS:
+        out["trail"] = out["trail"][len(out["trail"]) // 4 or 1:]
+    trail = out["trail"]
+    out["summary"] = {
+        "pages": sum(1 for e in trail if e.get("type") == "page"),
+        "requests": sum(1 for e in trail if e.get("type") == "api"),
+        "failed_requests": sum(1 for e in trail if e.get("type") == "api" and ((e.get("status") or 0) >= 400 or e.get("network"))),
+        "errors": sum(1 for e in trail if e.get("type") == "error"),
+    }
+    return out
+
+
 # --- Endpoints ---
 
 @support_router.post("")
-async def create_ticket(body: CreateTicketBody, current_user: dict = Depends(get_current_user)):
+async def create_ticket(body: CreateTicketBody, request: Request, current_user: dict = Depends(get_current_user)):
     """Create a new support ticket."""
     ticket_id = str(uuid.uuid4())[:12]
+    main_site_id = body.main_site_id or request.headers.get("X-Main-Site-ID") or ""
+    site = await db.main_sites.find_one({"id": main_site_id}, {"_id": 0, "name": 1, "slug": 1}) if main_site_id else None
     ticket = {
         "id": ticket_id,
         "subject": body.subject,
@@ -99,7 +128,9 @@ async def create_ticket(body: CreateTicketBody, current_user: dict = Depends(get
         "error_message": body.error_message or "",
         "steps_tried": body.steps_tried or "",
         "page_url": body.page_url or "",
-        "main_site_id": body.main_site_id or "",
+        "main_site_id": main_site_id,
+        "site_name": (site or {}).get("name", ""),
+        "diagnostics": _clean_diagnostics(body.diagnostics),
         "status": "open",
         "user_id": current_user.get("id", ""),
         "user_name": current_user.get("name", ""),
@@ -143,7 +174,7 @@ async def list_tickets(current_user: dict = Depends(get_current_user)):
     query = {} if is_admin else {"user_id": current_user.get("id", "")}
     tickets = await db.support_tickets.find(
         query,
-        {"_id": 0, "messages": 0}
+        {"_id": 0, "messages": 0, "diagnostics.trail": 0}
     ).sort("updated_at", -1).to_list(200)
     return {"tickets": tickets}
 
@@ -398,9 +429,17 @@ async def serve_file(storage_path: str, auth: Optional[str] = Query(None)):
     # Validate token
     from services.auth import decode_token
     try:
-        decode_token(auth)
+        payload = decode_token(auth)
     except Exception:
         raise HTTPException(status_code=401, detail="Invalid token")
+    viewer = await db.users.find_one({"id": (payload or {}).get("user_id")}, {"_id": 0, "id": 1, "is_network_admin": 1, "is_system_admin": 1})
+    if not viewer:
+        raise HTTPException(status_code=401, detail="Invalid token")
+    if not (viewer.get("is_network_admin") or viewer.get("is_system_admin")):
+        owner = await db.support_tickets.find_one(
+            {"user_id": viewer["id"], "messages.attachments.storage_path": storage_path}, {"_id": 0, "id": 1})
+        if not owner:
+            raise HTTPException(status_code=403, detail="Access denied")
 
     try:
         data, content_type = await asyncio.to_thread(s3_get_object, storage_path)

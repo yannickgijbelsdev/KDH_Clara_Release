@@ -22,6 +22,7 @@ import {
 } from './ui/tooltip';
 import { getAvatarUrl } from '../utils/avatar';
 import { NotificationBell } from './inbox/NotificationCenter';
+import { SupportButton } from './support/SupportCenter';
 import { useBranding } from '../context/BrandingContext';
 import FloatingRail from './shell/FloatingRail';
 import RailSwitcher from './shell/RailSwitcher';
@@ -228,6 +229,7 @@ export default function NetworkHeader({
                 {currentEnv.name}
               </span>
             )}
+            <SupportButton />
             <NotificationBell />
           </div>
         </div>

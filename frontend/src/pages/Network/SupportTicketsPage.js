@@ -7,6 +7,7 @@ import {
   Monitor, User, Shield, AlertCircle
 } from 'lucide-react';
 import { Button } from '../../components/ui/button';
+import DiagnosticsView from '../../components/support/DiagnosticsView';
 import axios from 'axios';
 import { useAuth } from '../../context/AuthContext';
 import data from '@emoji-mart/data';
@@ -43,6 +44,14 @@ export default function SupportTicketsPage({ inline, onClose }) {
   const [recording, setRecording] = useState(false);
   const [mediaRecorder, setMediaRecorder] = useState(null);
   const [pendingAttachments, setPendingAttachments] = useState([]);
+  const [showDiag, setShowDiag] = useState(false);
+
+  // Deep link from a notification: ?ticket=<id>
+  useEffect(() => {
+    const id = new URLSearchParams(window.location.search).get('ticket');
+    if (id) setSelectedTicket(id);
+  }, []);
+  useEffect(() => { setShowDiag(false); }, [selectedTicket]);
   const messagesEndRef = useRef(null);
   const fileInputRef = useRef(null);
 
@@ -223,7 +232,7 @@ export default function SupportTicketsPage({ inline, onClose }) {
       </div>
 
       {/* Chat Area */}
-      <div className={`${selectedTicket ? 'flex' : 'hidden md:flex'} flex-1 flex-col`}>
+      <div className={`${selectedTicket ? 'flex' : 'hidden md:flex'} flex-1 flex-col relative min-w-0`}>
         {!selectedTicket ? (
           <div className="flex-1 flex items-center justify-center">
             <div className="text-center">
@@ -244,6 +253,21 @@ export default function SupportTicketsPage({ inline, onClose }) {
                 <p className="text-sm font-bold text-zinc-900 truncate" data-testid="ticket-subject">{ticketDetail.subject}</p>
                 <p className="text-xs text-zinc-400">{ticketDetail.user_name} &bull; {ticketDetail.id}</p>
               </div>
+              {isAdmin && ticketDetail.diagnostics && (
+                <button
+                  type="button"
+                  onClick={() => setShowDiag((v) => !v)}
+                  className={`h-8 px-3 rounded-full text-xs font-medium inline-flex items-center gap-1.5 ${showDiag ? 'bg-zinc-900 text-white' : (ticketDetail.diagnostics.summary?.failed_requests || ticketDetail.diagnostics.summary?.errors) ? 'bg-rose-50 text-rose-700 hover:bg-rose-100' : 'bg-zinc-100 text-zinc-700 hover:bg-zinc-200'}`}
+                  data-testid="open-diagnostics"
+                >
+                  Session report
+                  {(ticketDetail.diagnostics.summary?.failed_requests || 0) + (ticketDetail.diagnostics.summary?.errors || 0) > 0 && (
+                    <span className="min-w-[18px] h-[18px] px-1 rounded-full bg-rose-600 text-white text-[10px] flex items-center justify-center">
+                      {(ticketDetail.diagnostics.summary?.failed_requests || 0) + (ticketDetail.diagnostics.summary?.errors || 0)}
+                    </span>
+                  )}
+                </button>
+              )}
               {/* Status dropdown (admin only) */}
               {isAdmin && (
                 <div className="flex items-center gap-2">
@@ -278,6 +302,20 @@ export default function SupportTicketsPage({ inline, onClose }) {
                 </span>
               )}
             </div>
+
+            {(ticketDetail.error_message || ticketDetail.page_url) && (
+              <div className="px-4 py-2 border-b border-zinc-100 bg-zinc-50/60 text-[11px] text-zinc-500 flex flex-wrap gap-x-4 gap-y-0.5">
+                {ticketDetail.error_message && <span className="font-mono text-rose-700 break-all">{ticketDetail.error_message}</span>}
+                {ticketDetail.page_url && <span>Page: <span className="font-mono">{ticketDetail.page_url}</span></span>}
+                {ticketDetail.site_name && <span>Site: {ticketDetail.site_name}</span>}
+              </div>
+            )}
+
+            {showDiag && ticketDetail.diagnostics && (
+              <div className="absolute z-10 top-[65px] bottom-0 right-0 w-full md:w-[460px] border-l border-zinc-200 shadow-[-20px_0_50px_rgba(16,24,40,0.12)]">
+                <DiagnosticsView diagnostics={ticketDetail.diagnostics} onClose={() => setShowDiag(false)} />
+              </div>
+            )}
 
             {/* Messages */}
             <div className="flex-1 overflow-y-auto p-4 space-y-3" data-testid="messages-container">

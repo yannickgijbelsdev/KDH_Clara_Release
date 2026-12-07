@@ -13,6 +13,7 @@ import usePageTitle from '../hooks/usePageTitle';
 import DevToolsInspector from './DevTools/DevToolsInspector';
 import ClaraCLI from './ClaraCLI';
 import { NotificationBell } from './inbox/NotificationCenter';
+import { SupportButton } from './support/SupportCenter';
 import LicenseBlockedOverlay from './LicenseBlockedOverlay';
 import MaintenanceBanner from './MaintenanceBanner';
 import { 
@@ -1282,6 +1283,7 @@ const MainSiteDashboardContent = () => {
           )}
           {/* Notifications + search */}
           <div className="flex-shrink-0 ml-auto flex items-center gap-2.5">
+            <SupportButton />
             <NotificationBell />
             <button
               onClick={() => { if (!isLicenseBlocked) setSearchExpanded(true); }}
