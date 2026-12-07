@@ -261,6 +261,7 @@ export const AuthProvider = ({ children }) => {
     localStorage.removeItem('impersonating');
     setImpersonating(null);
     const full = { ...userData, force_password_change: force_password_change || false, force_2fa: force_2fa || false };
+    try { sessionStorage.setItem('clara-intro', '1'); } catch (e) { /* storage unavailable */ }
     startSession(response.data, full);
     return full;
   };

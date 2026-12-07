@@ -6,6 +6,7 @@ import { AuthProvider, useAuth } from './context/AuthContext';
 import { MainSiteProvider, useMainSite } from './context/MainSiteContext';
 import { Toaster } from './components/ui/sonner';
 import ClaraScanWidget from './components/ClaraScanWidget';
+import ClaraIntro from './components/shell/ClaraIntro';
 import ClaraGuideOverlay from './components/ClaraGuideOverlay';
 import { TopLoaderProvider } from './components/TopLoader';
 import SessionWarningModal from './components/SessionWarningModal';
@@ -358,6 +359,7 @@ function App() {
               <ClaraGuideOverlay />
               <ClaraHealthScanWrapper />
               <Toaster position="bottom-right" richColors />
+              <ClaraIntro />
             </CallProvider>
           </JourneyProvider>
           </ClaraAssistantProvider>
