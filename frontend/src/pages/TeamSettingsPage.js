@@ -32,6 +32,8 @@ import {
   ChevronRight,
   X,
   Zap,
+  Search,
+  MoreHorizontal,
 } from 'lucide-react';
 import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';
@@ -74,6 +76,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import WizardStepIndicator from '../components/workspace/WizardStepIndicator';
 import { ImpersonateDialog } from '../components/shell/Impersonation';
 import { PageHeader, HeaderButton, PageTabs } from '../components/shell/PageHeader';
+import { StatRow, ListCard, RowIcon, Pill, EmptyState, initials } from '../components/shell/Overview';
 
 const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
 
@@ -94,6 +97,8 @@ const TeamSettingsPage = () => {
   const [team, setTeam] = useState(null);
   const [mainSite, setMainSite] = useState(null);
   const [users, setUsers] = useState([]);
+  const [teamQuery, setTeamQuery] = useState('');
+  const [roleFilter, setRoleFilter] = useState('all');
   const [loading, setLoading] = useState(true);
   const [inviteDialogOpen, setInviteDialogOpen] = useState(false);
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
@@ -541,306 +546,163 @@ const TeamSettingsPage = () => {
 
   if (adminCheckDone && !isMainSiteAdmin) {
     return (
-      <div className="flex flex-col items-center justify-center py-24 text-center" data-testid="no-access-message">
-        <div className="w-16 h-16 rounded-full bg-[#7380b6]/10 flex items-center justify-center mb-6">
-          <ShieldAlert className="w-8 h-8 text-[#7380b6]" />
-        </div>
-        <h2 className="text-xl font-bold text-zinc-900 mb-2">No access</h2>
-        <p className="text-zinc-400 max-w-md">
-          You don&apos;t have admin permissions to view or edit team settings.
-          Please contact an administrator if you believe this is a mistake.
-        </p>
+      <div className="max-w-md mx-auto py-16" data-testid="no-access-message">
+        <EmptyState title="Only admins can manage the team" hint="Ask an admin of this site if you need someone added or a role changed." />
       </div>
     );
   }
 
   return (
     <div data-testid="team-settings-page">
-      <PageHeader title="Team" subtitle={`People who work on ${mainSite?.name || 'this site'}`} />
-
-      {/* Team Info */}
-      <div className="bg-white border border-zinc-200 rounded-xl p-6 mb-8">
-        <div className="flex items-center justify-between mb-4">
-          <div className="flex items-center gap-3">
-            <div className="p-2 bg-[#7380b6]/20 rounded-lg">
-              <Building2 className="w-5 h-5 text-[#7380b6]" />
-            </div>
-            <h2 className="text-lg font-semibold text-zinc-900">Site Information</h2>
-          </div>
-        </div>
-
-        <div className="flex items-center justify-between">
-          <div>
-            <p className="text-2xl font-bold text-zinc-900">{team?.name}</p>
-            <p className="text-sm text-zinc-500 mt-1">
-              {mainSiteSlug ? `/${mainSiteSlug}` : `Created ${new Date(team?.created_at).toLocaleDateString('en-GB')}`}
-            </p>
-          </div>
-        </div>
-      </div>
-
-      {/* Users Section */}
-      <div className="bg-white border border-zinc-200 rounded-xl p-6">
-        <div className="flex items-center justify-between mb-6">
-          <div className="flex items-center gap-3">
-            <div className="p-2 bg-violet-500/20 rounded-lg">
-              <Users className="w-5 h-5 text-violet-500" />
-            </div>
-            <div>
-              <h2 className="text-lg font-semibold text-zinc-900">Team Members</h2>
-              <p className="text-sm text-zinc-500">{users.length} members</p>
-            </div>
-          </div>
-          <div className="flex items-center gap-2">
+      <PageHeader
+        title="Team"
+        subtitle={`${users.length} ${users.length === 1 ? 'person works' : 'people work'} on ${mainSite?.name || team?.name || 'this site'}`}
+        actions={
+          <>
             {mainSite && (
-              <Button
-                data-testid="add-existing-user-btn"
-                onClick={() => setAddExistingUserDialogOpen(true)}
-                variant="outline"
-              >
-                Add from other sites
-              </Button>
+              <HeaderButton onClick={() => setAddExistingUserDialogOpen(true)} data-testid="add-existing-user-btn">Add from other sites</HeaderButton>
             )}
-            <Button
-              data-testid="invite-user-btn"
-              onClick={() => setInviteDialogOpen(true)}
-              className="gap-2 bg-[#7380b6] hover:bg-[#5f6ca3] text-white"
-            >
-              <UserPlus className="w-4 h-4" />
-              Invite User
-            </Button>
-          </div>
+            <HeaderButton primary icon={UserPlus} onClick={() => setInviteDialogOpen(true)} data-testid="invite-user-btn">Invite</HeaderButton>
+          </>
+        }
+      />
+
+      <div className="space-y-6">
+        <StatRow items={[
+          { label: 'People', value: users.length, tone: 'brand' },
+          { label: 'Admins', value: users.filter((u) => u.role === 'admin').length, tone: 'violet' },
+          { label: 'Also on other sites', value: users.filter((u) => u.other_sites?.length).length, tone: 'blue', hint: mainSite ? 'Share work across sites' : undefined },
+          { label: 'Roles in use', value: new Set(users.map((u) => u.role)).size, tone: 'neutral' },
+        ]} />
+
+        <div className="flex flex-wrap items-center gap-2">
+          <label className="flex flex-1 min-w-[220px] max-w-md items-center gap-2.5 h-11 px-4 rounded-full bg-white clara-soft text-zinc-400">
+            <Search className="w-4 h-4" />
+            <input
+              value={teamQuery}
+              onChange={(e) => setTeamQuery(e.target.value)}
+              placeholder="Search people"
+              className="flex-1 bg-transparent outline-none text-sm text-zinc-900 placeholder:text-zinc-400"
+              data-testid="team-search"
+            />
+          </label>
+          <PageTabs
+            value={roleFilter}
+            onChange={setRoleFilter}
+            tabs={[
+              { id: 'all', label: 'Everyone', count: users.length },
+              ...[...new Set(users.map((u) => u.role))].map((slug) => ({ id: slug, label: getRoleLabel(slug), count: users.filter((u) => u.role === slug).length })),
+            ]}
+          />
         </div>
 
-        <div className="space-y-3">
-          {users.map((member) => {
-            const RoleIcon = getRoleIcon(member.role);
-            const isCurrentUser = member.id === user?.id;
-            const roleColorInfo = getRoleColor(member.role);
-
-            return (
-              <div
-                key={member.id}
-                data-testid={`user-row-${member.id}`}
-                className="flex items-center justify-between p-4 bg-zinc-50 rounded-lg"
-              >
-                <div className="flex items-center gap-4">
-                  <div className="w-10 h-10 rounded-full bg-zinc-200 flex items-center justify-center overflow-hidden">
-                    {getAvatarUrl(member) ? (
-                      <img
-                        src={getAvatarUrl(member)}
-                        alt={member.name}
-                        className="w-full h-full object-cover"
-                        key={getAvatarUrl(member)}
-                      />
+        {(() => {
+          const q = teamQuery.trim().toLowerCase();
+          const shown = users
+            .filter((u) => roleFilter === 'all' || u.role === roleFilter)
+            .filter((u) => !q || (u.name || '').toLowerCase().includes(q) || (u.email || '').toLowerCase().includes(q))
+            .sort((x, y) => (x.id === user?.id ? -1 : y.id === user?.id ? 1 : (x.name || '').localeCompare(y.name || '')));
+          if (!shown.length) {
+            return <EmptyState title={users.length ? 'Nobody matches' : 'No one on this team yet'} hint={users.length ? undefined : 'Invite someone, or add colleagues from your other sites.'} />;
+          }
+          return (
+            <ListCard testId="team-list">
+              {shown.map((member) => {
+                const isCurrentUser = member.id === user?.id;
+                const roleMeta = availableRoles.find((r) => r.slug === member.role);
+                const roleColor = roleMeta?.color || '#7380b6';
+                const avatar = getAvatarUrl(member);
+                return (
+                  <div key={member.id} data-testid={`user-row-${member.id}`} className="flex flex-wrap sm:flex-nowrap items-center gap-3.5 px-4 py-3.5">
+                    {avatar ? (
+                      <img src={avatar} alt="" key={avatar} className="w-10 h-10 rounded-full object-cover bg-zinc-100 shrink-0" />
                     ) : (
-                      <span className="text-zinc-700 font-medium">
-                        {member.name.charAt(0).toUpperCase()}
-                      </span>
+                      <RowIcon color={roleColor}>{initials(member.name)}</RowIcon>
                     )}
-                  </div>
-                  <div>
-                    <div className="flex items-center gap-2">
-                      <p className="text-zinc-700 font-medium">{member.name}</p>
-                      {isCurrentUser && (
-                        <span className="text-xs bg-zinc-200 text-zinc-600 px-2 py-0.5 rounded">
-                          You
-                        </span>
-                      )}
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-center gap-2">
+                        <span className="text-sm font-medium text-zinc-900 truncate">{member.name}</span>
+                        {isCurrentUser && <Pill tone="brand">You</Pill>}
+                      </div>
+                      <div className="text-[12px] text-zinc-500 truncate">
+                        {member.email}
+                        {mainSite && member.other_sites?.length > 0 && (
+                          <span data-testid={`user-other-sites-${member.id}`}>
+                            {' · Also '}{member.other_sites.map((o) => `${getRoleLabel(o.role)} on ${o.name}`).join(', ')}
+                          </span>
+                        )}
+                      </div>
                     </div>
-                    <p className="text-sm text-zinc-500">{member.email}</p>
-                    {mainSite && member.other_sites?.length > 0 && (
-                      <p className="text-[12px] text-zinc-400 mt-0.5" data-testid={`user-other-sites-${member.id}`}>
-                        Also {member.other_sites.map((s) => `${getRoleLabel(s.role)} on ${s.name}`).join(' · ')}
-                      </p>
-                    )}
-                  </div>
-                </div>
 
-                <div className="flex items-center gap-4">
-                  {isCurrentUser ? (
-                    <>
-                      <span
-                        className={`flex items-center gap-2 px-3 py-1.5 rounded-lg text-sm ${roleColorInfo.className || ''}`}
-                        style={roleColorInfo.style || {}}
-                      >
-                        <RoleIcon className="w-4 h-4" />
+                    {isCurrentUser ? (
+                      <span className="inline-flex items-center gap-2 h-9 px-3.5 rounded-full bg-zinc-100 text-[13px] text-zinc-700">
+                        <span className="w-2 h-2 rounded-full" style={{ backgroundColor: roleColor }} />
                         {getRoleLabel(member.role)}
                       </span>
-                      
-                      <DropdownMenu>
-                        <DropdownMenuTrigger asChild>
-                          <Button
-                            variant="ghost"
-                            size="icon"
-                            className="text-zinc-400 hover:text-zinc-900 hover:bg-zinc-200"
-                          >
-                            <Edit2 className="w-4 h-4" />
-                          </Button>
-                        </DropdownMenuTrigger>
-                        <DropdownMenuContent align="end" className="bg-white border-zinc-200">
-                          <DropdownMenuItem
-                            onClick={() => openEditUser(member)}
-                            className="text-zinc-600"
-                          >
-                            <User className="w-4 h-4 mr-2" />
-                            Edit Profile
-                          </DropdownMenuItem>
-                          <DropdownMenuItem
-                            onClick={() => {
-                              setAvatarTargetUserId(member.id);
-                              setTimeout(() => avatarInputRef.current?.click(), 100);
-                            }}
-                            className="text-zinc-600"
-                          >
-                            <Camera className="w-4 h-4 mr-2" />
-                            {member.avatar ? 'Change Avatar' : 'Upload Avatar'}
-                          </DropdownMenuItem>
-                          {member.avatar && (
-                            <DropdownMenuItem
-                              onClick={() => handleRemoveAvatar(member.id)}
-                              className="text-zinc-600"
-                            >
-                              <Trash2 className="w-4 h-4 mr-2" />
-                              Remove Avatar
-                            </DropdownMenuItem>
-                          )}
-                          <DropdownMenuItem
-                            onClick={() => openResetPassword(member)}
-                            className="text-zinc-600"
-                          >
-                            <KeyRound className="w-4 h-4 mr-2" />
-                            Change Password
-                          </DropdownMenuItem>
-                          <DropdownMenuSeparator className="bg-zinc-200" />
-                          <DropdownMenuItem
-                            onClick={() => openPermissionsDialog(member)}
-                            className="text-zinc-600"
-                            data-testid={`custom-permissions-item-${member.id}`}
-                          >
-                            <ShieldCheck className="w-4 h-4 mr-2" />
-                            Custom permissions
-                          </DropdownMenuItem>
-                        </DropdownMenuContent>
-                      </DropdownMenu>
-                    </>
-                  ) : (
-                    <>
-                      <Select
-                        value={member.role}
-                        onValueChange={(value) => handleUpdateRole(member.id, value)}
-                      >
-                        <SelectTrigger className="w-40 bg-white/40 backdrop-blur-sm border-white/60 text-zinc-600">
-                          <div className="flex items-center gap-2">
-                            <RoleIcon className="w-4 h-4" />
-                            <span>{getRoleLabel(member.role)}</span>
+                    ) : (
+                      <Select value={member.role} onValueChange={(value) => handleUpdateRole(member.id, value)}>
+                        <SelectTrigger className="w-auto min-w-[150px] h-9 rounded-full" data-testid={`role-select-${member.id}`}>
+                          <div className="flex items-center gap-2 text-[13px]">
+                            <span className="w-2 h-2 rounded-full shrink-0" style={{ backgroundColor: roleColor }} />
+                            {getRoleLabel(member.role)}
                           </div>
                         </SelectTrigger>
-                        <SelectContent className="bg-white border-zinc-200">
-                          {/* Show current role if not in available roles (legacy) */}
-                          {!availableRoles.find(r => r.slug === member.role) && (
-                            <SelectItem value={member.role} className="text-zinc-500 focus:text-zinc-900 focus:bg-zinc-100">
-                              <div className="flex items-center gap-2">
-                                <RoleIcon className="w-4 h-4" />
-                                {getRoleLabel(member.role)} (legacy)
-                              </div>
-                            </SelectItem>
+                        <SelectContent>
+                          {!availableRoles.find((r) => r.slug === member.role) && (
+                            <SelectItem value={member.role}>{getRoleLabel(member.role)} (old role)</SelectItem>
                           )}
-                          {availableRoles.map((role) => {
-                            const Icon = getRoleIcon(role.slug);
-                            return (
-                              <SelectItem key={role.slug} value={role.slug} className="text-zinc-600 focus:text-zinc-900 focus:bg-zinc-100">
-                                <div className="flex items-center gap-2">
-                                  <Icon className="w-4 h-4" style={{ color: role.color }} />
-                                  {role.name}
-                                </div>
-                              </SelectItem>
-                            );
-                          })}
+                          {availableRoles.map((role) => (
+                            <SelectItem key={role.slug} value={role.slug}>
+                              <span className="flex items-center gap-2">
+                                <span className="w-2 h-2 rounded-full" style={{ backgroundColor: role.color || '#7380b6' }} />
+                                {role.name}
+                              </span>
+                            </SelectItem>
+                          ))}
                         </SelectContent>
                       </Select>
-                      
-                      <DropdownMenu>
-                        <DropdownMenuTrigger asChild>
-                          <Button
-                            variant="ghost"
-                            size="icon"
-                            className="text-zinc-400 hover:text-zinc-900 hover:bg-zinc-200"
-                          >
-                            <Edit2 className="w-4 h-4" />
-                          </Button>
-                        </DropdownMenuTrigger>
-                        <DropdownMenuContent align="end" className="bg-white border-zinc-200">
-                          <DropdownMenuItem
-                            onClick={() => openEditUser(member)}
-                            className="text-zinc-600"
-                          >
-                            <User className="w-4 h-4 mr-2" />
-                            Edit Profile
-                          </DropdownMenuItem>
-                          <DropdownMenuItem
-                            onClick={() => {
-                              setAvatarTargetUserId(member.id);
-                              setTimeout(() => avatarInputRef.current?.click(), 100);
-                            }}
-                            className="text-zinc-600"
-                          >
-                            <Camera className="w-4 h-4 mr-2" />
-                            {member.avatar ? 'Change Avatar' : 'Upload Avatar'}
-                          </DropdownMenuItem>
-                          {member.avatar && (
-                            <DropdownMenuItem
-                              onClick={() => handleRemoveAvatar(member.id)}
-                              className="text-zinc-600"
-                            >
-                              <Trash2 className="w-4 h-4 mr-2" />
-                              Remove Avatar
-                            </DropdownMenuItem>
-                          )}
-                          <DropdownMenuItem
-                            onClick={() => openResetPassword(member)}
-                            className="text-zinc-600"
-                          >
-                            <KeyRound className="w-4 h-4 mr-2" />
-                            Reset Password
-                          </DropdownMenuItem>
-                          <DropdownMenuSeparator className="bg-zinc-200" />
-                          <DropdownMenuItem
-                            onClick={() => openPermissionsDialog(member)}
-                            className="text-zinc-600"
-                            data-testid={`custom-permissions-item-${member.id}`}
-                          >
-                            <ShieldCheck className="w-4 h-4 mr-2" />
-                            Custom permissions
-                          </DropdownMenuItem>
-                          <DropdownMenuItem
-                            onClick={() => setImpersonateTarget(member)}
-                            className="text-zinc-600"
-                            data-testid={`impersonate-item-${member.id}`}
-                          >
-                            <ArrowLeftRight className="w-4 h-4 mr-2" />
+                    )}
+
+                    <DropdownMenu>
+                      <DropdownMenuTrigger asChild>
+                        <button type="button" className="w-9 h-9 rounded-full flex items-center justify-center text-zinc-500 hover:text-zinc-900 hover:bg-zinc-100" aria-label={`Options for ${member.name}`} data-testid={`user-menu-${member.id}`}>
+                          <MoreHorizontal className="w-4 h-4" />
+                        </button>
+                      </DropdownMenuTrigger>
+                      <DropdownMenuContent align="end" className="w-52">
+                        <DropdownMenuItem onClick={() => openEditUser(member)}>Edit profile</DropdownMenuItem>
+                        <DropdownMenuItem onClick={() => { setAvatarTargetUserId(member.id); setTimeout(() => avatarInputRef.current?.click(), 100); }}>
+                          {member.avatar ? 'Change photo' : 'Add photo'}
+                        </DropdownMenuItem>
+                        {member.avatar && <DropdownMenuItem onClick={() => handleRemoveAvatar(member.id)}>Remove photo</DropdownMenuItem>}
+                        <DropdownMenuItem onClick={() => openResetPassword(member)}>{isCurrentUser ? 'Change password' : 'Reset password'}</DropdownMenuItem>
+                        <DropdownMenuSeparator />
+                        <DropdownMenuItem onClick={() => openPermissionsDialog(member)} data-testid={`custom-permissions-item-${member.id}`}>Custom permissions</DropdownMenuItem>
+                        {!isCurrentUser && (
+                          <DropdownMenuItem onClick={() => setImpersonateTarget(member)} data-testid={`impersonate-item-${member.id}`}>
                             View as {member.name?.split(' ')[0]}
                           </DropdownMenuItem>
-                          <DropdownMenuSeparator className="bg-zinc-200" />
-                          <DropdownMenuItem
-                            onClick={() => {
-                              setSelectedUser(member);
-                              setDeleteDialogOpen(true);
-                            }}
-                            className="text-[#7380b6] focus:text-[#7380b6]"
-                          >
-                            <Trash2 className="w-4 h-4 mr-2" />
-                            Remove User
-                          </DropdownMenuItem>
-                        </DropdownMenuContent>
-                      </DropdownMenu>
-                    </>
-                  )}
-                </div>
-              </div>
-            );
-          })}
-        </div>
+                        )}
+                        {!isCurrentUser && (
+                          <>
+                            <DropdownMenuSeparator />
+                            <DropdownMenuItem
+                              onClick={() => { setSelectedUser(member); setDeleteDialogOpen(true); }}
+                              className="text-rose-600 focus:text-rose-600"
+                              data-testid={`remove-user-${member.id}`}
+                            >
+                              {mainSite ? `Remove from ${mainSite.name}` : 'Remove user'}
+                            </DropdownMenuItem>
+                          </>
+                        )}
+                      </DropdownMenuContent>
+                    </DropdownMenu>
+                  </div>
+                );
+              })}
+            </ListCard>
+          );
+        })()}
       </div>
 
       {/* Invite User Dialog */}
