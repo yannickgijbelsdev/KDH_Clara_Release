@@ -69,6 +69,7 @@ from routers.social import social_router
 from routers.mcp import mcp_router
 from routers.stock import stock_router
 from routers.inbox import inbox_router
+from routers.dashboard import dashboard_router
 from routers.support_staff import support_staff_router, announcements_router
 from routers.cli import cli_router
 from routers.canva import canva_router
@@ -165,6 +166,7 @@ api_router.include_router(social_router)
 api_router.include_router(mcp_router)
 api_router.include_router(stock_router)
 api_router.include_router(inbox_router)
+api_router.include_router(dashboard_router)
 api_router.include_router(support_staff_router)
 api_router.include_router(announcements_router)
 api_router.include_router(licenses_router)

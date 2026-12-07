@@ -132,6 +132,14 @@ const ContentLibraryPage = () => {
   const [shareId, setShareId] = useState(null);
   const [stockFor, setStockFor] = useState(null);
 
+  // /content?new=1 (from the dashboard) opens the new-article dialog straight away
+  useEffect(() => {
+    if (new URLSearchParams(location.search).get('new') === '1' && isEditor) {
+      setIsCreateOpen(true);
+      navigate(location.pathname, { replace: true });
+    }
+  }, [location.search]); // eslint-disable-line react-hooks/exhaustive-deps
+
   // Bulk-select state for "Publish to News API"
   const [selectedIds, setSelectedIds] = useState(new Set());
   const [bulkPublishing, setBulkPublishing] = useState(false);
