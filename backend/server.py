@@ -62,7 +62,6 @@ from routers.environments import environments_router
 from routers.zerotier import zerotier_router
 from routers.notifications import notifications_router
 from routers.xml_imports import xml_imports_router
-from routers.vmix import vmix_router
 from routers.task_boards import task_boards_router
 from routers.branding import branding_router
 from routers.radioplayer import radioplayer_router
@@ -75,7 +74,6 @@ from routers.clara_assistant import clara_router
 from routers.support_tickets import support_router
 from routers.enterprise_assistant import enterprise_router
 from routers.voice_support import voice_support_router
-from routers.radio_automation import radio_router
 from routers.rds_stations import rds_stations_router
 from routers.clara_test_agent import clara_test_router
 from routers.vdc_deploy import vdc_deploy_router
@@ -158,7 +156,6 @@ api_router.include_router(roles_router)
 api_router.include_router(zerotier_router)
 api_router.include_router(notifications_router)
 api_router.include_router(xml_imports_router)
-api_router.include_router(vmix_router)
 api_router.include_router(task_boards_router)
 api_router.include_router(branding_router)
 api_router.include_router(radioplayer_router)
@@ -173,7 +170,6 @@ api_router.include_router(clara_router)
 api_router.include_router(support_router)
 api_router.include_router(enterprise_router)
 api_router.include_router(voice_support_router)
-api_router.include_router(radio_router)
 api_router.include_router(vdc_deploy_router)
 api_router.include_router(data_transfer_router)
 api_router.include_router(clara_custom_router)
@@ -596,18 +592,6 @@ async def get_avatar_file(file_key: str):
         from fastapi import HTTPException
         raise HTTPException(status_code=404, detail="File not found")
     
-    media_type = mimetypes.guess_type(file_key)[0] or 'application/octet-stream'
-    return FileResponse(file_path, media_type=media_type)
-
-
-@api_router.get("/uploads/vmix_logos/{file_key}")
-async def get_vmix_logo_file(file_key: str):
-    """Serve a vMix logo file."""
-    import pathlib
-    file_path = safe_path(pathlib.Path(UPLOADS_DIR) / "vmix_logos", file_key)
-    if not file_path.exists():
-        from fastapi import HTTPException
-        raise HTTPException(status_code=404, detail="File not found")
     media_type = mimetypes.guess_type(file_key)[0] or 'application/octet-stream'
     return FileResponse(file_path, media_type=media_type)
 

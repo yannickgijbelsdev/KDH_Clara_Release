@@ -44,7 +44,6 @@ import VideoEndpointsPage from './pages/VideoEndpointsPage';
 import RoomBookingsPage from './pages/RoomBookingsPage';
 import ClaraCustomPage from './pages/ClaraCustomPage';
 import RDSMonitorPage from './pages/RDSMonitorPage';
-import StreamMonitorPage from './pages/StreamMonitorPage';
 import SitesListPage from './pages/Sites/SitesListPage';
 import SiteDashboard from './pages/Sites/SiteDashboard';
 import PublicSitePage from './pages/Sites/PublicSitePage';
@@ -62,12 +61,10 @@ import XmlDashboard from './pages/Server/XmlDashboard';
 import XmlUpload from './pages/Server/XmlUpload';
 import XmlDetails from './pages/Server/XmlDetails';
 import ApiKeysPage from './pages/Server/ApiKeysPage';
-import VmixDirector from './pages/Server/VmixDirector';
 import WpSecurityPage from './pages/Security/WpSecurityPage';
 import TaskBoardsPage from './pages/Tasks/TaskBoardsPage';
 import CanvaDirectorPage from './pages/CanvaDirectorPage';
 import EnterpriseAssistantPage from './pages/EnterpriseAssistantPage';
-import RadioAutomationPage from './pages/RadioAutomation/RadioAutomationPage';
 import ApiEndpointsPage from './pages/ApiEndpointsPage';
 import CallWidget from './components/Call/CallWidget';
 import ForcePasswordChangeModal from './components/Auth/ForcePasswordChangeModal';
@@ -241,7 +238,6 @@ const AppRoutes = () => {
         <Route path="logs" element={<LogsPage />} />
         <Route path="wordpress" element={<WordPressSettingsPage />} />
         <Route path="rds" element={<RDSPage />} />
-        <Route path="streams" element={<StreamMonitorPage />} />
         <Route path="clara-custom" element={<ClaraCustomPage />} />
         <Route path="sites" element={<SitesListPage />} />
         <Route path="sites/:siteId" element={<SiteDashboard />} />
@@ -277,7 +273,6 @@ const AppRoutes = () => {
         <Route path="logs" element={<LogsPage />} />
         <Route path="wordpress" element={<WordPressSettingsPage />} />
         <Route path="rds" element={<RDSPage />} />
-        <Route path="streams" element={<StreamMonitorPage />} />
         <Route path="clara-custom" element={<ClaraCustomPage />} />
         <Route path="sites" element={<SitesListPage />} />
         <Route path="sites/:siteId" element={<SiteDashboard />} />
@@ -289,7 +284,6 @@ const AppRoutes = () => {
         <Route path="xml-imports/:importId" element={<XmlDetails />} />
         <Route path="api-keys" element={<ApiKeysPage />} />
         <Route path="canva" element={<CanvaDirectorPage />} />
-        <Route path="vmix-director" element={<VmixDirector />} />
         <Route path="wp-security" element={<WpSecurityPage />} />
         <Route path="wp-waf" element={<WpSecurityPage />} />
         <Route path="wp-blocklist" element={<WpSecurityPage />} />
@@ -297,7 +291,6 @@ const AppRoutes = () => {
         <Route path="task-boards" element={<TaskBoardsPage />} />
         <Route path="task-boards/:boardId" element={<TaskBoardsPage />} />
         <Route path="enterprise-assistant" element={<EnterpriseAssistantPage />} />
-        <Route path="radio-automation" element={<RadioAutomationPage />} />
         <Route path="api-endpoints" element={<ApiEndpointsPage />} />
         <Route path="clara-flows" element={<ClaraFlowsPage />} />
         <Route path="video-endpoints" element={<VideoEndpointsPage />} />

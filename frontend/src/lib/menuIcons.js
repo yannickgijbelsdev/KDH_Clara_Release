@@ -39,9 +39,6 @@ import { Stack } from '@phosphor-icons/react/dist/csr/Stack';
 import { Trash } from '@phosphor-icons/react/dist/csr/Trash';
 import { UserGear } from '@phosphor-icons/react/dist/csr/UserGear';
 import { UsersThree } from '@phosphor-icons/react/dist/csr/UsersThree';
-import { VideoCamera } from '@phosphor-icons/react/dist/csr/VideoCamera';
-import { VinylRecord } from '@phosphor-icons/react/dist/csr/VinylRecord';
-import { Waveform } from '@phosphor-icons/react/dist/csr/Waveform';
 import { HardDrives } from '@phosphor-icons/react/dist/csr/HardDrives';
 import { TreeStructure } from '@phosphor-icons/react/dist/csr/TreeStructure';
 import { UserCircleGear } from '@phosphor-icons/react/dist/csr/UserCircleGear';
@@ -70,7 +67,6 @@ export const MI = {
   trash: wrap(Trash, 'trash'),
   chat: wrap(ChatsCircle, 'chat'),
   rds: wrap(Broadcast, 'rds'),
-  streams: wrap(Waveform, 'streams'),
   sites: wrap(GlobeHemisphereWest, 'sites'),
   team: wrap(UsersThree, 'team'),
   wordpress: wrap(Browsers, 'wordpress'),
@@ -79,11 +75,9 @@ export const MI = {
   zerotier: wrap(Network, 'zerotier'),
   xml: wrap(FileCode, 'xml'),
   apiKeys: wrap(Key, 'apiKeys'),
-  vmix: wrap(VideoCamera, 'vmix'),
   canva: wrap(PaintBrushBroad, 'canva'),
   tasks: wrap(Kanban, 'tasks'),
   assistant: wrap(Sparkle, 'assistant'),
-  automation: wrap(VinylRecord, 'automation'),
   apiEndpoints: wrap(PlugsConnected, 'apiEndpoints'),
   video: wrap(FilmStrip, 'video'),
   rooms: wrap(Door, 'rooms'),

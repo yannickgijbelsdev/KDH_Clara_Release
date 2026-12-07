@@ -491,7 +491,7 @@ function EmptyState({ mode, editorContent, onGenerate, onImprove, onSetInput }) 
     <div className="p-5 space-y-3">
       <p className="text-sm text-zinc-500 mb-4">Describe the issue you&apos;re experiencing, and I&apos;ll help you step by step.</p>
       <div className="space-y-2">
-        {['WordPress publishing failed', 'Cloudflare sync not working', 'RDS data not updating', 'Stream monitor shows offline'].map(example => (
+        {['WordPress publishing failed', 'Cloudflare sync not working', 'RDS data not updating', 'Social post did not go out'].map(example => (
           <button key={example} onClick={() => onSetInput(example)}
             className="w-full px-4 py-2.5 bg-zinc-50 hover:bg-zinc-100 rounded-xl text-left text-sm text-zinc-600 transition-colors border border-zinc-100 flex items-center justify-between"
           >

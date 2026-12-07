@@ -113,10 +113,10 @@ ALL_FEATURES = [
     "shows", "calendar", "show_management", "content_library", "media_library",
     "content_approval", "trash", "team_chat", "team_settings", "activity_logs",
     "wordpress", "rds", "call_studio", "rundown", "support_tickets",
-    "stream_monitor", "firewall", "radioplayer", "room_bookings",
+    "firewall", "radioplayer", "room_bookings",
     # Advanced / Integrations
-    "zerotier", "xml_imports", "server_api_keys", "vmix_director", "canva_director",
-    "task_boards", "enterprise_assistant", "radio_automation", "api_endpoints",
+    "zerotier", "xml_imports", "server_api_keys", "canva_director",
+    "task_boards", "enterprise_assistant", "api_endpoints",
     "video_endpoints", "clara_flows", "sites",
 ]
 
@@ -409,9 +409,9 @@ def _cmd_help():
 # ==================== DISCONNECT CONFIGURATION ====================
 
 ALL_AVAILABLE_FEATURES = {
-    'radio': ['shows', 'calendar', 'show_management', 'content_library', 'media_library', 'content_approval', 'trash', 'team_chat', 'rds', 'stream_monitor', 'call_studio', 'rundown', 'support_tickets', 'team_settings', 'firewall', 'activity_logs', 'wordpress'],
+    'radio': ['shows', 'calendar', 'show_management', 'content_library', 'media_library', 'content_approval', 'trash', 'team_chat', 'rds', 'call_studio', 'rundown', 'support_tickets', 'team_settings', 'firewall', 'activity_logs', 'wordpress'],
     'task_scheduler': ['task_boards', 'team_settings', 'firewall', 'activity_logs'],
-    'server': ['xml_imports', 'server_api_keys', 'vmix_director', 'canva_director', 'radioplayer', 'team_settings', 'firewall', 'activity_logs'],
+    'server': ['xml_imports', 'server_api_keys', 'canva_director', 'radioplayer', 'team_settings', 'firewall', 'activity_logs'],
     'technical': ['zerotier', 'team_settings', 'firewall', 'activity_logs'],
     'external_host': ['content_library', 'media_library', 'content_approval', 'trash', 'team_settings', 'firewall', 'wordpress', 'activity_logs'],
     'wp_security': ['wp_security_dashboard', 'wp_waf_rules', 'wp_ip_blocklist', 'wp_login_protection', 'team_settings', 'firewall', 'activity_logs'],

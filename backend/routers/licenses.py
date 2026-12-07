@@ -50,7 +50,7 @@ DEFAULT_PACKAGES = [
         "features": [
             "zerotier",
             "rds_settings", "rds_builder", "rds_monitor",
-            "stream_monitor", "call_studio",
+            "call_studio",
             "team_settings", "activity_logs",
         ],
         "monthly_price": 0,
@@ -64,7 +64,7 @@ DEFAULT_PACKAGES = [
         "slug": "server",
         "description": "Server-side tools for automation, imports and integrations",
         "features": [
-            "xml_imports", "server_api_keys", "vmix_director", "canva_director",
+            "xml_imports", "server_api_keys", "canva_director",
             "team_settings", "activity_logs",
         ],
         "monthly_price": 0,

@@ -44,20 +44,18 @@ const WIZARD_THUMBNAILS = {
 
 const SITE_TYPES = [
   { id: 'radio',          icon: Radio,       label: 'Radio Station',     desc: 'Shows, calendar, content library, RDS',    color: '#7380b6', features: ['shows', 'calendar', 'content_library', 'media_library', 'team_chat', 'rds_settings'], optionalFeatures: [] },
-  { id: 'server',         icon: HardDrive,   label: 'Virtual Datacenter', desc: 'XML imports, VMix, Radio Automation',      color: '#3b82f6', features: ['team_settings'], optionalFeatures: ['xml_imports', 'server_api_keys', 'vmix_director', 'canva_director', 'radioplayer', 'radio_automation'] },
+  { id: 'server',         icon: HardDrive,   label: 'Virtual Datacenter', desc: 'XML imports, Canva, Radioplayer',      color: '#3b82f6', features: ['team_settings'], optionalFeatures: ['xml_imports', 'server_api_keys', 'canva_director', 'radioplayer'] },
   { id: 'task_scheduler', icon: LayoutGrid,  label: 'Task Manager',      desc: 'Task boards, project management',          color: '#8b5cf6', features: ['task_boards', 'team_settings'], optionalFeatures: [] },
   { id: 'technical',      icon: Network,     label: 'Data Connection',   desc: 'ZeroTier networking, data connections',     color: '#10b981', features: ['zerotier', 'team_settings'], optionalFeatures: [] },
-  { id: 'custom',         icon: Plug,        label: 'Custom',            desc: 'Clean slate — pick exactly the features you need', color: '#7c1ac8', features: ['team_settings'], optionalFeatures: ['shows', 'calendar', 'content_library', 'media_library', 'team_chat', 'rds_settings', 'rds', 'sites', 'wordpress', 'task_boards', 'zerotier', 'xml_imports', 'server_api_keys', 'vmix_director', 'canva_director', 'radioplayer', 'radio_automation', 'clara_publish', 'firewall', 'activity_logs', 'trash'] },
+  { id: 'custom',         icon: Plug,        label: 'Custom',            desc: 'Clean slate — pick exactly the features you need', color: '#7c1ac8', features: ['team_settings'], optionalFeatures: ['shows', 'calendar', 'content_library', 'media_library', 'team_chat', 'rds_settings', 'rds', 'sites', 'wordpress', 'task_boards', 'zerotier', 'xml_imports', 'server_api_keys', 'canva_director', 'radioplayer', 'clara_publish', 'firewall', 'activity_logs', 'trash'] },
 ];
 
 /* ── Optional feature details (server + custom) ── */
 const OPTIONAL_FEATURE_INFO = {
   xml_imports:      { icon: FileCode,  label: 'XML Imports',        desc: 'Import and process XML data feeds',     color: '#3b82f6' },
   server_api_keys:  { icon: Key,       label: 'API Keys',           desc: 'Manage server API keys and tokens',     color: '#6b7280' },
-  vmix_director:    { icon: Video,     label: 'VMix Director',      desc: 'Video mixing and live production',      color: '#8b5cf6' },
   canva_director:   { icon: Palette,   label: 'Canva Director',     desc: 'Visual design and graphics control',    color: '#ec4899' },
   radioplayer:      { icon: Podcast,   label: 'Radioplayer',        desc: 'Radioplayer API integration',           color: '#06b6d4' },
-  radio_automation: { icon: Disc3,     label: 'Radio Automation',   desc: 'A/B player, playlists, cloud playout',  color: '#7380b6' },
   // Custom-site extras
   shows:            { icon: Radio,     label: 'Shows',              desc: 'Show management & calendar',            color: '#7380b6' },
   calendar:         { icon: LayoutGrid,label: 'Calendar',           desc: 'Show schedule view',                    color: '#f59e0b' },

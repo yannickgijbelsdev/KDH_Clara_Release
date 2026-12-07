@@ -96,7 +96,6 @@ const navGroups = [
       { to: '/rds', icon: Radio, label: 'RDS Settings', adminOnly: true },
       { to: '/rds-builder', icon: Wand2, label: 'RDS Builder', adminOnly: true },
       { to: '/rds-monitor', icon: Activity, label: 'RDS Monitor', adminOnly: true },
-      { to: '/streams', icon: Headphones, label: 'Stream Monitor', adminOnly: true },
       { to: '/sites', icon: Globe, label: 'Sites', adminOnly: true, hasSitesList: true },
       { to: '/logs', icon: ScrollText, label: 'Activity Logs', adminOnly: true },
     ]
@@ -134,7 +133,6 @@ const flatNavItems = [
   { to: '/rds', icon: Radio, label: 'RDS Settings', adminOnly: true },
   { to: '/rds-builder', icon: Wand2, label: 'RDS Builder', adminOnly: true },
   { to: '/rds-monitor', icon: Activity, label: 'RDS Monitor', adminOnly: true },
-  { to: '/streams', icon: Headphones, label: 'Stream Monitor', adminOnly: true },
 ];
 
 const DashboardLayout = () => {

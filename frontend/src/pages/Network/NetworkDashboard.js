@@ -468,11 +468,11 @@ export default function NetworkDashboard() {
   // Package definitions for the creation wizard
   const PACKAGES = [
     { type: 'radio', name: 'Radio', icon: Radio, color: 'orange', desc: 'Shows, Content, Streaming & RDS',
-      features: ['shows', 'calendar', 'show_management', 'content_library', 'media_library', 'content_approval', 'trash', 'team_chat', 'rds_settings', 'rds_builder', 'rds_monitor', 'stream_monitor', 'call_studio', 'rundown', 'support_tickets', 'team_settings', 'firewall', 'activity_logs', 'wordpress'] },
+      features: ['shows', 'calendar', 'show_management', 'content_library', 'media_library', 'content_approval', 'trash', 'team_chat', 'rds_settings', 'rds_builder', 'rds_monitor', 'call_studio', 'rundown', 'support_tickets', 'team_settings', 'firewall', 'activity_logs', 'wordpress'] },
     { type: 'task_scheduler', name: 'Tasks', icon: LayoutGrid, color: 'violet', desc: 'Kanban boards & task management',
       features: ['task_boards', 'team_settings', 'firewall', 'activity_logs'] },
-    { type: 'server', name: 'Virtual Datacenter', icon: HardDrive, color: 'blue', desc: 'XML imports, vMix, Canva & Radioplayer',
-      features: ['xml_imports', 'server_api_keys', 'vmix_director', 'canva_director', 'radioplayer', 'team_settings', 'firewall', 'activity_logs'] },
+    { type: 'server', name: 'Virtual Datacenter', icon: HardDrive, color: 'blue', desc: 'XML imports, Canva & Radioplayer',
+      features: ['xml_imports', 'server_api_keys', 'canva_director', 'radioplayer', 'team_settings', 'firewall', 'activity_logs'] },
     { type: 'technical', name: 'Data Connection', icon: Network, color: 'emerald', desc: 'ZeroTier network integration',
       features: ['zerotier', 'team_settings', 'firewall', 'activity_logs'] },
     { type: 'external_host', name: 'External Host', icon: ExternalLink, color: 'cyan', desc: 'WordPress & content management',

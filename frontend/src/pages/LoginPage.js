@@ -27,7 +27,7 @@ import { Layers } from 'lucide-react';
 // Feature speech bubbles that pop up at fixed positions on the brand background.
 // Each bubble has a position (% from left/top) and a short description.
 const FEATURE_BUBBLES = [
-  { icon: Radio,      title: 'Radio Management',     desc: 'Live shows, RDS builder, stream monitor & scheduling — all in one place.',  top: '10%', left: '6%',  accent: '#7380b6' },
+  { icon: Radio,      title: 'Radio Management',     desc: 'Live shows, RDS builder, content and scheduling — all in one place.',  top: '10%', left: '6%',  accent: '#7380b6' },
   { icon: Calendar,   title: 'Smart Scheduling',     desc: 'Clara Tasks with Google Calendar sync, approval flows & a kanban board.', top: '8%',  left: '40%', accent: '#7c1ac8' },
   { icon: Waves,      title: 'RDS Builder',          desc: 'Compose station name, PS, RT+ and traffic flags — pushed live to your encoder.', top: '24%', left: '64%', accent: '#ef4444' },
   { icon: FileText,   title: 'Content Library',      desc: 'Articles, social posts and shows in one editorial workspace with audit trails.', top: '36%', left: '8%', accent: '#0ea5e9' },

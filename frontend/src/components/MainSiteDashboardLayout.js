@@ -150,7 +150,6 @@ const FEATURE_NAV_ITEMS = {
   trash: { to: 'trash', icon: MI.trash, label: 'Trash', adminOnly: true },
   team_chat: { to: 'chat', icon: MI.chat, label: 'Team Chat' },
   rds: { to: 'rds', icon: MI.rds, label: 'RDS', adminOnly: true },
-  stream_monitor: { to: 'streams', icon: MI.streams, label: 'Stream Monitor', adminOnly: true },
   sites: { to: 'sites', icon: MI.sites, label: 'Sites', adminOnly: true, hasSitesList: true },
   team_settings: { to: 'team', icon: MI.team, label: 'Team Settings', adminOnly: true },
   wordpress: { to: 'wordpress', icon: MI.wordpress, label: 'WordPress', adminOnly: true },
@@ -160,11 +159,9 @@ const FEATURE_NAV_ITEMS = {
   radioplayer: { to: 'radioplayer', icon: RadioplayerIcon, label: 'Radioplayer', adminOnly: true },
   xml_imports: { to: 'xml-imports', icon: MI.xml, label: 'XML Imports' },
   server_api_keys: { to: 'api-keys', icon: MI.apiKeys, label: 'API Keys', adminOnly: true },
-  vmix_director: { to: 'vmix-director', icon: MI.vmix, label: 'vMix Director' },
   canva_director: { to: 'canva', icon: MI.canva, label: 'Canva Director' },
   task_boards: { to: 'task-boards', icon: MI.tasks, label: 'Task Boards' },
   enterprise_assistant: { to: 'enterprise-assistant', icon: MI.assistant, label: 'Enterprise Assistant' },
-  radio_automation: { to: 'radio-automation', icon: MI.automation, label: 'Radio Automation', adminOnly: true },
   api_endpoints: { to: 'api-endpoints', icon: MI.apiEndpoints, label: 'API Endpoints', adminOnly: true },
   video_endpoints: { to: 'video-endpoints', icon: MI.video, label: 'Video Endpoints' },
   room_bookings: { to: 'room-bookings', icon: MI.rooms, label: 'Room Bookings' },
@@ -195,7 +192,7 @@ const NAV_GROUPS = [
     id: 'streaming',
     label: 'Streaming & RDS',
     icon: MI.rds,
-    features: ['rds', 'stream_monitor', 'call_studio']
+    features: ['rds', 'call_studio']
   },
   {
     id: 'sites',
@@ -213,7 +210,7 @@ const NAV_GROUPS = [
     id: 'server',
     label: 'Virtual Datacenter',
     icon: MI.servers,
-    features: ['xml_imports', 'server_api_keys', 'vmix_director', 'canva_director', 'radioplayer', 'radio_automation']
+    features: ['xml_imports', 'server_api_keys', 'canva_director', 'radioplayer']
   },
   {
     id: 'tasks',
@@ -258,7 +255,7 @@ const MainSiteDashboardContent = () => {
     if (currentPath === basePath || currentPath === `${basePath}/` || currentPath === `${basePath}/dashboard`) return;
     
     const subPath = currentPath.replace(basePath, '').replace(/^\//, '').split('/')[0];
-    if (!subPath || subPath === 'settings' || subPath === 'radio-automation') return; // always valid routes
+    if (!subPath || subPath === 'settings') return; // always valid routes
     
     const enabledFeatures = withImplicitFeatures(mainSite.enabled_features, mainSite.site_type);
     const validRoutes = new Set(['dashboard', 'settings']);
@@ -745,7 +742,7 @@ const MainSiteDashboardContent = () => {
     const enabledFeatures = withImplicitFeatures(mainSite.enabled_features, mainSite.site_type);
 
     // Hide RDS features if no stations configured
-    const rdsFeatures = ['rds', 'stream_monitor'];
+    const rdsFeatures = ['rds'];
 
     const groups = NAV_GROUPS.map(group => {
       // Server group is only for server site types

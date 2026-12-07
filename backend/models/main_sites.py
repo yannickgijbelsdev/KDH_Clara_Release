@@ -23,7 +23,6 @@ AVAILABLE_FEATURES = [
     {"id": "rds_settings", "name": "RDS Settings", "group": "streaming"},
     {"id": "rds_builder", "name": "RDS Builder", "group": "streaming"},
     {"id": "rds_monitor", "name": "RDS Monitor", "group": "streaming"},
-    {"id": "stream_monitor", "name": "Stream Monitor", "group": "streaming"},
     {"id": "call_studio", "name": "Call Studio", "group": "streaming"},
     
     # Sites group (mini sites)
@@ -41,10 +40,8 @@ AVAILABLE_FEATURES = [
     # Server group
     {"id": "xml_imports", "name": "XML Imports", "group": "server"},
     {"id": "server_api_keys", "name": "API Keys", "group": "server"},
-    {"id": "vmix_director", "name": "vMix Director", "group": "server"},
     {"id": "canva_director", "name": "Canva Director", "group": "server"},
     {"id": "radioplayer", "name": "Radioplayer", "group": "server"},
-    {"id": "radio_automation", "name": "Radio Automation", "group": "server"},
 
     # Task management group
     {"id": "task_boards", "name": "Task Boards", "group": "tasks"},

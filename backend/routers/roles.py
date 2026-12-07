@@ -40,7 +40,6 @@ PERMISSION_CATEGORIES = [
             {"id": "rds_settings", "label": "RDS Settings"},
             {"id": "rds_builder", "label": "RDS Builder"},
             {"id": "rds_monitor", "label": "RDS Monitor"},
-            {"id": "stream_monitor", "label": "Stream Monitor"},
             {"id": "call_studio", "label": "Call Studio"},
         ]
     },

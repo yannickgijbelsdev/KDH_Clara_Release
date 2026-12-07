@@ -286,7 +286,7 @@ async def run_migration(
                 "shows", "calendar", "show_management",
                 "content_library", "media_library", "content_approval", "trash",
                 "team_chat",
-                "rds_settings", "rds_builder", "stream_monitor",
+                "rds_settings", "rds_builder",
                 "sites",
                 "team_settings", "wordpress", "activity_logs"
             ]
