@@ -104,7 +104,6 @@ export default function NetworkHeader({
     { id: 'support-tickets', icon: LifeBuoy, label: 'Support', badge: supportCount },
     ...(isSystemAdmin ? [{ id: 'notifications', icon: Bell, label: 'Notifications' }] : []),
     ...(isSystemAdmin ? [{ id: 'branding', icon: Paintbrush, label: 'Branding' }] : []),
-    ...(isSystemAdmin ? [{ id: 'vdc-deploy', icon: Upload, label: 'Deploy to VDC' }] : []),
     ...(isSystemAdmin ? [{ id: 'audit', icon: ShieldAlert, label: 'Permission Audit' }] : []),
     ...(isSystemAdmin ? [{ id: 'user-access', icon: UserCog, label: 'User Access' }] : []),
     { id: 'security', icon: Shield, label: 'Account Security' },
@@ -182,7 +181,7 @@ export default function NetworkHeader({
         }
         groups={[
           NAV_ITEMS.map(item => ({ key: item.id, label: item.longLabel || item.label, icon: item.icon, active: isActive(item), badge: item.badge, onClick: () => handleNavClick(item), testId: `pill-${item.id}` })),
-          OVERFLOW_ITEMS.filter(i => ['support-tickets', 'notifications', 'branding', 'vdc-deploy'].includes(i.id)).map(item => ({ key: item.id, label: item.label, icon: item.icon, active: isActive(item), badge: item.badge, onClick: () => handleNavClick(item), testId: `pill-${item.id}` })),
+          OVERFLOW_ITEMS.filter(i => ['support-tickets', 'notifications', 'branding'].includes(i.id)).map(item => ({ key: item.id, label: item.label, icon: item.icon, active: isActive(item), badge: item.badge, onClick: () => handleNavClick(item), testId: `pill-${item.id}` })),
           OVERFLOW_ITEMS.filter(i => ['audit', 'user-access', 'security'].includes(i.id)).map(item => ({ key: item.id, label: item.label, icon: item.icon, active: isActive(item), onClick: () => handleNavClick(item), testId: `pill-${item.id}` })),
           LINK_ITEMS.map(item => ({ key: item.id, label: item.label, icon: item.icon, active: isActive(item), onClick: () => navigate(item.path), testId: `pill-${item.id}` })),
         ]}

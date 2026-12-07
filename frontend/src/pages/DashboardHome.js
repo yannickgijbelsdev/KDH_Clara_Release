@@ -31,7 +31,7 @@ const Panel = ({ children, className = '', delay = 0, testId }) => (
     initial={{ opacity: 0, y: 12, scale: 0.97 }}
     animate={{ opacity: 1, y: 0, scale: 1 }}
     transition={{ duration: 0.45, delay, ease: [0.22, 1, 0.36, 1] }}
-    className={`bg-white/85 backdrop-blur-xl rounded-[20px] border border-zinc-200/40 shadow-[0_8px_40px_rgba(0,0,0,0.06)] ${className}`}
+    className={`bg-white rounded-[28px] clara-soft ${className}`}
   >
     {children}
   </motion.div>
@@ -191,72 +191,172 @@ export default function DashboardHome() {
     .slice(0, 8) // dashboard panel stays compact
     .map(f => QUICK_NAV_MAP[f]);
 
+  const pad2 = (n) => String(n).padStart(2, '0');
+  const todayKey = `${now.getFullYear()}-${pad2(now.getMonth() + 1)}-${pad2(now.getDate())}`;
+  const todaysShows = useMemo(
+    () => shows.filter((s) => s.date === todayKey).sort((x, y) => (x.start_time || '').localeCompare(y.start_time || '')),
+    [shows, todayKey]
+  );
+
+  const stats = isRadio
+    ? [
+        { label: 'Shows today', value: todaysShows.length, color: '#7380b6' },
+        { label: 'All shows', value: shows.length, color: '#6366f1' },
+        { label: 'Content items', value: contentCount, color: '#f59e0b' },
+        { label: 'Team members', value: teamMembers.length, color: '#10b981' },
+      ]
+    : [
+        { label: 'Team members', value: teamMembers.length, color: '#10b981' },
+        { label: 'Features', value: features.length, color: theme.accent },
+        ...(ztMembers ? [{ label: 'Devices online', value: `${ztMembers.filter((m) => m.online).length}/${ztMembers.length}`, color: '#06b6d4' }] : []),
+        { label: 'Quick links', value: quickNav.length, color: '#8b5cf6' },
+      ];
+
   return (
-    <>
-      {/* ── Canvas layout ── */}
-      <div className="absolute inset-0 z-10 p-4 lg:p-5 pointer-events-none overflow-y-auto">
+    <div className="absolute inset-0 z-10 overflow-y-auto" data-testid="dashboard-home">
+      <div className="max-w-[1180px] mx-auto px-4 sm:px-6 pt-4 pb-32 flex flex-col gap-7">
 
-        {/* ─── MOBILE / TABLET: stacked layout ─── */}
-        <div className="lg:hidden flex flex-col gap-3 pointer-events-auto">
-          <WelcomePanel greeting={greeting} firstName={firstName} mainSite={mainSite} loading={loading} teamMembers={teamMembers} activeShows={activeShows} contentCount={contentCount} isRadio={isRadio} />
-          {isRadio ? (
-            <OnAirPanel activeShows={activeShows} shows={shows} navigate={navigate} mainSiteSlug={mainSiteSlug} />
-          ) : (
-            <StatusPanel theme={theme} Icon={Icon} teamMembers={teamMembers} features={features} loading={loading} />
-          )}
-          {isRadio ? (
-            <MetricsPanel shows={shows} contentCount={contentCount} teamMembers={teamMembers} />
-          ) : showFeaturesPanel ? (
-            <FeaturesPanel features={features} theme={theme} ztMembers={ztMembers} />
-          ) : null}
-          <TeamPanel teamMembers={teamMembers} loading={loading} navigate={navigate} mainSiteSlug={mainSiteSlug} />
-          <TimePanel now={now} />
+        <motion.div {...rise(0)} className="flex flex-wrap items-end gap-4 px-1 pt-4">
+          <div className="flex flex-col gap-1 min-w-0">
+            <span className="text-[13px] font-semibold uppercase tracking-[0.08em] text-zinc-500">
+              {theme.label}{mainSite?.environment_name ? ` · ${mainSite.environment_name}` : ''}
+            </span>
+            <h1 className="text-[40px] leading-tight font-bold tracking-tight text-zinc-900 truncate">{mainSite?.name || 'Dashboard'}</h1>
+            <p className="text-[15px] text-zinc-500">{greeting}, {firstName}.</p>
+          </div>
+          <div className="ml-auto flex items-center gap-3 h-[52px] px-5 rounded-full bg-white clara-soft" data-testid="dashboard-clock">
+            <span className="text-lg font-bold tabular-nums text-zinc-900">
+              {now.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', second: '2-digit' })}
+            </span>
+            <span className="w-px h-[18px] bg-zinc-200" />
+            <span className="text-sm text-zinc-500">
+              {now.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })}
+            </span>
+          </div>
+        </motion.div>
+
+        {chatUnread > 0 && (
+          <ChatUnreadNotice count={chatUnread} onOpen={() => navigate(`/${mainSiteSlug}/chat`)} />
+        )}
+
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-5">
+          {stats.map((st, i) => (
+            <motion.div key={st.label} {...rise(0.08 + i * 0.04)} className="flex flex-col gap-2.5 p-5 rounded-[28px] bg-white clara-soft clara-hover">
+              <span className="flex items-center gap-2 text-[12px] font-semibold uppercase tracking-[0.06em] text-zinc-500">
+                <span className="w-2 h-2 rounded-full" style={{ backgroundColor: st.color }} />{st.label}
+              </span>
+              <span className="text-[32px] font-bold tracking-tight text-zinc-900 tabular-nums">{loading ? '—' : st.value}</span>
+            </motion.div>
+          ))}
         </div>
 
-        {/* ─── DESKTOP: canvas with floating panels ─── */}
-        <div className="hidden lg:flex flex-col h-full gap-4 pointer-events-auto">
-
-          {/* Row 1: Welcome (full width) */}
-          <div className="flex-shrink-0">
-            {chatUnread > 0 && (
-              <ChatUnreadNotice
-                count={chatUnread}
-                onOpen={() => navigate(`/${mainSiteSlug}/chat`)}
-              />
+        <div className="flex flex-wrap gap-7 items-start">
+          <motion.section {...rise(0.2)} className="flex-[3_1_520px] min-w-0 p-6 rounded-[28px] bg-white clara-soft">
+            {isRadio ? (
+              <>
+                <div className="flex items-center justify-between gap-3 mb-4">
+                  <div>
+                    <h2 className="text-base font-semibold text-zinc-900">On air today</h2>
+                    <p className="text-[13px] text-zinc-500">Today’s schedule</p>
+                  </div>
+                  <button onClick={() => navigate(`/${mainSiteSlug}/calendar`)} className="h-10 px-4 rounded-full bg-zinc-100 hover:bg-zinc-200 text-sm font-medium text-zinc-700 transition-colors">Calendar</button>
+                </div>
+                {todaysShows.length === 0 ? (
+                  <p className="py-8 text-center text-sm text-zinc-500">{loading ? 'Loading…' : 'No shows scheduled today'}</p>
+                ) : (
+                  <div className="flex flex-col gap-2">
+                    {todaysShows.slice(0, 6).map((show) => {
+                      const isLive = liveShow && liveShow === show;
+                      const presenters = Array.isArray(show.presenters) ? show.presenters.filter(Boolean).join(', ') : '';
+                      return (
+                        <button
+                          key={show.id || `${show.title}-${show.start_time}`}
+                          onClick={() => navigate(show.id ? `/${mainSiteSlug}/shows/${show.id}` : `/${mainSiteSlug}/shows`)}
+                          className="flex items-center gap-3 px-4 py-3 rounded-2xl border border-zinc-100 hover:bg-zinc-50 text-left transition-colors"
+                        >
+                          <span className="flex-1 min-w-0">
+                            <span className="block text-sm font-semibold text-zinc-900 truncate">{show.title || show.name || 'Show'}</span>
+                            {presenters && <span className="block text-xs text-zinc-500 truncate">{presenters}</span>}
+                          </span>
+                          {isLive && <span className="px-2.5 py-1 rounded-full bg-rose-500 text-white text-[11px] font-bold">LIVE</span>}
+                          <span className="px-2.5 py-1 rounded-full bg-blue-50 text-blue-700 text-xs font-semibold tabular-nums">
+                            {show.start_time}{show.end_time ? `–${show.end_time}` : ''}
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
+              </>
+            ) : (
+              <>
+                <h2 className="text-base font-semibold text-zinc-900 mb-4">Quick access</h2>
+                <QuickGrid items={quickNav} navigate={navigate} mainSiteSlug={mainSiteSlug} />
+              </>
             )}
-            <WelcomePanel greeting={greeting} firstName={firstName} mainSite={mainSite} loading={loading} teamMembers={teamMembers} activeShows={activeShows} contentCount={contentCount} isRadio={isRadio} />
-          </div>
+          </motion.section>
 
-          {/* Row 2: Left panel + [canvas center] + Right panel */}
-          <div className="flex gap-4 flex-1 min-h-0">
-            <div className="w-[280px] flex-shrink-0 flex flex-col gap-4">
-              {isRadio ? (
-                <OnAirPanel activeShows={activeShows} shows={shows} navigate={navigate} mainSiteSlug={mainSiteSlug} />
-              ) : (
-                <StatusPanel theme={theme} Icon={Icon} teamMembers={teamMembers} features={features} loading={loading} />
-              )}
-              <TeamPanel teamMembers={teamMembers} loading={loading} navigate={navigate} mainSiteSlug={mainSiteSlug} />
-            </div>
-
-            {/* Center: empty canvas area for background image */}
-            <div className="flex-1 pointer-events-none" />
-
-            <div className="w-[260px] flex-shrink-0 flex flex-col gap-4">
-              {isRadio ? (
-                <MetricsPanel shows={shows} contentCount={contentCount} teamMembers={teamMembers} />
-              ) : showFeaturesPanel ? (
-                <FeaturesPanel features={features} theme={theme} ztMembers={ztMembers} />
-              ) : null}
-            </div>
-          </div>
-
-          {/* Row 3: Time centered at bottom */}
-          <div className="flex-shrink-0 flex justify-center">
-            <TimePanel now={now} />
+          <div className="flex-[2_1_300px] flex flex-col gap-7 min-w-0">
+            {isRadio ? (
+              <motion.section {...rise(0.24)} className="p-6 rounded-[28px] bg-white clara-soft">
+                <h2 className="text-base font-semibold text-zinc-900 mb-4">Live</h2>
+                <div className="flex items-center gap-4">
+                  <span className={`w-[52px] h-[52px] shrink-0 rounded-full flex items-center justify-center ${liveShow ? 'bg-rose-500 text-white' : 'bg-zinc-100 text-zinc-500'}`}>
+                    <Mic className="w-5 h-5" />
+                  </span>
+                  <span className="min-w-0">
+                    <span className="block text-[15px] font-semibold text-zinc-900 truncate">{liveShow ? (liveShow.title || liveShow.name) : 'No live show'}</span>
+                    <span className="block text-[13px] text-zinc-500">
+                      {liveShow ? `${liveShow.start_time}–${liveShow.end_time}` : 'Nothing is on air right now'}
+                    </span>
+                  </span>
+                </div>
+                <button onClick={() => navigate(`/${mainSiteSlug}/shows`)} className="mt-5 w-full h-11 rounded-full bg-[#7380b6] hover:bg-[#5f6ca3] text-white text-sm font-semibold transition-colors">Open shows</button>
+              </motion.section>
+            ) : showFeaturesPanel ? (
+              <FeaturesPanel features={features} theme={theme} ztMembers={ztMembers} />
+            ) : (
+              <StatusPanel theme={theme} Icon={Icon} teamMembers={teamMembers} features={features} loading={loading} />
+            )}
+            <TeamPanel teamMembers={teamMembers} loading={loading} navigate={navigate} mainSiteSlug={mainSiteSlug} />
           </div>
         </div>
+
+        {isRadio && quickNav.length > 0 && (
+          <motion.section {...rise(0.3)}>
+            <h2 className="px-1 mb-4 text-base font-semibold text-zinc-900">Quick access</h2>
+            <QuickGrid items={quickNav} navigate={navigate} mainSiteSlug={mainSiteSlug} />
+          </motion.section>
+        )}
       </div>
-    </>
+    </div>
+  );
+}
+
+const rise = (delay) => ({
+  initial: { opacity: 0, y: 14 },
+  animate: { opacity: 1, y: 0 },
+  transition: { duration: 0.5, delay, ease: [0.2, 0.8, 0.2, 1] },
+});
+
+function QuickGrid({ items, navigate, mainSiteSlug }) {
+  if (!items.length) return <p className="text-sm text-zinc-500">No features enabled yet.</p>;
+  return (
+    <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+      {items.map((item) => (
+        <button
+          key={item.to}
+          onClick={() => navigate(`/${mainSiteSlug}/${item.to}`)}
+          className="flex items-center gap-3 p-4 rounded-[22px] bg-white text-left clara-soft clara-hover"
+          data-testid={`nav-${item.to}`}
+        >
+          <span className={`w-11 h-11 shrink-0 rounded-full flex items-center justify-center ${item.color}`}>
+            <item.icon className="w-[18px] h-[18px]" />
+          </span>
+          <span className="text-[15px] font-semibold text-zinc-900">{item.label}</span>
+        </button>
+      ))}
+    </div>
   );
 }
 

@@ -1616,7 +1616,7 @@ const MainSiteDashboardContent = () => {
         </aside>
 
         {/* ─── Workspace Canvas ─── */}
-        <WorkspaceCanvas backgroundImage={isDashboardHome ? (SITE_TYPE_BACKGROUNDS[mainSite?.site_type] || SITE_TYPE_BACKGROUNDS.custom || SITE_TYPE_BACKGROUNDS.radio) : 'none'}>
+        <WorkspaceCanvas backgroundImage="none">
           {isLicenseBlocked ? (
             <CanvasPanel position="main" testId="no-license-block">
               <LicenseBlockedOverlay siteName={mainSite?.name} />

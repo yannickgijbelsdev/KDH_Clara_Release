@@ -151,7 +151,7 @@ function ProgressRing({ progress, size = 36, stroke = 3, className = '' }) {
   const offset = c - (progress / 100) * c;
   return (
     <svg width={size} height={size} className={`-rotate-90 ${className}`}>
-      <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="#e4e4e7" strokeWidth={stroke} />
+      <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="currentColor" strokeOpacity={0.15} strokeWidth={stroke} />
       <circle
         cx={size / 2} cy={size / 2} r={r} fill="none"
         stroke="#7380b6" strokeWidth={stroke}
@@ -162,26 +162,47 @@ function ProgressRing({ progress, size = 36, stroke = 3, className = '' }) {
   );
 }
 
+/* Round status mark: a progress ring while scanning, a check or a count when done. */
+function ScanBadge({ done, progress, issues, size = 44 }) {
+  if (!done) {
+    return (
+      <span className="relative shrink-0 text-zinc-400" style={{ width: size, height: size }}>
+        <ProgressRing progress={progress} size={size} stroke={3} />
+        <span className="absolute inset-0 flex items-center justify-center">
+          <Sparkles size={Math.round(size * 0.34)} className="text-[#7380b6]" />
+        </span>
+      </span>
+    );
+  }
+  const ok = issues === 0;
+  return (
+    <span
+      className={`shrink-0 rounded-full flex items-center justify-center font-bold ${ok ? 'bg-emerald-500 text-white' : 'bg-amber-500 text-white'}`}
+      style={{ width: size, height: size, fontSize: Math.round(size * 0.34) }}
+    >
+      {ok ? <CheckCircle2 size={Math.round(size * 0.45)} strokeWidth={2.4} /> : issues > 99 ? '99+' : issues}
+    </span>
+  );
+}
+
 function SIcon({ status, size = 15 }) {
   if (status === 'scanning') return <Loader2 size={size} className="animate-spin text-[#7380b6]" />;
   if (status === 'success') return <CheckCircle2 size={size} className="text-emerald-500" />;
-  if (status === 'error') return <XCircle size={size} className="text-[#7380b6]0" />;
+  if (status === 'error') return <XCircle size={size} className="text-rose-500" />;
   if (status === 'warning') return <AlertTriangle size={size} className="text-amber-500" />;
   return <div style={{ width: size, height: size }} className="rounded-full bg-zinc-200" />;
 }
 
 function ScanRow({ label, sublabel, icon, status, detail }) {
   return (
-    <div className="flex items-center gap-3 p-3 rounded-xl bg-zinc-50/80 border border-zinc-100">
-      <SIcon status={status} size={18} />
+    <div className="flex items-center gap-3 px-3 py-2.5 rounded-[18px] border border-zinc-100">
+      <span className="w-9 h-9 shrink-0 rounded-full bg-zinc-100 text-zinc-500 flex items-center justify-center">{icon}</span>
       <div className="flex-1 min-w-0">
-        <div className="flex items-center gap-1.5">
-          {icon}
-          <span className="text-sm font-medium text-zinc-800">{label}</span>
-        </div>
-        <p className="text-[10px] text-zinc-400 mt-0.5">{sublabel}</p>
+        <span className="block text-sm font-semibold text-zinc-900">{label}</span>
+        <span className="block text-[12px] text-zinc-500">{sublabel}</span>
       </div>
-      {detail && <span className="text-[11px] font-medium text-zinc-500 whitespace-nowrap">{detail}</span>}
+      {detail && <span className="text-[12px] font-medium text-zinc-500 whitespace-nowrap">{detail}</span>}
+      <SIcon status={status} size={18} />
     </div>
   );
 }
@@ -559,59 +580,47 @@ export default function ClaraScanWidget({ token, isAdmin, userPreferences }) {
       <AnimatePresence>
         <motion.div
           key="popup"
-          initial={{ opacity: 0, y: 40, scale: 0.92 }}
+          initial={{ opacity: 0, y: 24, scale: 0.96 }}
           animate={{ opacity: 1, y: 0, scale: 1 }}
-          exit={{ opacity: 0, y: 40, scale: 0.92 }}
-          transition={{ type: 'spring', damping: 24, stiffness: 260 }}
-          className="fixed inset-0 z-[100] flex items-center justify-center pointer-events-none"
+          exit={{ opacity: 0, y: 24, scale: 0.96 }}
+          transition={{ type: 'spring', damping: 26, stiffness: 280 }}
+          className="fixed bottom-24 right-6 z-[100] w-[360px] rounded-[28px] bg-white border border-zinc-200/60 shadow-[0_24px_60px_rgba(15,23,42,0.18)] overflow-hidden"
           data-testid="clara-scan-popup"
         >
-          <div className="bg-white rounded-2xl shadow-[0_20px_60px_rgba(0,0,0,0.18)] border border-zinc-200/60 w-[420px] pointer-events-auto">
-            <div className="px-5 py-4 border-b border-zinc-100 flex items-center justify-between">
-              <div className="flex items-center gap-3">
-                <div className="relative">
-                  <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-[#7380b6] to-amber-500 flex items-center justify-center shadow-lg shadow-[#7380b6]/25">
-                    <Sparkles className="w-5 h-5 text-white" />
-                  </div>
-                  {!allDone && (
-                    <div className="absolute -top-1 -right-1">
-                      <ProgressRing progress={progress} size={20} stroke={2.5} />
-                    </div>
-                  )}
-                </div>
-                <div>
-                  <h2 className="text-sm font-bold text-zinc-900">Clara System Scan</h2>
-                  <p className="text-[11px] text-zinc-400">
-                    {allDone
-                      ? totalIssues === 0 ? 'All systems healthy' : `${totalIssues} item${totalIssues !== 1 ? 's' : ''} found`
-                      : 'Scanning infrastructure...'}
-                  </p>
-                </div>
-              </div>
-              <button
-                onClick={() => { clearTimeout(autoMinRef.current); setView('minimized'); }}
-                className="w-8 h-8 rounded-lg flex items-center justify-center hover:bg-zinc-100 transition-colors"
-                data-testid="clara-scan-popup-minimize"
-              >
-                <Minimize2 className="w-4 h-4 text-zinc-400" />
-              </button>
+          <div className="px-5 pt-5 pb-4 flex items-center gap-3.5">
+            <ScanBadge done={allDone} progress={progress} issues={totalIssues} size={48} />
+            <div className="flex-1 min-w-0">
+              <h2 className="text-[15px] font-semibold text-zinc-900">Clara scan</h2>
+              <p className="text-[13px] text-zinc-500">
+                {allDone
+                  ? totalIssues === 0 ? 'Everything looks good' : `${totalIssues} item${totalIssues !== 1 ? 's' : ''} need attention`
+                  : `Checking your sites · ${Math.round(progress)}%`}
+              </p>
             </div>
-            <div className="px-5 py-4 space-y-2.5">
-              <ScanRow label="Health Scan" sublabel="WordPress & RDS connections"
-                icon={<Activity size={13} className="text-zinc-400" />} status={healthStatus}
-                detail={hDone ? `${healthScan.checks.filter(c => c.success).length}/${healthScan.checks.length} OK` : null}
-              />
-              <ScanRow label="System Scan" sublabel="Firewalls, configs & security"
-                icon={<Shield size={13} className="text-zinc-400" />} status={rackStatus}
-                detail={rDone ? `${rackIssueCount} issue${rackIssueCount !== 1 ? 's' : ''}` : null}
-              />
-            </div>
-            <div className="h-1 bg-zinc-100 rounded-b-2xl overflow-hidden">
-              <motion.div className="h-full bg-gradient-to-r from-[#7380b6] to-amber-400"
-                initial={{ width: '0%' }} animate={{ width: allDone ? '100%' : `${progress}%` }}
-                transition={{ duration: 0.8, ease: 'easeOut' }}
-              />
-            </div>
+            <button
+              onClick={() => { clearTimeout(autoMinRef.current); setView('minimized'); }}
+              className="w-9 h-9 rounded-full flex items-center justify-center text-zinc-400 hover:text-zinc-700 hover:bg-zinc-100 transition-colors"
+              aria-label="Minimize"
+              data-testid="clara-scan-popup-minimize"
+            >
+              <Minimize2 className="w-4 h-4" />
+            </button>
+          </div>
+          <div className="px-4 pb-4 flex flex-col gap-2">
+            <ScanRow label="Connections" sublabel="WordPress & RDS"
+              icon={<Activity size={15} />} status={healthStatus}
+              detail={hDone ? `${healthScan.checks.filter(c => c.success).length}/${healthScan.checks.length} OK` : null}
+            />
+            <ScanRow label="Security" sublabel="Firewalls & configuration"
+              icon={<Shield size={15} />} status={rackStatus}
+              detail={rDone ? `${rackIssueCount} issue${rackIssueCount !== 1 ? 's' : ''}` : null}
+            />
+          </div>
+          <div className="mx-5 mb-5 h-1.5 rounded-full bg-zinc-100 overflow-hidden">
+            <motion.div className="h-full rounded-full bg-[#7380b6]"
+              initial={{ width: '0%' }} animate={{ width: allDone ? '100%' : `${progress}%` }}
+              transition={{ duration: 0.8, ease: 'easeOut' }}
+            />
           </div>
         </motion.div>
       </AnimatePresence>
@@ -623,44 +632,23 @@ export default function ClaraScanWidget({ token, isAdmin, userPreferences }) {
      ══════════════════════════════════════════ */
   if (view === 'minimized') {
     return (
-      <motion.div key="minimized"
-        initial={{ opacity: 0, x: 80, scale: 0.7 }}
+      <motion.button key="minimized"
+        type="button"
+        initial={{ opacity: 0, x: 40, scale: 0.9 }}
         animate={{ opacity: 1, x: 0, scale: 1 }}
-        transition={{ type: 'spring', damping: 22, stiffness: 280 }}
-        className="fixed bottom-20 right-6 z-[100] cursor-pointer group"
+        transition={{ type: 'spring', damping: 24, stiffness: 300 }}
+        className="fixed bottom-6 right-[96px] z-[60] h-14 pl-1.5 pr-5 rounded-full bg-white clara-soft flex items-center gap-3 text-left hover:scale-[1.02] active:scale-[0.98] transition-transform"
         onClick={() => setView('expanded')}
         data-testid="clara-scan-minimized"
       >
-        <div className="bg-white rounded-2xl shadow-xl border border-zinc-200/70 pl-3 pr-4 py-2.5 flex items-center gap-3 group-hover:shadow-2xl transition-all group-hover:border-[#7380b6]/30">
-          <div className="relative flex-shrink-0">
-            {!allDone ? (
-              <div className="relative">
-                <ProgressRing progress={progress} size={36} stroke={3} />
-                <div className="absolute inset-0 flex items-center justify-center">
-                  <Sparkles size={14} className="text-[#7380b6]" />
-                </div>
-              </div>
-            ) : (
-              <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#7380b6] to-amber-500 flex items-center justify-center">
-                <Sparkles className="w-4 h-4 text-white" />
-              </div>
-            )}
-          </div>
-          <div className="min-w-0">
-            <p className="text-xs font-semibold text-zinc-800 leading-tight">
-              {allDone ? 'Scan Complete' : `Scanning ${completedScans}/2...`}
-            </p>
-            <p className="text-[10px] text-zinc-400 leading-tight mt-0.5">
-              {allDone ? totalIssues === 0 ? 'All OK' : `${totalIssues} items` : 'Tap to expand'}
-            </p>
-          </div>
-          <div className="flex items-center gap-1.5 ml-1">
-            <SIcon status={healthStatus} size={13} />
-            <SIcon status={rackStatus} size={13} />
-          </div>
-          <ChevronRight size={14} className="text-zinc-300 group-hover:text-[#7380b6]0 transition-colors ml-0.5" />
-        </div>
-      </motion.div>
+        <ScanBadge done={allDone} progress={progress} issues={totalIssues} size={44} />
+        <span className="flex flex-col leading-tight">
+          <span className="text-[13px] font-semibold text-zinc-900">
+            {allDone ? (totalIssues === 0 ? 'All good' : `${totalIssues} to review`) : `Scanning ${completedScans}/2`}
+          </span>
+          <span className="text-[12px] text-zinc-500">{allDone ? 'Clara scan' : 'Tap to follow'}</span>
+        </span>
+      </motion.button>
     );
   }
 
@@ -677,12 +665,12 @@ export default function ClaraScanWidget({ token, isAdmin, userPreferences }) {
         initial={{ opacity: 0, y: 30, scale: 0.95 }}
         animate={{ opacity: 1, y: 0, scale: 1 }}
         transition={{ type: 'spring', damping: 24, stiffness: 260 }}
-        className="fixed bottom-20 right-6 z-[100] w-[380px] bg-white rounded-2xl shadow-[0_20px_60px_rgba(0,0,0,0.16)] border border-zinc-200/70 flex flex-col overflow-hidden"
+        className="fixed bottom-24 right-6 z-[100] w-[380px] bg-white rounded-[28px] shadow-[0_24px_60px_rgba(15,23,42,0.18)] border border-zinc-200/60 flex flex-col overflow-hidden"
         data-testid="clara-fix-guide"
       >
         {/* Progress bar */}
         <div className="h-1 bg-zinc-100">
-          <motion.div className="h-full bg-gradient-to-r from-[#7380b6] to-amber-400"
+          <motion.div className="h-full bg-[#7380b6] rounded-full"
             animate={{ width: `${guideProgress}%` }}
             transition={{ duration: 0.5, ease: 'easeOut' }}
           />
@@ -691,7 +679,7 @@ export default function ClaraScanWidget({ token, isAdmin, userPreferences }) {
         {/* Header */}
         <div className="px-4 py-3 border-b border-zinc-100 flex items-center justify-between">
           <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-[#7380b6] to-amber-500 flex items-center justify-center shadow shadow-[#7380b6]/20">
+            <div className="w-9 h-9 rounded-full bg-[#7380b6] flex items-center justify-center">
               <Wrench className="w-4 h-4 text-white" />
             </div>
             <div>
@@ -700,7 +688,7 @@ export default function ClaraScanWidget({ token, isAdmin, userPreferences }) {
             </div>
           </div>
           <button onClick={cancelGuide}
-            className="w-7 h-7 rounded-lg flex items-center justify-center hover:bg-zinc-100 transition-colors"
+            className="w-8 h-8 rounded-full flex items-center justify-center hover:bg-zinc-100 transition-colors"
             data-testid="clara-guide-cancel"
           >
             <X className="w-3.5 h-3.5 text-zinc-400" />
@@ -810,13 +798,13 @@ export default function ClaraScanWidget({ token, isAdmin, userPreferences }) {
         initial={{ opacity: 0, y: 30, scale: 0.95 }}
         animate={{ opacity: 1, y: 0, scale: 1 }}
         transition={{ type: 'spring', damping: 24, stiffness: 260 }}
-        className="fixed bottom-20 right-6 z-[100] w-[400px] bg-white rounded-2xl shadow-[0_20px_60px_rgba(0,0,0,0.16)] border border-zinc-200/70 flex flex-col"
+        className="fixed bottom-24 right-6 z-[100] w-[400px] bg-white rounded-[28px] shadow-[0_24px_60px_rgba(15,23,42,0.18)] border border-zinc-200/60 flex flex-col"
         style={{ maxHeight: 'min(560px, 72vh)' }}
         data-testid="clara-autofix"
       >
         {/* Progress bar */}
         <div className="h-1.5 bg-zinc-100 rounded-t-2xl overflow-hidden">
-          <motion.div className="h-full bg-gradient-to-r from-[#7380b6] to-amber-400"
+          <motion.div className="h-full bg-[#7380b6] rounded-full"
             animate={{ width: `${autoFixQueue.length > 0 ? ((autoFixIdx) / autoFixQueue.length) * 100 : 0}%` }}
             transition={{ duration: 0.5 }}
           />
@@ -825,7 +813,7 @@ export default function ClaraScanWidget({ token, isAdmin, userPreferences }) {
         {/* Header */}
         <div className="px-5 py-3 border-b border-zinc-100 flex items-center justify-between">
           <div className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#7380b6] to-amber-500 flex items-center justify-center shadow-lg shadow-[#7380b6]/20">
+            <div className="w-9 h-9 rounded-xl bg-[#7380b6] flex items-center justify-center shadow-lg shadow-[#7380b6]/20">
               <Sparkles className="w-4.5 h-4.5 text-white" />
             </div>
             <div>
@@ -839,7 +827,7 @@ export default function ClaraScanWidget({ token, isAdmin, userPreferences }) {
           </div>
           <button
             onClick={() => { setAutoFixMode(false); setView('expanded'); }}
-            className="w-7 h-7 rounded-lg flex items-center justify-center hover:bg-zinc-100 transition-colors"
+            className="w-8 h-8 rounded-full flex items-center justify-center hover:bg-zinc-100 transition-colors"
           >
             <X className="w-3.5 h-3.5 text-zinc-400" />
           </button>
@@ -876,7 +864,7 @@ export default function ClaraScanWidget({ token, isAdmin, userPreferences }) {
               }`}>
                 {status === 'done' && <CheckCircle2 size={16} className="text-emerald-500 flex-shrink-0" />}
                 {status === 'fixing' && <Loader2 size={16} className="animate-spin text-[#7380b6] flex-shrink-0" />}
-                {status === 'error' && <XCircle size={16} className="text-[#7380b6]0 flex-shrink-0" />}
+                {status === 'error' && <XCircle size={16} className="text-[#7380b6] flex-shrink-0" />}
                 {status === 'input' && <Sparkles size={16} className="text-[#7380b6] flex-shrink-0" />}
                 {status === 'confirm' && <Shield size={16} className="text-[#7380b6] flex-shrink-0" />}
                 {status === 'skipped' && <ArrowRight size={16} className="text-zinc-300 flex-shrink-0" />}
@@ -977,29 +965,16 @@ export default function ClaraScanWidget({ token, isAdmin, userPreferences }) {
       initial={{ opacity: 0, y: 30, scale: 0.95 }}
       animate={{ opacity: 1, y: 0, scale: 1 }}
       transition={{ type: 'spring', damping: 24, stiffness: 260 }}
-      className="fixed bottom-20 right-6 z-[100] w-[400px] bg-white rounded-2xl shadow-[0_20px_60px_rgba(0,0,0,0.16)] border border-zinc-200/70 flex flex-col"
+      className="fixed bottom-24 right-6 z-[100] w-[400px] bg-white rounded-[28px] shadow-[0_24px_60px_rgba(15,23,42,0.18)] border border-zinc-200/60 flex flex-col"
       style={{ maxHeight: 'min(560px, 72vh)' }}
       data-testid="clara-scan-expanded"
     >
       {/* Header */}
-      <div className="px-4 py-3 border-b border-zinc-100 flex items-center justify-between flex-shrink-0">
+      <div className="px-5 py-4 border-b border-zinc-100 flex items-center justify-between flex-shrink-0">
         <div className="flex items-center gap-2.5">
-          <div className="relative">
-            {!allDone ? (
-              <div className="relative">
-                <ProgressRing progress={progress} size={32} stroke={2.5} />
-                <div className="absolute inset-0 flex items-center justify-center">
-                  <Sparkles size={12} className="text-[#7380b6]" />
-                </div>
-              </div>
-            ) : (
-              <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-[#7380b6] to-amber-500 flex items-center justify-center shadow shadow-[#7380b6]/20">
-                <Sparkles className="w-4 h-4 text-white" />
-              </div>
-            )}
-          </div>
+          <ScanBadge done={allDone} progress={progress} issues={totalIssues} size={40} />
           <div>
-            <h3 className="text-sm font-bold text-zinc-900">Clara Scan</h3>
+            <h3 className="text-[15px] font-semibold text-zinc-900">Clara scan</h3>
             <p className="text-[11px] text-zinc-400">
               {allDone ? totalIssues === 0 ? 'All systems healthy' : `${totalIssues} items found` : 'Running...'}
             </p>
@@ -1008,7 +983,7 @@ export default function ClaraScanWidget({ token, isAdmin, userPreferences }) {
         <div className="flex items-center gap-0.5">
           {allDone && (
             <button onClick={rerunScans}
-              className="w-7 h-7 rounded-lg flex items-center justify-center hover:bg-zinc-100 transition-colors"
+              className="w-8 h-8 rounded-full flex items-center justify-center hover:bg-zinc-100 transition-colors"
               data-testid="clara-scan-rerun"
               title="Re-run scans"
             >
@@ -1016,13 +991,13 @@ export default function ClaraScanWidget({ token, isAdmin, userPreferences }) {
             </button>
           )}
           <button onClick={() => setView('minimized')}
-            className="w-7 h-7 rounded-lg flex items-center justify-center hover:bg-zinc-100 transition-colors"
+            className="w-8 h-8 rounded-full flex items-center justify-center hover:bg-zinc-100 transition-colors"
             data-testid="clara-scan-exp-minimize"
           >
             <Minimize2 className="w-3.5 h-3.5 text-zinc-400" />
           </button>
           <button onClick={handleDismiss}
-            className="w-7 h-7 rounded-lg flex items-center justify-center hover:bg-zinc-100 transition-colors"
+            className="w-8 h-8 rounded-full flex items-center justify-center hover:bg-zinc-100 transition-colors"
             data-testid="clara-scan-exp-close"
           >
             <X className="w-3.5 h-3.5 text-zinc-400" />
@@ -1036,7 +1011,7 @@ export default function ClaraScanWidget({ token, isAdmin, userPreferences }) {
         <section>
           <div className="flex items-center gap-2 mb-2">
             <SIcon status={healthStatus} size={16} />
-            <span className="text-xs font-semibold text-zinc-700">Health Scan</span>
+            <span className="text-[13px] font-semibold text-zinc-800">Connections</span>
             {hDone && (
               <span className="text-[11px] text-zinc-400 ml-auto">
                 {healthScan.checks.filter(c => c.success).length}/{healthScan.checks.length} OK
@@ -1046,7 +1021,7 @@ export default function ClaraScanWidget({ token, isAdmin, userPreferences }) {
 
           {healthScan.status === 'scanning' && (
             <div className="pl-7 flex items-center gap-2 text-xs text-zinc-400 py-1">
-              <Loader2 size={13} className="animate-spin text-[#7380b6]0" />
+              <Loader2 size={13} className="animate-spin text-[#7380b6]" />
               Testing connections...
             </div>
           )}
@@ -1060,7 +1035,7 @@ export default function ClaraScanWidget({ token, isAdmin, userPreferences }) {
               >
                 {check.success
                   ? <CheckCircle2 size={14} className="text-emerald-500 flex-shrink-0" />
-                  : <XCircle size={14} className="text-[#7380b6]0 flex-shrink-0" />
+                  : <XCircle size={14} className="text-[#7380b6] flex-shrink-0" />
                 }
                 <span className="text-xs text-zinc-700 truncate flex-1">{check.site}</span>
                 <span className={`text-[10px] px-1.5 py-0.5 rounded font-medium flex-shrink-0 ${
@@ -1071,7 +1046,7 @@ export default function ClaraScanWidget({ token, isAdmin, userPreferences }) {
                 {!check.success && check.site_slug && (
                   <button
                     onClick={() => startFixGuide({ ...check, action: check.type === 'wordpress' ? 'fix_wordpress' : 'fix_rds_stream' })}
-                    className="flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#7380b6]/10 text-[#5f6ca3] text-[10px] font-semibold hover:bg-[#7380b6]/15 transition-all flex-shrink-0 border border-[#7380b6]/30/50"
+                    className="flex items-center gap-1 px-3 py-1 rounded-full bg-[#7380b6]/10 text-[#5f6ca3] text-[11px] font-semibold hover:bg-[#7380b6]/20 transition-colors flex-shrink-0"
                     data-testid={`fix-health-${i}`}
                   >
                     <Wrench size={10} />
@@ -1087,7 +1062,7 @@ export default function ClaraScanWidget({ token, isAdmin, userPreferences }) {
         <section>
           <div className="flex items-center gap-2 mb-2">
             <SIcon status={rackStatus} size={16} />
-            <span className="text-xs font-semibold text-zinc-700">System Scan</span>
+            <span className="text-[13px] font-semibold text-zinc-800">Security</span>
             {rDone && (
               <span className="text-[11px] text-zinc-400 ml-auto">
                 {rackScan.summary?.total_sites || 0} sites
@@ -1097,7 +1072,7 @@ export default function ClaraScanWidget({ token, isAdmin, userPreferences }) {
 
           {rackScan.status === 'scanning' && (
             <div className="pl-7 flex items-center gap-2 text-xs text-zinc-400 py-1">
-              <Loader2 size={13} className="animate-spin text-[#7380b6]0" />
+              <Loader2 size={13} className="animate-spin text-[#7380b6]" />
               Auditing configurations...
             </div>
           )}
@@ -1129,7 +1104,7 @@ export default function ClaraScanWidget({ token, isAdmin, userPreferences }) {
                   transition={{ delay: i * 0.04, duration: 0.25 }}
                   className="flex items-center gap-2.5 py-1.5 rounded-lg hover:bg-zinc-50 transition-colors"
                 >
-                  {issue.severity === 'critical' && <XCircle size={14} className="text-[#7380b6]0 flex-shrink-0" />}
+                  {issue.severity === 'critical' && <XCircle size={14} className="text-[#7380b6] flex-shrink-0" />}
                   {issue.severity === 'warning' && <AlertTriangle size={14} className="text-amber-500 flex-shrink-0" />}
                   {issue.severity === 'info' && <CheckCircle2 size={14} className="text-blue-400 flex-shrink-0" />}
                   <div className="flex-1 min-w-0">
@@ -1139,7 +1114,7 @@ export default function ClaraScanWidget({ token, isAdmin, userPreferences }) {
                   {issue.action && FIX_GUIDES[issue.action] && (
                     <button
                       onClick={() => startFixGuide(issue)}
-                      className="flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#7380b6]/10 text-[#5f6ca3] text-[10px] font-semibold hover:bg-[#7380b6]/15 transition-all flex-shrink-0 border border-[#7380b6]/30/50"
+                      className="flex items-center gap-1 px-3 py-1 rounded-full bg-[#7380b6]/10 text-[#5f6ca3] text-[11px] font-semibold hover:bg-[#7380b6]/20 transition-colors flex-shrink-0"
                       data-testid={`fix-issue-${i}`}
                     >
                       <Wrench size={10} />
@@ -1169,7 +1144,7 @@ export default function ClaraScanWidget({ token, isAdmin, userPreferences }) {
         {allDone && (
           <button
             onClick={rerunScans}
-            className="flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl border border-zinc-200 text-zinc-600 text-xs font-semibold hover:bg-zinc-50 transition-colors"
+            className="flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-full border border-zinc-200 text-zinc-600 text-xs font-semibold hover:bg-zinc-50 transition-colors"
             data-testid="clara-scan-rerun-footer"
           >
             <RotateCcw size={13} />
@@ -1179,7 +1154,7 @@ export default function ClaraScanWidget({ token, isAdmin, userPreferences }) {
         {rDone && rackIssueCount > 0 && (
           <button
             onClick={startAutoFix}
-            className="flex-1 flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-[#7380b6] to-amber-500 text-white text-xs font-bold hover:from-[#5f6ca3] hover:to-amber-600 transition-all shadow-lg shadow-[#7380b6]/20"
+            className="flex-1 flex items-center justify-center gap-2 px-4 py-2.5 rounded-full bg-[#7380b6] text-white text-xs font-semibold hover:bg-[#5f6ca3] transition-colors shadow-[0_10px_24px_rgba(95,108,166,0.3)]"
             data-testid="clara-fix-all"
           >
             <Sparkles size={14} />
