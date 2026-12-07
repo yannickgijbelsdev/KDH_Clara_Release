@@ -24,7 +24,7 @@ export default function ClaraIntro() {
     if (!pending) return;
     try { sessionStorage.removeItem(INTRO_FLAG); } catch (e) {}
     setVisible(true);
-    const t = setTimeout(() => setVisible(false), reduce ? 700 : 2100);
+    const t = setTimeout(() => setVisible(false), reduce ? 900 : 3000);
     return () => clearTimeout(t);
   }, [user, reduce]);
 
@@ -36,8 +36,8 @@ export default function ClaraIntro() {
       {visible && (
         <motion.div
           key="clara-intro"
-          className="fixed inset-0 z-[400] flex items-center justify-center"
-          style={{ backgroundColor: dark ? '#0b0d12' : '#f0f0f2' }}
+          className="fixed inset-0 z-[400] flex items-center justify-center clara-canvas-bg cursor-pointer"
+          onClick={() => setVisible(false)}
           initial={{ opacity: 1 }}
           exit={{ opacity: 0, transition: { duration: 0.5, ease } }}
           data-testid="clara-intro"
@@ -86,15 +86,47 @@ export default function ClaraIntro() {
                 </motion.span>
               </span>
             </div>
-            {name && (
+            <span className="flex flex-col items-center gap-2 mt-2">
+              <span className="flex flex-wrap justify-center gap-x-[0.28em] text-[26px] sm:text-[30px] font-semibold tracking-[-0.02em]" style={{ color: dark ? '#e8ecf4' : '#0f172a' }} data-testid="clara-intro-welcome">
+                {['Welcome', 'to', 'Clara'].map((w, i) => (
+                  <motion.span
+                    key={w}
+                    initial={{ opacity: 0, y: 14, filter: 'blur(6px)' }}
+                    animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
+                    transition={{ duration: 0.55, delay: reduce ? 0 : 1.2 + i * 0.14, ease }}
+                    className={w === 'Clara' ? 'text-[#7380b6]' : ''}
+                  >
+                    {w}
+                  </motion.span>
+                ))}
+              </span>
+              {name && (
+                <motion.span
+                  className="text-[15px] font-medium"
+                  style={{ color: dark ? '#8b95a7' : '#64748b' }}
+                  initial={{ opacity: 0, y: 8 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.5, delay: reduce ? 0 : 1.75, ease }}
+                >
+                  Good to see you, {name}
+                </motion.span>
+              )}
+            </span>
+            {!reduce && (
               <motion.span
-                className="text-[15px] font-medium"
-                style={{ color: dark ? '#8b95a7' : '#64748b' }}
-                initial={{ opacity: 0, y: 8 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.5, delay: reduce ? 0 : 1.15, ease }}
+                aria-hidden="true"
+                className="mt-6 h-[3px] w-40 rounded-full overflow-hidden"
+                style={{ backgroundColor: dark ? 'rgba(255,255,255,0.08)' : 'rgba(15,23,42,0.06)' }}
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                transition={{ delay: 0.9, duration: 0.4 }}
               >
-                Welcome back, {name}
+                <motion.span
+                  className="block h-full rounded-full bg-[#7380b6]"
+                  initial={{ width: '0%' }}
+                  animate={{ width: '100%' }}
+                  transition={{ delay: 0.9, duration: 2, ease: 'easeInOut' }}
+                />
               </motion.span>
             )}
           </motion.div>
