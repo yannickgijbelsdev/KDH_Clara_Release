@@ -853,22 +853,22 @@ async def send_test_email(current_user: dict = Depends(require_admin)):
     
     success = await send_email(
         to_email=current_user['email'],
-        subject="✅ Test E-mail - Clara Radio Dashboard",
+        subject="✅ Test email - Clara Radio Dashboard",
         html_body=f"""
         <div style="font-family: sans-serif; padding: 20px;">
-            <h2>Test E-mail Succesvol!</h2>
-            <p>Hallo {current_user.get('name', 'Admin')},</p>
-            <p>Dit is een test e-mail van Clara Radio Dashboard om te bevestigen dat de e-mail configuratie correct werkt.</p>
-            <p style="color: #22c55e; font-weight: bold;">✅ SMTP configuratie is correct!</p>
+            <h2>Test email sent successfully!</h2>
+            <p>Hi {current_user.get('name', 'Admin')},</p>
+            <p>This is a test email from Clara Radio Dashboard to confirm that the email configuration works.</p>
+            <p style="color: #22c55e; font-weight: bold;">✅ SMTP configuration is correct!</p>
             <hr>
             <p style="color: #666; font-size: 12px;">Clara Radio Dashboard</p>
         </div>
         """,
-        plain_body="Test e-mail succesvol! SMTP configuratie werkt correct."
+        plain_body="Test email sent successfully. SMTP configuration works."
     )
     
     if success:
-        return {"success": True, "message": f"Test e-mail verstuurd naar {current_user['email']}"}
+        return {"success": True, "message": f"Test email sent to {current_user['email']}"}
     else:
         return {"success": False, "message": "Could not send email. Check the SMTP configuration."}
 

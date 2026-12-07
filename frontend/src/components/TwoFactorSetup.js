@@ -124,7 +124,7 @@ const TwoFactorSetup = ({ user, onUpdate }) => {
   };
 
   const downloadCodes = () => {
-    const text = `Clara Global Protect - 2FA Backup Codes\n${'='.repeat(40)}\n\nGenerated: ${new Date().toLocaleString()}\n\n${backupCodes.map((c, i) => `${i + 1}. ${c}`).join('\n')}\n\nKeep these codes safe. Each code can only be used once.`;
+    const text = `Clara Global Protect - 2FA Backup Codes\n${'='.repeat(40)}\n\nGenerated: ${new Date().toLocaleString('en-GB')}\n\n${backupCodes.map((c, i) => `${i + 1}. ${c}`).join('\n')}\n\nKeep these codes safe. Each code can only be used once.`;
     const blob = new Blob([text], { type: 'text/plain' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');

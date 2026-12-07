@@ -59,7 +59,7 @@ async function handleRequest(request) {
   const route = data.routes?.find(r => r.subdomain === subdomain);
 
   if (!route) {
-    return new Response('<html><body style="font-family:system-ui;background:#09090b;color:#a1a1aa;display:flex;align-items:center;justify-content:center;min-height:100vh;margin:0"><div style="text-align:center"><h1 style="color:#f4f4f5">Subdomain niet geconfigureerd</h1><p>' + hostname + ' is niet ingesteld.</p><a href="https://' + CONFIG.APP_SUBDOMAIN + '.' + CONFIG.BASE_DOMAIN + '" style="color:#7380b6">Naar Clara</a></div></body></html>',
+    return new Response('<html><body style="font-family:system-ui;background:#09090b;color:#a1a1aa;display:flex;align-items:center;justify-content:center;min-height:100vh;margin:0"><div style="text-align:center"><h1 style="color:#f4f4f5">Subdomain not configured</h1><p>' + hostname + ' is not configured.</p><a href="https://' + CONFIG.APP_SUBDOMAIN + '.' + CONFIG.BASE_DOMAIN + '" style="color:#7380b6">Go to Clara</a></div></body></html>',
       { status: 404, headers: { 'Content-Type': 'text/html;charset=UTF-8' } });
   }
 

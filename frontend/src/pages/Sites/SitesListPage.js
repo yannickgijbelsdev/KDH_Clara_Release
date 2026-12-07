@@ -64,7 +64,7 @@ export default function SitesListPage() {
 
   const createSite = async () => {
     if (!newSite.name || !newSite.slug) {
-      toast.error('Vul alle velden in');
+      toast.error('Please fill in all fields');
       return;
     }
 
@@ -79,13 +79,13 @@ export default function SitesListPage() {
         }
       });
       
-      toast.success('Site aangemaakt');
+      toast.success('Site created');
       setShowCreateDialog(false);
       setNewSite({ name: '', slug: '' });
       const basePath = mainSiteSlug ? `/${mainSiteSlug}` : '';
       navigate(`${basePath}/sites/${res.data.id}`);
     } catch (error) {
-      const errorMsg = error.response?.data?.detail || 'Fout bij aanmaken site';
+      const errorMsg = error.response?.data?.detail || 'Could not create site';
       toast.error(errorMsg);
     } finally {
       setCreating(false);
@@ -100,11 +100,11 @@ export default function SitesListPage() {
         headers: { Authorization: `Bearer ${token}` }
       });
       
-      toast.success('Site verwijderd');
+      toast.success('Site deleted');
       setDeleteDialog({ open: false, siteId: null, siteName: '' });
       fetchSites();
     } catch (error) {
-      toast.error('Fout bij verwijderen site');
+      toast.error('Could not delete site');
     }
   };
 

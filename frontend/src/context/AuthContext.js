@@ -293,7 +293,7 @@ export const AuthProvider = ({ children }) => {
     return () => axios.interceptors.response.eject(id);
   }, [logout]);
 
-  // "Ik ben er nog": counts as activity and renews the access token
+  // "I'm still here": counts as activity and renews the access token
   const dismissSessionWarning = () => {
     lastActivityRef.current = Date.now();
     setShowSessionWarning(false);

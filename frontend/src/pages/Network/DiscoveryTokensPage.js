@@ -163,7 +163,7 @@ export default function DiscoveryTokensPage() {
                   </div>
                   <p className="text-[11px] text-zinc-500 mt-0.5">
                     <code className="text-zinc-700">{t.token_masked}</code> · {t.environment_name} · used {t.use_count || 0}×
-                    {t.last_used_at && <> · last used {new Date(t.last_used_at).toLocaleString()}</>}
+                    {t.last_used_at && <> · last used {new Date(t.last_used_at).toLocaleString('en-GB')}</>}
                   </p>
                 </div>
                 {!t.revoked && (

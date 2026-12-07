@@ -53,7 +53,7 @@ export default function HelpButton() {
 
   const submit = async () => {
     if (!title.trim() || !description.trim()) {
-      toast.error('Vul titel en beschrijving in');
+      toast.error('Please enter a title and description');
       return;
     }
     setSubmitting(true);
@@ -78,7 +78,7 @@ export default function HelpButton() {
       });
 
       if (res.ok) {
-        toast.success('Ticket aangemaakt!');
+        toast.success('Ticket created!');
         setOpen(false);
         setTitle('');
         setDescription('');
@@ -87,7 +87,7 @@ export default function HelpButton() {
         toast.error('Could not create ticket');
       }
     } catch {
-      toast.error('Fout bij aanmaken ticket');
+      toast.error('Could not create ticket');
     }
     setSubmitting(false);
   };

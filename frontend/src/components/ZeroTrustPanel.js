@@ -130,7 +130,7 @@ export default function ZeroTrustPanel({ token }) {
           data-testid="zt-refresh-btn"
           className="gap-2"
         >
-          <RefreshCw className="w-4 h-4" /> Vernieuwen
+          <RefreshCw className="w-4 h-4" /> Refresh
         </Button>
       </div>
 
@@ -139,28 +139,28 @@ export default function ZeroTrustPanel({ token }) {
         <StatTile
           testid="zt-tile-encryption"
           icon={overview?.encryption_enabled ? ShieldCheck : ShieldAlert}
-          label="Veld-encryptie"
-          value={overview?.encryption_enabled ? 'Actief' : 'Inactief'}
+          label="Field encryption"
+          value={overview?.encryption_enabled ? 'Active' : 'Inactive'}
           accent={overview?.encryption_enabled ? 'bg-emerald-50 text-emerald-600' : 'bg-[#7380b6]/10 text-[#7380b6]'}
         />
         <StatTile
           testid="zt-tile-anomalies"
           icon={AlertTriangle}
-          label="Open anomalieën"
-          value={`${overview?.open_anomalies ?? 0}${overview?.high_severity_anomalies ? ` (${overview.high_severity_anomalies} hoog)` : ''}`}
+          label="Open anomalies"
+          value={`${overview?.open_anomalies ?? 0}${overview?.high_severity_anomalies ? ` (${overview.high_severity_anomalies} high)` : ''}`}
           accent={overview?.high_severity_anomalies ? 'bg-[#7380b6]/10 text-[#7380b6]' : 'bg-amber-50 text-amber-600'}
         />
         <StatTile
           testid="zt-tile-lockouts"
           icon={Lock}
-          label="Actieve lockouts"
+          label="Active lockouts"
           value={overview?.active_lockouts ?? 0}
           accent="bg-[#7380b6]/10 text-[#5f6ca3]"
         />
         <StatTile
           testid="zt-tile-devices"
           icon={MonitorSmartphone}
-          label="Bekende apparaten"
+          label="Known devices"
           value={overview?.known_devices ?? 0}
           accent="bg-sky-50 text-sky-600"
         />
@@ -171,13 +171,13 @@ export default function ZeroTrustPanel({ token }) {
         <CardContent className="p-5">
           <div className="flex items-center justify-between mb-3">
             <h3 className="text-sm font-semibold text-zinc-800 flex items-center gap-2">
-              <AlertTriangle className="w-4 h-4 text-amber-500" /> Recente anomalieën
+              <AlertTriangle className="w-4 h-4 text-amber-500" /> Recent anomalies
             </h3>
-            <span className="text-xs text-zinc-400">Laatste 25</span>
+            <span className="text-xs text-zinc-400">Last 25</span>
           </div>
           {anomalies.length === 0 ? (
             <div className="flex items-center gap-2 text-sm text-zinc-500 py-6 justify-center">
-              <CheckCircle2 className="w-4 h-4 text-emerald-500" /> Geen anomalieën gedetecteerd
+              <CheckCircle2 className="w-4 h-4 text-emerald-500" /> No anomalies detected
             </div>
           ) : (
             <ul className="space-y-2" data-testid="zt-anomalies-list">
@@ -195,7 +195,7 @@ export default function ZeroTrustPanel({ token }) {
                         <span className="text-zinc-400">·</span>
                         <span className="text-zinc-500">{a.kind}</span>
                         <span className="text-zinc-400">·</span>
-                        <span className="text-zinc-400">{new Date(a.created_at).toLocaleString()}</span>
+                        <span className="text-zinc-400">{new Date(a.created_at).toLocaleString('en-GB')}</span>
                       </div>
                       <div className="text-sm text-zinc-700 mt-0.5 break-words">{a.description}</div>
                     </div>
@@ -207,11 +207,11 @@ export default function ZeroTrustPanel({ token }) {
                         data-testid={`zt-ack-btn-${a.id}`}
                         className="gap-1.5 shrink-0"
                       >
-                        <CheckCircle2 className="w-3.5 h-3.5" /> Bevestig
+                        <CheckCircle2 className="w-3.5 h-3.5" /> Acknowledge
                       </Button>
                     )}
                     {a.acknowledged && (
-                      <span className="text-xs text-zinc-400 self-center shrink-0">Bevestigd</span>
+                      <span className="text-xs text-zinc-400 self-center shrink-0">Acknowledged</span>
                     )}
                   </li>
                 );
@@ -231,7 +231,7 @@ export default function ZeroTrustPanel({ token }) {
             <span className="text-xs text-zinc-400">{lockouts.length} totaal</span>
           </div>
           {lockouts.length === 0 ? (
-            <div className="text-sm text-zinc-500 py-4 text-center">Geen actieve of recente lockouts.</div>
+            <div className="text-sm text-zinc-500 py-4 text-center">No active or recent lockouts.</div>
           ) : (
             <ul className="space-y-1.5" data-testid="zt-lockouts-list">
               {lockouts.slice(0, 20).map((l) => (
@@ -243,8 +243,8 @@ export default function ZeroTrustPanel({ token }) {
                   <div className="min-w-0 flex-1">
                     <div className="text-zinc-700 truncate font-mono text-xs">{l.identifier}</div>
                     <div className="text-[11px] text-zinc-400">
-                      {l.failure_count} fouten · {l.last_failure_ip || 'onbekend IP'}
-                      {l.locked_until && ` · vergrendeld tot ${new Date(l.locked_until).toLocaleString()}`}
+                      {l.failure_count} failures · {l.last_failure_ip || 'unknown IP'}
+                      {l.locked_until && ` · locked until ${new Date(l.locked_until).toLocaleString('en-GB')}`}
                     </div>
                   </div>
                   <Button
@@ -254,7 +254,7 @@ export default function ZeroTrustPanel({ token }) {
                     data-testid={`zt-unlock-btn-${l.identifier}`}
                     className="gap-1.5 shrink-0 text-zinc-500 hover:text-zinc-800"
                   >
-                    <Unlock className="w-3.5 h-3.5" /> Vrijgeven
+                    <Unlock className="w-3.5 h-3.5" /> Release
                   </Button>
                 </li>
               ))}

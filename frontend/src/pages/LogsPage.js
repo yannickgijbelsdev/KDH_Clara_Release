@@ -357,11 +357,11 @@ const LogsPage = () => {
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
           <div className="bg-white border border-zinc-200 rounded-xl p-4">
             <p className="text-zinc-500 text-sm">Total Events</p>
-            <p className="text-2xl font-bold text-zinc-900">{stats.total.toLocaleString()}</p>
+            <p className="text-2xl font-bold text-zinc-900">{stats.total.toLocaleString('en-GB')}</p>
           </div>
           <div className="bg-white border border-zinc-200 rounded-xl p-4">
             <p className="text-zinc-500 text-sm">Last 24 Hours</p>
-            <p className="text-2xl font-bold text-[#7380b6]">{stats.recent_24h.toLocaleString()}</p>
+            <p className="text-2xl font-bold text-[#7380b6]">{stats.recent_24h.toLocaleString('en-GB')}</p>
           </div>
           <div className="bg-white border border-zinc-200 rounded-xl p-4">
             <p className="text-zinc-500 text-sm">Chat Events</p>

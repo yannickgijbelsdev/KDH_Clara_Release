@@ -414,7 +414,7 @@ const RadioplayerPage = () => {
                         <p className="text-xs text-zinc-500">{entry.type === 'now_playing' ? 'Now Playing' : 'Schedule'}{entry.response_code ? ` · HTTP ${entry.response_code}` : ''}</p>
                       </div>
                       <div className="text-xs text-zinc-600 flex-shrink-0 whitespace-nowrap">
-                        {entry.timestamp ? new Date(entry.timestamp).toLocaleString() : ''}
+                        {entry.timestamp ? new Date(entry.timestamp).toLocaleString('en-GB') : ''}
                       </div>
                       {entry.status === 'error' && entry.response_body && (
                         <div className="flex-shrink-0">

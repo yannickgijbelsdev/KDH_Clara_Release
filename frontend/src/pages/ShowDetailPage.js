@@ -258,7 +258,7 @@ const ShowDetailPage = () => {
           // only expose the first 3 presenters. Warn the operator so they
           // know the 4th+ presenter won't appear on grk.fm / player hero.
           toast.warning(
-            'Maximum 3 presentatoren per show voor de externe foto-API. De vierde presentator wordt niet getoond op grk.fm/player.',
+            'Maximum of 3 presenters per show for the external photo API. A fourth presenter will not be shown on grk.fm/player.',
             { duration: 6000 }
           );
         }

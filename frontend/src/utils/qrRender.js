@@ -10,7 +10,7 @@ export const DEFAULT_QR = {
   logoEnabled: false,
   logoKey: '',
   captionEnabled: false,
-  caption: 'Scan mij',
+  caption: 'Scan me',
   trackingEnabled: true,
   qrId: '',
   trackingUrl: '',

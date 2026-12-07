@@ -166,8 +166,8 @@ async def _check_alerts(db):
                         if recipients and smtp_config and smtp_config.get("password"):
                             minutes_offline = int(offline_duration / 60)
                             details = (
-                                f"Client '{member_name}' ({member_id}) op {site_name} is "
-                                f"al {minutes_offline} minuten OFFLINE."
+                                f"Client '{member_name}' ({member_id}) on {site_name} has been "
+                                f"OFFLINE for {minutes_offline} minutes."
                             )
                             html = build_notification_html(
                                 "ZeroTier Client Offline", "system", details, site_name,
@@ -210,11 +210,11 @@ async def _check_alerts(db):
                         if offline_since:
                             offline_start = datetime.fromisoformat(offline_since)
                             minutes = int((now - offline_start).total_seconds() / 60)
-                            offline_duration_str = f" (was {minutes} minuten offline)"
+                            offline_duration_str = f" (was offline for {minutes} minutes)"
 
                         details = (
-                            f"Client '{member_name}' ({member_id}) op {site_name} is "
-                            f"weer ONLINE{offline_duration_str}."
+                            f"Client '{member_name}' ({member_id}) on {site_name} is "
+                            f"back ONLINE{offline_duration_str}."
                         )
                         html = build_notification_html(
                             "ZeroTier Client Online", "system", details, site_name,

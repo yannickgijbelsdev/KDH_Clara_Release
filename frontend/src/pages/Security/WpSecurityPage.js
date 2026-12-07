@@ -414,7 +414,7 @@ export default function WpSecurityPage() {
                   <tr key={entry.ip} className="border-t border-zinc-200" data-testid={`blocked-ip-${entry.ip}`}>
                     <td className="px-3 py-2 font-mono text-zinc-200">{entry.ip}</td>
                     <td className="px-3 py-2 text-zinc-500">{entry.note || '—'}</td>
-                    <td className="px-3 py-2 text-zinc-600">{entry.added_at ? new Date(entry.added_at).toLocaleDateString() : '—'}</td>
+                    <td className="px-3 py-2 text-zinc-600">{entry.added_at ? new Date(entry.added_at).toLocaleDateString('en-GB') : '—'}</td>
                     <td className="px-2 py-2"><button onClick={() => removeFromBlocklist(entry.ip)} className="text-zinc-600 hover:text-[#7380b6]"><Trash2 className="w-3 h-3" /></button></td>
                   </tr>
                 ))}

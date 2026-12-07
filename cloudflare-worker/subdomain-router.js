@@ -96,7 +96,7 @@ async function handleRequest(request) {
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Niet gevonden — ${hostname}</title>
+  <title>Not found — ${hostname}</title>
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; }
     body { font-family: system-ui, -apple-system, sans-serif; background: #09090b; color: #a1a1aa; display: flex; align-items: center; justify-content: center; min-height: 100vh; }
@@ -112,10 +112,10 @@ async function handleRequest(request) {
 </head>
 <body>
   <div class="box">
-    <h1>Subdomain niet geconfigureerd</h1>
-    <p><span class="sub">${hostname}</span> is niet ingesteld als actieve route.</p>
+    <h1>Subdomain not configured</h1>
+    <p><span class="sub">${hostname}</span> is not set up as an active route.</p>
     <p style="margin-top:0.75rem">Ga naar <strong>Clara Dashboard → Domain Manager → Subdomain Routing</strong> om deze route aan te maken.</p>
-    <a href="https://${CONFIG.APP_SUBDOMAIN}.${CONFIG.BASE_DOMAIN}" class="back">Naar Clara Dashboard</a>
+    <a href="https://${CONFIG.APP_SUBDOMAIN}.${CONFIG.BASE_DOMAIN}" class="back">Go to Clara Dashboard</a>
   </div>
 </body>
 </html>`,

@@ -295,19 +295,19 @@ export default function IntegrationsTab({ mainSite, token }) {
                   )}
                   {it.last_synced_at && (
                     <p className="text-[10px] text-zinc-400 mt-1">
-                      Last full sync: {new Date(it.last_synced_at).toLocaleString()}
+                      Last full sync: {new Date(it.last_synced_at).toLocaleString('en-GB')}
                       {it.last_sync_result && <> · {it.last_sync_result.synced}/{it.last_sync_result.total} items</>}
                     </p>
                   )}
                   {it.last_import_at && (
                     <p className="text-[10px] text-zinc-400 mt-0.5">
-                      Last import: {new Date(it.last_import_at).toLocaleString()}
+                      Last import: {new Date(it.last_import_at).toLocaleString('en-GB')}
                       {it.last_import_result && <> · {it.last_import_result.imported} new, {it.last_import_result.skipped} skipped</>}
                     </p>
                   )}
                   {it.last_health_check && (
                     <p className="text-[10px] text-zinc-400 mt-0.5">
-                      Last health: {it.last_health_check.status} · {it.last_health_check.elapsed_ms ?? 0}ms · {new Date(it.last_health_check.checked_at).toLocaleString()}
+                      Last health: {it.last_health_check.status} · {it.last_health_check.elapsed_ms ?? 0}ms · {new Date(it.last_health_check.checked_at).toLocaleString('en-GB')}
                     </p>
                   )}
                 </div>

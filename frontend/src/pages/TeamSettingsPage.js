@@ -551,7 +551,7 @@ const TeamSettingsPage = () => {
           <div>
             <p className="text-2xl font-bold text-zinc-900">{team?.name}</p>
             <p className="text-sm text-zinc-500 mt-1">
-              {mainSiteSlug ? `/${mainSiteSlug}` : `Created ${new Date(team?.created_at).toLocaleDateString()}`}
+              {mainSiteSlug ? `/${mainSiteSlug}` : `Created ${new Date(team?.created_at).toLocaleDateString('en-GB')}`}
             </p>
           </div>
         </div>

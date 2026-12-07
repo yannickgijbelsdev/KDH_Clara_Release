@@ -596,7 +596,7 @@ const ChatPage = () => {
 
   const formatTime = (dateStr) => {
     const date = new Date(dateStr);
-    return date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    return date.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
   };
 
   const formatDate = (dateStr) => {
@@ -606,7 +606,7 @@ const ChatPage = () => {
     yesterday.setDate(yesterday.getDate() - 1);
     if (date.toDateString() === today.toDateString()) return 'Today';
     if (date.toDateString() === yesterday.toDateString()) return 'Yesterday';
-    return date.toLocaleDateString();
+    return date.toLocaleDateString('en-GB');
   };
 
   const groupedMessages = messages.reduce((groups, message) => {

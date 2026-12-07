@@ -355,11 +355,11 @@ async def _cf_request(method: str, path: str, token: str, json_data=None):
             try:
                 data = resp.json()
             except Exception:
-                raise HTTPException(status_code=502, detail=f"Cloudflare gaf een ongeldig antwoord (HTTP {resp.status_code})")
+                raise HTTPException(status_code=502, detail=f"Cloudflare returned an invalid response (HTTP {resp.status_code})")
             
             if not data.get("success", False):
                 errors = data.get("errors", [])
-                msg = errors[0].get("message") if errors else f"Cloudflare API fout ({resp.status_code})"
+                msg = errors[0].get("message") if errors else f"Cloudflare API error ({resp.status_code})"
                 raise HTTPException(status_code=resp.status_code if resp.status_code >= 400 else 502, detail=msg)
             return data
     except HTTPException:
@@ -367,7 +367,7 @@ async def _cf_request(method: str, path: str, token: str, json_data=None):
     except httpx.ConnectError:
         raise HTTPException(status_code=502, detail="Cannot connect to Cloudflare API")
     except httpx.TimeoutException:
-        raise HTTPException(status_code=504, detail="Cloudflare API timeout - probeer het opnieuw")
+        raise HTTPException(status_code=504, detail="Cloudflare API timeout - please try again")
     except Exception as e:
         raise HTTPException(status_code=502, detail=f"Cloudflare verbindingsfout: {str(e)}")
 
@@ -427,7 +427,7 @@ async def verify_cloudflare_token(current_user: dict = Depends(require_system_ad
     except HTTPException:
         raise
     except Exception as e:
-        raise HTTPException(status_code=502, detail=f"Cloudflare verificatie mislukt: {str(e)}")
+        raise HTTPException(status_code=502, detail=f"Cloudflare verification failed: {str(e)}")
 
 
 @domains_router.post("/cloudflare/sync")

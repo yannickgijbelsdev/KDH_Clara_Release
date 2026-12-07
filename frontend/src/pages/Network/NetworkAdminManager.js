@@ -82,7 +82,7 @@ export default function NetworkAdminManager({ open, onClose, inline = false }) {
       });
       const data = await res.json();
       if (res.ok) {
-        toast.success('Network admin aangemaakt');
+        toast.success('Network admin created');
         if (data.temp_password) setTempPassword(data.temp_password);
         fetchAdmins();
         if (!data.temp_password) {

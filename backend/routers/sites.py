@@ -209,7 +209,7 @@ async def update_site(
             "role": "editor"
         })
         if not access:
-            raise HTTPException(status_code=403, detail="Geen bewerkingsrechten")
+            raise HTTPException(status_code=403, detail="No edit permission")
     
     # First, find the site by ID
     site = await db.sites.find_one({"id": site_id})
@@ -249,7 +249,7 @@ async def update_site(
     if site_data.slug and site_data.slug != site.get("slug"):
         existing = await db.sites.find_one({"slug": site_data.slug, "id": {"$ne": site_id}})
         if existing:
-            raise HTTPException(status_code=400, detail="Deze URL is al in gebruik")
+            raise HTTPException(status_code=400, detail="This URL is already in use")
     
     update_data = site_data.model_dump(exclude_unset=True)
     
@@ -339,7 +339,7 @@ async def upload_site_logo(
             raise
         except Exception as e:
             logger.error(f"S3 upload failed: {e}")
-            raise HTTPException(status_code=500, detail="Upload mislukt")
+            raise HTTPException(status_code=500, detail="Upload failed")
     else:
         raise HTTPException(status_code=503, detail="Object storage is not configured")
     
@@ -389,7 +389,7 @@ async def upload_site_header(
             raise
         except Exception as e:
             logger.error(f"S3 upload failed: {e}")
-            raise HTTPException(status_code=500, detail="Upload mislukt")
+            raise HTTPException(status_code=500, detail="Upload failed")
     else:
         raise HTTPException(status_code=503, detail="Object storage is not configured")
     
@@ -440,7 +440,7 @@ async def upload_site_audio(
             raise
         except Exception as e:
             logger.error(f"S3 upload failed: {e}")
-            raise HTTPException(status_code=500, detail="Upload mislukt")
+            raise HTTPException(status_code=500, detail="Upload failed")
     else:
         raise HTTPException(status_code=503, detail="Object storage is not configured")
     
@@ -523,7 +523,7 @@ async def add_site_user(
         upsert=True
     )
     
-    return {"message": "Gebruiker toegevoegd"}
+    return {"message": "User added"}
 
 
 @sites_router.delete("/{site_id}/users/{user_id}")
@@ -670,7 +670,7 @@ async def verify_site_password(slug: str, data: SitePasswordCheck):
     if verify_password(data.password, site.get("password_hash", "")):
         return {"valid": True}
     
-    raise HTTPException(status_code=401, detail="Ongeldig wachtwoord")
+    raise HTTPException(status_code=401, detail="Invalid password")
 
 
 @sites_router.post("/public/{slug}/submit")
@@ -700,7 +700,7 @@ async def submit_site_form(slug: str, submission: SiteSubmissionCreate):
     
     await db.site_submissions.insert_one(submission_doc)
     
-    return {"message": "Bericht verzonden", "id": submission_id}
+    return {"message": "Message sent", "id": submission_id}
 
 
 @sites_router.post("/public/{slug}/upload-file")
@@ -739,7 +739,7 @@ async def upload_form_file(
     # Check file size (max 50MB)
     content = await file.read()
     if len(content) > 50 * 1024 * 1024:
-        raise HTTPException(status_code=400, detail="Bestand is te groot (max 50MB)")
+        raise HTTPException(status_code=400, detail="File is too large (max 50MB)")
     
     ext = file.filename.split(".")[-1] if "." in file.filename else "bin"
     file_id = str(uuid.uuid4())
@@ -754,7 +754,7 @@ async def upload_form_file(
             raise
         except Exception as e:
             logger.error(f"S3 upload failed: {e}")
-            raise HTTPException(status_code=500, detail="Upload mislukt")
+            raise HTTPException(status_code=500, detail="Upload failed")
     else:
         raise HTTPException(status_code=503, detail="Object storage is not configured")
     

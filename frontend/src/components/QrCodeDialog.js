@@ -231,7 +231,7 @@ export const QrCodeDialog = ({ open, initialConfig, contentId, onClose, onInsert
                 <LogoPicker logoDataUrl={logoDataUrl} uploading={logoUploading} onPick={pickLogo} />
               </OptionToggle>
               <OptionToggle label="Caption below the code" checked={cfg.captionEnabled} onChange={(v) => set({ captionEnabled: v })} testId="qr-toggle-caption">
-                <Input value={cfg.caption} onChange={(e) => set({ caption: e.target.value })} maxLength={40} placeholder="Scan mij" data-testid="qr-caption-input" />
+                <Input value={cfg.caption} onChange={(e) => set({ caption: e.target.value })} maxLength={40} placeholder="Scan me" data-testid="qr-caption-input" />
               </OptionToggle>
             </div>
           </div>

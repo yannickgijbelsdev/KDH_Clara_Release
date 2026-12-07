@@ -1158,7 +1158,7 @@ export default function ClaraScanWidget({ token, isAdmin, userPreferences }) {
             data-testid="clara-fix-all"
           >
             <Sparkles size={14} />
-            Fix all with Koodh Assistent
+            Fix all with Koodh Assistant
           </button>
         )}
         <button onClick={handleDismiss}

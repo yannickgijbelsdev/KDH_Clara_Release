@@ -678,7 +678,7 @@ export default function NotificationSettings({ open, onClose, inline = false, ma
                         <div className="px-3.5 py-2">
                           <p className="text-xs font-medium text-zinc-800 truncate">{evt.event_type}</p>
                           <p className="text-[10px] text-zinc-400 truncate">{evt.details}</p>
-                          <p className="text-[10px] text-zinc-400 mt-1">{new Date(evt.timestamp).toLocaleString()}</p>
+                          <p className="text-[10px] text-zinc-400 mt-1">{new Date(evt.timestamp).toLocaleString('en-GB')}</p>
                         </div>
                         <div className="h-1" style={{ background: `linear-gradient(90deg, ${evtColor}, ${evtColor}60)` }} />
                       </div>

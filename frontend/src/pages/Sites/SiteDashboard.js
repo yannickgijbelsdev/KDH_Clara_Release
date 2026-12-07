@@ -714,7 +714,7 @@ export default function SiteDashboard() {
                   <Label>
                     {site.video_type === 'youtube' && 'YouTube video URL'}
                     {site.video_type === 'vimeo' && 'Vimeo video URL'}
-                    {site.video_type === 'twitch' && 'Twitch kanaal of video URL'}
+                    {site.video_type === 'twitch' && 'Twitch channel or video URL'}
                     {site.video_type === 'hls' && 'HLS stream URL (.m3u8)'}
                     {!site.video_type && 'Video URL'}
                   </Label>

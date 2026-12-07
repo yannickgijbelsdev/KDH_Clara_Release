@@ -66,7 +66,7 @@ export default function XmlDetails() {
 
   const fields = [
     { icon: FileText, label: 'File name', value: imp.file_name },
-    { icon: Calendar, label: 'Upload date', value: new Date(imp.upload_date).toLocaleString() },
+    { icon: Calendar, label: 'Upload date', value: new Date(imp.upload_date).toLocaleString('en-GB') },
     { icon: User, label: 'Source', value: imp.source === 'agent' ? 'Sync Agent' : 'Manual Upload' },
     { icon: Tag, label: 'Project name', value: imp.project_name || '-' },
     { icon: User, label: 'Uploaded by', value: imp.uploaded_by || '-' },

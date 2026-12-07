@@ -268,7 +268,7 @@ export default function ClaraAssistant() {
                     <img src="/koodh-bear-red.png" alt="Koodh" className="w-full h-full object-cover" />
                   </div>
                   <div>
-                    <h2 className="font-bold text-zinc-900 text-base">Koodh Assistent</h2>
+                    <h2 className="font-bold text-zinc-900 text-base">Koodh Assistant</h2>
                     <p className="text-xs text-zinc-400">{modeLabel}</p>
                   </div>
                 </div>
@@ -482,7 +482,7 @@ function EmptyState({ mode, editorContent, onGenerate, onImprove, onSetInput }) 
           </div>
         </button>
         <div className="pt-2 border-t border-zinc-100">
-          <p className="text-xs text-zinc-400 mb-2">Of stel een vraag over SEO...</p>
+          <p className="text-xs text-zinc-400 mb-2">Or ask a question about SEO...</p>
         </div>
       </div>
     );

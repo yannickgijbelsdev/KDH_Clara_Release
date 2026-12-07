@@ -528,11 +528,11 @@ const RDSSettingsPage = () => {
               />
               <div className="flex-1">
                 <Label htmlFor="prefer-show-image" className="text-zinc-900 cursor-pointer">
-                  Gebruik show-afbeelding in plaats van presentator-avatars
+                  Use the show image instead of presenter avatars
                 </Label>
                 <p className="text-xs text-zinc-500 mt-1">
                   Uit (standaard): externe sites (grk.fm, player, MagicRDS) tonen de presentator-avatars uit Team Settings — ontbrekende avatars worden transparant.<br />
-                  Aan: externe sites tonen de afbeelding die je in Show Management uploadt.
+                  On: external sites show the image you upload in Show Management.
                 </p>
               </div>
             </div>
@@ -556,11 +556,11 @@ const RDSSettingsPage = () => {
               </p>
             </div>
             <div className="col-span-2 pt-2 border-t border-zinc-100">
-              <p className="text-zinc-500 text-sm mb-1">Afbeelding voor externe sites</p>
+              <p className="text-zinc-500 text-sm mb-1">Image for external sites</p>
               <p className="text-zinc-700" data-testid="rds-prefer-show-image-value">
                 {settings?.prefer_show_image
-                  ? 'Show-afbeelding (uploaded via Show Management)'
-                  : 'Presentator-avatars (Team Settings) — standaard'}
+                  ? 'Show image (uploaded via Show Management)'
+                  : 'Presenter avatars (Team Settings) — default'}
               </p>
             </div>
           </div>

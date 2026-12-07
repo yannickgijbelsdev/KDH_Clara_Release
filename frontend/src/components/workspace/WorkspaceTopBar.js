@@ -19,11 +19,11 @@ export const WorkspaceTopBar = ({
     return () => clearInterval(timer);
   }, []);
 
-  const timeStr = currentTime.toLocaleTimeString([], {
+  const timeStr = currentTime.toLocaleTimeString('en-GB', {
     hour: '2-digit',
     minute: '2-digit',
   });
-  const dateStr = currentTime.toLocaleDateString([], {
+  const dateStr = currentTime.toLocaleDateString('en-GB', {
     weekday: 'short',
     day: 'numeric',
     month: 'short',

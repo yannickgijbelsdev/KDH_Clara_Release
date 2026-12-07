@@ -98,11 +98,11 @@ const TroubleshootButton = ({ station }) => {
             <div className="flex items-center justify-between px-6 py-4 border-b border-zinc-100 sticky top-0 bg-white">
               <div>
                 <h3 className="text-lg font-semibold text-zinc-900">Troubleshoot — {station.toUpperCase()}</h3>
-                <p className="text-xs text-zinc-500">Live diagnose van de stream-monitor keten</p>
+                <p className="text-xs text-zinc-500">Live diagnostics of the stream monitor chain</p>
               </div>
               <div className="flex items-center gap-2">
                 <Button size="sm" variant="outline" onClick={run} disabled={loading} className="h-8">
-                  <RefreshCw className={`w-3.5 h-3.5 mr-1 ${loading ? 'animate-spin' : ''}`} /> Opnieuw
+                  <RefreshCw className={`w-3.5 h-3.5 mr-1 ${loading ? 'animate-spin' : ''}`} /> Retry
                 </Button>
                 <Button size="sm" variant="ghost" onClick={() => setOpen(false)} className="h-8">Sluit</Button>
               </div>
@@ -110,7 +110,7 @@ const TroubleshootButton = ({ station }) => {
             <div className="px-6 py-4 space-y-3">
               {loading && (
                 <div className="flex items-center gap-2 text-zinc-500 text-sm">
-                  <RefreshCw className="w-4 h-4 animate-spin" /> Bezig met checken…
+                  <RefreshCw className="w-4 h-4 animate-spin" /> Checking…
                 </div>
               )}
               {result?.error && (
@@ -120,7 +120,7 @@ const TroubleshootButton = ({ station }) => {
               )}
               {result?.summary && (
                 <div className={`rounded-lg px-4 py-3 text-sm ${result.ok ? 'bg-emerald-50 border border-emerald-200 text-emerald-800' : 'bg-[#7380b6]/10 border border-[#7380b6]/30 text-[#4a5583]'}`}>
-                  <div className="font-semibold mb-0.5">{result.ok ? 'Alle checks OK' : 'Probleem gevonden'}</div>
+                  <div className="font-semibold mb-0.5">{result.ok ? 'All checks OK' : 'Problem found'}</div>
                   <div className="text-xs">{result.summary}</div>
                 </div>
               )}
@@ -150,7 +150,7 @@ const TroubleshootButton = ({ station }) => {
               )}
               {result?.recent_logs?.length > 0 && (
                 <details className="mt-2">
-                  <summary className="text-xs text-zinc-500 cursor-pointer">Laatste 10 logs</summary>
+                  <summary className="text-xs text-zinc-500 cursor-pointer">Last 10 logs</summary>
                   <div className="mt-2 max-h-48 overflow-y-auto text-[11px] font-mono bg-zinc-900 text-zinc-100 rounded-lg p-3">
                     {result.recent_logs.map((l, i) => (
                       <div key={i}>
@@ -614,7 +614,7 @@ const RDSMonitorPage = () => {
             <span>Real-time RDS output monitoring</span>
             {lastAutoSync && (
               <span className="text-green-500">
-                &bull; Last auto-sync: {lastAutoSync.toLocaleTimeString()}
+                &bull; Last auto-sync: {lastAutoSync.toLocaleTimeString('en-GB')}
               </span>
             )}
           </div>

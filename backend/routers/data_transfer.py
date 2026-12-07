@@ -105,7 +105,7 @@ async def upload_export_file(file: UploadFile = File(...), current_user: dict = 
         content = await file.read()
         data = json.loads(content)
     except (json.JSONDecodeError, UnicodeDecodeError) as e:
-        raise HTTPException(status_code=400, detail=f"Ongeldig JSON bestand: {e}")
+        raise HTTPException(status_code=400, detail=f"Invalid JSON file: {e}")
 
     fmt, collections_data = _detect_format(data)
     main_sites_docs = collections_data.get("main_sites", [])

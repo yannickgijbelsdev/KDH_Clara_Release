@@ -1388,7 +1388,7 @@ async def run_health_check(
     checks.append({
         "name": "Shows",
         "status": "ok" if shows_today > 0 else "warning",
-        "message": f"{shows_today} shows vandaag, {shows_total} totaal",
+        "message": f"{shows_today} shows today, {shows_total} total",
         "today": shows_today,
         "total": shows_total
     })
@@ -1412,14 +1412,14 @@ async def run_health_check(
         checks.append({
             "name": "RDS Cache",
             "status": "ok" if last_refresh else "warning",
-            "message": f"Laatste refresh: {last_refresh[:19] if last_refresh else 'Nooit'}",
+            "message": f"Last refresh: {last_refresh[:19] if last_refresh else 'Never'}",
             "interval": rds_settings.get("cache_refresh_interval", "?")
         })
     else:
         checks.append({
             "name": "RDS Cache",
             "status": "warning",
-            "message": "Geen RDS instellingen"
+            "message": "No RDS settings"
         })
     
     # 6. WordPress sites
@@ -1440,7 +1440,7 @@ async def run_health_check(
     checks.append({
         "name": "Media Assets",
         "status": "ok" if media_count > 0 else "info",
-        "message": f"{media_count} media bestanden",
+        "message": f"{media_count} media files",
         "count": media_count
     })
     

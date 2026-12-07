@@ -148,10 +148,10 @@ export default function ApiKeysPage() {
                   </div>
                   <div className="flex items-center gap-3 mt-0.5">
                     <span className="text-xs text-zinc-500 font-mono">{k.key_prefix}</span>
-                    <span className="text-[10px] text-zinc-600">Created {new Date(k.created_at).toLocaleDateString()}</span>
+                    <span className="text-[10px] text-zinc-600">Created {new Date(k.created_at).toLocaleDateString('en-GB')}</span>
                     {k.last_used && (
                       <span className="text-[10px] text-zinc-600 flex items-center gap-1">
-                        <Clock className="w-3 h-3" />Last used {new Date(k.last_used).toLocaleDateString()}
+                        <Clock className="w-3 h-3" />Last used {new Date(k.last_used).toLocaleDateString('en-GB')}
                       </span>
                     )}
                   </div>

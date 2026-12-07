@@ -157,7 +157,7 @@ export default function XmlDashboard() {
                     </td>
                     <td className="px-4 py-3 text-zinc-400 hidden md:table-cell truncate max-w-[150px]">{imp.project_name || '-'}</td>
                     <td className="px-4 py-3 text-zinc-500 hidden lg:table-cell text-xs">
-                      {new Date(imp.upload_date).toLocaleString()}
+                      {new Date(imp.upload_date).toLocaleString('en-GB')}
                     </td>
                     <td className="px-4 py-3">
                       <span className={`text-xs px-2 py-0.5 rounded ${imp.source === 'agent' ? 'bg-blue-500/10 text-blue-400' : 'bg-zinc-200 text-zinc-600'}`}>

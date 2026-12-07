@@ -371,7 +371,7 @@ class Clara_Radio_Schedule {
                     <h3 class="clara-schedule-day-title"><?php echo esc_html($days_dutch[$day_key]); ?></h3>
                     
                     <?php if (empty($shows)): ?>
-                        <p class="clara-schedule-empty">Geen programma's</p>
+                        <p class="clara-schedule-empty">No shows</p>
                     <?php else: ?>
                         <div class="clara-schedule-shows">
                             <?php foreach ($shows as $show): ?>

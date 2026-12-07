@@ -725,7 +725,7 @@ const MediaLibraryPage = () => {
   };
 
   const formatDate = (dateStr) => {
-    return new Date(dateStr).toLocaleDateString();
+    return new Date(dateStr).toLocaleDateString('en-GB');
   };
 
   const getFileIcon = (kind, mimeType) => {
@@ -1428,7 +1428,7 @@ const MediaLibraryPage = () => {
                           <span className="text-sm text-zinc-600">{show.title}</span>
                           {show.scheduled_date && (
                             <span className="text-xs text-zinc-500">
-                              {new Date(show.scheduled_date).toLocaleDateString()}
+                              {new Date(show.scheduled_date).toLocaleDateString('en-GB')}
                             </span>
                           )}
                         </label>
@@ -1907,7 +1907,7 @@ const DraggableAssetCard = ({ asset, children }) => {
         {...listeners}
         {...attributes}
         className="absolute top-4 left-4 p-1.5 rounded bg-zinc-700/90 opacity-0 group-hover/drag:opacity-100 cursor-grab active:cursor-grabbing transition-opacity z-20 hover:bg-zinc-200 shadow-lg"
-        title="Sleep naar een map"
+        title="Drag to a folder"
       >
         <GripVertical className="w-4 h-4 text-zinc-600" />
       </div>
