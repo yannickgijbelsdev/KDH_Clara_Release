@@ -95,7 +95,33 @@ async def get_team_users(
             users = await db.users.find(
                 {"id": {"$in": user_ids}, **base_filter},
                 {"_id": 0, "password_hash": 0}
-            ).to_list(100)
+            ).to_list(500)
+            # Show the role people have on THIS site, not their account-wide role,
+            # plus the other sites they work on.
+            site_roles = {
+                a["user_id"]: a.get("role")
+                for a in await db.main_site_users.find(
+                    {"main_site_id": main_site_id, "user_id": {"$in": user_ids}},
+                    {"_id": 0, "user_id": 1, "role": 1},
+                ).to_list(500)
+            }
+            others = await db.main_site_users.find(
+                {"user_id": {"$in": user_ids}, "main_site_id": {"$ne": main_site_id}},
+                {"_id": 0, "user_id": 1, "main_site_id": 1, "role": 1},
+            ).to_list(2000)
+            site_ids = list({o["main_site_id"] for o in others})
+            names = {
+                s["id"]: s.get("name")
+                for s in await db.main_sites.find({"id": {"$in": site_ids}}, {"_id": 0, "id": 1, "name": 1}).to_list(len(site_ids) or 1)
+            }
+            for u in users:
+                u["global_role"] = u.get("role")
+                if site_roles.get(u["id"]):
+                    u["role"] = site_roles[u["id"]]
+                u["other_sites"] = [
+                    {"id": o["main_site_id"], "name": names.get(o["main_site_id"]), "role": o.get("role")}
+                    for o in others if o["user_id"] == u["id"] and names.get(o["main_site_id"])
+                ]
         else:
             # No users linked to this main site yet - return empty list
             users = []
@@ -231,17 +257,27 @@ async def update_user_role(
         raise HTTPException(status_code=404, detail="User not found")
     
     old_role = user.get('role')
-    
-    await db.users.update_one(
-        {"id": user_id},
-        {"$set": {"role": role_data.role}}
-    )
-    
-    # Also update role in main_site_users if in multisite context
     main_site_id = await get_main_site_id_from_header(request)
+
     if main_site_id:
+        # On a site, the role only changes for that site. The account-wide role
+        # follows only for people who work on this one site alone.
+        from routers.main_sites import site_role_slugs
+        if role_data.role not in await site_role_slugs(main_site_id):
+            raise HTTPException(status_code=400, detail="That role doesn't exist on this site")
+        access = await db.main_site_users.find_one({"main_site_id": main_site_id, "user_id": user_id}, {"_id": 0, "role": 1})
+        old_role = (access or {}).get("role") or old_role
         await db.main_site_users.update_one(
             {"main_site_id": main_site_id, "user_id": user_id},
+            {"$set": {"role": role_data.role}},
+            upsert=False,
+        )
+        other_sites = await db.main_site_users.count_documents({"user_id": user_id, "main_site_id": {"$ne": main_site_id}})
+        if not other_sites and role_data.role in ("admin", "editor", "presenter", "viewer"):
+            await db.users.update_one({"id": user_id}, {"$set": {"role": role_data.role}})
+    else:
+        await db.users.update_one(
+            {"id": user_id},
             {"$set": {"role": role_data.role}}
         )
     
@@ -282,9 +318,17 @@ async def remove_user(
     if not user:
         raise HTTPException(status_code=404, detail="User not found")
     
-    result = await db.users.delete_one({"id": user_id})
-    if result.deleted_count == 0:
-        raise HTTPException(status_code=404, detail="User not found")
+    main_site_id = await get_main_site_id_from_header(request)
+    if main_site_id:
+        # On a site this takes away access to that site only. The account and
+        # the person's access to other sites stay as they are.
+        result = await db.main_site_users.delete_one({"main_site_id": main_site_id, "user_id": user_id})
+        if result.deleted_count == 0:
+            raise HTTPException(status_code=404, detail="User has no access to this site")
+    else:
+        result = await db.users.delete_one({"id": user_id})
+        if result.deleted_count == 0:
+            raise HTTPException(status_code=404, detail="User not found")
     
     # Log user removal
     await log_action(
@@ -300,7 +344,9 @@ async def remove_user(
         target_name=user.get('name'),
         details={
             "removed_email": user.get('email'),
-            "removed_role": user.get('role')
+            "removed_role": user.get('role'),
+            "scope": "site" if main_site_id else "account",
+            "main_site_id": main_site_id,
         }
     )
 

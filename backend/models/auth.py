@@ -39,6 +39,9 @@ class UserResponse(BaseModel):
     is_primary_network_admin: bool = False
     is_system_admin: bool = False
     network_permissions: Optional[dict] = None
+    # Filled in on a site: the account-wide role and the other sites someone works on.
+    global_role: Optional[str] = None
+    other_sites: Optional[list] = None
 
 
 class UserWithTeamResponse(BaseModel):

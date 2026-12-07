@@ -4,6 +4,7 @@ import asyncio
 import pathlib
 from datetime import datetime, timezone
 from typing import Optional
+from pydantic import BaseModel
 from fastapi import APIRouter, Depends, HTTPException, UploadFile, File, Request
 
 from database import db
@@ -661,73 +662,94 @@ async def get_main_site_users(
     return result
 
 
+DEFAULT_SITE_ROLES = ["admin", "news_admin", "editor", "presenter", "viewer"]
+
+
+async def site_role_slugs(main_site_id: str) -> list:
+    """Roles that can be given on this site: its own roles, or the defaults."""
+    rows = await db.roles.find({"main_site_id": main_site_id}, {"_id": 0, "slug": 1}).to_list(100)
+    slugs = [r["slug"] for r in rows if r.get("slug")]
+    return slugs or list(DEFAULT_SITE_ROLES)
+
+
+async def _can_manage_site(current_user: dict, main_site_id: str) -> bool:
+    if current_user.get("is_network_admin") or current_user.get("is_system_admin"):
+        return True
+    return (await get_main_site_user_role(current_user["id"], main_site_id)) == "admin"
+
+
 @main_sites_router.get("/{main_site_id}/users/available")
 async def get_available_users_for_main_site(
     main_site_id: str,
     search: str = "",
     current_user: dict = Depends(get_current_user)
 ):
-    """Get all users that are NOT yet assigned to this main site.
-    
-    Network admins can search across all users in the system.
-    Useful for adding existing users from other main sites.
+    """People who can be added to this site, grouped by the sites they already work on.
+
+    Network admins see everyone. A site admin sees the people on the other
+    sites they belong to themselves and on sites in the same environment.
+    Each person comes with their role on each of those sites.
     """
-    # Check access (network admin only for now)
-    is_network_admin = current_user.get('is_network_admin', False)
-    if not is_network_admin:
-        role = await get_main_site_user_role(current_user['id'], main_site_id)
-        if role != 'admin':
-            raise HTTPException(status_code=403, detail="Admin access required")
-    
-    main_site = await db.main_sites.find_one({"id": main_site_id})
+    if not await _can_manage_site(current_user, main_site_id):
+        raise HTTPException(status_code=403, detail="Admin access required")
+
+    main_site = await db.main_sites.find_one({"id": main_site_id}, {"_id": 0, "id": 1, "environment_id": 1})
     if not main_site:
         raise HTTPException(status_code=404, detail="Main site not found")
-    
-    # Get users already assigned to this main site
-    assigned_users = await db.main_site_users.find(
-        {"main_site_id": main_site_id},
-        {"_id": 0, "user_id": 1}
-    ).to_list(1000)
-    assigned_user_ids = [u["user_id"] for u in assigned_users]
-    
-    # Build query for available users
-    query = {
-        "id": {"$nin": assigned_user_ids},
-        "is_system_account": {"$ne": True}
-    }
-    
-    # Add search filter if provided
+
+    assigned = {u["user_id"] for u in await db.main_site_users.find({"main_site_id": main_site_id}, {"_id": 0, "user_id": 1}).to_list(5000)}
+
+    # Which sites may this admin look into?
+    if current_user.get("is_network_admin") or current_user.get("is_system_admin"):
+        site_filter = {"id": {"$ne": main_site_id}}
+    else:
+        own = [r["main_site_id"] for r in await db.main_site_users.find({"user_id": current_user["id"]}, {"_id": 0, "main_site_id": 1}).to_list(500)]
+        ors = [{"id": {"$in": own}}]
+        if main_site.get("environment_id"):
+            ors.append({"environment_id": main_site["environment_id"]})
+        site_filter = {"id": {"$ne": main_site_id}, "$or": ors}
+    sites = await db.main_sites.find(site_filter, {"_id": 0, "id": 1, "name": 1, "slug": 1, "site_type": 1}).sort("name", 1).to_list(500)
+    site_ids = [s["id"] for s in sites]
+
+    links = await db.main_site_users.find(
+        {"main_site_id": {"$in": site_ids}, "user_id": {"$nin": list(assigned)}},
+        {"_id": 0, "main_site_id": 1, "user_id": 1, "role": 1},
+    ).to_list(10000)
+    user_ids = list({l["user_id"] for l in links})
+
+    query = {"id": {"$in": user_ids}, "is_system_account": {"$ne": True}}
+    if current_user.get("is_network_admin") or current_user.get("is_system_admin"):
+        # Network admins may also find people who are on no site yet.
+        query = {"id": {"$nin": list(assigned)}, "is_system_account": {"$ne": True}}
     if search:
-        query["$or"] = [
-            {"name": {"$regex": search, "$options": "i"}},
-            {"email": {"$regex": search, "$options": "i"}}
-        ]
-    
-    # Get available users
-    available_users = await db.users.find(
-        query,
-        {"_id": 0, "id": 1, "name": 1, "email": 1, "role": 1}
-    ).limit(50).to_list(50)
-    
-    # For each user, also get which other main sites they have access to
-    for user in available_users:
-        user_sites = await db.main_site_users.find(
-            {"user_id": user["id"]},
-            {"_id": 0, "main_site_id": 1, "role": 1}
-        ).to_list(10)
-        
-        site_names = []
-        for us in user_sites:
-            site = await db.main_sites.find_one(
-                {"id": us["main_site_id"]},
-                {"_id": 0, "name": 1}
-            )
-            if site:
-                site_names.append(site.get("name", "Unknown"))
-        
-        user["other_main_sites"] = site_names
-    
-    return available_users
+        import re as _re
+        rx = _re.escape(search)
+        query["$or"] = [{"name": {"$regex": rx, "$options": "i"}}, {"email": {"$regex": rx, "$options": "i"}}]
+    people = await db.users.find(query, {"_id": 0, "id": 1, "name": 1, "email": 1, "role": 1, "avatar": 1, "avatar_url": 1}).sort("name", 1).to_list(500)
+
+    names = {s["id"]: s["name"] for s in sites}
+    by_user: dict = {}
+    for l in links:
+        if l["main_site_id"] in names:
+            by_user.setdefault(l["user_id"], []).append({"id": l["main_site_id"], "name": names[l["main_site_id"]], "role": l.get("role")})
+    for p in people:
+        p["sites"] = sorted(by_user.get(p["id"], []), key=lambda x: x["name"] or "")
+        p["other_main_sites"] = [x["name"] for x in p["sites"]]  # older clients
+
+    return people
+
+
+@main_sites_router.get("/{main_site_id}/users/available-sites")
+async def get_available_sites_for_main_site(main_site_id: str, current_user: dict = Depends(get_current_user)):
+    """The other sites whose people an admin can pull in, with how many are new here."""
+    people = await get_available_users_for_main_site(main_site_id, "", current_user)
+    counts: dict = {}
+    names: dict = {}
+    for p in people:
+        for s in p.get("sites", []):
+            counts[s["id"]] = counts.get(s["id"], 0) + 1
+            names[s["id"]] = s["name"]
+    return {"sites": sorted([{"id": k, "name": names[k], "count": v} for k, v in counts.items()], key=lambda x: x["name"] or "")}
 
 
 @main_sites_router.post("/{main_site_id}/users", response_model=MainSiteUserResponse)
@@ -761,8 +783,8 @@ async def add_main_site_user(
     if existing:
         raise HTTPException(status_code=400, detail="User already has access to this main site")
     
-    # Validate role
-    valid_roles = ["admin", "editor", "presenter", "viewer"]
+    # Validate role against this site's own roles (custom roles included)
+    valid_roles = await site_role_slugs(main_site_id)
     if data.role not in valid_roles:
         raise HTTPException(status_code=400, detail=f"Invalid role. Must be one of: {', '.join(valid_roles)}")
     
@@ -787,6 +809,40 @@ async def add_main_site_user(
     }
 
 
+class BulkAddUsers(BaseModel):
+    people: list  # [{"user_id": "...", "role": "editor"}]
+
+
+@main_sites_router.post("/{main_site_id}/users/bulk")
+async def add_main_site_users_bulk(main_site_id: str, data: BulkAddUsers, current_user: dict = Depends(get_current_user)):
+    """Give several people access to this site at once, each with their own role."""
+    if not await _can_manage_site(current_user, main_site_id):
+        raise HTTPException(status_code=403, detail="Admin access required")
+    if not await db.main_sites.find_one({"id": main_site_id}, {"_id": 1}):
+        raise HTTPException(status_code=404, detail="Main site not found")
+    valid_roles = await site_role_slugs(main_site_id)
+    allowed = None
+    if not (current_user.get("is_network_admin") or current_user.get("is_system_admin")):
+        allowed = {p["id"] for p in await get_available_users_for_main_site(main_site_id, "", current_user)}
+    now = datetime.now(timezone.utc).isoformat()
+    added, skipped = [], []
+    for item in (data.people or [])[:200]:
+        uid = (item or {}).get("user_id")
+        role = (item or {}).get("role") or "editor"
+        if not uid or role not in valid_roles or (allowed is not None and uid not in allowed):
+            skipped.append(uid)
+            continue
+        if await db.main_site_users.find_one({"main_site_id": main_site_id, "user_id": uid}, {"_id": 1}):
+            skipped.append(uid)
+            continue
+        if not await db.users.find_one({"id": uid}, {"_id": 1}):
+            skipped.append(uid)
+            continue
+        await db.main_site_users.insert_one({"id": str(uuid.uuid4()), "main_site_id": main_site_id, "user_id": uid, "role": role, "created_at": now, "added_by": current_user["id"]})
+        added.append(uid)
+    return {"added": added, "skipped": skipped}
+
+
 @main_sites_router.put("/{main_site_id}/users/{user_id}", response_model=MainSiteUserResponse)
 async def update_main_site_user_role(
     main_site_id: str,
@@ -809,8 +865,8 @@ async def update_main_site_user_role(
     if not assignment:
         raise HTTPException(status_code=404, detail="User assignment not found")
     
-    # Validate role
-    valid_roles = ["admin", "editor", "presenter", "viewer"]
+    # Validate role against this site's own roles (custom roles included)
+    valid_roles = await site_role_slugs(main_site_id)
     if data.role not in valid_roles:
         raise HTTPException(status_code=400, detail=f"Invalid role. Must be one of: {', '.join(valid_roles)}")
     

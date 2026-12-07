@@ -1,5 +1,6 @@
 /* eslint-disable */
 import { useState, useEffect, useRef, useCallback } from 'react';
+import AddFromSitesDialog from '../components/team/AddFromSitesDialog';
 import { useNavigate, useParams } from 'react-router-dom';
 import axios from 'axios';
 import { useAuth } from '../context/AuthContext';
@@ -347,7 +348,31 @@ const TeamSettingsPage = () => {
       setInviteData({ email: '', name: '', role: 'editor' });
       toast.success('User invited successfully');
     } catch (error) {
-      toast.error(error.response?.data?.detail || 'Failed to invite user');
+      const detail = error.response?.data?.detail;
+      // Already has a Clara account (on another site): give them access here instead.
+      if (mainSite && typeof detail === 'string' && /already registered/i.test(detail)) {
+        try {
+          const { data: found } = await axios.get(`${API}/main-sites/${mainSite.id}/users/available`, { params: { search: inviteData.email } });
+          const match = (found || []).find((p) => (p.email || '').toLowerCase() === inviteData.email.trim().toLowerCase());
+          if (match) {
+            const { data: res } = await axios.post(`${API}/main-sites/${mainSite.id}/users/bulk`, { people: [{ user_id: match.id, role: inviteData.role }] });
+            if (res?.added?.length) {
+              toast.success(`${match.name || inviteData.email} already had an account and now has access to ${mainSite.name}`);
+              setInviteDialogOpen(false);
+              setInviteData({ email: '', name: '', role: 'editor' });
+              await fetchData();
+              return;
+            }
+          }
+          toast.error(users.some((u) => (u.email || '').toLowerCase() === inviteData.email.trim().toLowerCase())
+            ? 'This person is already on this site'
+            : 'This email already has an account that you cannot add from here. Ask a network admin.');
+        } catch {
+          toast.error(detail);
+        }
+      } else {
+        toast.error(detail || 'Failed to invite user');
+      }
     } finally {
       setInviting(false);
     }
@@ -569,18 +594,13 @@ const TeamSettingsPage = () => {
             </div>
           </div>
           <div className="flex items-center gap-2">
-            {mainSite && user?.is_network_admin && (
+            {mainSite && (
               <Button
                 data-testid="add-existing-user-btn"
-                onClick={() => {
-                  setAddExistingUserDialogOpen(true);
-                  searchAvailableUsers();
-                }}
+                onClick={() => setAddExistingUserDialogOpen(true)}
                 variant="outline"
-                className="gap-2 border-zinc-300 text-zinc-600 hover:bg-zinc-100"
               >
-                <ArrowLeftRight className="w-4 h-4" />
-                Add Existing User
+                Add from other sites
               </Button>
             )}
             <Button
@@ -631,6 +651,11 @@ const TeamSettingsPage = () => {
                       )}
                     </div>
                     <p className="text-sm text-zinc-500">{member.email}</p>
+                    {mainSite && member.other_sites?.length > 0 && (
+                      <p className="text-[12px] text-zinc-400 mt-0.5" data-testid={`user-other-sites-${member.id}`}>
+                        Also {member.other_sites.map((s) => `${getRoleLabel(s.role)} on ${s.name}`).join(' · ')}
+                      </p>
+                    )}
                   </div>
                 </div>
 
@@ -907,113 +932,13 @@ const TeamSettingsPage = () => {
         </DialogContent>
       </Dialog>
 
-      {/* Add Existing User Dialog */}
-      <Dialog open={addExistingUserDialogOpen} onOpenChange={setAddExistingUserDialogOpen}>
-        <DialogContent hideClose className="bg-white border-zinc-200 max-w-xl max-h-[92vh] overflow-hidden p-0 rounded-[24px] flex flex-col shadow-[0_8px_40px_rgba(0,0,0,0.1)]" data-testid="add-existing-user-wizard">
-          {/* Header */}
-          <div className="flex items-center justify-between px-8 pt-6 pb-0 flex-shrink-0">
-            <WizardStepIndicator currentStep={selectedExistingUser ? 1 : 0} steps={['Search', 'Role & Confirm']} />
-            <button onClick={() => { setAddExistingUserDialogOpen(false); setSelectedExistingUser(null); setUserSearchQuery(''); setAvailableUsers([]); }}
-              className="w-8 h-8 rounded-full flex items-center justify-center hover:bg-zinc-100 transition-colors">
-              <X className="w-4 h-4 text-zinc-400" />
-            </button>
-          </div>
-
-          <div className="px-8 pt-4 pb-2 overflow-y-auto flex-1 min-h-0">
-            <h2 className="text-2xl font-bold text-zinc-900 mb-1">Add existing user</h2>
-            <p className="text-sm text-zinc-500 mb-6">Add a user from another main site to {mainSite?.name}.</p>
-
-            <div className="space-y-4">
-              {/* Search */}
-              <div>
-                <Label className="text-zinc-700 font-medium mb-2 block">Search Users</Label>
-                <div className="flex gap-2">
-                  <Input
-                    placeholder="Search by name or email..."
-                    value={userSearchQuery}
-                    onChange={(e) => setUserSearchQuery(e.target.value)}
-                    onKeyDown={(e) => e.key === 'Enter' && searchAvailableUsers(userSearchQuery)}
-                    className="h-12 bg-zinc-50 border-zinc-200 text-zinc-900 placeholder:text-zinc-400 rounded-xl"
-                  />
-                  <Button onClick={() => searchAvailableUsers(userSearchQuery)} disabled={searchingUsers}
-                    className="bg-[#7380b6] hover:bg-[#5f6ca3] !text-white [&_svg]:!text-white rounded-full h-12">
-                    {searchingUsers ? <Loader2 className="w-4 h-4 animate-spin" /> : 'Search'}
-                  </Button>
-                </div>
-              </div>
-
-              {/* Available Users List */}
-              <div className="max-h-52 overflow-y-auto space-y-1.5">
-                {availableUsers.length === 0 && !searchingUsers && (
-                  <p className="text-zinc-400 text-sm text-center py-4">
-                    {userSearchQuery ? 'No users found' : 'Search for users to add'}
-                  </p>
-                )}
-                {availableUsers.map((availableUser) => (
-                  <button key={availableUser.id} type="button"
-                    onClick={() => setSelectedExistingUser(availableUser)}
-                    className={`w-full flex items-center gap-3 p-3 rounded-xl border-2 text-left transition-all ${
-                      selectedExistingUser?.id === availableUser.id
-                        ? 'border-zinc-900 bg-zinc-50'
-                        : 'border-zinc-200 hover:border-zinc-300'
-                    }`}>
-                    <div className="w-9 h-9 rounded-full bg-zinc-200 flex items-center justify-center text-zinc-600 font-semibold text-xs">
-                      {availableUser.name?.charAt(0).toUpperCase()}
-                    </div>
-                    <div className="flex-1 min-w-0">
-                      <p className="text-sm font-medium text-zinc-900">{availableUser.name}</p>
-                      <p className="text-xs text-zinc-400 truncate">{availableUser.email}</p>
-                      {availableUser.other_main_sites?.length > 0 && (
-                        <p className="text-xs text-zinc-400 mt-0.5">Also in: {availableUser.other_main_sites.join(', ')}</p>
-                      )}
-                    </div>
-                    {selectedExistingUser?.id === availableUser.id && <Check className="w-4 h-4 text-zinc-900 flex-shrink-0" />}
-                  </button>
-                ))}
-              </div>
-
-              {/* Role Selection */}
-              {selectedExistingUser && (
-                <div>
-                  <Label className="text-zinc-700 font-medium mb-2 block">
-                    Role for {selectedExistingUser.name}
-                  </Label>
-                  <div className="space-y-1.5">
-                    {availableRoles.map((role) => {
-                      const Icon = getRoleIcon(role.slug);
-                      const isActive = existingUserRole === role.slug;
-                      return (
-                        <button key={role.slug} type="button" onClick={() => setExistingUserRole(role.slug)}
-                          className={`w-full flex items-center gap-3 p-3 rounded-xl border-2 text-left transition-all ${
-                            isActive ? 'border-zinc-900 bg-zinc-50' : 'border-zinc-200 hover:border-zinc-300'
-                          }`}>
-                          <div className={`w-8 h-8 rounded-lg flex items-center justify-center ${isActive ? 'bg-zinc-900' : 'bg-zinc-100'}`}>
-                            <Icon className={`w-4 h-4 ${isActive ? 'text-white' : 'text-zinc-400'}`} style={isActive ? {} : { color: role.color }} />
-                          </div>
-                          <span className={`text-sm font-medium ${isActive ? 'text-zinc-900' : 'text-zinc-600'}`}>{role.name}</span>
-                          {isActive && <Check className="w-4 h-4 text-zinc-900 ml-auto" />}
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-              )}
-            </div>
-          </div>
-
-          {/* Footer */}
-          <div className="flex items-center justify-between px-8 py-4 border-t border-zinc-100 flex-shrink-0">
-            <Button variant="ghost" onClick={() => { setAddExistingUserDialogOpen(false); setSelectedExistingUser(null); setUserSearchQuery(''); setAvailableUsers([]); }}
-              className="gap-2 text-zinc-500">
-              <ChevronLeft className="w-4 h-4" /> Cancel
-            </Button>
-            <Button onClick={handleAddExistingUser} disabled={!selectedExistingUser || addingExistingUser}
-              className="gap-2 bg-[#7380b6] hover:bg-[#5f6ca3] !text-white [&_svg]:!text-white px-6 rounded-full">
-              {addingExistingUser ? <><Loader2 className="w-4 h-4 animate-spin" /> Adding...</> : <><Zap className="w-4 h-4" /> Add User</>}
-            </Button>
-          </div>
-        </DialogContent>
-      </Dialog>
+      <AddFromSitesDialog
+        open={addExistingUserDialogOpen}
+        onClose={() => setAddExistingUserDialogOpen(false)}
+        mainSite={mainSite}
+        roles={availableRoles}
+        onAdded={fetchData}
+      />
 
       {/* Temporary Password Dialog */}
       <Dialog open={passwordDialogOpen} onOpenChange={setPasswordDialogOpen}>
@@ -1051,9 +976,11 @@ const TeamSettingsPage = () => {
       <AlertDialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen}>
       <AlertDialogContent className="bg-white border-zinc-200 rounded-[24px] shadow-[0_8px_40px_rgba(0,0,0,0.1)]">
           <AlertDialogHeader>
-            <AlertDialogTitle className="text-zinc-900">Remove User</AlertDialogTitle>
+            <AlertDialogTitle className="text-zinc-900">{mainSite ? `Remove from ${mainSite.name}?` : 'Remove user?'}</AlertDialogTitle>
             <AlertDialogDescription className="text-zinc-500">
-              Are you sure you want to remove {selectedUser?.name} from the team? They will lose access to all team shows.
+              {mainSite
+                ? `${selectedUser?.name} loses access to ${mainSite.name}. Their account and their access to other sites stay as they are.`
+                : `${selectedUser?.name} will be removed from the team and lose access to all team shows.`}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
