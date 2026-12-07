@@ -2,7 +2,6 @@
 import { motion } from 'framer-motion';
 import { ShieldAlert, FileCheck, Mail, Receipt, Sparkles, LifeBuoy } from 'lucide-react';
 import { Button } from './ui/button';
-import { useClaraAssistant } from '../context/ClaraAssistantContext';
 
 const CHECKLIST = [
   {
@@ -23,14 +22,6 @@ const CHECKLIST = [
 ];
 
 export default function LicenseBlockedOverlay({ siteName }) {
-  const { openClara } = useClaraAssistant();
-
-  const handleAskClara = () => {
-    openClara('license', {
-      initialMessage: `Site "${siteName || 'My site'}" does not have an active license.`,
-    });
-  };
-
   return (
     <div className="flex items-center justify-center min-h-[70vh] p-4">
       <motion.div
@@ -89,23 +80,6 @@ export default function LicenseBlockedOverlay({ siteName }) {
               })}
             </div>
 
-            {/* Divider */}
-            <div className="border-t border-zinc-100" />
-
-            {/* Actions */}
-            <div className="space-y-2.5">
-              <Button
-                onClick={handleAskClara}
-                className="w-full bg-[#7380b6] hover:bg-[#5f6ca3] !text-white [&_svg]:!text-white rounded-full gap-2 h-11 text-sm font-medium"
-                data-testid="license-ask-clara-btn"
-              >
-                <Sparkles className="w-4 h-4" />
-                Ask Koodh Assistant
-              </Button>
-              <p className="text-[11px] text-zinc-400 text-center">
-                Clara can help you check for outstanding invoices, quotes, or messages.
-              </p>
-            </div>
           </div>
         </div>
       </motion.div>

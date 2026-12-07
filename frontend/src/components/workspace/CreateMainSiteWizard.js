@@ -15,9 +15,8 @@ import { Input } from '../../components/ui/input';
 import { Label } from '../../components/ui/label';
 
 import WizardStepIndicator from './WizardStepIndicator';
-import ClaraErrorButton from '../ClaraErrorButton';
-import { claraToast } from '../../utils/claraToast';
 import { getAuthToken } from '../../lib/authToken';
+import { toast } from 'sonner';
 
 const API = process.env.REACT_APP_BACKEND_URL;
 
@@ -896,7 +895,6 @@ const StepDeploying = ({ siteName, siteType, require2FA, features, deployStatus,
             {deployError}
           </div>
           <div className="flex justify-center">
-            <ClaraErrorButton errorMessage={deployError} errorContext="Server deployment" />
           </div>
         </motion.div>
       )}
@@ -1029,10 +1027,10 @@ const StepImportDataset = ({ token, onDone, onBack }) => {
         setPhase('sites');
       } else {
         const err = await res.json().catch(() => ({}));
-        claraToast.error(err.detail || 'Upload failed');
+        toast.error(err.detail || 'Upload failed');
       }
     } catch {
-      claraToast.error('Connection error');
+      toast.error('Connection error');
     }
     setUploading(false);
   };
@@ -1392,12 +1390,12 @@ export default function CreateMainSiteWizard({ open, onClose, onCreated, token, 
         const err = await res.json().catch(() => ({}));
         const errorMsg = err.detail || 'Failed to create site';
         setDeployError(errorMsg);
-        claraToast.error(errorMsg, null, 'Server deployment');
+        toast.error(errorMsg);
       }
     } catch (e) {
       const errorMsg = 'Network error — could not reach server';
       setDeployError(errorMsg);
-      claraToast.error(errorMsg, null, 'Server deployment');
+      toast.error(errorMsg);
     }
   };
 

@@ -70,10 +70,8 @@ from routers.cli import cli_router
 from routers.canva import canva_router
 from routers.domains import domains_router
 from routers.wp_security import wp_security_router
-from routers.clara_assistant import clara_router
 from routers.support_tickets import support_router
 from routers.enterprise_assistant import enterprise_router
-from routers.voice_support import voice_support_router
 from routers.rds_stations import rds_stations_router
 from routers.clara_test_agent import clara_test_router
 from routers.vdc_deploy import vdc_deploy_router
@@ -166,10 +164,8 @@ api_router.include_router(cli_router)
 api_router.include_router(canva_router)
 api_router.include_router(domains_router)
 api_router.include_router(wp_security_router)
-api_router.include_router(clara_router)
 api_router.include_router(support_router)
 api_router.include_router(enterprise_router)
-api_router.include_router(voice_support_router)
 api_router.include_router(vdc_deploy_router)
 api_router.include_router(data_transfer_router)
 api_router.include_router(clara_custom_router)

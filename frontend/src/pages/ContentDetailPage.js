@@ -79,9 +79,6 @@ import { toast } from 'sonner';
 import { useAuth } from '../context/AuthContext';
 import { usePermissions } from '../context/PermissionsContext';
 import RichTextEditor from '../components/RichTextEditor';
-import { claraToast } from '../utils/claraToast';
-import { useClaraAssistant } from '../context/ClaraAssistantContext';
-import ClaraErrorButton from '../components/ClaraErrorButton';
 import { getAvatarUrl } from '../utils/avatar';
 import { confirmAction, promptText } from '../lib/dialogs';
 
@@ -117,7 +114,6 @@ const ContentDetailPage = () => {
   const parentMainSite = mainSiteCtx?.mainSite || null;
   const { isEditor: legacyIsEditor, isAdmin, token } = useAuth();
   const { canEdit, canDelete, canCreate } = usePermissions();
-  const { registerEditor, unregisterEditor, openClara } = useClaraAssistant();
   const isEditor = canEdit('content_library') || canCreate('content_library') || legacyIsEditor;
   const [content, setContent] = useState(null);
   const [wpSites, setWpSites] = useState([]);
@@ -270,19 +266,6 @@ const ContentDetailPage = () => {
   const navTo = (path) => mainSiteSlug ? `/${mainSiteSlug}${path}` : path;
 
 
-  // Register editor content with Clara Assistant context
-  useEffect(() => {
-    if (isEditing && editData) {
-      registerEditor(
-        editData.body,
-        editData.title,
-        (newContent) => setEditData(prev => ({ ...prev, body: newContent })),
-        (newTitle) => setEditData(prev => ({ ...prev, title: newTitle }))
-      );
-    }
-    return () => unregisterEditor();
-  }, [isEditing, editData?.body, editData?.title]);
-
   useEffect(() => {
     fetchContent();
     fetchWpSites();
@@ -375,7 +358,7 @@ const ContentDetailPage = () => {
       });
       setFeaturedImages(images);
     } catch (error) {
-      claraToast.error('Failed to load content', openClara, 'Content loading');
+      toast.error('Failed to load content');
       navigate(navTo('/content'));
     } finally {
       setLoading(false);
@@ -421,7 +404,7 @@ const ContentDetailPage = () => {
       const msg = typeof detail === 'string' ? detail
         : Array.isArray(detail) && detail[0]?.msg ? detail[0].msg
         : 'Failed to update content';
-      claraToast.error(msg, openClara, 'Content editing');
+      toast.error(msg);
     } finally {
       setSaving(false);
     }
@@ -718,7 +701,7 @@ const ContentDetailPage = () => {
         setDeployFailStep(1);
         setDeployErrorMsg(errorMsg);
         setDeployDone(true);
-        claraToast.error(`WordPress publish failed: ${errorMsg}`, openClara, 'WordPress publishing');
+        toast.error(`WordPress publish failed: ${errorMsg}`);
       } else {
         // Step 2: Publishing succeeded (at least partially)
         setDeployStatus(2);
@@ -764,7 +747,7 @@ const ContentDetailPage = () => {
       setDeployFailStep(1);
       setDeployErrorMsg(detail);
       setDeployDone(true);
-      claraToast.error(`WordPress publish failed: ${detail}`, openClara, 'WordPress publishing');
+      toast.error(`WordPress publish failed: ${detail}`);
     } finally {
       setPublishing(false);
     }
@@ -1196,7 +1179,6 @@ const ContentDetailPage = () => {
                         )}
                         {ps.sync_status === 'failed' && ps.sync_error_message && (
                           <span className="text-[#7380b6] block mt-1">{ps.sync_error_message}
-                            <span className="inline-block ml-2"><ClaraErrorButton errorMessage={ps.sync_error_message} errorContext="WordPress sync failed" /></span>
                           </span>
                         )}
                       </p>
@@ -1263,16 +1245,6 @@ const ContentDetailPage = () => {
             )
           ) : (
             <div className="flex gap-2">
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => openClara('seo')}
-                className="gap-2 bg-transparent border-[#7380b6]/30 text-[#5f6ca3] hover:bg-[#7380b6]/10"
-                data-testid="clara-seo-btn"
-              >
-                <Sparkles className="w-4 h-4" />
-                Clara AI
-              </Button>
               <Button
                 variant="outline"
                 size="sm"
@@ -1999,18 +1971,7 @@ const ContentDetailPage = () => {
                 <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}
                   className="mt-6 max-w-md mx-auto bg-[#7380b6]/10 border border-[#7380b6]/30 rounded-xl p-4">
                   <p className="text-sm text-[#7380b6] font-medium mb-1">Error Details</p>
-                  <p className="text-xs text-[#7380b6] mb-3">{deployErrorMsg}</p>
-                  <button
-                    onClick={() => openClara('error', { errorMessage: `WordPress publish failed: ${deployErrorMsg}`, errorContext: 'WordPress publishing' })}
-                    className="group relative inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-medium bg-white border border-[#7380b6]/30 text-[#7380b6] hover:bg-[#7380b6]/15 transition-colors"
-                    data-testid="clara-error-help-btn"
-                  >
-                    <Sparkles className="w-3.5 h-3.5" />
-                    Koodh Assistant
-                    <span className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-3 py-1.5 bg-zinc-900 text-white text-[11px] rounded-lg whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none">
-                      The Koodh Assistant is there to help you with this fault in Clara
-                    </span>
-                  </button>
+                  <p className="text-xs text-[#7380b6]">{deployErrorMsg}</p>
                 </motion.div>
               )}
 

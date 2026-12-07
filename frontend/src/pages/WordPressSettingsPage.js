@@ -49,8 +49,6 @@ import {
 import { toast } from 'sonner';
 import { useAuth } from '../context/AuthContext';
 import { useMainSite } from '../context/MainSiteContext';
-import { useClaraAssistant } from '../context/ClaraAssistantContext';
-import { claraToast } from '../utils/claraToast';
 import { ShieldAlert } from 'lucide-react';
 
 const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
@@ -59,7 +57,6 @@ const WordPressSettingsPage = () => {
   const { isAdmin: isGlobalAdmin } = useAuth();
   const { mainSiteSlug } = useParams();
   const navigate = useNavigate();
-  const { openClara } = useClaraAssistant();
   
   // Use site-specific permission when in main site context
   let hasSiteAdmin = false;
@@ -110,7 +107,7 @@ const WordPressSettingsPage = () => {
       const response = await axios.get(`${API}/wordpress/sites`);
       setSites(response.data);
     } catch (error) {
-      claraToast.error('Failed to load WordPress sites', openClara, 'WordPress settings');
+      toast.error('Failed to load WordPress sites');
     } finally {
       setLoading(false);
     }
@@ -176,7 +173,7 @@ const WordPressSettingsPage = () => {
       setEditDialogOpen(false);
       resetForm();
     } catch (error) {
-      claraToast.error('Failed to save WordPress site', openClara, 'WordPress settings');
+      toast.error('Failed to save WordPress site');
     } finally {
       setSaving(false);
     }
@@ -193,11 +190,11 @@ const WordPressSettingsPage = () => {
       if (response.data.success) {
         toast.success('Connection successful!');
       } else {
-        claraToast.error('WordPress connection failed', openClara, 'WordPress connection test');
+        toast.error('WordPress connection failed');
       }
     } catch (error) {
       setTestResults(prev => ({ ...prev, [siteId]: { success: false, message: 'Failed to test connection' } }));
-      claraToast.error('Failed to test WordPress connection', openClara, 'WordPress connection test');
+      toast.error('Failed to test WordPress connection');
     } finally {
       setTestingId(null);
     }

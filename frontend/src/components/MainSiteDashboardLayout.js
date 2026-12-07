@@ -12,12 +12,8 @@ import DevToolsPanel from './DevTools/DevToolsPanel';
 import usePageTitle from '../hooks/usePageTitle';
 import DevToolsInspector from './DevTools/DevToolsInspector';
 import ClaraCLI from './ClaraCLI';
-import ClaraAssistant from './ClaraAssistant';
-import VoiceCallWidget from './VoiceCallWidget';
 import LicenseBlockedOverlay from './LicenseBlockedOverlay';
 import MaintenanceBanner from './MaintenanceBanner';
-import { useClaraAssistant } from '../context/ClaraAssistantContext';
-// ClaraAssistantProvider is now at the App root level
 import { 
   LayoutList, LogOut, User, Calendar, Settings, Crown, Pencil, Eye, 
   FileText, Globe, MessageSquare, File, Mic, Menu, X, Sliders, Home, 
@@ -317,21 +313,9 @@ const MainSiteDashboardContent = () => {
   const flatNavItemsRef = useRef([]);
   const [visibleNavCount, setVisibleNavCount] = useState(4);
   const searchInputRef = useCallback(node => { if (node) node.focus(); }, []);
-  const [showVoiceCall, setShowVoiceCall] = useState(false);
   const [firewallActive, setFirewallActive] = useState(false);
   const [hasStations, setHasStations] = useState(false);
   const [chatUnreadCount, setChatUnreadCount] = useState(0);
-  const { voiceCallRequested, clearVoiceCallRequest } = useClaraAssistant();
-
-  // Handle voice call request from ClaraAssistant
-  useEffect(() => {
-    if (voiceCallRequested && mainSite?.clara_enterprise) {
-      setShowVoiceCall(true);
-      clearVoiceCallRequest();
-    } else if (voiceCallRequested) {
-      clearVoiceCallRequest();
-    }
-  }, [voiceCallRequested, mainSite?.clara_enterprise, clearVoiceCallRequest]);
 
   // Poll Team Chat unread counts so the profile avatar badge + dashboard notification
   // reflect new messages even when the user hasn't opened the chat yet.
@@ -1647,13 +1631,6 @@ const MainSiteDashboardContent = () => {
     {isClone && <DevToolsPanel />}
     {isClone && <DevToolsInspector />}
     {(user?.role === 'admin' || user?.is_network_admin || user?.is_system_admin) && <ClaraCLI triggerRef={cliTriggerRef} />}
-    <ClaraAssistant />
-    {mainSite?.clara_enterprise && (
-      <VoiceCallWidget
-        open={showVoiceCall}
-        onClose={() => setShowVoiceCall(false)}
-      />
-    )}
     </DevToolsProvider>
   );
 };

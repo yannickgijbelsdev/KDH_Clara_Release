@@ -11,8 +11,6 @@ import {
 } from 'lucide-react';
 import { toast } from 'sonner';
 import WizardStepIndicator from './WizardStepIndicator';
-import ClaraErrorButton from '../ClaraErrorButton';
-import { claraToast } from '../../utils/claraToast';
 
 const API = process.env.REACT_APP_BACKEND_URL;
 const DEFAULT_COLORS = ['#ef4444', '#7c1ac8', '#22c55e', '#3b82f6', '#8b5cf6', '#ec4899', '#06b6d4'];
@@ -294,7 +292,6 @@ function StepDeploying({ envName, color, maxRacks, deployStatus, deployError }) 
             {deployError}
           </div>
           <div className="flex justify-center">
-            <ClaraErrorButton errorMessage={deployError} errorContext="Environment deployment" />
           </div>
         </motion.div>
       )}
@@ -402,12 +399,12 @@ export default function CreateEnvironmentWizard({ open, onClose, onCreated, toke
         const err = await res.json().catch(() => ({}));
         const errorMsg = err.detail || 'Failed to create environment';
         setDeployError(errorMsg);
-        claraToast.error(errorMsg, null, 'Environment deployment');
+        toast.error(errorMsg);
       }
     } catch {
       const errorMsg = 'Network error — could not reach server';
       setDeployError(errorMsg);
-      claraToast.error(errorMsg, null, 'Environment deployment');
+      toast.error(errorMsg);
     }
   };
 

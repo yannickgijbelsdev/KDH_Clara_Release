@@ -320,8 +320,6 @@ const MainSiteIndex = () => {
 };
 
 import { BrandingProvider } from './context/BrandingContext';
-import { ClaraAssistantProvider } from './context/ClaraAssistantContext';
-import ClaraToastInit from './components/ClaraToastInit';
 
 function ClaraNavigationListener() {
   const navigate = useNavigate();
@@ -343,10 +341,8 @@ function App() {
       <AuthProvider>
         <TopLoaderProvider>
         <BrandingProvider>
-          <ClaraAssistantProvider>
           <JourneyProvider>
             <CallProvider>
-              <ClaraToastInit />
               <ClaraNavigationListener />
               <TwoFactorEnforcementWrapper />
               <ForcePasswordChangeModal />
@@ -362,7 +358,6 @@ function App() {
               <ThemeSync />
             </CallProvider>
           </JourneyProvider>
-          </ClaraAssistantProvider>
         </BrandingProvider>
         </TopLoaderProvider>
       </AuthProvider>

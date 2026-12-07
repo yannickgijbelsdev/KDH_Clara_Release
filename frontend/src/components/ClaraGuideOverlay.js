@@ -143,14 +143,14 @@ export default function ClaraGuideOverlay() {
     return 'Element highlighted on screen';
   }, [clearHighlight]);
 
-  // Listen for custom events from VoiceCallWidget
+  // Listen for highlight/navigation events (Clara scan guided fixes)
   useEffect(() => {
     const handleHighlight = (e) => {
       findAndHighlight(e.detail.element, e.detail.description);
     };
     const handleClear = () => clearHighlight();
     const handleNavigate = (e) => {
-      // Navigation is handled by the VoiceCallWidget via window event
+      // Navigation itself is handled by the clara-navigate listener in App
       // After navigation, optionally highlight
       if (e.detail.highlightAfter) {
         setTimeout(() => {

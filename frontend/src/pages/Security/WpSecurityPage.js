@@ -8,7 +8,6 @@ import { Button } from '../../components/ui/button';
 import { Input } from '../../components/ui/input';
 import { Label } from '../../components/ui/label';
 import { ConnectionStatus } from '../../components/ConnectionStatus';
-import ClaraErrorButton from '../../components/ClaraErrorButton';
 import {
   Shield, Globe, Lock, Ban, Check, Loader2, Trash2, Cloud, Zap,
   ShieldCheck, Copy, AlertTriangle, CheckCircle, XCircle, Bug, Search,
@@ -42,7 +41,6 @@ function SyncBadge({ result }) {
   return (
     <span className="inline-flex items-center gap-1.5 text-[9px] px-1.5 py-0.5 rounded bg-[#7380b6]/10 text-[#7380b6] border border-[#7380b6]/20 cursor-help" title={tooltip}>
       Sync failed: {result.message?.substring(0, 50)}
-      <ClaraErrorButton errorMessage={`WAF Sync failed: ${result.message}`} errorContext="WordPress Security — Cloudflare WAF sync" className="text-[9px] px-1.5 py-0.5" />
     </span>
   );
 }
