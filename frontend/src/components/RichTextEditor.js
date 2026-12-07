@@ -6,8 +6,10 @@ import axios from 'axios';
 import { Loader2, AlertCircle, CheckCircle } from 'lucide-react';
 import { uploadLargeVideo, needsServerCompression } from '../utils/videoUpload';
 import { QrCodeDialog } from './QrCodeDialog';
+import StockPhotoPicker from './stock/StockPhotoPicker';
 
 const QR_ICON = '<svg width="24" height="24" viewBox="0 0 24 24"><path fill="currentColor" d="M3 3h8v8H3V3zm2 2v4h4V5H5zm8-2h8v8h-8V3zm2 2v4h4V5h-4zM3 13h8v8H3v-8zm2 2v4h4v-4H5zm8-2h2v2h-2v-2zm2 2h2v2h-2v-2zm2-2h2v2h-2v-2zm2 2h2v2h-2v-2zm-6 2h2v2h-2v-2zm4 0h2v2h-2v-2zm-2 2h2v2h-2v-2zm4 0h2v2h-2v-2z"/></svg>';
+const STOCK_ICON = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="14" height="14" rx="2.5"/><path d="m3 16 4-4 3 3 2-2 5 5"/><circle cx="8.5" cy="9.5" r="1.3"/><path d="M19.5 2.5v4M17.5 4.5h4"/></svg>';
 const isQrNode = (node) => node && node.nodeName === 'IMG' && node.classList.contains('clara-qr');
 const readQrConfig = (node) => { try { return JSON.parse(node.getAttribute('data-qr') || '{}'); } catch { return {}; } };
 
@@ -24,7 +26,10 @@ const RichTextEditor = ({
   height = 400,
   disabled = false,
   id = 'rich-text-editor',
-  contentId = null
+  contentId = null,
+  stockTitle = '',
+  onStockInserted,
+  onStockAttribution,
 }) => {
   const editorRef = useRef(null);
   const [uploadProgress, setUploadProgress] = useState(0);
@@ -34,6 +39,17 @@ const RichTextEditor = ({
   const [uploadSuccess, setUploadSuccess] = useState(false);
   const [uploadPhase, setUploadPhase] = useState('');
   const [qr, setQr] = useState({ open: false, config: null, node: null });
+
+  const [stockOpen, setStockOpen] = useState(false);
+
+  const handleStockPicked = (data) => {
+    const editor = editorRef.current;
+    if (!editor || !data?.url) return;
+    const alt = (data.alt || '').replace(/"/g, '&quot;');
+    editor.insertContent(`<img src="${data.url}" alt="${alt}" />`);
+    if (!contentId) onStockAttribution?.(data.url, data.attribution);
+    onStockInserted?.();
+  };
 
   const openQrDialog = (editor) => {
     const node = editor.selection.getNode();
@@ -256,6 +272,14 @@ const RichTextEditor = ({
           </button>
         </div>
       )}
+      <StockPhotoPicker
+        open={stockOpen}
+        onOpenChange={setStockOpen}
+        title={stockTitle}
+        contentId={contentId}
+        target="inline"
+        onPicked={handleStockPicked}
+      />
       <QrCodeDialog
         open={qr.open}
         initialConfig={qr.config}
@@ -286,7 +310,7 @@ const RichTextEditor = ({
             'bold italic underline strikethrough | forecolor backcolor | ' +
             'alignleft aligncenter alignright alignjustify | ' +
             'bullist numlist outdent indent | ' +
-            'link image media qrcode table | ' +
+            'link image stockphoto media qrcode table | ' +
             'blockquote codesample emoticons charmap | ' +
             'removeformat | fullscreen preview code help',
           toolbar_mode: 'sliding',
@@ -315,7 +339,7 @@ const RichTextEditor = ({
           
           // Quick toolbars
           quickbars_selection_toolbar: 'bold italic | quicklink h2 h3 blockquote',
-          quickbars_insert_toolbar: 'quickimage quicktable',
+          quickbars_insert_toolbar: 'quickimage stockphoto quicktable',
           contextmenu: 'link image qrcode table',
           
           // Image upload settings - enables drag/drop and paste
@@ -358,6 +382,17 @@ const RichTextEditor = ({
           // Setup callback
           setup: (editor) => {
             editor.ui.registry.addIcon('clara-qr', QR_ICON);
+            editor.ui.registry.addIcon('clara-stock', STOCK_ICON);
+            editor.ui.registry.addButton('stockphoto', {
+              icon: 'clara-stock',
+              tooltip: 'Stock photo',
+              onAction: () => setStockOpen(true),
+            });
+            editor.ui.registry.addMenuItem('stockphoto', {
+              icon: 'clara-stock',
+              text: 'Stock photo…',
+              onAction: () => setStockOpen(true),
+            });
             editor.ui.registry.addButton('qrcode', {
               icon: 'clara-qr',
               tooltip: 'QR code',

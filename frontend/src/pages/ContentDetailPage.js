@@ -79,6 +79,7 @@ import { toast } from 'sonner';
 import { useAuth } from '../context/AuthContext';
 import { usePermissions } from '../context/PermissionsContext';
 import RichTextEditor from '../components/RichTextEditor';
+import StockPhotoPicker from '../components/stock/StockPhotoPicker';
 import { getAvatarUrl } from '../utils/avatar';
 import { confirmAction, promptText } from '../lib/dialogs';
 
@@ -622,6 +623,7 @@ const ContentDetailPage = () => {
   // featured images). Triggers a content reload so the publish button
   // becomes active immediately.
   const newsFeaturedInputRef = useRef(null);
+  const [stockOpen, setStockOpen] = useState(false);
   const [newsFeaturedUploading, setNewsFeaturedUploading] = useState(false);
   const handleNewsFeaturedSelected = async (e) => {
     const file = e.target.files?.[0];
@@ -1335,6 +1337,8 @@ const ContentDetailPage = () => {
               <RichTextEditor
                 id="edit-content-body"
                 contentId={contentId}
+                stockTitle={editData.title}
+                onStockInserted={fetchImageRights}
                 value={editData.body}
                 onChange={(content) => setEditData({ ...editData, body: content })}
                 placeholder="Write your content here..."
@@ -1394,6 +1398,14 @@ const ContentDetailPage = () => {
                 <div className="flex items-center gap-2">
                   <button
                     type="button"
+                    data-testid="stock-featured-image-btn"
+                    onClick={() => setStockOpen(true)}
+                    className="inline-flex items-center gap-1 text-xs font-medium text-violet-600 hover:text-violet-700 underline decoration-violet-300 hover:decoration-violet-500"
+                  >
+                    Stock photo
+                  </button>
+                  <button
+                    type="button"
                     data-testid="change-featured-image-btn"
                     onClick={() => newsFeaturedInputRef.current?.click()}
                     disabled={newsFeaturedUploading}
@@ -1437,16 +1449,28 @@ const ContentDetailPage = () => {
                   );
                 }
                 return (
-                  <button
-                    type="button"
-                    onClick={() => newsFeaturedInputRef.current?.click()}
-                    disabled={newsFeaturedUploading}
-                    className="w-full rounded-lg border-2 border-dashed border-zinc-300 bg-zinc-50 hover:bg-zinc-100 transition-colors py-10 text-zinc-500 text-sm flex flex-col items-center gap-2 disabled:opacity-50"
-                    data-testid="upload-featured-image-empty"
-                  >
-                    <ImageIcon className="w-6 h-6 text-zinc-400" />
-                    {newsFeaturedUploading ? 'Uploading…' : 'No featured image — click to upload'}
-                  </button>
+                  <div className="grid grid-cols-2 gap-3">
+                    <button
+                      type="button"
+                      onClick={() => newsFeaturedInputRef.current?.click()}
+                      disabled={newsFeaturedUploading}
+                      className="rounded-2xl border-2 border-dashed border-zinc-300 bg-zinc-50 hover:bg-zinc-100 transition-colors py-9 text-zinc-500 text-sm flex flex-col items-center gap-2 disabled:opacity-50"
+                      data-testid="upload-featured-image-empty"
+                    >
+                      <ImageIcon className="w-6 h-6 text-zinc-400" />
+                      {newsFeaturedUploading ? 'Uploading…' : 'Upload your own'}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setStockOpen(true)}
+                      className="rounded-2xl border-2 border-dashed border-[#7380b6]/40 bg-[#7380b6]/5 hover:bg-[#7380b6]/10 transition-colors py-9 text-[#5f6ca3] text-sm flex flex-col items-center gap-2"
+                      data-testid="stock-featured-image-empty"
+                    >
+                      <Sparkles className="w-6 h-6" />
+                      Find a stock photo
+                      <span className="text-[11px] text-zinc-500 -mt-1">Ideas based on the title</span>
+                    </button>
+                  </div>
                 );
               })()}
               {/* Shared hidden input for both Upload + Change actions. */}
@@ -2072,6 +2096,20 @@ const ContentDetailPage = () => {
         onOpenChange={setCredDialogOpen}
         initial={credDialogTarget?.image || {}}
         onSave={saveCreditForTarget}
+      />
+
+      <StockPhotoPicker
+        open={stockOpen}
+        onOpenChange={setStockOpen}
+        title={content?.title || ''}
+        excerpt={content?.excerpt || ''}
+        contentId={contentId}
+        target="featured"
+        onPicked={async () => {
+          toast.success('Cover image added with credits');
+          await fetchContent();
+          fetchImageRights();
+        }}
       />
 
       {/* Image rights enforcement modal — auto-opens on load if any image

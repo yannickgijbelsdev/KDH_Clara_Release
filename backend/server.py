@@ -67,6 +67,7 @@ from routers.branding import branding_router
 from routers.radioplayer import radioplayer_router
 from routers.social import social_router
 from routers.mcp import mcp_router
+from routers.stock import stock_router
 from routers.cli import cli_router
 from routers.canva import canva_router
 from routers.domains import domains_router
@@ -160,6 +161,7 @@ api_router.include_router(branding_router)
 api_router.include_router(radioplayer_router)
 api_router.include_router(social_router)
 api_router.include_router(mcp_router)
+api_router.include_router(stock_router)
 api_router.include_router(licenses_router)
 api_router.include_router(environments_router)
 api_router.include_router(cli_router)

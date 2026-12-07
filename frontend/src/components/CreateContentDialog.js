@@ -12,6 +12,7 @@ import { Input } from './ui/input';
 import { Label } from './ui/label';
 import { toast } from 'sonner';
 import RichTextEditor from './RichTextEditor';
+import StockPhotoPicker from './stock/StockPhotoPicker';
 import WizardStepIndicator from './workspace/WizardStepIndicator';
 import { useAuth } from '../context/AuthContext';
 import { confirmAction, promptText } from '../lib/dialogs';
@@ -30,6 +31,9 @@ const CreateContentDialog = ({ open, onOpenChange, onContentCreated }) => {
   const [wizardStep, setWizardStep] = useState(0);
   const [categories, setCategories] = useState([]);
   const [tinyMCEDialogOpen, setTinyMCEDialogOpen] = useState(false);
+  const [stockOpen, setStockOpen] = useState(false);
+  const [cover, setCover] = useState(null);
+  const credits = useRef({});
   const { user, isAdmin: legacyIsAdmin } = useAuth();
   const isAdmin = legacyIsAdmin || user?.role === 'system_admin' || user?.is_network_admin === true;
 
@@ -124,7 +128,23 @@ const CreateContentDialog = ({ open, onOpenChange, onContentCreated }) => {
     try {
       const submitData = { ...formData, category_id: formData.category_id || null };
       const response = await axios.post(`${API}/content`, submitData);
-      onContentCreated(response.data);
+      let created = response.data;
+      // Credits for stock photos placed in the body, only for images still in it
+      const bodyCredits = Object.fromEntries(Object.entries(credits.current).filter(([url]) => (formData.body || '').includes(url)));
+      if (Object.keys(bodyCredits).length) {
+        await axios.put(`${API}/content/${created.id}/image-rights`, { attributions: bodyCredits }).catch(() => {});
+      }
+      if (cover) {
+        try {
+          const { data } = await axios.post(`${API}/stock/use`, { provider: cover.provider, photo_id: cover.photo.id, content_id: created.id, target: 'featured' });
+          created = { ...created, featured_image: data.featured_image };
+        } catch (err) {
+          toast.error(err.response?.data?.detail || 'Article saved, but the cover image could not be added');
+        }
+      }
+      onContentCreated(created);
+      credits.current = {};
+      setCover(null);
       setFormData({ title: '', type: 'text', body: '', excerpt: '', external_url: '', category_id: '', status: 'draft' });
     } catch (error) {
       toast.error('Failed to create content');
@@ -231,6 +251,35 @@ const CreateContentDialog = ({ open, onOpenChange, onContentCreated }) => {
                       />
                     </div>
 
+                    {/* Cover image from a stock library */}
+                    <div className="space-y-2">
+                      <Label className="text-zinc-700 font-medium">Cover image <span className="text-zinc-400 font-normal">(optional)</span></Label>
+                      {cover ? (
+                        <div className="flex items-center gap-3 p-2 pr-3 rounded-xl border border-zinc-200 bg-zinc-50" data-testid="create-cover-selected">
+                          <img src={cover.photo.thumb} alt="" className="w-16 h-12 rounded-lg object-cover" />
+                          <div className="min-w-0 flex-1">
+                            <p className="text-sm text-zinc-900 truncate">{cover.photo.author}</p>
+                            <p className="text-xs text-zinc-500">{cover.photo.provider_name} · {cover.photo.license}</p>
+                          </div>
+                          <button type="button" onClick={() => setStockOpen(true)} className="text-xs font-medium text-[#5f6ca3] hover:underline">Change</button>
+                          <button type="button" onClick={() => setCover(null)} className="w-7 h-7 rounded-full flex items-center justify-center text-zinc-400 hover:text-zinc-900 hover:bg-zinc-200" aria-label="Remove cover">
+                            <X className="w-3.5 h-3.5" />
+                          </button>
+                        </div>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={() => setStockOpen(true)}
+                          disabled={!formData.title.trim()}
+                          className="w-full h-12 rounded-xl border border-dashed border-[#7380b6]/40 bg-[#7380b6]/5 hover:bg-[#7380b6]/10 text-sm text-[#5f6ca3] inline-flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
+                          data-testid="create-cover-stock-btn"
+                        >
+                          <Sparkles className="w-4 h-4" />
+                          {formData.title.trim() ? 'Find a stock photo for this title' : 'Type a title to get photo ideas'}
+                        </button>
+                      )}
+                    </div>
+
                     {/* Category */}
                     <div className="space-y-2">
                       <div className="flex items-center justify-between">
@@ -321,6 +370,8 @@ const CreateContentDialog = ({ open, onOpenChange, onContentCreated }) => {
                             <Label className="text-zinc-700 font-medium">Description (optional)</Label>
                             <RichTextEditor
                               id="create-content-body"
+                              stockTitle={formData.title}
+                              onStockAttribution={(url, attr) => { credits.current[url] = attr; }}
                               value={formData.body}
                               onChange={(content) => setFormData({ ...formData, body: content })}
                               placeholder="Add a description for this audio content..."
@@ -332,6 +383,8 @@ const CreateContentDialog = ({ open, onOpenChange, onContentCreated }) => {
                             <Label className="text-zinc-700 font-medium">Body</Label>
                             <RichTextEditor
                               id="create-content-body"
+                              stockTitle={formData.title}
+                              onStockAttribution={(url, attr) => { credits.current[url] = attr; }}
                               value={formData.body}
                               onChange={(content) => setFormData({ ...formData, body: content })}
                               placeholder="Write your content here..."
@@ -425,6 +478,14 @@ const CreateContentDialog = ({ open, onOpenChange, onContentCreated }) => {
           </Button>
         </div>
       </DialogContent>
+      <StockPhotoPicker
+        open={stockOpen}
+        onOpenChange={setStockOpen}
+        title={formData.title}
+        target="featured"
+        defer
+        onPicked={setCover}
+      />
     </Dialog>
   );
 };

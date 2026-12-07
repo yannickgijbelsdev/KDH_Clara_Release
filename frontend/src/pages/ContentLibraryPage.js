@@ -25,6 +25,7 @@ import {
   Trash2,
   AlertTriangle,
   Share2,
+  ImagePlus,
 } from 'lucide-react';
 import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';
@@ -40,6 +41,7 @@ import {
 import CreateContentDialog from '../components/CreateContentDialog';
 import { defaultAvatar } from '../utils/avatar';
 import ShareToSocialDialog from '../components/social/ShareToSocialDialog';
+import StockPhotoPicker from '../components/stock/StockPhotoPicker';
 import { confirmAction, promptText } from '../lib/dialogs';
 
 const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
@@ -128,6 +130,7 @@ const ContentLibraryPage = () => {
   const [categoryFilter, setCategoryFilter] = useState('');
   const [isCreateOpen, setIsCreateOpen] = useState(false);
   const [shareId, setShareId] = useState(null);
+  const [stockFor, setStockFor] = useState(null);
 
   // Bulk-select state for "Publish to News API"
   const [selectedIds, setSelectedIds] = useState(new Set());
@@ -829,6 +832,20 @@ const ContentLibraryPage = () => {
                           }}
                         />
                       </div>
+                    ) : isEditor ? (
+                      <button
+                        type="button"
+                        onClick={(e) => { e.stopPropagation(); setStockFor(item); }}
+                        className="group/stock relative w-16 h-16 rounded-lg overflow-hidden flex-shrink-0 flex items-center justify-center"
+                        title="Find a stock photo for this article"
+                        data-testid={`stock-add-${item.id}`}
+                      >
+                        <img src="/show-placeholder.png" alt="" className="w-full h-full object-contain group-hover/stock:opacity-0 transition-opacity" />
+                        <span className="absolute inset-0 rounded-lg border border-dashed border-[#7380b6]/50 bg-[#7380b6]/10 text-[#5f6ca3] flex flex-col items-center justify-center gap-0.5 text-[10px] font-medium opacity-0 group-hover/stock:opacity-100 transition-opacity">
+                          <ImagePlus className="w-4 h-4" />
+                          Photo
+                        </span>
+                      </button>
                     ) : (
                       <div className="w-16 h-16 rounded-lg overflow-hidden bg-transparent flex-shrink-0 flex items-center justify-center">
                         <img src="/show-placeholder.png" alt="" className="w-full h-full object-contain" />
@@ -1004,6 +1021,20 @@ const ContentLibraryPage = () => {
         open={!!shareId}
         onOpenChange={(o) => !o && setShareId(null)}
         contentId={shareId}
+      />
+
+      <StockPhotoPicker
+        open={!!stockFor}
+        onOpenChange={(o) => !o && setStockFor(null)}
+        title={stockFor?.title || ''}
+        excerpt={stockFor?.excerpt || ''}
+        contentId={stockFor?.id}
+        target="featured"
+        onPicked={(data) => {
+          const id = stockFor?.id;
+          setAllContent((cur) => cur.map((x) => (x.id === id ? { ...x, featured_image: data.featured_image } : x)));
+          toast.success('Cover image added');
+        }}
       />
 
       <CreateContentDialog
