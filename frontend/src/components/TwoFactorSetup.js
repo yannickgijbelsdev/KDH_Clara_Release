@@ -164,69 +164,63 @@ const TwoFactorSetup = ({ user, onUpdate }) => {
 
   return (
     <div className="space-y-4">
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-3">
-          {status.enabled ? (
-            <div className="p-2 bg-emerald-500/10 rounded-lg">
-              <ShieldCheck className="w-5 h-5 text-emerald-500" />
-            </div>
-          ) : (
-            <div className="p-2 bg-amber-500/10 rounded-lg">
-              <Shield className="w-5 h-5 text-amber-500" />
-            </div>
-          )}
-          <div>
-            <h3 className="font-medium text-zinc-900">Two-factor authentication</h3>
-            <p className="text-sm text-zinc-400">
-              {status.enabled 
-                ? `Active - ${status.backup_codes_remaining} backup codes remaining`
-                : 'Not active - Set up for extra security'
-              }
-            </p>
-          </div>
+      <div className="flex flex-wrap items-center gap-4">
+        <div className={`w-11 h-11 rounded-2xl flex items-center justify-center shrink-0 ${status.enabled ? 'bg-emerald-50 text-emerald-600' : 'bg-amber-50 text-amber-600'}`}>
+          {status.enabled ? <ShieldCheck className="w-5 h-5" /> : <Shield className="w-5 h-5" />}
         </div>
-        
+        <div className="flex-1 min-w-[180px]">
+          <div className="flex items-center gap-2">
+            <h3 className="text-sm font-medium text-zinc-900">Two-factor authentication</h3>
+            <span className={`text-[11px] px-2 py-0.5 rounded-full border ${status.enabled ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-amber-50 text-amber-700 border-amber-200'}`}>
+              {status.enabled ? 'On' : 'Off'}
+            </span>
+          </div>
+          <p className="text-xs text-zinc-500 mt-0.5">
+            {status.enabled
+              ? `${status.backup_codes_remaining} backup code${status.backup_codes_remaining === 1 ? '' : 's'} left`
+              : 'A code from your phone on top of your password'}
+          </p>
+        </div>
         <div className="flex gap-2">
           {status.enabled ? (
             <>
-              <Button 
-                variant="outline" 
-                size="sm"
+              <button
+                type="button"
                 onClick={() => setBackupCodesDialogOpen(true)}
-                className="gap-2"
+                className="inline-flex items-center gap-2 h-9 px-4 rounded-full border border-zinc-200 text-sm text-zinc-700 hover:bg-zinc-50"
               >
                 <KeyRound className="w-4 h-4" />
                 Backup codes
-              </Button>
-              <Button 
-                variant="outline" 
-                size="sm"
+              </button>
+              <button
+                type="button"
                 onClick={() => setDisableDialogOpen(true)}
-                className="gap-2 text-[#7380b6] hover:text-[#7380b6] hover:bg-[#7380b6]/100/10"
+                className="inline-flex items-center gap-2 h-9 px-4 rounded-full text-sm text-zinc-500 hover:text-zinc-900 hover:bg-zinc-100"
               >
                 <ShieldOff className="w-4 h-4" />
-                Disable
-              </Button>
+                Turn off
+              </button>
             </>
           ) : (
-            <Button onClick={startSetup} className="gap-2 bg-emerald-600 hover:bg-emerald-700">
+            <button
+              type="button"
+              onClick={startSetup}
+              className="inline-flex items-center gap-2 h-9 px-4 rounded-full bg-[#7380b6] hover:bg-[#5f6ca3] text-white text-sm font-medium"
+              data-testid="setup-2fa-btn"
+            >
               <Shield className="w-4 h-4" />
-              Setup 2FA
-            </Button>
+              Set up
+            </button>
           )}
         </div>
       </div>
 
       {!status.enabled && (
-        <div className="bg-amber-500/10 border border-amber-500/30 rounded-lg p-4 flex items-start gap-3">
-          <AlertTriangle className="w-5 h-5 text-amber-500 shrink-0 mt-0.5" />
-          <div>
-            <p className="text-amber-200 font-medium">Secure your account</p>
-            <p className="text-amber-200/70 text-sm">
-              Two-factor authentication adds an extra layer of security to your account. 
-              We strongly recommend enabling it.
-            </p>
-          </div>
+        <div className="rounded-2xl bg-amber-50 border border-amber-200 px-4 py-3 flex items-start gap-3">
+          <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
+          <p className="text-sm text-amber-800">
+            Strongly recommended. It takes a minute with Google Authenticator, Authy or 1Password.
+          </p>
         </div>
       )}
 
@@ -355,7 +349,7 @@ const TwoFactorSetup = ({ user, onUpdate }) => {
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2 text-[#7380b6]">
               <ShieldOff className="w-5 h-5" />
-              2FA uitschakelen
+              Turn off 2FA
             </DialogTitle>
             <DialogDescription>
               Enter your current authenticator code to disable 2FA.
@@ -413,7 +407,7 @@ const TwoFactorSetup = ({ user, onUpdate }) => {
           <div className="space-y-4">
             {status.backup_codes_remaining <= 3 && (
               <div className="bg-amber-500/10 border border-amber-500/30 rounded-lg p-3">
-                <p className="text-amber-200 text-sm flex items-center gap-2">
+                <p className="text-amber-700 text-sm flex items-center gap-2">
                   <AlertTriangle className="w-4 h-4" />
                   You're running low on backup codes!
                 </p>
