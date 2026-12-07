@@ -1,7 +1,7 @@
-import { useContext } from 'react';
+import { useContext, useEffect, useState } from 'react';
 import { Phone, Video } from 'lucide-react';
 import MainSiteContext from '../../context/MainSiteContext';
-import { useTeamCall } from '../../lib/teamCalls';
+import { STATUS_TEXT, fetchAvailability, useTeamCall } from '../../lib/teamCalls';
 
 /**
  * Audio and video call buttons for a chat thread. A private chat calls the
@@ -11,14 +11,33 @@ export default function CallButtons({ thread, userId, siteMembers = [], small = 
   const { startCall, call } = useTeamCall();
   const { mainSite } = useContext(MainSiteContext) || {};
   const mainSiteId = mainSite?.id || thread?.main_site_id;
-  if (!thread || !startCall || !mainSiteId) return null;
 
-  const fromThread = (thread.member_ids && thread.member_ids.length ? thread.member_ids : (thread.members || []).map((m) => m.id));
-  const pool = thread.type === 'team' && !fromThread.length ? siteMembers.map((m) => m.id) : fromThread;
+  const fromThread = thread ? (thread.member_ids && thread.member_ids.length ? thread.member_ids : (thread.members || []).map((m) => m.id)) : [];
+  const pool = thread?.type === 'team' && !fromThread.length ? siteMembers.map((m) => m.id) : fromThread;
   const targets = pool.filter((id) => id && id !== userId).slice(0, 7);
-  if (!targets.length) return null;
+  const key = targets.join(',');
 
-  const who = thread.type === 'private' ? 'Call' : `Call ${targets.length} ${targets.length === 1 ? 'person' : 'people'}`;
+  // Who is reachable right now; refreshed every 30 seconds.
+  const [status, setStatus] = useState({});
+  useEffect(() => {
+    if (!key) return undefined;
+    let alive = true;
+    const load = () => fetchAvailability(key.split(',')).then((s) => alive && setStatus(s));
+    load();
+    const id = setInterval(load, 30000);
+    return () => { alive = false; clearInterval(id); };
+  }, [key]);
+
+  if (!thread || !startCall || !mainSiteId || !targets.length) return null;
+  const online = targets.filter((id) => status[id] === 'online');
+  const known = Object.keys(status).length > 0;
+  const reachable = !known || online.length > 0;
+  const solo = targets.length === 1 ? (thread.members || []).find((m) => m.id === targets[0]) : null;
+  const why = !reachable
+    ? (solo ? `${(solo.name || 'Your colleague').split(' ')[0]} ${STATUS_TEXT[status[targets[0]]] || 'is not available'}` : 'Nobody in this chat is online')
+    : null;
+
+  const who = thread.type === 'private' ? 'Call' : `Call ${online.length || targets.length} ${(online.length || targets.length) === 1 ? 'person' : 'people'}`;
   const go = (video) => startCall({ userIds: targets, video, mainSiteId, threadId: thread.id });
   const size = small ? 'w-8 h-8' : 'w-9 h-9';
   const icon = small ? 'w-4 h-4' : 'w-[18px] h-[18px]';
@@ -26,13 +45,22 @@ export default function CallButtons({ thread, userId, siteMembers = [], small = 
 
   return (
     <span className="flex items-center gap-0.5">
-      <button type="button" onClick={() => go(false)} disabled={busy} title={`${who} (audio)`} aria-label={`${who} (audio)`}
-        className={`${size} rounded-full flex items-center justify-center text-zinc-500 hover:text-[#5f6ca3] hover:bg-[#7380b6]/10 transition-colors disabled:opacity-40`}
+      {solo && known && (
+        <span
+          className={`mr-1 hidden sm:inline-flex items-center gap-1.5 h-6 px-2 rounded-full text-[11px] font-medium ${{ online: 'bg-emerald-50 text-emerald-700', away: 'bg-amber-50 text-amber-700', dnd: 'bg-rose-50 text-rose-700' }[status[targets[0]]] || 'bg-zinc-100 text-zinc-500'}`}
+          data-testid="chat-call-status"
+        >
+          <span className={`w-1.5 h-1.5 rounded-full ${{ online: 'bg-emerald-500', away: 'bg-amber-500', dnd: 'bg-rose-500' }[status[targets[0]]] || 'bg-zinc-400'}`} />
+          {{ online: 'Online', away: 'Away', dnd: 'Do not disturb' }[status[targets[0]]] || 'Offline'}
+        </span>
+      )}
+      <button type="button" onClick={() => go(false)} disabled={busy} title={why || `${who} (audio)`} aria-label={`${who} (audio)`}
+        className={`${size} rounded-full flex items-center justify-center transition-colors disabled:opacity-40 ${reachable ? 'text-zinc-500 hover:text-[#5f6ca3] hover:bg-[#7380b6]/10' : 'text-zinc-300 hover:bg-zinc-100'}`}
         data-testid="chat-call-audio">
         <Phone className={icon} />
       </button>
-      <button type="button" onClick={() => go(true)} disabled={busy} title={`${who} (video)`} aria-label={`${who} (video)`}
-        className={`${size} rounded-full flex items-center justify-center text-zinc-500 hover:text-[#5f6ca3] hover:bg-[#7380b6]/10 transition-colors disabled:opacity-40`}
+      <button type="button" onClick={() => go(true)} disabled={busy} title={why || `${who} (video)`} aria-label={`${who} (video)`}
+        className={`${size} rounded-full flex items-center justify-center transition-colors disabled:opacity-40 ${reachable ? 'text-zinc-500 hover:text-[#5f6ca3] hover:bg-[#7380b6]/10' : 'text-zinc-300 hover:bg-zinc-100'}`}
         data-testid="chat-call-video">
         <Video className={icon} />
       </button>

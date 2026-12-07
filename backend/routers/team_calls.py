@@ -21,3 +21,10 @@ async def get_history(request: Request, current_user: dict = Depends(get_current
     if not await team_calls.can_use_site(current_user, main_site_id):
         raise HTTPException(status_code=403, detail="No access to this site")
     return {"calls": await team_calls.history(current_user["id"], main_site_id)}
+
+
+@team_calls_router.get("/availability")
+async def get_availability(user_ids: str = "", current_user: dict = Depends(get_current_user)):
+    """online / away / dnd / offline per colleague, for the call buttons."""
+    ids = [u for u in user_ids.split(",") if u][:20]
+    return {"status": await team_calls.availability_many(ids)}

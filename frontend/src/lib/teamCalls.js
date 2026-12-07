@@ -11,6 +11,43 @@ const FALLBACK_ICE = [{ urls: ['stun:stun.l.google.com:19302'] }];
 
 const TeamCallContext = createContext(null);
 
+export const STATUS_TEXT = {
+  dnd: 'is on Do not disturb',
+  away: 'is away',
+  offline: 'is not online',
+};
+const STATUS_SHORT = { dnd: 'Do not disturb', away: 'away', offline: 'offline' };
+
+/** Tell the caller who was not rung and why. */
+function explainUnavailable(people = [], { during = false, nobody = false } = {}) {
+  if (!people.length) return;
+  const first = (p) => (p.name || p.email || 'Your colleague').split(' ')[0];
+  if (people.length === 1) {
+    const p = people[0];
+    toast.message(`${p.name || 'Your colleague'} ${STATUS_TEXT[p.status] || 'is not available'}`, {
+      description: nobody || during
+        ? 'Calls only ring for colleagues who are Online. They will see that you tried to call.'
+        : 'They were not rung. They will see that you tried to call.',
+      duration: 7000,
+    });
+    return;
+  }
+  toast.message(nobody ? 'Nobody can be called right now' : 'Not everyone was rung', {
+    description: `${people.map((p) => `${first(p)} (${STATUS_SHORT[p.status] || 'unavailable'})`).join(', ')}. Calls only ring for colleagues who are Online.`,
+    duration: 8000,
+  });
+}
+
+export async function fetchAvailability(userIds) {
+  if (!userIds?.length) return {};
+  try {
+    const { data } = await axios.get(`${API}/team-calls/availability`, { params: { user_ids: userIds.join(',') } });
+    return data?.status || {};
+  } catch {
+    return {};
+  }
+}
+
 // ── Ringing sounds, made on the fly ──────────────────────────────────
 
 let audioCtx;
@@ -216,7 +253,12 @@ export function TeamCallProvider({ children }) {
         if (callRef.current?.phase === 'incoming') teardown();
       }, (ringSeconds.current + 5) * 1000);
     },
+    unavailable: (msg) => {
+      explainUnavailable(msg.people, { during: !!msg.during_call, nobody: !msg.during_call });
+      if (!msg.during_call) teardown();
+    },
     started: (msg) => {
+      if (msg.skipped?.length) explainUnavailable(msg.skipped);
       setPeople(Object.fromEntries((msg.people || []).map((p) => [p.id, p])));
       setCall((c) => (c ? { ...c, id: msg.call.id, phase: 'outgoing' } : c));
       if (soundOn()) {
@@ -317,6 +359,13 @@ export function TeamCallProvider({ children }) {
   const startCall = useCallback(async ({ userIds, video = false, mainSiteId, threadId }) => {
     if (callRef.current) { toast.message('You are already in a call'); return; }
     if (!ws.current || ws.current.readyState !== 1) { toast.error('Calling is not connected yet, try again in a moment.'); return; }
+    // Ask first, so nobody gets a microphone prompt for a call that can't ring.
+    const status = await fetchAvailability(userIds);
+    const known = Object.keys(status).length;
+    if (known && !userIds.some((id) => status[id] === 'online')) {
+      send({ type: 'start', main_site_id: mainSiteId, user_ids: userIds, video, thread_id: threadId });
+      return;
+    }
     let stream;
     try { stream = await getMedia(video); } catch { toast.error('Allow microphone access to make a call.'); return; }
     setLocal({ stream, muted: false, camera: !!stream.getVideoTracks()[0], sharing: false });

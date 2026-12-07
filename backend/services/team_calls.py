@@ -84,6 +84,30 @@ async def site_members(main_site_id: str, user_ids: Iterable[str]) -> list:
     return [r["user_id"] for r in rows]
 
 
+# ── Who can be called ────────────────────────────────────────────────
+
+STATUS_TEXT = {
+    "dnd": "is on Do not disturb",
+    "away": "is away",
+    "offline": "is not online",
+}
+
+
+async def availability(user_id: str) -> str:
+    """'online' only when the person set themselves online and has Clara open."""
+    doc = await db.user_presence.find_one({"user_id": user_id}, {"_id": 0, "status": 1, "online_until": 1}) or {}
+    status = doc.get("status") or "online"
+    if status in ("dnd", "away"):
+        return status
+    if (doc.get("online_until") or "") <= iso():
+        return "offline"
+    return "online"
+
+
+async def availability_many(user_ids: Iterable[str]) -> Dict[str, str]:
+    return {u: await availability(u) for u in {u for u in user_ids if u}}
+
+
 # ── Delivery ─────────────────────────────────────────────────────────
 
 def register(user_id: str, ws: WebSocket):
@@ -150,6 +174,13 @@ async def start(user: dict, main_site_id: str, user_ids: list, video: bool, thre
     if not callees:
         return {"type": "error", "message": "Nobody on this site to call."}
     callees = callees[: MAX_PARTICIPANTS - 1]
+    status = await availability_many(callees)
+    skipped = [{**(await user_card(u)), "status": status[u]} for u in callees if status[u] != "online"]
+    callees = [u for u in callees if status[u] == "online"]
+    if skipped:
+        await _tried_to_call(user, main_site_id, [p["id"] for p in skipped], thread_id, video)
+    if not callees:
+        return {"type": "unavailable", "people": skipped}
     busy = await db.team_calls.find_one({"status": {"$in": ["ringing", "active"]}, "joined": user["id"]}, {"_id": 0, "id": 1})
     if busy:
         return {"type": "error", "message": "You are already in a call."}
@@ -177,7 +208,24 @@ async def start(user: dict, main_site_id: str, user_ids: list, video: bool, thre
         "people": people,
         "site_name": (site or {}).get("name"),
     })
-    return {"type": "started", "call": public(call), "people": people}
+    return {"type": "started", "call": public(call), "people": people, "skipped": skipped}
+
+
+async def _tried_to_call(user: dict, main_site_id: str, user_ids: list, thread_id: Optional[str], video: bool):
+    """Let people who weren't rung know someone tried; it waits in their bundle."""
+    try:
+        from services import inbox
+        caller = await user_card(user["id"])
+        await inbox.notify(
+            user_ids, "call",
+            f"{caller.get('name') or 'A colleague'} tried to {'video ' if video else ''}call you",
+            "You weren't online, so it didn't ring. Open the team chat to call back.",
+            link="chat" + (f"?thread={thread_id}" if thread_id else ""),
+            main_site_id=main_site_id,
+            actor=caller,
+        )
+    except Exception as e:
+        logger.warning(f"tried-to-call notice failed: {e}")
 
 
 async def _load(call_id: str) -> Optional[dict]:
@@ -258,6 +306,12 @@ async def invite(user: dict, call_id: str, user_ids: list):
     if not call or user["id"] not in call["joined"] or call["status"] == "ended":
         return None
     new = [u for u in await site_members(call["main_site_id"], user_ids) if u not in call["participants"]]
+    status = await availability_many(new)
+    skipped = [{**(await user_card(u)), "status": status[u]} for u in new if status[u] != "online"]
+    new = [u for u in new if status[u] == "online"]
+    if skipped:
+        await _tried_to_call(user, call["main_site_id"], [p["id"] for p in skipped], call.get("thread_id"), call.get("video"))
+        await send(user["id"], {"type": "unavailable", "call_id": call_id, "people": skipped, "during_call": True})
     room = MAX_PARTICIPANTS - len(call["participants"])
     new = new[: max(room, 0)]
     if not new:
