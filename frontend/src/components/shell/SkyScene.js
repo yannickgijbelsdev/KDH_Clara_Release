@@ -58,14 +58,20 @@ export function SkyIcon({ now, className = '' }) {
 
 // Fixed spots so the stars don't jump around on every render.
 const STARS = [
-  [6, 18], [14, 62], [22, 30], [31, 78], [38, 12], [47, 52], [55, 24],
-  [63, 70], [70, 40], [78, 15], [84, 58], [91, 32], [96, 74], [43, 88],
+  [4, 22], [9, 70], [15, 38], [21, 12], [27, 84], [33, 48], [38, 18],
+  [44, 66], [50, 30], [56, 80], [61, 10], [66, 56], [72, 26], [77, 74],
+  [82, 42], [87, 14], [91, 62], [96, 34], [53, 92], [30, 4],
 ];
 
+const WINGS_UP = 'M1 6 Q5 0.5 10 6 Q15 0.5 19 6';
+const WINGS_DOWN = 'M1 3 Q5 8.5 10 6 Q15 8.5 19 3';
+const WINGS_GLIDE = 'M1 5 Q5 3 10 6 Q15 3 19 5';
+
+// Negative delays put the birds mid-flight as soon as the page opens.
 const BIRDS = [
-  { top: 14, scale: 1, duration: 34, delay: 0 },
-  { top: 22, scale: 0.75, duration: 34, delay: 0.9 },
-  { top: 8, scale: 0.85, duration: 46, delay: 15 },
+  { top: 6, scale: 1, duration: 30, delay: -9 },
+  { top: 13, scale: 0.8, duration: 30, delay: -8.2 },
+  { top: 2, scale: 0.9, duration: 42, delay: -27 },
 ];
 
 /**
@@ -76,32 +82,62 @@ export function SkyAmbience({ now, className = '' }) {
   const kind = skyKind(now);
   const stars = useMemo(() => STARS.map(([left, top], i) => ({
     left, top,
-    size: i % 4 === 0 ? 3 : 2,
-    duration: 2.6 + ((i * 7) % 10) / 3,
-    delay: ((i * 13) % 17) / 3,
+    size: i % 5 === 0 ? 4 : i % 2 ? 3 : 2.5,
+    duration: 2.4 + ((i * 7) % 10) / 3,
+    delay: -((i * 13) % 17) / 4,
+    sparkle: i % 6 === 2,
   })), []);
 
   return (
     <div className={`pointer-events-none absolute inset-0 overflow-hidden ${className}`} aria-hidden="true" data-testid={`sky-ambience-${kind}`}>
-      {kind === 'moon'
-        ? stars.map((s, i) => (
-            <span
-              key={i}
-              className="sky-star"
-              style={{ left: `${s.left}%`, top: `${s.top}%`, width: s.size, height: s.size, animationDuration: `${s.duration}s`, animationDelay: `${s.delay}s` }}
-            />
-          ))
-        : BIRDS.slice(0, kind === 'sunset' ? 2 : 3).map((b, i) => (
-            <span
-              key={i}
-              className="sky-bird"
-              style={{ top: `${b.top}%`, animationDuration: `${b.duration}s`, animationDelay: `${b.delay}s` }}
-            >
-              <svg viewBox="0 0 20 8" width={28 * b.scale} height={11 * b.scale} className="overflow-visible">
-                <path className="sky-wings" d="M1 5 Q5 0.5 10 5 Q15 0.5 19 5" fill="none" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" style={{ animationDelay: `${i * 0.23}s` }} />
+      {kind === 'moon' ? (
+        <>
+          {stars.map((s, i) => (
+            s.sparkle ? (
+              <svg
+                key={i}
+                viewBox="0 0 10 10"
+                className="sky-sparkle"
+                style={{ left: `${s.left}%`, top: `${s.top}%`, width: 11, height: 11, animationDuration: `${s.duration + 1.5}s`, animationDelay: `${s.delay}s` }}
+              >
+                <path d="M5 0 Q5.6 4.4 10 5 Q5.6 5.6 5 10 Q4.4 5.6 0 5 Q4.4 4.4 5 0Z" />
               </svg>
-            </span>
+            ) : (
+              <span
+                key={i}
+                className="sky-star"
+                style={{ left: `${s.left}%`, top: `${s.top}%`, width: s.size, height: s.size, animationDuration: `${s.duration}s`, animationDelay: `${s.delay}s` }}
+              />
+            )
           ))}
+          <span className="sky-shooting" style={{ top: '14%', left: '62%' }} />
+          <span className="sky-shooting" style={{ top: '6%', left: '28%', animationDelay: '-9s' }} />
+        </>
+      ) : (
+        BIRDS.slice(0, kind === 'sunset' ? 2 : 3).map((b, i) => (
+          <span
+            key={i}
+            className="sky-bird"
+            style={{ top: `${b.top}%`, animationDuration: `${b.duration}s`, animationDelay: `${b.delay}s` }}
+          >
+            <svg viewBox="0 0 20 9" width={34 * b.scale} height={15 * b.scale} className="overflow-visible">
+              <path d={WINGS_UP} fill="none" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+                {/* Flap a few times, then glide for a moment. */}
+                <animate
+                  attributeName="d"
+                  dur={`${2.4 + i * 0.35}s`}
+                  begin={`${-i * 0.6}s`}
+                  repeatCount="indefinite"
+                  values={[WINGS_UP, WINGS_DOWN, WINGS_UP, WINGS_DOWN, WINGS_UP, WINGS_GLIDE, WINGS_GLIDE, WINGS_UP].join(';')}
+                  keyTimes="0;0.1;0.2;0.3;0.4;0.55;0.9;1"
+                  calcMode="spline"
+                  keySplines={Array(7).fill('0.45 0 0.55 1').join(';')}
+                />
+              </path>
+            </svg>
+          </span>
+        ))
+      )}
     </div>
   );
 }
