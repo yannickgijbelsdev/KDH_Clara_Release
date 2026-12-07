@@ -80,6 +80,7 @@ import { useAuth } from '../context/AuthContext';
 import { usePermissions } from '../context/PermissionsContext';
 import RichTextEditor from '../components/RichTextEditor';
 import StockPhotoPicker from '../components/stock/StockPhotoPicker';
+import ArticleCollab from '../components/content/ArticleCollab';
 import { getAvatarUrl } from '../utils/avatar';
 import { confirmAction, promptText } from '../lib/dialogs';
 
@@ -1108,6 +1109,8 @@ const ContentDetailPage = () => {
           </div>
         </div>
       )}
+
+      <ArticleCollab contentId={contentId} editing={isEditing} />
 
       {/* Rejection Notice */}
       {isRejected && content.approval_notes && (

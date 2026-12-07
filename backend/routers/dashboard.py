@@ -32,6 +32,7 @@ async def summary(request: Request, current_user: dict = Depends(get_current_use
             {"_id": 0, "id": 1, "title": 1, "status": 1, "approval_status": 1, "updated_at": 1, "type": 1},
         ).sort("updated_at", -1).to_list(4)
         out["recent"] = rows
+        out["article_todos"] = await db.article_todos.count_documents({"main_site_id": main_site_id, "assignee_id": uid, "done": False})
 
     if "task_boards" in features or site.get("site_type") == "task_scheduler":
         boards = {b["id"]: b.get("name") async for b in db.task_boards.find({"main_site_id": main_site_id}, {"_id": 0, "id": 1, "name": 1})}

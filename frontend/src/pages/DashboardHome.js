@@ -309,6 +309,7 @@ export default function DashboardHome() {
     const list = [];
     if (s.approvals_waiting) list.push({ id: 'approvals', icon: ClipboardCheck, tint: 'bg-violet-50 text-violet-600', value: s.approvals_waiting, label: `article${s.approvals_waiting === 1 ? '' : 's'} to review`, onClick: () => go('approvals') });
     if (s.sent_back) list.push({ id: 'sent-back', icon: CornerUpLeft, tint: 'bg-rose-50 text-rose-600', value: s.sent_back, label: 'sent back to you', onClick: () => go('content') });
+    if (s.article_todos) list.push({ id: 'article-todos', icon: CheckCircle2, tint: 'bg-[#7380b6]/10 text-[#5f6ca3]', value: s.article_todos, label: `to-do${s.article_todos === 1 ? '' : 's'} on articles`, onClick: () => setPanelOpen(true) });
     if (s.tasks?.overdue) list.push({ id: 'overdue', icon: AlarmClock, tint: 'bg-amber-50 text-amber-700', value: s.tasks.overdue, label: `overdue task${s.tasks.overdue === 1 ? '' : 's'}`, onClick: () => go('task-boards') });
     if (unread) list.push({ id: 'inbox', icon: Bell, tint: 'bg-sky-50 text-sky-600', value: unread, label: `unread notification${unread === 1 ? '' : 's'}`, onClick: () => setPanelOpen(true) });
     if (chatUnread && features.has('team_chat')) list.push({ id: 'chat', icon: MessageCircle, tint: 'bg-emerald-50 text-emerald-600', value: chatUnread, label: `chat message${chatUnread === 1 ? '' : 's'}`, onClick: () => go('chat') });

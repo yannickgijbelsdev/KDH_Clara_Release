@@ -70,6 +70,7 @@ from routers.mcp import mcp_router
 from routers.stock import stock_router
 from routers.inbox import inbox_router
 from routers.dashboard import dashboard_router
+from routers.article_collab import collab_router
 from routers.support_staff import support_staff_router, announcements_router
 from routers.cli import cli_router
 from routers.canva import canva_router
@@ -131,6 +132,7 @@ api_router.include_router(auth_router)
 api_router.include_router(teams_router)
 api_router.include_router(users_router)
 api_router.include_router(shows_router)
+api_router.include_router(collab_router)
 api_router.include_router(content_router)
 api_router.include_router(wordpress_router)
 api_router.include_router(series_router)
