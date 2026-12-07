@@ -165,3 +165,7 @@
     animation: none;
   }
 }
+
+.theme-dark body {
+  background-color: #0c0f14;
+}

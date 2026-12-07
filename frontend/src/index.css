@@ -7,7 +7,7 @@
 /* Clara Campaigns design-system typography — Outfit everywhere, matching the "Clara" wordmark in the menu */
 body {
   font-family: 'Geist', 'Outfit', 'Inter', sans-serif;
-  background: transparent;
+  background-color: #f3f4f7;
   font-feature-settings: 'ss01', 'cv11';
   letter-spacing: -0.005em;
 }
