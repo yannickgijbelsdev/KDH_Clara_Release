@@ -6,7 +6,7 @@ import {
   AlarmClock, ArrowRight, Bell, CalendarDays, CheckCircle2, ChevronRight, ClipboardCheck, CornerUpLeft, FileText, Mic,
   MessageCircle, Moon, Plus, Radio, Sun, Sunset, Wifi,
 } from 'lucide-react';
-import { sunTimes } from '../lib/theme';
+import { SkyIcon, SkyAmbience } from '../components/shell/SkyScene';
 import { useMainSite } from '../context/MainSiteContext';
 import { useAuth } from '../context/AuthContext';
 import { inboxApi, timeAgo, useInbox } from '../lib/inbox';
@@ -24,27 +24,6 @@ const hhmm = (d) => `${pad(d.getHours())}:${pad(d.getMinutes())}`;
 const toMin = (t) => { const [h, m] = (t || '0:0').split(':').map(Number); return h * 60 + (m || 0); };
 
 // Sun during the day, a setting sun in the last stretch before dark, the moon at night.
-function SkyIcon({ now }) {
-  const { sunrise, sunset, polar } = sunTimes(now);
-  let kind = 'sun';
-  if (polar) kind = polar === 'night' ? 'moon' : 'sun';
-  else if (sunrise && sunset) {
-    const t = now.getTime();
-    if (t < sunrise.getTime() || t > sunset.getTime() + 30 * 60000) kind = 'moon';
-    else if (t > sunset.getTime() - 90 * 60000) kind = 'sunset';
-  }
-  const look = {
-    sun: { Icon: Sun, color: '#f59e0b', bg: 'rgba(245,158,11,.14)', label: 'Daytime' },
-    sunset: { Icon: Sunset, color: '#ea580c', bg: 'rgba(234,88,12,.14)', label: 'Sunset' },
-    moon: { Icon: Moon, color: '#6366f1', bg: 'rgba(99,102,241,.14)', label: 'Night' },
-  }[kind];
-  return (
-    <span className="inline-flex w-12 h-12 sm:w-14 sm:h-14 rounded-2xl items-center justify-center align-middle mr-3 -mt-1.5" style={{ background: look.bg }} title={look.label} data-testid={`sky-${kind}`}>
-      <look.Icon className="w-6 h-6 sm:w-7 sm:h-7" style={{ color: look.color }} />
-    </span>
-  );
-}
-
 const rise = (i = 0) => ({
   initial: { opacity: 0, y: 10 },
   animate: { opacity: 1, y: 0 },
@@ -335,8 +314,9 @@ export default function DashboardHome() {
   return (
     <div className="absolute inset-0 z-10 overflow-y-auto" data-testid="dashboard-home">
       <div className="max-w-[1080px] mx-auto px-4 sm:px-6 pt-8 pb-32 flex flex-col gap-8">
-        <motion.header {...rise(0)} className="flex flex-wrap items-end gap-5 px-1">
-          <div className="min-w-0">
+        <motion.header {...rise(0)} className="relative flex flex-wrap items-end gap-5 px-1">
+          <SkyAmbience now={now} className="-inset-x-6 -top-6 -bottom-2" />
+          <div className="relative min-w-0">
             <p className="text-[13px] font-medium text-zinc-500">
               {mainSite?.name}{SITE_LABELS[siteType] ? ` · ${SITE_LABELS[siteType]}` : ''}
             </p>
@@ -351,7 +331,7 @@ export default function DashboardHome() {
             </p>
           </div>
           {actions.length > 0 && (
-            <div className="ml-auto flex items-center gap-2">
+            <div className="relative ml-auto flex items-center gap-2">
               {actions.map((a) => (
                 <button
                   key={a.label}
@@ -360,7 +340,7 @@ export default function DashboardHome() {
                   className={`h-11 px-4 rounded-full text-sm font-medium inline-flex items-center gap-2 transition-colors ${a.primary ? 'bg-[#7380b6] hover:bg-[#5f6ca3] text-white' : 'bg-white clara-soft text-zinc-700 hover:text-zinc-900'}`}
                   data-testid={`dashboard-action-${a.label.toLowerCase().replace(/\s+/g, '-')}`}
                 >
-                  <a.icon className="w-4 h-4" /> {a.label}
+                  {a.label}
                 </button>
               ))}
             </div>

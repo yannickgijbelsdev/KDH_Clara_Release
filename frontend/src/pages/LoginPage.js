@@ -192,7 +192,7 @@ const LoginPage = () => {
                   type="button"
                   onClick={() => setHighlight(i)}
                   aria-label={`Show highlight ${i + 1}`}
-                  className={`h-1.5 rounded-full transition-all duration-500 ${i === highlight ? 'w-8 bg-zinc-900' : 'w-1.5 bg-zinc-900/20 hover:bg-zinc-900/40'}`}
+                  className={`h-1.5 rounded-full transition-all duration-500 ${i === highlight ? 'w-8 bg-[#7380b6]' : 'w-1.5 bg-[#7380b6]/30 hover:bg-[#7380b6]/60'}`}
                 />
               ))}
             </div>

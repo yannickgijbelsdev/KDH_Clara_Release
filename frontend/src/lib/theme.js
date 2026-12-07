@@ -136,8 +136,17 @@ export function getTheme() {
   return resolveTheme();
 }
 
+let switchTimer = null;
 export function applyTheme(theme = getTheme()) {
   const root = document.documentElement;
+  const isDark = root.classList.contains('theme-dark');
+  // Fade between light and dark when the theme actually flips (not on first paint).
+  if (isDark !== (theme === 'dark') && root.dataset.themeReady) {
+    root.classList.add('theme-switching');
+    clearTimeout(switchTimer);
+    switchTimer = setTimeout(() => root.classList.remove('theme-switching'), 700);
+  }
+  root.dataset.themeReady = '1';
   root.classList.toggle('theme-dark', theme === 'dark');
   root.style.colorScheme = theme === 'dark' ? 'dark' : 'light';
 }
