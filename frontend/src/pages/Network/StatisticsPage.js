@@ -135,9 +135,9 @@ export default function StatisticsPage() {
     : [];
 
   return (
-    <div className="min-h-screen bg-[#F0F0F2] text-white">
+    <div className="min-h-screen clara-canvas-bg text-zinc-900">
       {/* Header */}
-      <header className="fixed top-0 left-0 right-0 z-50 bg-[#F0F0F2]/80 backdrop-blur-xl border-b border-white/5">
+      <header className="fixed top-0 left-0 right-0 z-50 bg-white/70 backdrop-blur-xl border-b border-black/[0.05]">
         <div className="flex items-center justify-between px-6 py-3">
           <div className="flex items-center gap-3">
             <Button
@@ -171,7 +171,7 @@ export default function StatisticsPage() {
       <main className="pt-20 pb-12 px-6 max-w-7xl mx-auto">
         {/* Report Title (visible in PDF) */}
         <div className="mb-8" data-testid="report-header">
-          <h2 className="text-2xl font-bold">{overview?.main_site_name} — Content Report</h2>
+          <h2 className="text-[30px] leading-tight font-semibold tracking-[-0.02em] text-zinc-900">{overview?.main_site_name} — Content Report</h2>
           <p className="text-sm text-zinc-500 mt-1">
             Generated {new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}
           </p>

@@ -47,7 +47,6 @@ import RDSPage from './pages/RDSPage';
 import ClaraFlowsPage from './pages/ClaraFlowsPage';
 import VideoEndpointsPage from './pages/VideoEndpointsPage';
 import RoomBookingsPage from './pages/RoomBookingsPage';
-import ClaraCustomPage from './pages/ClaraCustomPage';
 import RDSMonitorPage from './pages/RDSMonitorPage';
 import SitesListPage from './pages/Sites/SitesListPage';
 import SiteDashboard from './pages/Sites/SiteDashboard';
@@ -55,7 +54,6 @@ import PublicSitePage from './pages/Sites/PublicSitePage';
 import StatisticsPage from './pages/Network/StatisticsPage';
 import BackupManagementPage from './pages/Network/BackupManagementPage';
 import NotificationBroadcast from './pages/Network/NotificationBroadcast';
-import DiscoveryTokensPage from './pages/Network/DiscoveryTokensPage';
 import CallPage from './pages/CallPage';
 import PublicCallPage from './pages/PublicCallPage';
 import { JourneyProvider } from './context/JourneyContext';
@@ -201,14 +199,6 @@ const AppRoutes = () => {
         }
       />
 
-      <Route
-        path="/discovery-tokens"
-        element={
-          <ProtectedRoute>
-            <DiscoveryTokensPage />
-          </ProtectedRoute>
-        }
-      />
       
       {/* RDS Monitor - Standalone public-ish page */}
       <Route 
@@ -243,7 +233,6 @@ const AppRoutes = () => {
         <Route path="logs" element={<LogsPage />} />
         <Route path="wordpress" element={<WordPressSettingsPage />} />
         <Route path="rds" element={<RDSPage />} />
-        <Route path="clara-custom" element={<ClaraCustomPage />} />
         <Route path="sites" element={<SitesListPage />} />
         <Route path="sites/:siteId" element={<SiteDashboard />} />
       </Route>
@@ -278,7 +267,6 @@ const AppRoutes = () => {
         <Route path="logs" element={<LogsPage />} />
         <Route path="wordpress" element={<WordPressSettingsPage />} />
         <Route path="rds" element={<RDSPage />} />
-        <Route path="clara-custom" element={<ClaraCustomPage />} />
         <Route path="sites" element={<SitesListPage />} />
         <Route path="sites/:siteId" element={<SiteDashboard />} />
         <Route path="call-studio" element={<CallPage />} />

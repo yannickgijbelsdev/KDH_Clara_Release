@@ -267,7 +267,7 @@ export default function ChatPage() {
             if (!items.length) return null;
             return (
               <div key={sec.id} className="mt-2">
-                <div className="px-3 py-1.5 text-[11px] font-medium uppercase tracking-wide text-zinc-400">{sec.label}</div>
+                <div className="px-3 py-1.5 text-[11px] font-medium text-zinc-400">{sec.label}</div>
                 {items.map((t) => {
                   const on = t.id === activeId;
                   const unread = t.id === activeId ? 0 : t.unread_count || 0;

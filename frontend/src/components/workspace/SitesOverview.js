@@ -20,7 +20,6 @@ const SITE_TYPES = {
   task_scheduler: { icon: LayoutGrid,   color: '#8b5cf6', label: 'Tasks' },
   external_host:  { icon: ExternalLink, color: '#04889f', label: 'External host' },
   wp_security:    { icon: Shield,       color: '#ed2c2c', label: 'WP Security' },
-  clara_custom:   { icon: Plug,         color: '#a855f7', label: 'Clara Custom' },
   custom:         { icon: Plug,         color: '#a855f7', label: 'Custom' },
 };
 

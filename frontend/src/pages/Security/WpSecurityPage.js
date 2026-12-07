@@ -301,7 +301,7 @@ export default function WpSecurityPage() {
           Without Cloudflare, rules are only stored locally. With Cloudflare credentials, Clara will automatically create WAF rules, block IPs, and add rate limiting directly in your Cloudflare zone.
         </TipBox>
         <div className="rounded-md bg-zinc-100/60 border border-zinc-200 p-3 space-y-2">
-          <p className="text-[10px] uppercase tracking-wider text-zinc-400 font-semibold">How to get your API Token:</p>
+          <p className="text-[10px] text-zinc-400 font-semibold">How to get your API Token:</p>
           <ol className="space-y-1 text-xs text-zinc-400 list-decimal list-inside">
             <li>Go to <a href="https://dash.cloudflare.com/profile/api-tokens" target="_blank" rel="noopener noreferrer" className="text-[#7380b6] hover:text-[#7380b6]">dash.cloudflare.com/profile/api-tokens</a></li>
             <li>Click <strong className="text-zinc-200">Create Token</strong></li>
@@ -568,7 +568,7 @@ function TipBox({ color = 'red', title, children }) {
   const colors = { red: 'text-[#7380b6]', orange: 'text-[#7380b6]', emerald: 'text-emerald-400' };
   return (
     <div className="rounded-md bg-zinc-100/60 border border-zinc-200 p-3">
-      <p className={`text-[10px] uppercase tracking-wider ${colors[color]} font-semibold mb-1`}>{title}</p>
+      <p className={`text-[10px] ${colors[color]} font-semibold mb-1`}>{title}</p>
       <p className="text-xs text-zinc-400">{children}</p>
     </div>
   );

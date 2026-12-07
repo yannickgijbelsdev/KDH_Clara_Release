@@ -15,7 +15,7 @@ const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
 
 const SITE_LABELS = {
   radio: 'Radio station', external_host: 'External host', server: 'Virtual datacenter', technical: 'Data connection',
-  task_scheduler: 'Task manager', wp_security: 'WP Security', code_studio: 'Code Studio', clara_custom: 'Clara Custom', custom: 'Custom site',
+  task_scheduler: 'Task manager', wp_security: 'WP Security', code_studio: 'Code Studio', custom: 'Custom site',
 };
 
 const pad = (n) => String(n).padStart(2, '0');
@@ -152,7 +152,7 @@ function OnAir({ shows, now, onOpen, onCalendar }) {
       )}
       {later.length > 0 && (
         <div className="mt-4">
-          <div className="text-[11px] font-semibold uppercase tracking-wider text-zinc-400 mb-1">Later today</div>
+          <div className="text-[11px] font-semibold text-zinc-400 mb-1">Later today</div>
           {later.map((s) => (
             <button key={s.id || `${s.title}-${s.start_time}`} type="button" onClick={() => onOpen(s)} className="w-full flex items-center gap-3 py-2.5 border-b border-zinc-100 last:border-0 text-left hover:opacity-80">
               <span className="w-14 shrink-0 text-sm font-semibold text-zinc-900 tabular-nums">{s.start_time}</span>
@@ -244,7 +244,7 @@ function Devices({ members, onOpen, i }) {
       </div>
       {offline.length > 0 && (
         <div className="mt-4">
-          <div className="text-[11px] font-semibold uppercase tracking-wider text-zinc-400 mb-1">Offline</div>
+          <div className="text-[11px] font-semibold text-zinc-400 mb-1">Offline</div>
           {offline.map((m) => <p key={m.id || m.nodeId} className="text-sm text-zinc-700 py-1 truncate">{m.name || m.nodeId || m.id}</p>)}
         </div>
       )}

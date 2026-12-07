@@ -835,7 +835,7 @@ const DashboardLayout = () => {
             {/* Team Name */}
             {user?.team_name && (
               <div className="mb-6 px-1">
-                <p className="text-xs text-zinc-500 uppercase tracking-wider">Team</p>
+                <p className="text-xs text-zinc-500">Team</p>
                 <p className="text-sm text-zinc-600 font-medium truncate">{user.team_name}</p>
               </div>
             )}
@@ -849,7 +849,7 @@ const DashboardLayout = () => {
                     const GroupIcon = group.icon;
                     return (
                       <div key={group.id}>
-                        <div className="flex items-center gap-2 px-2 py-1 text-zinc-500 text-xs uppercase tracking-wider">
+                        <div className="flex items-center gap-2 px-2 py-1 text-zinc-500 text-xs">
                           <GroupIcon className="w-3 h-3" />
                           {group.label}
                         </div>

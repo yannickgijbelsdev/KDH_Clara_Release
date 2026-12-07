@@ -236,7 +236,7 @@ export default function SupportTicketsPage({ inline, onClose }) {
         {!selectedTicket ? (
           <div className="flex-1 flex items-center justify-center">
             <div className="text-center">
-              <LifeBuoy className="w-10 h-10 text-zinc-200 mx-auto mb-3" />
+              <span className="clara-orbit clara-orbit-sm mx-auto mb-3" aria-hidden="true"><span /><span /><span /></span>
               <p className="text-sm text-zinc-300">Select a ticket to view</p>
             </div>
           </div>

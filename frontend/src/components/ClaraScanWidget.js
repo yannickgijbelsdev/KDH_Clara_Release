@@ -740,7 +740,7 @@ export default function ClaraScanWidget({ token, isAdmin, userPreferences }) {
                   <Sparkles size={12} className="text-[#7380b6]" />
                 </div>
                 <div>
-                  <p className="text-[11px] font-semibold text-zinc-400 uppercase tracking-wide mb-1">
+                  <p className="text-[11px] font-semibold text-zinc-400 mb-1">
                     Step {guideStep + 1} of {guideSteps.length}
                   </p>
                   <p className="text-sm text-zinc-700 leading-relaxed">

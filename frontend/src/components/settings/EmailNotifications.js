@@ -99,7 +99,7 @@ export default function EmailNotifications({ className = 'bg-white rounded-[28px
       )}
 
       <div className="mt-5">
-        <div className="text-xs font-medium uppercase tracking-wide text-zinc-400 mb-2">Activity on your sites</div>
+        <div className="text-xs font-medium text-zinc-400 mb-2">Activity on your sites</div>
         <div className="inline-flex p-1 rounded-full bg-zinc-100 mb-2">
           {MODES.map((m) => (
             <button
@@ -129,7 +129,7 @@ export default function EmailNotifications({ className = 'bg-white rounded-[28px
       </div>
 
       <div className="mt-5">
-        <div className="text-xs font-medium uppercase tracking-wide text-zinc-400 mb-1">About your own work</div>
+        <div className="text-xs font-medium text-zinc-400 mb-1">About your own work</div>
         <p className="text-xs text-zinc-500 mb-1">Always sent right away.</p>
         <div className="divide-y divide-zinc-100">
           {data.personal.map((c) => (

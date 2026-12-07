@@ -54,10 +54,11 @@ AVAILABLE_FEATURES = [
 
     # Show Planner group
     {"id": "show_planner", "name": "Show Planner", "group": "show_planner"},
-
-    # Clara Custom group
-    {"id": "clara_custom", "name": "Clara Custom", "group": "clara_custom"},
 ]
+
+# Features that were removed from Clara. Older sites may still list them;
+# they are dropped silently when a site is saved.
+RETIRED_FEATURES = {"clara_custom"}
 
 
 class MainSiteCreate(BaseModel):

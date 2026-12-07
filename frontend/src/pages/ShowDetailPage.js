@@ -1655,7 +1655,7 @@ const VideoEndpointInline = ({ show, setShow, isEditor }) => {
 
           {hasVideo ? (
             <>
-              <div className="text-[11px] uppercase tracking-wider text-zinc-400 mb-2">Pick endpoint</div>
+              <div className="text-[11px] text-zinc-400 mb-2">Pick endpoint</div>
               <div className="max-h-64 overflow-y-auto -mx-1 px-1 space-y-1" data-testid="video-endpoint-list">
                 <button
                   onClick={() => pick('')}
@@ -1689,7 +1689,7 @@ const VideoEndpointInline = ({ show, setShow, isEditor }) => {
                     )}
                     <div className="flex-1 min-w-0">
                       <div className="font-medium truncate">{v.name}</div>
-                      <div className="text-[10px] uppercase tracking-wider text-zinc-400">
+                      <div className="text-[10px] text-zinc-400">
                         {v.platform || 'iframe'} · {v.type}
                       </div>
                     </div>

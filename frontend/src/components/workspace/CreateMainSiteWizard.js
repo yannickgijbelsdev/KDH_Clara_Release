@@ -20,27 +20,6 @@ import { toast } from 'sonner';
 
 const API = process.env.REACT_APP_BACKEND_URL;
 
-/* ── Background images per type ── */
-const SITE_TYPE_BACKGROUNDS = {
-  radio: '/images/env_radio.jpg',
-  server: '/images/env_server.jpg',
-  external_host: '/images/env_external_host.jpg',
-  task_scheduler: '/images/env_task_scheduler.jpg',
-  technical: '/images/env_technical.jpg',
-  wp_security: '/images/env_wp_security.jpg',
-  clara_custom: '/images/clara_custom_room.jpg',
-  custom: '/images/clara_custom_room.jpg',
-};
-const WIZARD_THUMBNAILS = {
-  radio: '/images/wiz_radio.jpg',
-  server: '/images/wiz_server.jpg',
-  external_host: '/images/wiz_external_host.jpg',
-  task_scheduler: '/images/wiz_task_scheduler.jpg',
-  technical: '/images/wiz_technical.jpg',
-  wp_security: '/images/wiz_wp_security.jpg',
-  clara_custom: '/images/wiz_technical.jpg',
-};
-
 const SITE_TYPES = [
   { id: 'radio',          icon: Radio,       label: 'Radio Station',     desc: 'Shows, calendar, content library, RDS',    color: '#7380b6', features: ['shows', 'calendar', 'content_library', 'media_library', 'team_chat', 'rds_settings'], optionalFeatures: [] },
   { id: 'server',         icon: HardDrive,   label: 'Virtual Datacenter', desc: 'XML imports, Canva, Radioplayer',      color: '#3b82f6', features: ['team_settings'], optionalFeatures: ['xml_imports', 'server_api_keys', 'canva_director', 'radioplayer'] },
@@ -94,13 +73,7 @@ const StepEnvironment = ({ selected, onSelect }) => (
             }`}
           >
             {/* Background preview */}
-            <div className="h-28 relative overflow-hidden bg-white">
-              <img
-                src={WIZARD_THUMBNAILS[type.id]}
-                alt=""
-                className={`w-full h-full object-cover transition-all duration-500 ${isActive ? 'scale-110 opacity-90' : 'scale-100 opacity-60 group-hover:opacity-80 group-hover:scale-105'}`}
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-white via-transparent to-transparent" />
+            <div className={`h-20 relative overflow-hidden clara-aurora transition-opacity duration-500 ${isActive ? 'opacity-100' : 'opacity-60 group-hover:opacity-90'}`} style={{ '--c': type.color }}>
               {isActive && (
                 <motion.div
                   initial={{ scale: 0 }} animate={{ scale: 1 }}
@@ -113,9 +86,6 @@ const StepEnvironment = ({ selected, onSelect }) => (
             {/* Label */}
             <div className="px-3 py-3">
               <div className="flex items-center gap-2">
-                <div className="w-7 h-7 rounded-lg flex items-center justify-center" style={{ backgroundColor: `${type.color}15` }}>
-                  <Icon className="w-3.5 h-3.5" style={{ color: type.color }} />
-                </div>
                 <span className={`text-sm font-semibold ${isActive ? 'text-zinc-900' : 'text-zinc-700'}`}>{type.label}</span>
               </div>
               <p className="text-[11px] text-zinc-400 mt-1 leading-relaxed">{type.desc}</p>
@@ -183,108 +153,6 @@ const StepFeatures = ({ siteType, selectedFeatures, onToggleFeature }) => {
   );
 };
 
-/* ── Step: Clara Custom APIs config (Clara Custom only) ── */
-const StepClaraCustom = ({ apis, onChange }) => {
-  const updateApi = (idx, field, value) => {
-    const next = [...apis];
-    next[idx] = { ...next[idx], [field]: value };
-    onChange(next);
-  };
-  const addApi = () => {
-    onChange([...apis, { name: '', base_url: '', auth_header: '', health_check_path: '/health', expected_status: 200 }]);
-  };
-  const removeApi = (idx) => {
-    onChange(apis.filter((_, i) => i !== idx));
-  };
-
-  return (
-    <div>
-      <h2 className="text-xl font-bold text-zinc-900 mb-1">Connect your APIs</h2>
-      <p className="text-sm text-zinc-500 mb-4">
-        Register external services. We'll run a health check on each one after the site is deployed.
-        You can also paste OpenAPI/Postman specs and AI prompts later from the Clara Custom dashboard.
-      </p>
-
-      <div className="space-y-3">
-        {apis.length === 0 && (
-          <div className="text-center py-6 px-4 rounded-2xl border-2 border-dashed border-zinc-200">
-            <Plug className="w-7 h-7 text-zinc-300 mx-auto mb-2" />
-            <p className="text-xs text-zinc-500">No APIs yet — you can add some now or skip and configure later.</p>
-          </div>
-        )}
-
-        {apis.map((api, idx) => (
-          <div key={idx} className="rounded-2xl border border-zinc-200 bg-white p-3 space-y-2.5">
-            <div className="flex items-center justify-between gap-2">
-              <div className="flex items-center gap-2 min-w-0">
-                <div className="w-7 h-7 rounded-lg bg-[#7c1ac8]/10 flex items-center justify-center flex-shrink-0">
-                  <Plug className="w-3.5 h-3.5 text-[#7c1ac8]" />
-                </div>
-                <span className="text-xs font-semibold text-zinc-700">API #{idx + 1}</span>
-              </div>
-              <button
-                onClick={() => removeApi(idx)}
-                className="p-1.5 rounded-lg hover:bg-[#7380b6]/10 text-zinc-400 hover:text-[#7380b6]"
-                data-testid={`api-remove-${idx}`}
-              >
-                <Trash2 className="w-3.5 h-3.5" />
-              </button>
-            </div>
-            <div className="grid grid-cols-2 gap-2">
-              <Input
-                value={api.name}
-                onChange={(e) => updateApi(idx, 'name', e.target.value)}
-                placeholder="Name (e.g. CRM)"
-                className="text-xs"
-                data-testid={`api-name-${idx}`}
-              />
-              <Input
-                value={api.base_url}
-                onChange={(e) => updateApi(idx, 'base_url', e.target.value)}
-                placeholder="Base URL"
-                className="text-xs font-mono"
-                data-testid={`api-url-${idx}`}
-              />
-            </div>
-            <div className="grid grid-cols-3 gap-2">
-              <Input
-                value={api.health_check_path}
-                onChange={(e) => updateApi(idx, 'health_check_path', e.target.value)}
-                placeholder="/health"
-                className="text-xs font-mono col-span-1"
-                data-testid={`api-path-${idx}`}
-              />
-              <Input
-                value={api.expected_status}
-                onChange={(e) => updateApi(idx, 'expected_status', parseInt(e.target.value) || 200)}
-                placeholder="200"
-                type="number"
-                className="text-xs col-span-1"
-                data-testid={`api-status-${idx}`}
-              />
-              <Input
-                value={api.auth_header || ''}
-                onChange={(e) => updateApi(idx, 'auth_header', e.target.value)}
-                placeholder="Bearer ... (optional)"
-                className="text-xs col-span-1"
-                data-testid={`api-auth-${idx}`}
-              />
-            </div>
-          </div>
-        ))}
-
-        <button
-          onClick={addApi}
-          className="w-full py-2.5 rounded-2xl border-2 border-dashed border-zinc-200 hover:border-[#7c1ac8] hover:bg-[#7c1ac8]/5 text-zinc-500 hover:text-[#7c1ac8] transition-all flex items-center justify-center gap-2 text-xs font-semibold"
-          data-testid="api-add-btn"
-        >
-          <Plus className="w-3.5 h-3.5" /> Add API
-        </button>
-      </div>
-    </div>
-  );
-};
-
 /* ── Step 3: Details ── */
 const StepDetails = ({ name, slug, onNameChange, onSlugChange, siteType }) => {
   const typeConfig = SITE_TYPES.find(t => t.id === siteType);
@@ -318,12 +186,10 @@ const StepDetails = ({ name, slug, onNameChange, onSlugChange, siteType }) => {
         {/* Preview card */}
         <div className="mt-4 rounded-xl border border-zinc-200 overflow-hidden">
           <div className="h-20 relative">
-            <img src={SITE_TYPE_BACKGROUNDS[siteType]} alt="" className="w-full h-full object-cover opacity-40" />
-            <div className="absolute inset-0 bg-gradient-to-t from-white to-transparent" />
+            <div className="absolute inset-0 clara-aurora" style={{ '--c': typeConfig?.color || '#7380b6' }} />
           </div>
           <div className="px-4 py-3 -mt-6 relative">
             <div className="flex items-center gap-2">
-              {typeConfig && <typeConfig.icon className="w-4 h-4" style={{ color: typeConfig.color }} />}
               <span className="font-semibold text-zinc-900">{name || 'Server Name'}</span>
             </div>
             <span className="text-xs text-zinc-400 font-mono">/{slug || 'slug'}</span>
@@ -420,7 +286,7 @@ const StepStations = ({ stations, onStationsChange }) => {
 
             <div className="grid grid-cols-2 gap-3">
               <div className="space-y-1">
-                <Label className="text-[11px] text-zinc-400 uppercase tracking-wider">Station Name</Label>
+                <Label className="text-[11px] text-zinc-400">Station Name</Label>
                 <Input
                   value={station.name}
                   onChange={(e) => updateStation(idx, 'name', e.target.value)}
@@ -430,7 +296,7 @@ const StepStations = ({ stations, onStationsChange }) => {
                 />
               </div>
               <div className="space-y-1">
-                <Label className="text-[11px] text-zinc-400 uppercase tracking-wider">Stream Type</Label>
+                <Label className="text-[11px] text-zinc-400">Stream Type</Label>
                 <select
                   value={station.stream_type}
                   onChange={(e) => updateStation(idx, 'stream_type', e.target.value)}
@@ -445,7 +311,7 @@ const StepStations = ({ stations, onStationsChange }) => {
             </div>
 
             <div className="space-y-1">
-              <Label className="text-[11px] text-zinc-400 uppercase tracking-wider">Stream URL</Label>
+              <Label className="text-[11px] text-zinc-400">Stream URL</Label>
               <Input
                 value={station.stream_url}
                 onChange={(e) => updateStation(idx, 'stream_url', e.target.value)}
@@ -457,7 +323,7 @@ const StepStations = ({ stations, onStationsChange }) => {
 
             <div className="grid grid-cols-2 gap-3">
               <div className="space-y-1">
-                <Label className="text-[11px] text-zinc-400 uppercase tracking-wider">Default Text</Label>
+                <Label className="text-[11px] text-zinc-400">Default Text</Label>
                 <Input
                   value={station.default_text}
                   onChange={(e) => updateStation(idx, 'default_text', e.target.value)}
@@ -467,7 +333,7 @@ const StepStations = ({ stations, onStationsChange }) => {
                 />
               </div>
               <div className="space-y-1">
-                <Label className="text-[11px] text-zinc-400 uppercase tracking-wider">Color</Label>
+                <Label className="text-[11px] text-zinc-400">Color</Label>
                 <div className="flex items-center gap-1.5 h-9">
                   {STATION_COLORS.map((c) => (
                     <button
@@ -561,7 +427,7 @@ const StepWordPress = ({ wpConfig, onWpConfigChange }) => {
 
       <div className="space-y-4">
         <div className="space-y-1.5">
-          <Label className="text-[11px] text-zinc-400 uppercase tracking-wider">Site Name</Label>
+          <Label className="text-[11px] text-zinc-400">Site Name</Label>
           <Input
             value={wpConfig.name || ''}
             onChange={(e) => update('name', e.target.value)}
@@ -572,7 +438,7 @@ const StepWordPress = ({ wpConfig, onWpConfigChange }) => {
         </div>
 
         <div className="space-y-1.5">
-          <Label className="text-[11px] text-zinc-400 uppercase tracking-wider">WordPress URL</Label>
+          <Label className="text-[11px] text-zinc-400">WordPress URL</Label>
           <div className="relative">
             <Globe className="absolute left-3 top-2.5 w-4 h-4 text-zinc-400" />
             <Input
@@ -587,7 +453,7 @@ const StepWordPress = ({ wpConfig, onWpConfigChange }) => {
 
         <div className="grid grid-cols-2 gap-3">
           <div className="space-y-1.5">
-            <Label className="text-[11px] text-zinc-400 uppercase tracking-wider">Username</Label>
+            <Label className="text-[11px] text-zinc-400">Username</Label>
             <Input
               value={wpConfig.username || ''}
               onChange={(e) => update('username', e.target.value)}
@@ -597,7 +463,7 @@ const StepWordPress = ({ wpConfig, onWpConfigChange }) => {
             />
           </div>
           <div className="space-y-1.5">
-            <Label className="text-[11px] text-zinc-400 uppercase tracking-wider">Application Password</Label>
+            <Label className="text-[11px] text-zinc-400">Application Password</Label>
             <Input
               type="password"
               value={wpConfig.app_password || ''}
@@ -611,7 +477,7 @@ const StepWordPress = ({ wpConfig, onWpConfigChange }) => {
 
         <div className="grid grid-cols-2 gap-3">
           <div className="space-y-1.5">
-            <Label className="text-[11px] text-zinc-400 uppercase tracking-wider">Default Post Type</Label>
+            <Label className="text-[11px] text-zinc-400">Default Post Type</Label>
             <select
               value={wpConfig.default_post_type || 'post'}
               onChange={(e) => update('default_post_type', e.target.value)}
@@ -623,7 +489,7 @@ const StepWordPress = ({ wpConfig, onWpConfigChange }) => {
             </select>
           </div>
           <div className="space-y-1.5">
-            <Label className="text-[11px] text-zinc-400 uppercase tracking-wider">Default Status</Label>
+            <Label className="text-[11px] text-zinc-400">Default Status</Label>
             <select
               value={wpConfig.default_publish_status || 'draft'}
               onChange={(e) => update('default_publish_status', e.target.value)}
@@ -741,7 +607,7 @@ const StepSecurity = ({ require2FA, onToggle2FA, claraEnterprise, onToggleEnterp
       {/* Enterprise Section — System Admin only */}
       {isSystemAdmin && (
       <div className="pt-2">
-        <p className="text-xs font-medium text-zinc-400 uppercase tracking-wider mb-2">Clara Enterprise</p>
+        <p className="text-xs font-medium text-zinc-400 mb-2">Clara Enterprise</p>
         <div className="flex gap-3">
           <button
             onClick={() => onToggleEnterprise(true)}
@@ -821,7 +687,6 @@ const DeployStep = ({ label, status, delay }) => (
 
 const StepDeploying = ({ siteName, siteType, require2FA, features, deployStatus, deployError }) => {
   const typeConfig = SITE_TYPES.find(t => t.id === siteType);
-  const bgImg = SITE_TYPE_BACKGROUNDS[siteType];
   const scrollRef = useRef(null);
 
   const deploySteps = [
@@ -848,10 +713,8 @@ const StepDeploying = ({ siteName, siteType, require2FA, features, deployStatus,
     <div className="text-center">
       {/* Background preview */}
       <div className="relative h-32 rounded-2xl overflow-hidden mb-6">
-        <img src={bgImg} alt="" className="w-full h-full object-cover opacity-50" />
-        <div className="absolute inset-0 bg-gradient-to-t from-white via-white/50 to-transparent" />
+        <div className="absolute inset-0 clara-aurora" style={{ '--c': typeConfig?.color || '#7380b6' }} />
         <div className="absolute bottom-3 left-4 flex items-center gap-2">
-          {typeConfig && <typeConfig.icon className="w-5 h-5" style={{ color: typeConfig.color }} />}
           <span className="text-lg font-bold text-zinc-900">{siteName}</span>
         </div>
       </div>
@@ -925,7 +788,7 @@ const StepZeroTier = ({ ztConfig, onZtConfigChange }) => {
       </p>
       <div className="space-y-4">
         <div>
-          <Label className="text-[11px] text-zinc-400 uppercase tracking-wider">API Token</Label>
+          <Label className="text-[11px] text-zinc-400">API Token</Label>
           <div className="flex gap-2 mt-1">
             <Input
               type={showToken ? 'text' : 'password'}
@@ -942,7 +805,7 @@ const StepZeroTier = ({ ztConfig, onZtConfigChange }) => {
           <p className="text-xs text-zinc-400 mt-1">Get your token from <a href="https://my.zerotier.com/account" target="_blank" rel="noreferrer" className="text-[#7380b6] hover:underline">my.zerotier.com/account</a></p>
         </div>
         <div>
-          <Label className="text-[11px] text-zinc-400 uppercase tracking-wider">Network ID</Label>
+          <Label className="text-[11px] text-zinc-400">Network ID</Label>
           <Input
             value={ztConfig.network_id}
             onChange={(e) => onZtConfigChange({ ...ztConfig, network_id: e.target.value })}
@@ -1093,7 +956,7 @@ const StepImportDataset = ({ token, onDone, onBack }) => {
           {uploading ? (
             <Loader2 className="w-8 h-8 text-zinc-400 animate-spin" />
           ) : (
-            <Upload className="w-8 h-8 text-zinc-400" />
+            <span className="clara-orbit clara-orbit-sm mx-auto mb-3" aria-hidden="true"><span /><span /><span /></span>
           )}
           <div className="text-sm font-medium text-zinc-600">
             {uploading ? 'Parsing file...' : 'Click to select .json export file'}
@@ -1223,14 +1086,12 @@ export default function CreateMainSiteWizard({ open, onClose, onCreated, token, 
     default_post_type: 'post', default_publish_status: 'draft',
   });
   const [ztConfig, setZtConfig] = useState({ api_token: '', network_id: '' });
-  const [customApis, setCustomApis] = useState([]);
 
   const typeConfig = SITE_TYPES.find(t => t.id === siteType);
   const hasOptionalFeatures = (typeConfig?.optionalFeatures || []).length > 0;
   const isRadioType = siteType === 'radio';
   const hasWordPress = siteType === 'radio' || siteType === 'external_host';
   const isTechnicalType = siteType === 'technical';
-  const isClaraCustomType = siteType === 'clara_custom';
 
   const baseFeatures = [...(typeConfig?.features || []), ...selectedOptionalFeatures];
   const features = baseFeatures;
@@ -1243,7 +1104,6 @@ export default function CreateMainSiteWizard({ open, onClose, onCreated, token, 
     if (isRadioType) steps.push('Stations');
     if (isTechnicalType) steps.push('ZeroTier');
     if (hasWordPress) steps.push('WordPress');
-    if (isClaraCustomType) steps.push('Clara Custom APIs');
     steps.push('Admin', 'Security', 'Deploying');
     return steps;
   };
@@ -1298,9 +1158,6 @@ export default function CreateMainSiteWizard({ open, onClose, onCreated, token, 
       require_2fa: require2FA,
       clara_enterprise: claraEnterprise,
     };
-    if (isClaraCustomType && customApis.length > 0) {
-      body.clara_custom_apis = customApis;
-    }
     const apiPromise = fetch(`${API}/api/main-sites`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
@@ -1416,7 +1273,6 @@ export default function CreateMainSiteWizard({ open, onClose, onCreated, token, 
     if (stepName === 'Stations') return true; // stations are optional
     if (stepName === 'WordPress') return true; // wordpress is optional
     if (stepName === 'ZeroTier') return true; // zerotier is optional
-    if (stepName === 'Clara Custom APIs') return true; // APIs are optional
     if (stepName === 'Admin') return true;
     if (stepName === 'Security') return true;
     return false;
@@ -1453,7 +1309,7 @@ export default function CreateMainSiteWizard({ open, onClose, onCreated, token, 
         {mode === 'import' && (
           <>
             <div className="flex items-center justify-between px-8 pt-6 pb-0 flex-shrink-0">
-              <div className="text-xs font-medium text-zinc-400 uppercase tracking-wider">Import Dataset</div>
+              <div className="text-xs font-medium text-zinc-400">Import Dataset</div>
               <button onClick={handleClose} className="w-8 h-8 rounded-full flex items-center justify-center hover:bg-zinc-100 transition-colors">
                 <X className="w-4 h-4 text-zinc-400" />
               </button>
@@ -1502,7 +1358,6 @@ export default function CreateMainSiteWizard({ open, onClose, onCreated, token, 
               {stepName === 'Stations' && <StepStations stations={rdsStations} onStationsChange={setRdsStations} />}
               {stepName === 'ZeroTier' && <StepZeroTier ztConfig={ztConfig} onZtConfigChange={setZtConfig} />}
               {stepName === 'WordPress' && <StepWordPress wpConfig={wpConfig} onWpConfigChange={setWpConfig} />}
-              {stepName === 'Clara Custom APIs' && <StepClaraCustom apis={customApis} onChange={setCustomApis} />}
               {stepName === 'Admin' && <StepAdmin adminId={adminId} onAdminChange={setAdminId} users={users} token={token} />}
               {stepName === 'Security' && <StepSecurity require2FA={require2FA} onToggle2FA={setRequire2FA} claraEnterprise={claraEnterprise} onToggleEnterprise={setClaraEnterprise} siteType={siteType} isSystemAdmin={isSystemAdmin} />}
               {stepName === 'Deploying' && <StepDeploying siteName={name} siteType={siteType} require2FA={require2FA} features={features} deployStatus={deployStatus} deployError={deployError} />}

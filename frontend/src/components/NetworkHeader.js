@@ -116,7 +116,6 @@ export default function NetworkHeader({
   const LINK_ITEMS = [
     { id: 'backups', icon: MI.backups, label: 'Backups', path: '/backups' },
     { id: 'explorer', icon: MI.explorer, label: 'API Explorer', path: '/explorer' },
-    ...(isSystemAdmin ? [{ id: 'discovery-tokens', icon: MI.tokens, label: 'Discovery Tokens', path: '/discovery-tokens' }] : []),
   ];
 
   // Only fetch environments internally if not provided externally
@@ -165,7 +164,7 @@ export default function NetworkHeader({
         layoutId="network-rail-active"
         top={
           <RailSwitcher label={currentEnv?.name || 'Clara'} testId="env-switcher">
-            <div className="px-3 pt-2 pb-1.5 text-[11px] font-semibold uppercase tracking-wider text-zinc-400">Environment</div>
+            <div className="px-3 pt-2 pb-1.5 text-[11px] font-semibold text-zinc-400">Environment</div>
             {environments.length === 0 && (
               <div className="px-3 py-2 text-sm text-zinc-400">No environments</div>
             )}

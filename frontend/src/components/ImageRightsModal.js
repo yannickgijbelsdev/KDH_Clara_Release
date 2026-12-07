@@ -212,7 +212,7 @@ export default function ImageRightsModal({
                     </div>
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center justify-between mb-2">
-                        <div className="text-xs font-medium uppercase tracking-wider text-zinc-600">
+                        <div className="text-xs font-medium text-zinc-600">
                           {row.label}
                         </div>
                         {hasCredit ? (

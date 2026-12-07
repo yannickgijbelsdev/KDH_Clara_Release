@@ -25,7 +25,7 @@ export const MediaUsageBadge = ({ asset, mainSiteSlug }) => {
         </button>
       </PopoverTrigger>
       <PopoverContent align="start" className="w-80 p-2" onClick={(e) => e.stopPropagation()} data-testid={`media-usage-list-${asset.id}`}>
-        <p className="px-2 pb-1.5 text-[11px] uppercase tracking-wide text-zinc-400">Used in</p>
+        <p className="px-2 pb-1.5 text-[11px] text-zinc-400">Used in</p>
         <ul className="max-h-64 overflow-y-auto">
           {used.map((u) => (
             <li key={u.content_id}>

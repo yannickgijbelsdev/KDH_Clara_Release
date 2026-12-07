@@ -548,11 +548,11 @@ const LogsPage = () => {
                   <table className="w-full">
                     <thead>
                       <tr className="border-b border-zinc-200 bg-white/60">
-                        <th className="px-4 py-3 text-left text-xs font-medium text-zinc-500 uppercase tracking-wider">Action</th>
-                        <th className="px-4 py-3 text-left text-xs font-medium text-zinc-500 uppercase tracking-wider">Category</th>
-                        <th className="px-4 py-3 text-left text-xs font-medium text-zinc-500 uppercase tracking-wider">User</th>
-                        <th className="px-4 py-3 text-left text-xs font-medium text-zinc-500 uppercase tracking-wider">Time</th>
-                        <th className="px-4 py-3 text-left text-xs font-medium text-zinc-500 uppercase tracking-wider">IP</th>
+                        <th className="px-4 py-3 text-left text-xs font-medium text-zinc-500">Action</th>
+                        <th className="px-4 py-3 text-left text-xs font-medium text-zinc-500">Category</th>
+                        <th className="px-4 py-3 text-left text-xs font-medium text-zinc-500">User</th>
+                        <th className="px-4 py-3 text-left text-xs font-medium text-zinc-500">Time</th>
+                        <th className="px-4 py-3 text-left text-xs font-medium text-zinc-500">IP</th>
                       </tr>
                     </thead>
                     <tbody>

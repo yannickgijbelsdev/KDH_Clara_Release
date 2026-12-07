@@ -1,5 +1,6 @@
 /* eslint-disable */
 import { useState, useEffect, useCallback } from 'react';
+import { StatRow } from '../../components/shell/Overview';
 import { Button } from '../../components/ui/button';
 import {
   X, ShieldAlert, Clock, User, Filter, ChevronDown,
@@ -70,7 +71,7 @@ export default function PermissionAuditPanel({ token, onClose, inline = false })
     ? 'bg-transparent w-full flex flex-col' 
     : 'fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4';
   const contentClass = inline
-    ? 'bg-white border border-zinc-200 rounded-2xl w-full flex flex-col overflow-hidden'
+    ? 'w-full flex flex-col gap-5'
     : 'bg-white border border-zinc-200 rounded-2xl w-full max-w-5xl max-h-[90vh] flex flex-col overflow-hidden';
 
   return (
@@ -96,11 +97,7 @@ export default function PermissionAuditPanel({ token, onClose, inline = false })
             </div>
           </div>
         ) : (
-          <div className="flex items-center justify-end px-6 py-3 border-b border-zinc-200">
-            <Button variant="outline" size="sm" onClick={fetchData} className="gap-1.5">
-              <RefreshCw className="w-3.5 h-3.5" /> Refresh
-            </Button>
-          </div>
+          null
         )}
 
         {loading && !stats ? (
@@ -109,34 +106,22 @@ export default function PermissionAuditPanel({ token, onClose, inline = false })
           </div>
         ) : (
           <>
-            {/* Stats Cards */}
-            <div className="grid grid-cols-4 gap-3 px-6 py-4 border-b border-zinc-200">
-              <StatCard label="Total Denials" value={stats?.total_denials || 0} icon={ShieldAlert} color="text-[#7380b6]" />
-              <StatCard label="Last 24h" value={stats?.denials_24h || 0} icon={Clock} color="text-amber-400" />
-              <StatCard
-                label="Top Blocked User"
-                value={stats?.top_blocked_users?.[0]?.email?.split('@')[0] || '-'}
-                sub={stats?.top_blocked_users?.[0] ? `${stats.top_blocked_users[0].count}x (${stats.top_blocked_users[0].role})` : ''}
-                icon={User}
-                color="text-blue-400"
-              />
-              <StatCard
-                label="Top Blocked Feature"
-                value={stats?.top_blocked_features?.[0]?.feature || '-'}
-                sub={stats?.top_blocked_features?.[0] ? `${stats.top_blocked_features[0].action} (${stats.top_blocked_features[0].count}x)` : ''}
-                icon={AlertTriangle}
-                color="text-[#7380b6]"
-              />
+            <div className={inline ? '' : 'px-6 pt-4'}>
+              <StatRow items={[
+                { label: 'Denials', value: stats?.total_denials || 0, tone: (stats?.total_denials || 0) > 0 ? 'red' : 'neutral' },
+                { label: 'Last 24 hours', value: stats?.denials_24h || 0, tone: (stats?.denials_24h || 0) > 0 ? 'amber' : 'neutral' },
+                { label: 'Most blocked user', value: stats?.top_blocked_users?.[0]?.email?.split('@')[0] || '—', hint: stats?.top_blocked_users?.[0] ? `${stats.top_blocked_users[0].count}× as ${stats.top_blocked_users[0].role}` : undefined, tone: 'blue' },
+                { label: 'Most blocked feature', value: stats?.top_blocked_features?.[0]?.feature || '—', hint: stats?.top_blocked_features?.[0] ? `${stats.top_blocked_features[0].action} · ${stats.top_blocked_features[0].count}×` : undefined, tone: 'violet' },
+              ]} />
             </div>
 
             {/* Filter Bar */}
-            <div className="px-6 py-3 border-b border-zinc-200/50 flex items-center gap-3">
-              <Search className="w-4 h-4 text-zinc-600" />
+            <div className={`flex flex-wrap items-center gap-2 ${inline ? '' : 'px-6'}`}>
               <input
                 value={filter.email}
                 onChange={e => setFilter(f => ({ ...f, email: e.target.value }))}
                 placeholder="Filter by email..."
-                className="bg-white border border-zinc-200 rounded-lg px-3 py-1.5 text-sm w-48"
+                className="h-10 rounded-full bg-white clara-soft px-4 text-sm w-56 outline-none focus:ring-4 focus:ring-[#7380b6]/15"
                 onKeyDown={e => e.key === 'Enter' && applyFilter()}
                 data-testid="audit-filter-email"
               />
@@ -144,35 +129,32 @@ export default function PermissionAuditPanel({ token, onClose, inline = false })
                 value={filter.feature}
                 onChange={e => setFilter(f => ({ ...f, feature: e.target.value }))}
                 placeholder="Filter by feature..."
-                className="bg-white border border-zinc-200 rounded-lg px-3 py-1.5 text-sm w-40"
+                className="h-10 rounded-full bg-white clara-soft px-4 text-sm w-48 outline-none focus:ring-4 focus:ring-[#7380b6]/15"
                 onKeyDown={e => e.key === 'Enter' && applyFilter()}
                 data-testid="audit-filter-feature"
               />
-              <Button size="sm" variant="outline" onClick={applyFilter} className="gap-1">
-                <Filter className="w-3.5 h-3.5" /> Filter
-              </Button>
+              <Button variant="outline" onClick={applyFilter}>Filter</Button>
               {(appliedFilter.email || appliedFilter.feature) && (
                 <Button size="sm" variant="ghost" onClick={clearFilter} className="text-xs text-zinc-500">
                   Clear
                 </Button>
               )}
-              <span className="text-xs text-zinc-600 ml-auto">{total} results</span>
+              <span className="text-xs text-zinc-500 ml-auto">{total} result{total === 1 ? '' : 's'}</span>
+              {inline && <Button variant="outline" onClick={fetchData}>Refresh</Button>}
             </div>
 
             {/* Logs Table */}
-            <div className="flex-1 overflow-y-auto" data-testid="audit-logs-list">
+            <div className={`flex-1 overflow-y-auto ${inline ? 'clara-card' : ''}`} data-testid="audit-logs-list">
               {logs.length === 0 ? (
-                <div className="flex items-center justify-center py-16 text-zinc-500">
-                  <div className="text-center">
-                    <ShieldAlert className="w-8 h-8 mx-auto mb-2 text-zinc-700" />
-                    <p className="text-sm">No permission denials logged yet.</p>
-                    <p className="text-xs text-zinc-600 mt-1">Denials will appear here when users try to access restricted features.</p>
-                  </div>
+                <div className="flex flex-col items-center text-center py-14 px-6">
+                  <span className="clara-orbit clara-orbit-sm mb-4" aria-hidden="true"><span /><span /><span /></span>
+                  <p className="text-sm font-medium text-zinc-900">No permission denials logged yet</p>
+                  <p className="text-[13px] text-zinc-500 mt-1">They show up here when someone tries to open something they have no access to.</p>
                 </div>
               ) : (
                 <table className="w-full">
-                  <thead className="sticky top-0 bg-white/70 backdrop-blur">
-                    <tr className="text-xs text-zinc-500 border-b border-zinc-200/50">
+                  <thead className="sticky top-0 bg-white">
+                    <tr className="text-[12px] text-zinc-500 border-b border-black/[0.05]">
                       <th className="text-left px-6 py-2.5 font-medium">When</th>
                       <th className="text-left px-3 py-2.5 font-medium">User</th>
                       <th className="text-left px-3 py-2.5 font-medium">Role</th>
@@ -184,7 +166,7 @@ export default function PermissionAuditPanel({ token, onClose, inline = false })
                   </thead>
                   <tbody>
                     {logs.map((log, i) => (
-                      <tr key={i} className="border-b border-zinc-200 hover:bg-zinc-50" data-testid={`audit-row-${i}`}>
+                      <tr key={i} className="border-b border-black/[0.04] last:border-0" data-testid={`audit-row-${i}`}>
                         <td className="px-6 py-2.5 text-xs text-zinc-500 whitespace-nowrap" title={log.timestamp}>
                           {timeAgo(log.timestamp)}
                         </td>

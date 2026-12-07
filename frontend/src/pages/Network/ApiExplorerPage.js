@@ -1,5 +1,6 @@
 /* eslint-disable */
 import { useState, useEffect } from 'react';
+import { PageHeader, HeaderButton } from '../../components/shell/PageHeader';
 import { useAuth } from '../../context/AuthContext';
 import { useNavigate } from 'react-router-dom';
 import NetworkHeader from '../../components/NetworkHeader';
@@ -243,54 +244,24 @@ const ApiExplorerPage = () => {
   }
 
   return (
-    <div className="h-screen flex flex-col overflow-hidden bg-[#F0F0F2] lg:pl-[104px]" style={{ height: '100dvh' }} data-testid="api-explorer-page">
+    <div className="h-screen flex flex-col overflow-hidden clara-canvas-bg lg:pl-[104px]" style={{ height: '100dvh' }} data-testid="api-explorer-page">
       <NetworkHeader activePage="explorer" />
 
       {/* Canvas area */}
       <div className="relative flex-1 overflow-hidden">
-        {/* Dot pattern */}
-        <div className="absolute inset-0 pointer-events-none opacity-[0.03]" style={{
-          backgroundImage: 'radial-gradient(circle, #999 0.5px, transparent 0.5px)',
-          backgroundSize: '24px 24px',
-        }} />
 
-        <div className="absolute inset-0 z-10 flex flex-col p-4 sm:p-5">
+        <div className="absolute inset-0 z-10 flex flex-col p-4 sm:p-6 max-w-[1240px] mx-auto w-full">
 
-        {/* ── Top bar ── */}
-        <div className="flex items-start justify-between flex-shrink-0 mb-4">
-          <motion.div
-            initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4 }}
-            className="clara-card p-4 flex items-center gap-4"
-            data-testid="panel-endpoint-header"
-          >
-            <button onClick={() => navigate('/network')} className="w-8 h-8 rounded-xl flex items-center justify-center hover:bg-black/[0.05] transition-colors" data-testid="endpoint-back-btn">
-              <ArrowLeft className="w-4 h-4 text-zinc-400" />
-            </button>
-            <div>
-              <div className="text-[10px] text-zinc-400 uppercase tracking-wider font-medium">API Explorer</div>
-              <div className="text-sm font-semibold text-zinc-700">Browse API endpoints</div>
-            </div>
-            <div className="w-px h-8 bg-black/[0.06] mx-1" />
-            <div className="text-3xl font-bold text-zinc-900">{categoryEntries.length}</div>
-            <div className="text-sm text-zinc-500">Categories</div>
-          </motion.div>
-
-          <motion.div
-            initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4, delay: 0.05 }}
-            className="clara-card p-4 flex items-center gap-3"
-            data-testid="panel-endpoint-stats"
-          >
-            <div className="flex items-center gap-2">
-              <Code className="w-4 h-4 text-[#7380b6]" />
-              <span className="text-sm text-zinc-600">Endpoints</span>
-              <span className="text-lg font-bold text-zinc-900">{totalEndpoints}</span>
-            </div>
-            <div className="w-px h-6 bg-black/[0.06]" />
-            <Button variant="outline" onClick={fetchEndpoints} size="sm" className="gap-1.5 rounded-xl border-black/10 text-zinc-600 text-xs" data-testid="refresh-endpoints-btn">
-              <RefreshCw className="w-3.5 h-3.5" />
-              Refresh
-            </Button>
-          </motion.div>
+        <div className="flex items-start gap-3 flex-shrink-0 px-1 pt-2" data-testid="panel-endpoint-header">
+          <button onClick={() => navigate('/network')} className="mt-1.5 w-9 h-9 rounded-full bg-white clara-soft flex items-center justify-center text-zinc-500 hover:text-zinc-900 transition-colors" data-testid="endpoint-back-btn" aria-label="Back">
+            <ArrowLeft className="w-4 h-4" />
+          </button>
+          <PageHeader
+            className="flex-1 !mb-2"
+            title="API Explorer"
+            subtitle={`${totalEndpoints} endpoints in ${categoryEntries.length} groups. Pick a group to see its endpoints.`}
+            actions={<HeaderButton onClick={fetchEndpoints} data-testid="refresh-endpoints-btn">Refresh</HeaderButton>}
+          />
         </div>
 
         {/* ── Center: Card area ── */}
@@ -322,29 +293,6 @@ const ApiExplorerPage = () => {
           </AnimatePresence>
         </div>
 
-        {/* ── Bottom bar ── */}
-        <div className="flex items-end justify-between flex-shrink-0 mt-2">
-          {!selectedCategory && (
-            <motion.div
-              initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 1, duration: 0.5 }}
-              className="text-xs text-zinc-400 bg-white/60 backdrop-blur-xl rounded-full px-4 py-2 border border-black/[0.05]"
-            >
-              Click a category to browse its endpoints
-            </motion.div>
-          )}
-          <div className="flex-1" />
-          <motion.div
-            initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2, duration: 0.4 }}
-            className="clara-card p-3.5 flex items-center gap-3"
-            data-testid="panel-endpoint-status"
-          >
-            <div className="w-2.5 h-2.5 rounded-full bg-emerald-500" style={{ boxShadow: '0 0 8px rgba(34,197,94,0.5)' }} />
-            <span className="text-sm font-medium text-zinc-700">API Explorer active</span>
-            <div className="w-px h-5 bg-black/[0.06]" />
-            <Code className="w-4 h-4 text-[#7380b6]" />
-            <span className="text-sm font-bold text-zinc-900">{totalEndpoints} endpoints</span>
-          </motion.div>
-        </div>
         </div>
       </div>
     </div>

@@ -1208,10 +1208,10 @@ const TeamSettingsPage = () => {
               <div className="space-y-5 py-2">
                 {(permissionsSchema?.categories || []).map((group) => (
                   <div key={group.group}>
-                    <h3 className="text-[11px] font-semibold text-zinc-400 tracking-wider uppercase mb-2">{group.group}</h3>
+                    <h3 className="text-[11px] font-semibold text-zinc-400 mb-2">{group.group}</h3>
                     <div className="rounded-lg border border-zinc-200 overflow-hidden">
                       <table className="w-full text-sm">
-                        <thead className="bg-zinc-50 text-zinc-500 text-[11px] uppercase tracking-wider">
+                        <thead className="bg-zinc-50 text-zinc-500 text-[11px]">
                           <tr>
                             <th className="text-left py-2 px-3 font-semibold">Feature</th>
                             {(permissionsSchema?.actions || ['view','create','edit','delete']).map((a) => (

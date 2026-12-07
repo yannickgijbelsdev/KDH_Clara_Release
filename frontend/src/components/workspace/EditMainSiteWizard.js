@@ -644,11 +644,11 @@ export default function EditMainSiteWizard({ open, onClose, site, onUpdated }) {
 
                     <div className="grid grid-cols-2 gap-2">
                       <div className="space-y-1">
-                        <Label className="text-[11px] text-zinc-400 uppercase tracking-wider">Name</Label>
+                        <Label className="text-[11px] text-zinc-400">Name</Label>
                         <Input value={station.name} onChange={(e) => updateStation(idx, 'name', e.target.value)} placeholder="e.g. Sunshine FM" className="h-8 bg-zinc-50 border-zinc-200 rounded-lg text-sm" data-testid={`edit-station-name-${idx}`} />
                       </div>
                       <div className="space-y-1">
-                        <Label className="text-[11px] text-zinc-400 uppercase tracking-wider">Stream Type</Label>
+                        <Label className="text-[11px] text-zinc-400">Stream Type</Label>
                         <select value={station.stream_type} onChange={(e) => updateStation(idx, 'stream_type', e.target.value)} className="w-full h-8 bg-zinc-50 border border-zinc-200 rounded-lg text-sm px-2 text-zinc-700" data-testid={`edit-station-type-${idx}`}>
                           {STREAM_TYPES.map(t => <option key={t.value} value={t.value}>{t.label}</option>)}
                         </select>
@@ -656,17 +656,17 @@ export default function EditMainSiteWizard({ open, onClose, site, onUpdated }) {
                     </div>
 
                     <div className="space-y-1">
-                      <Label className="text-[11px] text-zinc-400 uppercase tracking-wider">Stream URL</Label>
+                      <Label className="text-[11px] text-zinc-400">Stream URL</Label>
                       <Input value={station.stream_url} onChange={(e) => updateStation(idx, 'stream_url', e.target.value)} placeholder="http://stream.example.com:9010/stats?sid=1" className="h-8 bg-zinc-50 border-zinc-200 rounded-lg text-sm font-mono" data-testid={`edit-station-url-${idx}`} />
                     </div>
 
                     <div className="grid grid-cols-2 gap-2">
                       <div className="space-y-1">
-                        <Label className="text-[11px] text-zinc-400 uppercase tracking-wider">Default Text</Label>
+                        <Label className="text-[11px] text-zinc-400">Default Text</Label>
                         <Input value={station.default_text} onChange={(e) => updateStation(idx, 'default_text', e.target.value)} placeholder="e.g. your favorite hits" className="h-8 bg-zinc-50 border-zinc-200 rounded-lg text-sm" data-testid={`edit-station-default-${idx}`} />
                       </div>
                       <div className="space-y-1">
-                        <Label className="text-[11px] text-zinc-400 uppercase tracking-wider">Color</Label>
+                        <Label className="text-[11px] text-zinc-400">Color</Label>
                         <div className="flex items-center gap-1 h-8">
                           {STATION_COLORS.map(c => (
                             <button key={c} onClick={() => updateStation(idx, 'color', c)}
@@ -709,11 +709,11 @@ export default function EditMainSiteWizard({ open, onClose, site, onUpdated }) {
                 <div className="border border-zinc-200 rounded-xl p-4 space-y-3 bg-white">
                   <h4 className="text-sm font-semibold text-zinc-700">{wpEditing === 'new' ? 'New Connection' : 'Edit Connection'}</h4>
                   <div className="space-y-1.5">
-                    <Label className="text-[11px] text-zinc-400 uppercase tracking-wider">Site Name</Label>
+                    <Label className="text-[11px] text-zinc-400">Site Name</Label>
                     <Input value={wpForm.name} onChange={(e) => setWpForm(f => ({...f, name: e.target.value}))} placeholder="e.g. My WordPress Site" className="h-9 bg-zinc-50 border-zinc-200 rounded-lg text-sm" data-testid="edit-wp-name" />
                   </div>
                   <div className="space-y-1.5">
-                    <Label className="text-[11px] text-zinc-400 uppercase tracking-wider">WordPress URL</Label>
+                    <Label className="text-[11px] text-zinc-400">WordPress URL</Label>
                     <div className="relative">
                       <Globe className="absolute left-3 top-2 w-4 h-4 text-zinc-400" />
                       <Input value={wpForm.wp_base_url} onChange={(e) => setWpForm(f => ({...f, wp_base_url: e.target.value}))} placeholder="https://example.com" className="h-9 bg-zinc-50 border-zinc-200 rounded-lg text-sm pl-10" data-testid="edit-wp-url" />
@@ -721,24 +721,24 @@ export default function EditMainSiteWizard({ open, onClose, site, onUpdated }) {
                   </div>
                   <div className="grid grid-cols-2 gap-3">
                     <div className="space-y-1.5">
-                      <Label className="text-[11px] text-zinc-400 uppercase tracking-wider">Username</Label>
+                      <Label className="text-[11px] text-zinc-400">Username</Label>
                       <Input value={wpForm.username} onChange={(e) => setWpForm(f => ({...f, username: e.target.value}))} placeholder="wp-service-account" className="h-9 bg-zinc-50 border-zinc-200 rounded-lg text-sm" data-testid="edit-wp-user" />
                     </div>
                     <div className="space-y-1.5">
-                      <Label className="text-[11px] text-zinc-400 uppercase tracking-wider">Application Password</Label>
+                      <Label className="text-[11px] text-zinc-400">Application Password</Label>
                       <Input type="password" value={wpForm.app_password} onChange={(e) => setWpForm(f => ({...f, app_password: e.target.value}))} placeholder={wpEditing === 'new' ? 'xxxx xxxx xxxx' : '(unchanged)'} className="h-9 bg-zinc-50 border-zinc-200 rounded-lg text-sm" data-testid="edit-wp-pass" />
                     </div>
                   </div>
                   <div className="grid grid-cols-2 gap-3">
                     <div className="space-y-1.5">
-                      <Label className="text-[11px] text-zinc-400 uppercase tracking-wider">Post Type</Label>
+                      <Label className="text-[11px] text-zinc-400">Post Type</Label>
                       <select value={wpForm.default_post_type} onChange={(e) => setWpForm(f => ({...f, default_post_type: e.target.value}))} className="w-full h-9 bg-zinc-50 border border-zinc-200 rounded-lg text-sm px-2 text-zinc-700">
                         <option value="post">Post</option>
                         <option value="page">Page</option>
                       </select>
                     </div>
                     <div className="space-y-1.5">
-                      <Label className="text-[11px] text-zinc-400 uppercase tracking-wider">Default Status</Label>
+                      <Label className="text-[11px] text-zinc-400">Default Status</Label>
                       <select value={wpForm.default_publish_status} onChange={(e) => setWpForm(f => ({...f, default_publish_status: e.target.value}))} className="w-full h-9 bg-zinc-50 border border-zinc-200 rounded-lg text-sm px-2 text-zinc-700">
                         <option value="draft">Draft</option>
                         <option value="publish">Publish</option>
@@ -830,7 +830,7 @@ export default function EditMainSiteWizard({ open, onClose, site, onUpdated }) {
 
               <div className="space-y-3">
                 <div>
-                  <Label className="text-xs font-semibold text-zinc-500 uppercase tracking-wider">API Token</Label>
+                  <Label className="text-xs font-semibold text-zinc-500">API Token</Label>
                   <Input
                     type="password"
                     value={ztConfig.api_token}
@@ -845,7 +845,7 @@ export default function EditMainSiteWizard({ open, onClose, site, onUpdated }) {
                 </div>
 
                 <div>
-                  <Label className="text-xs font-semibold text-zinc-500 uppercase tracking-wider">Network ID</Label>
+                  <Label className="text-xs font-semibold text-zinc-500">Network ID</Label>
                   <Input
                     value={ztConfig.network_id}
                     onChange={(e) => setZtConfig(prev => ({ ...prev, network_id: e.target.value }))}

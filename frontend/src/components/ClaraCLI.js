@@ -353,7 +353,7 @@ export default function ClaraCLI({ triggerRef }) {
                       <div className="flex-1 overflow-y-auto px-2 pb-3">
                         {Object.entries(catalog).map(([cat, list]) => (
                           <div key={cat} className="mb-3">
-                            <div className="px-2 py-1 text-[10px] font-semibold uppercase tracking-wider text-[#7d8597]">{cat}</div>
+                            <div className="px-2 py-1 text-[10px] font-semibold text-[#7d8597]">{cat}</div>
                             {list.map((c) => (
                               <button
                                 key={c.command}

@@ -15,7 +15,6 @@ import WizardStepIndicator from './WizardStepIndicator';
 const API = process.env.REACT_APP_BACKEND_URL;
 const DEFAULT_COLORS = ['#ef4444', '#7c1ac8', '#22c55e', '#3b82f6', '#8b5cf6', '#ec4899', '#06b6d4'];
 const ENV_STEPS = ['General', 'Settings', 'Admin', 'Deploying'];
-const ENV_BG_IMAGE = '/images/env_server.jpg';
 
 /* ── Deploy Step (matching MainSite wizard style) ── */
 const DeployStep = ({ label, status, delay }) => (
@@ -245,10 +244,8 @@ function StepDeploying({ envName, color, maxRacks, deployStatus, deployError }) 
     <div className="text-center">
       {/* Hero background image */}
       <div className="relative h-32 rounded-2xl overflow-hidden mb-6">
-        <img src={ENV_BG_IMAGE} alt="" className="w-full h-full object-cover opacity-50" />
-        <div className="absolute inset-0 bg-gradient-to-t from-white via-white/50 to-transparent" />
+        <div className="absolute inset-0 clara-aurora" style={{ '--c': color || '#7380b6' }} />
         <div className="absolute bottom-3 left-4 flex items-center gap-2">
-          <Server className="w-5 h-5" style={{ color }} />
           <span className="text-lg font-bold text-zinc-900">{envName}</span>
         </div>
       </div>

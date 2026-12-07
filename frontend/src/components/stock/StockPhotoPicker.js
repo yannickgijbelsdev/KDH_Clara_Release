@@ -321,7 +321,7 @@ export default function StockPhotoPicker({ open, onOpenChange, title = '', excer
                   </>
                 ) : (
                   <div className="h-full flex flex-col items-center justify-center text-center">
-                    <ImageOff className="w-8 h-8 text-zinc-300" />
+                    <span className="clara-orbit clara-orbit-sm mx-auto mb-3" aria-hidden="true"><span /><span /><span /></span>
                     <p className="mt-3 text-sm font-medium text-zinc-700">
                       {errorText || (ran ? `Nothing found for “${ran}”` : ready.length ? 'Search for a photo to get started' : 'No sources are switched on')}
                     </p>

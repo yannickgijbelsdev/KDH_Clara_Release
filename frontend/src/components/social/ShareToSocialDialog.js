@@ -182,7 +182,7 @@ export default function ShareToSocialDialog({ open, onOpenChange, contentId }) {
           <div className="grid lg:grid-cols-[1fr_440px] max-h-[78vh]">
             <div className="p-6 space-y-5 overflow-y-auto">
               <section>
-                <div className="text-xs font-medium uppercase tracking-wide text-zinc-400 mb-2">Channels</div>
+                <div className="text-xs font-medium text-zinc-400 mb-2">Channels</div>
                 <div className="flex flex-wrap gap-2">
                   {accounts.map((a) => {
                     const on = selected.includes(a.id);
@@ -209,7 +209,7 @@ export default function ShareToSocialDialog({ open, onOpenChange, contentId }) {
 
               <section>
                 <div className="flex items-center justify-between mb-2">
-                  <div className="text-xs font-medium uppercase tracking-wide text-zinc-400">Text</div>
+                  <div className="text-xs font-medium text-zinc-400">Text</div>
                   <label className="flex items-center gap-2 text-xs text-zinc-500">
                     Same text everywhere
                     <Switch checked={sameText} onCheckedChange={setSameText} />
@@ -264,7 +264,7 @@ export default function ShareToSocialDialog({ open, onOpenChange, contentId }) {
               </section>
 
               <section>
-                <div className="text-xs font-medium uppercase tracking-wide text-zinc-400 mb-2">When</div>
+                <div className="text-xs font-medium text-zinc-400 mb-2">When</div>
                 <div className="flex flex-wrap items-center gap-2">
                   {[['now', 'Post now'], ['later', 'Schedule']].map(([k, label]) => (
                     <button
@@ -290,7 +290,7 @@ export default function ShareToSocialDialog({ open, onOpenChange, contentId }) {
 
               {draft.history?.length > 0 && (
                 <section>
-                  <div className="text-xs font-medium uppercase tracking-wide text-zinc-400 mb-2">Earlier shares</div>
+                  <div className="text-xs font-medium text-zinc-400 mb-2">Earlier shares</div>
                   <div className="divide-y divide-zinc-100 rounded-2xl border border-zinc-200">
                     {draft.history.slice(0, 8).map((p) => (
                       <div key={p.id} className="flex items-center gap-3 px-3 py-2.5 text-sm">

@@ -340,7 +340,7 @@ const EntryCard = ({ entry, canEdit, onEdit, onDelete, onTogglePublish }) => {
         <div className="flex items-center gap-2 flex-wrap">
           <Clock className="w-3.5 h-3.5 text-zinc-400" />
           <span className="text-xs font-mono text-zinc-500" data-testid={`liveblog-timestamp-${entry.id}`}>{t}</span>
-          <span className={`text-[10px] uppercase tracking-wider px-2 py-0.5 rounded-full ${
+          <span className={`text-[10px] px-2 py-0.5 rounded-full ${
             entry.published
               ? 'bg-[#7380b6]/15 text-[#5f6ca3] border border-[#7380b6]/30'
               : 'bg-zinc-200 text-zinc-600'

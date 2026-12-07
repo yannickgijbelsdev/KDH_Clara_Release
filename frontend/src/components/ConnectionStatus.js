@@ -73,7 +73,7 @@ export function ConnectionStatus({ testUrl, headers, autoCheck = true, label, cl
             {/* Render structured steps as a numbered list */}
             {hasSteps && status.status !== 'ok' && !loading && (
               <div className="mt-2 rounded-md bg-zinc-50 border border-zinc-200 p-2.5" data-testid="connection-steps">
-                <p className="text-[10px] uppercase tracking-wider text-amber-500 font-semibold mb-1.5">How to fix this:</p>
+                <p className="text-[10px] text-amber-500 font-semibold mb-1.5">How to fix this:</p>
                 <ol className="space-y-1 list-none">
                   {status.steps.map((step, i) => (
                     <li key={i} className="flex items-start gap-2 text-xs text-zinc-600">

@@ -6,6 +6,7 @@ import { useAuth } from '../../context/AuthContext';
 import { useTopLoader } from '../../components/TopLoader';
 import NetworkHeader from '../../components/NetworkHeader';
 import { PageHeader } from '../../components/shell/PageHeader';
+import { StatRow, Section, ListCard, ListRow, RowIcon, Pill, initials } from '../../components/shell/Overview';
 import MaintenanceBanner from '../../components/MaintenanceBanner';
 import SetupWizard from '../../components/SetupWizard';
 import { Button } from '../../components/ui/button';
@@ -288,71 +289,37 @@ function UserAccessSection({ token, API }) {
 
   return (
     <div>
-      <div className="flex items-center justify-between mb-6">
-        <div>
-          <h1 className="text-2xl font-bold">User Access</h1>
-          <p className="text-sm text-zinc-400">View user access records across all main sites</p>
-        </div>
-      </div>
       <div className="space-y-6">
-        <div className="grid grid-cols-3 gap-4">
-          <Card className="bg-white border-zinc-200"><CardContent className="p-4"><div className="text-2xl font-bold text-zinc-900">{data.total_users}</div><div className="text-xs text-zinc-400">Total Users</div></CardContent></Card>
-          <Card className="bg-white border-zinc-200"><CardContent className="p-4"><div className="text-2xl font-bold text-zinc-900">{data.total_main_sites}</div><div className="text-xs text-zinc-400">Main Sites</div></CardContent></Card>
-          <Card className="bg-white border-zinc-200"><CardContent className="p-4"><div className="text-2xl font-bold text-zinc-900">{data.total_access_records}</div><div className="text-xs text-zinc-400">Access Records</div></CardContent></Card>
-        </div>
+        <StatRow items={[
+          { label: 'Users', value: data.total_users || 0, tone: 'brand' },
+          { label: 'Main sites', value: data.total_main_sites || 0, tone: 'neutral' },
+          { label: 'Access records', value: data.total_access_records || 0, tone: 'neutral' },
+          { label: 'Without site access', value: data.users_without_site_access?.length || 0, tone: data.users_without_site_access?.length ? 'amber' : 'neutral' },
+        ]} />
         {data.users_without_site_access?.length > 0 && (
-          <div className="bg-amber-500/10 border border-amber-500/30 rounded-lg p-4">
-            <h3 className="text-amber-400 font-semibold mb-3 flex items-center gap-2">
-              <AlertTriangle className="w-4 h-4" />
-              Users WITHOUT site access ({data.users_without_site_access.length})
-            </h3>
-            <div className="space-y-2 max-h-48 overflow-y-auto">
+          <Section title="Without site access" count={data.users_without_site_access.length} hint="These users can sign in but have no site yet.">
+            <ListCard>
               {data.users_without_site_access.map((u, idx) => (
-                <div key={idx} className="flex items-center gap-3 text-sm bg-zinc-50/60 rounded p-2">
-                  <span className="text-zinc-800 font-medium">{u.user_name}</span>
-                  <span className="text-zinc-500">{u.user_email}</span>
-                  <span className="text-xs bg-zinc-200 px-2 py-0.5 rounded">{u.user_global_role}</span>
-                </div>
+                <ListRow key={idx} lead={<RowIcon tone="amber">{initials(u.user_name)}</RowIcon>} title={u.user_name} meta={u.user_email}>
+                  <Pill>{u.user_global_role}</Pill>
+                </ListRow>
               ))}
-            </div>
-          </div>
+            </ListCard>
+          </Section>
         )}
-        <div>
-          <h3 className="text-zinc-800 font-semibold mb-3">Access per Main Site</h3>
-          <div className="space-y-4">
-            {Object.entries(data.access_by_site || {}).map(([siteName, users]) => (
-              <Card key={siteName} className="bg-white border-zinc-200">
-                <CardContent className="p-4">
-                  <h4 className="text-zinc-800 font-medium mb-3 flex items-center gap-2">
-                    <Globe className="w-4 h-4 text-blue-400" />
-                    {siteName}
-                    <span className="text-xs bg-blue-500/20 text-blue-400 px-2 py-0.5 rounded-full">{users.length} users</span>
-                  </h4>
-                  <div className="space-y-2">
-                    {users.map((access, idx) => {
-                      const RIcon = roleIcons[access.site_role] || Eye;
-                      return (
-                        <div key={idx} className="flex items-center gap-3 text-sm bg-zinc-50/40 rounded p-2">
-                          <RIcon className="w-4 h-4 text-zinc-400" />
-                          <span className="text-zinc-700 font-medium min-w-[150px]">{access.user_name}</span>
-                          <span className="text-zinc-500 min-w-[200px]">{access.user_email}</span>
-                          <span className={`text-xs px-2 py-0.5 rounded ${
-                            access.site_role === 'admin' ? 'bg-[#7380b6]/20 text-[#7380b6]' :
-                            access.site_role === 'news_admin' ? 'bg-emerald-500/20 text-emerald-400' :
-                            access.site_role === 'editor' ? 'bg-violet-500/20 text-violet-400' :
-                            'bg-zinc-200 text-zinc-400'
-                          }`}>
-                            {roleLabels[access.site_role] || access.site_role}
-                          </span>
-                        </div>
-                      );
-                    })}
-                  </div>
-                </CardContent>
-              </Card>
-            ))}
-          </div>
-        </div>
+        {Object.entries(data.access_by_site || {}).map(([siteName, users]) => (
+          <Section key={siteName} title={siteName} count={users.length}>
+            <ListCard>
+              {users.map((access, idx) => (
+                <ListRow key={idx} lead={<RowIcon tone="neutral">{initials(access.user_name)}</RowIcon>} title={access.user_name} meta={access.user_email}>
+                  <Pill tone={access.site_role === 'admin' ? 'brand' : access.site_role === 'news_admin' ? 'green' : access.site_role === 'editor' ? 'violet' : 'neutral'}>
+                    {roleLabels[access.site_role] || access.site_role}
+                  </Pill>
+                </ListRow>
+              ))}
+            </ListCard>
+          </Section>
+        ))}
       </div>
     </div>
   );
@@ -483,7 +450,7 @@ export default function NetworkDashboard() {
   ];
   const PACKAGE_COLORS = { orange: 'bg-[#7380b6]/20 border-[#7380b6]/50 text-[#7380b6]', violet: 'bg-violet-500/20 border-violet-500/50 text-violet-400', blue: 'bg-blue-500/20 border-blue-500/50 text-blue-400', emerald: 'bg-emerald-500/20 border-emerald-500/50 text-emerald-400', cyan: 'bg-cyan-500/20 border-cyan-500/50 text-cyan-400', red: 'bg-[#7380b6]/20 border-[#7380b6]/50 text-[#7380b6]' };
   const PACKAGE_ICON_COLORS = { orange: 'text-[#7380b6]', violet: 'text-violet-400', blue: 'text-blue-400', emerald: 'text-emerald-400', cyan: 'text-cyan-400', red: 'text-[#7380b6]' };
-  const SITE_TYPE_LABELS = { radio: 'Radio', task_scheduler: 'Tasks', server: 'Virtual Datacenter', technical: 'Data Connection', external_host: 'External Host', wp_security: 'WP Security', clara_custom: 'Clara Custom', custom: 'Custom' };
+  const SITE_TYPE_LABELS = { radio: 'Radio', task_scheduler: 'Tasks', server: 'Virtual Datacenter', technical: 'Data Connection', external_host: 'External Host', wp_security: 'WP Security', custom: 'Custom' };
   const SITE_TYPE_BADGE = { radio: 'bg-[#7380b6]/10 text-[#7380b6] border-[#7380b6]/20', task_scheduler: 'bg-violet-500/10 text-violet-400 border-violet-500/20', server: 'bg-blue-500/10 text-blue-400 border-blue-500/20', technical: 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20', external_host: 'bg-cyan-500/10 text-cyan-400 border-cyan-500/20', wp_security: 'bg-[#7380b6]/10 text-[#7380b6] border-[#7380b6]/20' };
 
   const autoSlug = (name) => name.toLowerCase().replace(/[^a-z0-9\s-]/g, '').replace(/\s+/g, '-').replace(/-+/g, '-').slice(0, 50);
@@ -1172,7 +1139,7 @@ export default function NetworkDashboard() {
                         </span>
                       </div>
                       <div className="border-t border-zinc-300 pt-3">
-                        <p className="text-[10px] text-zinc-500 uppercase tracking-wider mb-1.5">Included Features</p>
+                        <p className="text-[10px] text-zinc-500 mb-1.5">Included Features</p>
                         <div className="flex flex-wrap gap-1">
                           {(pkg?.features || []).map(f => (
                             <span key={f} className="text-[10px] px-1.5 py-0.5 rounded bg-zinc-700/50 text-zinc-400">{f.replace(/_/g, ' ')}</span>

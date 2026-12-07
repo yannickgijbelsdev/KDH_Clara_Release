@@ -248,10 +248,10 @@ export default function VideoEndpointsPage() {
                   <div key={endpoint.id} className="px-5 py-3" data-testid={`schedule-endpoint-${endpoint.id}`}>
                     <div className="flex items-center gap-2 mb-2">
                       <span className="font-medium text-zinc-900">{endpoint.name}</span>
-                      <span className="text-[10px] uppercase tracking-wider px-1.5 py-0.5 rounded bg-zinc-100 text-zinc-600">
+                      <span className="text-[10px] px-1.5 py-0.5 rounded bg-zinc-100 text-zinc-600">
                         {endpoint.platform || 'iframe'}
                       </span>
-                      <span className="text-[10px] uppercase tracking-wider px-1.5 py-0.5 rounded bg-[#7380b6]/10 text-[#5f6ca3]">
+                      <span className="text-[10px] px-1.5 py-0.5 rounded bg-[#7380b6]/10 text-[#5f6ca3]">
                         {endpoint.type}
                       </span>
                       <span className="ml-auto text-xs text-zinc-400">{shows.length} show{shows.length === 1 ? '' : 's'}</span>
@@ -263,7 +263,7 @@ export default function VideoEndpointsPage() {
                           <span className="font-mono text-zinc-400 tabular-nums w-20">{sh.start_time}–{sh.end_time}</span>
                           <span className="text-zinc-800">{sh.title}</span>
                           {sh.is_recurring && (
-                            <span className="text-[9px] uppercase tracking-wider px-1 py-0.5 rounded bg-violet-50 text-violet-600">recurring</span>
+                            <span className="text-[9px] px-1 py-0.5 rounded bg-violet-50 text-violet-600">recurring</span>
                           )}
                         </li>
                       ))}
@@ -320,7 +320,7 @@ export default function VideoEndpointsPage() {
                     <Play className="w-12 h-12 text-white" />
                   </button>
                   <div className="absolute top-2 left-2 flex gap-2">
-                    <span className={`text-[10px] font-medium uppercase tracking-wider px-2 py-0.5 rounded border ${badge.class}`}>
+                    <span className={`text-[10px] font-medium px-2 py-0.5 rounded border ${badge.class}`}>
                       {badge.label}
                     </span>
                   </div>
@@ -328,7 +328,7 @@ export default function VideoEndpointsPage() {
                 <div className="p-4 space-y-2">
                   <div className="flex items-start justify-between gap-2">
                     <h3 className="font-semibold text-zinc-900 line-clamp-1">{item.name}</h3>
-                    <span className="inline-flex items-center gap-1 text-[10px] uppercase tracking-wider text-zinc-500 bg-zinc-100 px-1.5 py-0.5 rounded">
+                    <span className="inline-flex items-center gap-1 text-[10px] text-zinc-500 bg-zinc-100 px-1.5 py-0.5 rounded">
                       <TypeIcon className="w-3 h-3" /> {item.type}
                     </span>
                   </div>

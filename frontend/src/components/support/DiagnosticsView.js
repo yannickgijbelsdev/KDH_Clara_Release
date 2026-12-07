@@ -66,7 +66,7 @@ export default function DiagnosticsView({ diagnostics, onClose }) {
             ['Network', `${env.online === false ? 'offline' : 'online'}${env.connection ? ` · ${env.connection}` : ''}`],
           ].map(([k, v]) => (
             <div key={k} className="rounded-xl bg-zinc-50 px-3 py-2">
-              <div className="text-[10px] uppercase tracking-wider text-zinc-400 flex items-center gap-1">{k === 'Page' ? <Globe2 className="w-3 h-3" /> : k === 'Browser' ? <Monitor className="w-3 h-3" /> : null}{k}</div>
+              <div className="text-[10px] text-zinc-400 flex items-center gap-1">{k === 'Page' ? <Globe2 className="w-3 h-3" /> : k === 'Browser' ? <Monitor className="w-3 h-3" /> : null}{k}</div>
               <div className="text-zinc-800 break-words">{v || '—'}</div>
             </div>
           ))}

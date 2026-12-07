@@ -559,7 +559,7 @@ const RDSSchedulerPage = () => {
         {/* Weekday Headers */}
         <div className="grid grid-cols-7 mb-2">
           {['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map(day => (
-            <div key={day} className="text-center text-xs font-medium text-zinc-500 uppercase tracking-wider py-2">
+            <div key={day} className="text-center text-xs font-medium text-zinc-500 py-2">
               {day}
             </div>
           ))}

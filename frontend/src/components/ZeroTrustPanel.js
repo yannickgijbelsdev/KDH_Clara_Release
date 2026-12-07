@@ -45,7 +45,7 @@ function StatTile({ icon: Icon, label, value, accent, testid }) {
         <Icon className="w-5 h-5" />
       </div>
       <div className="min-w-0">
-        <div className="text-[10px] text-zinc-400 uppercase tracking-wider font-medium">{label}</div>
+        <div className="text-[10px] text-zinc-400 font-medium">{label}</div>
         <div className="text-lg font-semibold text-zinc-800 tabular-nums">{value}</div>
       </div>
     </motion.div>
@@ -119,7 +119,7 @@ export default function ZeroTrustPanel({ token }) {
             <Shield className="w-5 h-5" />
           </div>
           <div>
-            <div className="text-[10px] text-zinc-400 uppercase tracking-wider font-medium">Zero Trust</div>
+            <div className="text-[10px] text-zinc-400 font-medium">Zero Trust</div>
             <h2 className="text-base font-semibold text-zinc-800">Security telemetry</h2>
           </div>
         </div>

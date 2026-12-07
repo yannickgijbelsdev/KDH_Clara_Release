@@ -843,7 +843,7 @@ const ContentLibraryPage = () => {
                           <span
                             data-testid={`liveblog-live-${item.id}`}
                             title="This article is a live liveblog"
-                            className="inline-flex items-center gap-1 text-[10px] uppercase tracking-wider px-2 py-0.5 rounded-full bg-[#7380b6]/15 text-[#5f6ca3] border border-[#7380b6]/30 font-bold"
+                            className="inline-flex items-center gap-1 text-[10px] px-2 py-0.5 rounded-full bg-[#7380b6]/15 text-[#5f6ca3] border border-[#7380b6]/30 font-bold"
                           >
                             <span className="w-1.5 h-1.5 rounded-full bg-[#7380b6] animate-pulse" />
                             LIVE
@@ -856,7 +856,7 @@ const ContentLibraryPage = () => {
                           <span
                             data-testid={`liveblog-ended-${item.id}`}
                             title={`Liveblog ended at ${item.liveblog_ended_at}`}
-                            className="inline-flex items-center gap-1 text-[10px] uppercase tracking-wider px-2 py-0.5 rounded-full bg-zinc-100 text-zinc-600 border border-zinc-200"
+                            className="inline-flex items-center gap-1 text-[10px] px-2 py-0.5 rounded-full bg-zinc-100 text-zinc-600 border border-zinc-200"
                           >
                             Liveblog ended
                             <span className="font-normal opacity-70">· {item.liveblog_entry_count}</span>

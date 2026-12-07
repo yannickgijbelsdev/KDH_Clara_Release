@@ -14,7 +14,7 @@ const copy = async (text, what) => {
 
 const CopyRow = ({ label, value, testId }) => (
   <div className="space-y-1">
-    <Label className="text-[11px] uppercase tracking-wide text-zinc-500">{label}</Label>
+    <Label className="text-[11px] text-zinc-500">{label}</Label>
     <div className="flex items-center gap-1.5">
       <Input readOnly value={value} onFocus={(e) => e.target.select()} className="h-8 font-mono text-[11px]" data-testid={`${testId}-input`} />
       <button type="button" onClick={() => copy(value, label)} className="shrink-0 rounded-md border border-zinc-200 p-1.5 text-zinc-600 hover:bg-zinc-50" data-testid={`${testId}-copy`}>

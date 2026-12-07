@@ -376,7 +376,7 @@ export default function RolesManager({ mainSiteId, mainSiteName, token, onClose 
                         >
                           <div className="flex items-center gap-2 flex-1">
                             {isExpanded ? <ChevronDown className="w-3.5 h-3.5 text-zinc-500" /> : <ChevronRight className="w-3.5 h-3.5 text-zinc-500" />}
-                            <span className="text-xs font-semibold text-zinc-400 uppercase tracking-wider">{category.group}</span>
+                            <span className="text-xs font-semibold text-zinc-400">{category.group}</span>
                           </div>
                           <button
                             onClick={(e) => { e.stopPropagation(); toggleGroup(category.group); }}

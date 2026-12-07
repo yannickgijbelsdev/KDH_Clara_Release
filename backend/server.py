@@ -82,8 +82,6 @@ from routers.rds_stations import rds_stations_router
 from routers.clara_test_agent import clara_test_router
 from routers.vdc_deploy import vdc_deploy_router
 from routers.data_transfer import data_transfer_router
-from routers.clara_custom import clara_custom_router
-from routers.clara_integrations import clara_integrations_router, integrations_health_poller
 from routers.vdc_quick_deploy import vdc_quick_router
 from routers.news_public import news_public_router
 from routers.clara_flows import clara_flows_router
@@ -181,8 +179,6 @@ api_router.include_router(support_router)
 api_router.include_router(enterprise_router)
 api_router.include_router(vdc_deploy_router)
 api_router.include_router(data_transfer_router)
-api_router.include_router(clara_custom_router)
-api_router.include_router(clara_integrations_router)
 api_router.include_router(vdc_quick_router)
 api_router.include_router(video_router)
 api_router.include_router(public_video_router)
@@ -1517,13 +1513,6 @@ async def startup_db_client():
         logger.info("License expiry scheduler started")
     except Exception as e:
         logger.warning(f"License scheduler start failed: {e}")
-
-    # Start Clara Custom integrations health poller (30s)
-    try:
-        asyncio.create_task(integrations_health_poller())
-        logger.info("Clara integrations health poller started")
-    except Exception as e:
-        logger.warning(f"Integrations poller start failed: {e}")
 
     # Start Zero Trust anomaly detection scheduler (5 min)
     try:

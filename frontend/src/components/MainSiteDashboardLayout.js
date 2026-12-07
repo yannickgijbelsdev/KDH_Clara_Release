@@ -74,25 +74,9 @@ function resolveLogoUrl(url) {
   return url;
 }
 
-/* Site-type background images (same as CreateMainSiteWizard) */
-const SITE_TYPE_BACKGROUNDS = {
-  radio: '/images/env_radio.jpg',
-  server: '/images/env_server.jpg',
-  external_host: '/images/env_external_host.jpg',
-  task_scheduler: '/images/env_task_scheduler.jpg',
-  technical: '/images/env_technical.jpg',
-  wp_security: '/images/env_wp_security.jpg',
-  code_studio: '/images/env_code_studio.jpg', // legacy mapping kept for back-compat; will not render
-  // Custom sites get the neutral "clara_custom_room" scene — a single generic
-  // workspace room distinct from the radio studio used by radio sites.
-  custom: '/images/clara_custom_room.jpg',
-  clara_custom: '/images/clara_custom_room.jpg',
-};
 
 /* Auto-include implicit features that should always show alongside their parent.
-   Rule: if Content Library is enabled, Approval + Trash are always available.
-   Rule: Clara Custom sites always get content_library + media_library so admins
-   can manage feature-integrations (news/blog, pages, etc.) from day one. */
+   Rule: if Content Library is enabled, Approval + Trash are always available. */
 function withImplicitFeatures(enabledFeatures, siteType) {
   const set = new Set(enabledFeatures || []);
   // Auto-include implicit base features only — explicit features (RDS, news, etc.)
@@ -641,7 +625,6 @@ const MainSiteDashboardContent = () => {
     external_host: 'External Host',
     wp_security: 'WP Security',
     code_studio: 'Code Studio',
-    clara_custom: 'Clara Custom',
     custom: 'Custom',
   };
   const SITE_TYPE_COLOR_MAP = {
@@ -652,7 +635,6 @@ const MainSiteDashboardContent = () => {
     external_host: 'bg-cyan-500/15 text-cyan-500 border-cyan-500/25',
     wp_security: 'bg-[#7380b6]/15 text-[#7380b6] border-[#7380b6]/25',
     code_studio: 'bg-purple-500/15 text-purple-500 border-purple-500/25',
-    clara_custom: 'bg-fuchsia-500/15 text-fuchsia-500 border-fuchsia-500/25',
     custom: 'bg-fuchsia-500/15 text-fuchsia-500 border-fuchsia-500/25',
   };
   const siteTypeKey = mainSite?.site_type || 'radio';
@@ -937,7 +919,7 @@ const MainSiteDashboardContent = () => {
         {/* Sites submenu */}
         {sites.length > 0 && !isInSiteContext && (
           <div className="mt-4 pt-4 border-t border-zinc-200 space-y-1">
-            <div className="px-3 py-2 text-xs font-semibold uppercase tracking-wider text-zinc-500">Sites</div>
+            <div className="px-3 py-2 text-xs font-semibold text-zinc-500">Sites</div>
             {sites.map(site => (
               <NavLink
                 key={site.id}
@@ -989,7 +971,7 @@ const MainSiteDashboardContent = () => {
           >
             <CollapsibleTrigger className="flex items-center gap-2 px-3 py-2.5 w-full text-left text-zinc-500 hover:text-zinc-600 transition-colors">
               <group.icon className="h-4 w-4" />
-              <span className="flex-1 text-xs font-semibold uppercase tracking-wider">{group.label}</span>
+              <span className="flex-1 text-xs font-semibold">{group.label}</span>
               {expandedGroups.includes(group.id) ? (
                 <ChevronDown className="h-4 w-4" />
               ) : (
@@ -1454,7 +1436,7 @@ const MainSiteDashboardContent = () => {
                 });
                 return sortedEnvIds.map(envId => (
                   <div key={envId}>
-                    <div className="px-3 pt-2.5 pb-1 text-[10px] font-semibold uppercase tracking-wider flex items-center gap-1.5 text-zinc-400">
+                    <div className="px-3 pt-2.5 pb-1 text-[10px] font-semibold flex items-center gap-1.5 text-zinc-400">
                       <span className="w-1.5 h-1.5 rounded-full flex-shrink-0" style={{ backgroundColor: envGroups[envId].color || '#7380b6' }} />
                       {envGroups[envId].name}
                     </div>

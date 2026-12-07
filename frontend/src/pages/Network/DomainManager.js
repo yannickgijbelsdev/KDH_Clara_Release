@@ -665,7 +665,7 @@ export default function DomainManager() {
               {(setupStep === 0 || editStep === 0) && (
                 <div className="space-y-3">
                   <div className="rounded-md bg-zinc-100 border border-zinc-200/50 p-3 space-y-2">
-                    <p className="text-[10px] uppercase tracking-wider text-[#7380b6] font-semibold">How to create your Cloudflare API Token:</p>
+                    <p className="text-[10px] text-[#7380b6] font-semibold">How to create your Cloudflare API Token:</p>
                     <ol className="space-y-1.5 list-none">
                       <li className="flex items-start gap-2 text-xs text-zinc-600">
                         <span className="flex-shrink-0 w-4 h-4 rounded-full bg-zinc-200 text-zinc-400 flex items-center justify-center text-[10px] font-bold mt-0.5">1</span>
@@ -732,7 +732,7 @@ export default function DomainManager() {
               {(setupStep === 1 || editStep === 1) && (
                 <div className="space-y-3">
                   <div className="rounded-md bg-zinc-100 border border-zinc-200/50 p-3 space-y-2">
-                    <p className="text-[10px] uppercase tracking-wider text-[#7380b6] font-semibold">How to find your Zone ID:</p>
+                    <p className="text-[10px] text-[#7380b6] font-semibold">How to find your Zone ID:</p>
                     <ol className="space-y-1.5 list-none">
                       <li className="flex items-start gap-2 text-xs text-zinc-600">
                         <span className="flex-shrink-0 w-4 h-4 rounded-full bg-zinc-200 text-zinc-400 flex items-center justify-center text-[10px] font-bold mt-0.5">1</span>
@@ -804,7 +804,7 @@ export default function DomainManager() {
                       {/* Show structured steps on error */}
                       {!cfVerifyResult.valid && Array.isArray(cfVerifyResult.steps) && cfVerifyResult.steps.length > 0 && (
                         <div className="mt-2.5 rounded-md bg-zinc-100 border border-zinc-200/50 p-2.5">
-                          <p className="text-[10px] uppercase tracking-wider text-amber-500 font-semibold mb-1.5">How to fix this:</p>
+                          <p className="text-[10px] text-amber-500 font-semibold mb-1.5">How to fix this:</p>
                           <ol className="space-y-1 list-none">
                             {cfVerifyResult.steps.map((step, i) => (
                               <li key={i} className="flex items-start gap-2 text-xs text-zinc-600">
@@ -908,11 +908,11 @@ export default function DomainManager() {
               {(setupStep >= 2 || editStep === 4) && (
                 <div className="space-y-4">
                   <div className="rounded-md bg-zinc-100 border border-zinc-200/50 p-3">
-                    <p className="text-[10px] uppercase tracking-wider text-[#7380b6] font-semibold mb-2">What is this?</p>
+                    <p className="text-[10px] text-[#7380b6] font-semibold mb-2">What is this?</p>
                     <p className="text-xs text-zinc-400">The Cloudflare Worker makes subdomains like <code className="text-[10px] bg-zinc-200 px-1 py-0.5 rounded">login.{baseDomain}</code> work by proxying them to Clara. Without it, subdomains just show an error page.</p>
                   </div>
                   <div className="rounded-md bg-zinc-100 border border-zinc-200/50 p-3 space-y-2">
-                    <p className="text-[10px] uppercase tracking-wider text-[#7380b6] font-semibold">How to deploy:</p>
+                    <p className="text-[10px] text-[#7380b6] font-semibold">How to deploy:</p>
                     <ol className="space-y-1.5 list-none">
                       {[
                         <>Go to <a href="https://dash.cloudflare.com" target="_blank" rel="noopener noreferrer" className="text-[#7380b6] hover:underline">dash.cloudflare.com</a> → <strong className="text-zinc-100">Workers & Pages</strong></>,
@@ -1037,7 +1037,7 @@ export default function DomainManager() {
                         {/* Steps on error */}
                         {Array.isArray(workerResult.steps) && workerResult.steps.length > 0 && workerResult.status !== 'ok' && (
                           <div className="mx-3 mb-3 rounded-md bg-zinc-100 border border-zinc-200/50 p-2.5">
-                            <p className="text-[10px] uppercase tracking-wider text-amber-500 font-semibold mb-1.5">How to fix this:</p>
+                            <p className="text-[10px] text-amber-500 font-semibold mb-1.5">How to fix this:</p>
                             <ol className="space-y-1 list-none">
                               {workerResult.steps.map((step, i) => (
                                 <li key={i} className="flex items-start gap-2 text-xs text-zinc-600">

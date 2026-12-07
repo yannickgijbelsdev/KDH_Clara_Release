@@ -184,7 +184,7 @@ const ClaraFlowsPage = () => {
                             </div>
                           </div>
                           {!f.enabled && (
-                            <span className="text-[9px] uppercase tracking-wide bg-zinc-200 text-zinc-500 px-1.5 rounded">off</span>
+                            <span className="text-[9px] bg-zinc-200 text-zinc-500 px-1.5 rounded">off</span>
                           )}
                         </button>
                       </li>
@@ -421,7 +421,7 @@ const FlowEditor = ({ flow, catalog, onChange, onDelete }) => {
         <div className="p-5 space-y-6">
           {/* Trigger */}
           <section>
-            <div className="text-[11px] uppercase tracking-wider text-zinc-500 mb-2">Trigger</div>
+            <div className="text-[11px] text-zinc-500 mb-2">Trigger</div>
             <div className="border border-zinc-200 rounded-lg p-4 bg-zinc-50">
               <div className="flex flex-wrap gap-2 mb-3">
                 {catalog.triggers.map((t) => {
@@ -484,7 +484,7 @@ const FlowEditor = ({ flow, catalog, onChange, onDelete }) => {
 
           {/* Steps */}
           <section>
-            <div className="text-[11px] uppercase tracking-wider text-zinc-500 mb-2">
+            <div className="text-[11px] text-zinc-500 mb-2">
               Steps ({(draft.steps || []).length})
             </div>
             <div className="space-y-3">
@@ -548,7 +548,7 @@ const StepCard = ({ step, index, catalog, onChange, onConfigChange, onRemove }) 
             className="border-none p-0 text-sm focus-visible:ring-0 bg-transparent flex-1"
             data-testid={`step-name-${index}`}
           />
-          <span className="text-[10px] uppercase tracking-wider text-zinc-400">{schema?.label || step.type}</span>
+          <span className="text-[10px] text-zinc-400">{schema?.label || step.type}</span>
         </div>
         <div className="flex items-center gap-2">
           <Switch

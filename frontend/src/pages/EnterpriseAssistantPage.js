@@ -21,7 +21,6 @@ const MODE_CONFIG = {
     borderLight: 'border-violet-200',
     textAccent: 'text-violet-600',
     btnBg: 'bg-violet-600 hover:bg-violet-500',
-    heroImage: 'https://static.prod-images.emergentagent.com/jobs/701f0662-a1b9-4b1a-b3cd-31d39c15bdb0/images/c762631e32f0e58294e8591e211c7606d033ef078898b42b3ab000bae14d45b0.png',
   },
   support: {
     label: 'Enterprise Support',
@@ -32,7 +31,6 @@ const MODE_CONFIG = {
     borderLight: 'border-[#7380b6]/30',
     textAccent: 'text-[#5f6ca3]',
     btnBg: 'bg-[#7380b6] hover:bg-[#7380b6]',
-    heroImage: 'https://static.prod-images.emergentagent.com/jobs/701f0662-a1b9-4b1a-b3cd-31d39c15bdb0/images/7730c25377f309a5e6dec1f0b79bac42bd0469f1f04fe0e6cdde623dc5aa754e.png',
   },
 };
 
@@ -153,15 +151,9 @@ export default function EnterpriseAssistantPage() {
                   <button key={key} onClick={() => startNewChat(key)}
                     className="group relative overflow-hidden rounded-2xl border border-zinc-200 hover:shadow-lg transition-all text-left"
                     data-testid={`mode-select-${key}`}>
-                    <div className="h-32 w-full overflow-hidden">
-                      <img src={cfg.heroImage} alt="" className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
-                      <div className={`absolute inset-0 h-32 bg-gradient-to-t ${key === 'code' ? 'from-violet-900/60' : 'from-[#7380b6]/60'} to-transparent`} />
-                    </div>
+                    <div className="h-24 w-full clara-aurora" style={{ '--c': key === 'code' ? '#8b5cf6' : '#7380b6' }} />
                     <div className="p-5">
                       <div className="flex items-center gap-2.5 mb-2">
-                        <div className={`w-8 h-8 rounded-lg bg-gradient-to-br ${cfg.color} flex items-center justify-center`}>
-                          <Icon className="w-4 h-4 text-white" />
-                        </div>
                         <h3 className="text-zinc-900 font-semibold">{cfg.label}</h3>
                       </div>
                       <p className="text-zinc-500 text-xs leading-relaxed">{cfg.description}</p>
@@ -172,7 +164,7 @@ export default function EnterpriseAssistantPage() {
             </div>
             {sessions.length > 0 && (
               <div className="mt-10">
-                <h3 className="text-xs font-medium text-zinc-400 uppercase tracking-wider mb-3">Recent conversations</h3>
+                <h3 className="text-xs font-medium text-zinc-400 mb-3">Recent conversations</h3>
                 <div className="space-y-1">
                   {sessions.slice(0, 5).map(s => (
                     <button key={s.session_id} onClick={() => loadSession(s.session_id)}
@@ -404,7 +396,7 @@ export default function EnterpriseAssistantPage() {
                 ) : (
                   <div className="h-full overflow-auto p-4">
                     <div className="flex items-center justify-between mb-3">
-                      <span className="text-[10px] text-zinc-400 font-mono uppercase tracking-wider">HTML</span>
+                      <span className="text-[10px] text-zinc-400 font-mono">HTML</span>
                       <button onClick={() => { navigator.clipboard.writeText(code); setCopied('panel'); setTimeout(() => setCopied(null), 2000); }}
                         className="flex items-center gap-1 px-2.5 py-1 rounded-lg bg-zinc-100 hover:bg-zinc-200 text-zinc-500 text-[11px] transition-colors">
                         {copied === 'panel' ? <Check className="w-3 h-3 text-green-500" /> : <Copy className="w-3 h-3" />}

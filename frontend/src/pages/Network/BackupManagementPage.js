@@ -1,5 +1,7 @@
 /* eslint-disable */
 import { useState, useEffect, useCallback, useMemo } from 'react';
+import { PageHeader } from '../../components/shell/PageHeader';
+import { StatRow } from '../../components/shell/Overview';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import NetworkHeader from '../../components/NetworkHeader';
@@ -51,7 +53,6 @@ const SITE_TYPE_CONFIG = {
   task_scheduler: { icon: LayoutGrid,   color: '#8b5cf6', label: 'Tasks' },
   external_host:  { icon: ExternalLink, color: '#04889f', label: 'Ext. Host' },
   wp_security:    { icon: Shield,       color: '#ef4444', label: 'WP Security' },
-  clara_custom:   { icon: Plug,         color: '#a853e9', label: 'Clara Custom' },
   custom:         { icon: Plug,         color: '#a853e9', label: 'Custom' },
 };
 
@@ -198,7 +199,7 @@ const BackupDetailPanel = ({
         {/* Clones */}
         {clones.length > 0 && (
           <div className="px-4 pt-3 pb-1 flex-shrink-0">
-            <p className="text-[10px] uppercase tracking-wider text-zinc-400 font-semibold mb-2 flex items-center gap-1.5">
+            <p className="text-[10px] text-zinc-400 font-semibold mb-2 flex items-center gap-1.5">
               <Copy className="w-3 h-3" /> Active Clones
             </p>
             <div className="space-y-1 mb-2">
@@ -230,7 +231,7 @@ const BackupDetailPanel = ({
             </div>
           ) : filteredBackups.length === 0 ? (
             <div className="text-center py-10">
-              <Database className="w-8 h-8 text-zinc-300 mx-auto mb-2" />
+              <span className="clara-orbit clara-orbit-sm mx-auto mb-2" aria-hidden="true"><span /><span /><span /></span>
               <p className="text-xs text-zinc-400">No backups found</p>
             </div>
           ) : (
@@ -539,74 +540,42 @@ export default function BackupManagementPage() {
   }
 
   return (
-    <div className="h-screen flex flex-col overflow-hidden bg-[#F0F0F2] lg:pl-[104px]" style={{ height: '100dvh' }} data-testid="backup-management-page">
+    <div className="h-screen flex flex-col overflow-hidden clara-canvas-bg lg:pl-[104px]" style={{ height: '100dvh' }} data-testid="backup-management-page">
       <NetworkHeader activePage="backups" />
 
       {/* Canvas area */}
       <div className="relative flex-1 overflow-hidden">
-        {/* Dot pattern */}
-        <div className="absolute inset-0 pointer-events-none opacity-[0.03]" style={{
-          backgroundImage: 'radial-gradient(circle, #999 0.5px, transparent 0.5px)',
-          backgroundSize: '24px 24px',
-        }} />
 
-        <div className="absolute inset-0 z-10 flex flex-col p-4 sm:p-5">
+        <div className="absolute inset-0 z-10 flex flex-col p-4 sm:p-6 max-w-[1240px] mx-auto w-full">
 
-        {/* ── Top bar ── */}
-        <div className="flex items-start justify-between flex-shrink-0 mb-4">
-          <motion.div
-            initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4 }}
-            className="clara-card p-4 flex items-center gap-4"
-            data-testid="panel-backup-header"
-          >
-            <button onClick={() => navigate('/network')} className="w-8 h-8 rounded-xl flex items-center justify-center hover:bg-black/[0.05] transition-colors" data-testid="backup-back-btn">
-              <ArrowLeft className="w-4 h-4 text-zinc-400" />
-            </button>
-            <div>
-              <div className="text-[10px] text-zinc-400 uppercase tracking-wider font-medium">Backups & Clones</div>
-              <div className="text-sm font-semibold text-zinc-700">Manage site backups</div>
-            </div>
-            <div className="w-px h-8 bg-black/[0.06] mx-1" />
-            <div className="text-3xl font-bold text-zinc-900">{mainSites.length}</div>
-            <div className="text-sm text-zinc-500">Sites</div>
-          </motion.div>
-
-          <motion.div
-            initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4, delay: 0.05 }}
-            className="clara-card p-4 flex items-center gap-3"
-            data-testid="panel-backup-stats"
-          >
-            <div className="flex items-center gap-2">
-              <Database className="w-4 h-4 text-zinc-400" />
-              <span className="text-sm text-zinc-600">Backups</span>
-              <span className="text-lg font-bold text-zinc-900">{totalBackups}</span>
-            </div>
-            <div className="w-px h-6 bg-black/[0.06]" />
-            <div className="flex items-center gap-2">
-              <FolderArchive className="w-4 h-4 text-zinc-400" />
-              <span className="text-sm text-zinc-600">Envs</span>
-              <span className="text-lg font-bold text-zinc-900">{Object.keys(sitesByEnv).length}</span>
-            </div>
-          </motion.div>
+        <div className="flex items-start gap-3 flex-shrink-0 px-1 pt-2" data-testid="panel-backup-header">
+          <button onClick={() => navigate('/network')} className="mt-1.5 w-9 h-9 rounded-full bg-white clara-soft flex items-center justify-center text-zinc-500 hover:text-zinc-900 transition-colors" data-testid="backup-back-btn" aria-label="Back">
+            <ArrowLeft className="w-4 h-4" />
+          </button>
+          <PageHeader className="flex-1 !mb-4" title="Backups" subtitle="Back up, restore and clone sites. Pick a site to see its backups." />
+        </div>
+        <div className="flex-shrink-0 mb-5" data-testid="panel-backup-stats">
+          <StatRow items={[
+            { label: 'Sites', value: mainSites.length, tone: 'brand' },
+            { label: 'Backups', value: totalBackups, tone: 'green' },
+            { label: 'Environments', value: Object.keys(sitesByEnv).length, tone: 'neutral' },
+          ]} />
         </div>
 
         {/* ── Center: Card scene ── */}
         <div className="flex-1 flex justify-center relative overflow-y-auto overflow-x-hidden">
           {/* Centered card area — shifts left when panel is open */}
-          <div className={`flex flex-col items-center gap-8 py-4 transition-all duration-300 ${selectedSite ? 'mr-[440px]' : ''}`}>
+          <div className={`w-full flex flex-col gap-7 py-1 transition-all duration-300 ${selectedSite ? 'mr-[440px]' : ''}`}>
               {Object.entries(sitesByEnv).map(([envId, envSites]) => {
                 const env = environments.find(e => e.id === envId);
                 return (
-                  <div key={envId} className="flex flex-col items-center">
-                    {/* Environment label */}
+                  <div key={envId} className="flex flex-col">
                     {(Object.keys(sitesByEnv).length > 1 || env) && (
-                      <div className="bg-white rounded-full px-4 py-1.5 border border-black/[0.05] shadow-sm mb-4">
-                        <div className="flex items-center gap-2">
-                          <div className="w-2 h-2 rounded-full" style={{ backgroundColor: env?.color || '#71717a' }} />
-                          <span className="text-[11px] font-semibold text-zinc-600">{env?.name || 'Production'}</span>
-                          <span className="text-[10px] text-zinc-400">({envSites.length})</span>
-                        </div>
-                      </div>
+                      <h2 className="text-[15px] font-semibold text-zinc-900 flex items-center gap-2 mb-3 px-1">
+                        <span className="w-2 h-2 rounded-full" style={{ backgroundColor: env?.color || '#71717a' }} />
+                        {env?.name || 'Production'}
+                        <span className="text-[12px] font-medium text-zinc-400">{envSites.length}</span>
+                      </h2>
                     )}
                     <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3 clara-stagger">
                       {envSites.map((site, i) => {
@@ -652,29 +621,6 @@ export default function BackupManagementPage() {
           </AnimatePresence>
         </div>
 
-        {/* ── Bottom bar ── */}
-        <div className="flex items-end justify-between flex-shrink-0">
-          {!selectedSite && (
-            <motion.div
-              initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 1, duration: 0.5 }}
-              className="text-xs text-zinc-400 bg-white/60 backdrop-blur-xl rounded-full px-4 py-2 border border-black/[0.05]"
-            >
-              Click a site to view its backups
-            </motion.div>
-          )}
-          <div className="flex-1" />
-          <motion.div
-            initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2, duration: 0.4 }}
-            className="clara-card p-3.5 flex items-center gap-3"
-            data-testid="panel-backup-status"
-          >
-            <div className="w-2.5 h-2.5 rounded-full bg-emerald-500" style={{ boxShadow: '0 0 8px rgba(34,197,94,0.5)' }} />
-            <span className="text-sm font-medium text-zinc-700">Backup system active</span>
-            <div className="w-px h-5 bg-black/[0.06]" />
-            <HardDrive className="w-4 h-4 text-blue-500" />
-            <span className="text-sm font-bold text-zinc-900">{mainSites.length} sites</span>
-          </motion.div>
-        </div>
         </div>
       </div>
     </div>

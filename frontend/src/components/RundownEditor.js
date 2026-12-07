@@ -358,7 +358,7 @@ const RundownEditor = ({ showId, canEdit = true, showStartTime = null, presenter
             <div className="clara-card p-4 flex items-center gap-4" data-testid="panel-rundown-count">
               <div className="text-3xl font-bold text-zinc-900">{items.length}</div>
               <div>
-                <div className="text-[10px] text-zinc-400 uppercase tracking-wider font-medium">Rundown</div>
+                <div className="text-[10px] text-zinc-400 font-medium">Rundown</div>
                 <div className="text-sm font-semibold text-zinc-700">
                   {totalDuration} total{hasEstimated && <span className="text-violet-400 ml-1">(est.)</span>}
                 </div>

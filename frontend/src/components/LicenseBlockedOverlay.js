@@ -54,7 +54,7 @@ export default function LicenseBlockedOverlay({ siteName }) {
 
             {/* Checklist */}
             <div className="space-y-3">
-              <p className="text-xs font-semibold uppercase tracking-wider text-zinc-400">
+              <p className="text-xs font-semibold text-zinc-400">
                 Things to check
               </p>
               {CHECKLIST.map((item, i) => {

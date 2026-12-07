@@ -159,7 +159,7 @@ const SortableRundownItem = ({ item, index, timestamp, onEdit, onDelete, canEdit
       {/* Content */}
       <div className="flex-1 min-w-0 overflow-hidden">
         <div className="flex items-center gap-2">
-          <span className="text-xs uppercase tracking-wider text-zinc-500">
+          <span className="text-xs text-zinc-500">
             {typeLabels[item.type]}
           </span>
         </div>

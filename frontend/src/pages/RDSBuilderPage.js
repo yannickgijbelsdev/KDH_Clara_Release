@@ -676,7 +676,7 @@ const RDSBuilderPage = () => {
         </div>
       ) : stations.length === 0 ? (
         <div className="text-center py-20 space-y-3">
-          <Radio className="w-10 h-10 text-zinc-300 mx-auto" />
+          <span className="clara-orbit clara-orbit-sm mx-auto mb-3" aria-hidden="true"><span /><span /><span /></span>
           <p className="text-zinc-500 text-sm">No stations configured yet.</p>
           <p className="text-zinc-400 text-xs">Go to site settings to add RDS stations.</p>
         </div>

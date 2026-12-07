@@ -354,7 +354,7 @@ function Panel({ onClose }) {
             ) : (
               grouped.map((g) => (
                 <div key={g.label}>
-                  <div className="px-3 pt-3 pb-1 text-[11px] font-semibold uppercase tracking-wider text-zinc-400">{g.label}</div>
+                  <div className="px-3 pt-3 pb-1 text-[11px] font-semibold text-zinc-400">{g.label}</div>
                   {g.items.map((n) => (
                     <div
                       key={n.id}

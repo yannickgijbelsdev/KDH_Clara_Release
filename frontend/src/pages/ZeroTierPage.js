@@ -190,7 +190,7 @@ function Rules({ siteId, open, onClose, config, onConfigSaved }) {
               {sw('notify_email', 'Send an email')}
               {sw('notify_recovery', 'Tell when it is back online')}
               <div className="pt-5 pb-2">
-                <p className="text-[11px] font-semibold uppercase tracking-wider text-zinc-400 mb-2">Connection</p>
+                <p className="text-[11px] font-semibold text-zinc-400 mb-2">Connection</p>
                 <label className="block text-xs text-zinc-500 mb-1">Network ID</label>
                 <input value={form.network_id} onChange={(e) => setForm((f) => ({ ...f, network_id: e.target.value }))} className="w-full h-10 px-3 rounded-xl border border-zinc-200 bg-white text-sm font-mono text-zinc-900" data-testid="zt-network-input" />
                 <label className="block text-xs text-zinc-500 mt-3 mb-1">API token {config?.api_token_masked && <span className="font-mono">({config.api_token_masked})</span>}</label>

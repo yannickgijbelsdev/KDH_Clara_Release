@@ -115,7 +115,7 @@ function Announce({ onSent }) {
       </button>
       {list.length > 0 && (
         <div className="pt-1">
-          <div className="text-[11px] font-semibold uppercase tracking-wider text-zinc-400 mb-1">Sent</div>
+          <div className="text-[11px] font-semibold text-zinc-400 mb-1">Sent</div>
           {list.slice(0, 6).map((a) => (
             <div key={a.id} className="flex items-center gap-2 py-1.5">
               <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${a.live ? 'bg-emerald-500' : 'bg-zinc-300'}`} />
@@ -201,7 +201,7 @@ export default function SupportQueueButton() {
               <button type="button" onClick={() => { setOpen(false); navigate('/network?section=support-tickets'); }} className="mt-3 w-full h-10 rounded-full bg-zinc-900 text-white text-sm font-medium inline-flex items-center justify-center gap-2">
                 Open the queue <ArrowRight className="w-4 h-4" />
               </button>
-              <div className="mt-4 text-[11px] font-semibold uppercase tracking-wider text-zinc-400">Tell me about tickets</div>
+              <div className="mt-4 text-[11px] font-semibold text-zinc-400">Tell me about tickets</div>
               <div className="divide-y divide-zinc-100">
                 <Row title="In Clara" hint="Notifications and sound for new tickets and replies" checked={q.in_app} onChange={(v) => update({ in_app: v })} testid="queue-in-app" />
                 <Row title="By email" hint="A mail for every new ticket and reply" checked={q.email} onChange={(v) => update({ email: v })} testid="queue-email" />
@@ -209,7 +209,7 @@ export default function SupportQueueButton() {
               {!q.signed_in && <p className="mt-2 text-[11px] text-amber-700">You won't get tickets while you're signed out of the queue.</p>}
               {data.colleagues?.length > 0 && (
                 <>
-                  <div className="mt-4 text-[11px] font-semibold uppercase tracking-wider text-zinc-400">Colleagues</div>
+                  <div className="mt-4 text-[11px] font-semibold text-zinc-400">Colleagues</div>
                   <div className="mt-2 flex flex-wrap gap-2">
                     {data.colleagues.map((c) => (
                       <span key={c.id} className="inline-flex items-center gap-1.5 h-8 pl-1 pr-3 rounded-full bg-zinc-50 text-xs text-zinc-700">

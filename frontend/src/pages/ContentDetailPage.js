@@ -903,7 +903,7 @@ const ContentDetailPage = () => {
                   setContent((prev) => ({ ...prev, is_liveblog: !checked }));
                 }
               }}
-              className={`group relative inline-flex items-center gap-2 rounded-full px-3 h-9 text-xs font-semibold uppercase tracking-wider transition-all ${
+              className={`group relative inline-flex items-center gap-2 rounded-full px-3 h-9 text-xs font-semibold transition-all ${
                 content.is_liveblog
                   ? 'bg-[#7380b6] text-white shadow-sm shadow-[#7380b6]/30'
                   : 'bg-white text-zinc-500 border border-zinc-300 hover:border-[#7380b6] hover:text-[#7380b6]'
@@ -1104,7 +1104,7 @@ const ContentDetailPage = () => {
       {/* WordPress Publish Statuses */}
       {content.publish_statuses && content.publish_statuses.length > 0 && (
         <div className="mb-6 space-y-3">
-          <h3 className="text-sm font-medium text-zinc-400 uppercase tracking-wider">WordPress Publishing</h3>
+          <h3 className="text-sm font-medium text-zinc-400">WordPress Publishing</h3>
           {content.publish_statuses.map((ps) => {
             const config = syncStatusConfig[ps.sync_status] || syncStatusConfig.not_synced;
             const SyncIcon = config.icon;
@@ -1355,7 +1355,7 @@ const ContentDetailPage = () => {
           <div className="space-y-6">
             {content.external_url && (
               <div>
-                <Label className="text-zinc-500 text-xs uppercase tracking-wider">External URL</Label>
+                <Label className="text-zinc-500 text-xs">External URL</Label>
                 <a
                   href={content.external_url}
                   target="_blank"
@@ -1370,7 +1370,7 @@ const ContentDetailPage = () => {
 
             <div>
               <div className="flex items-center justify-between mb-2">
-                <Label className="text-zinc-500 text-xs uppercase tracking-wider">Featured Image</Label>
+                <Label className="text-zinc-500 text-xs">Featured Image</Label>
                 <div className="flex items-center gap-2">
                   <button
                     type="button"
@@ -1417,7 +1417,7 @@ const ContentDetailPage = () => {
                         onError={(e) => { e.target.style.display = 'none'; }}
                       />
                       {fi.source === 'imported' && (
-                        <span className="absolute top-2 left-2 text-[10px] uppercase tracking-wider bg-amber-100 text-amber-700 border border-amber-200 rounded-full px-2 py-0.5">
+                        <span className="absolute top-2 left-2 text-[10px] bg-amber-100 text-amber-700 border border-amber-200 rounded-full px-2 py-0.5">
                           Imported from source
                         </span>
                       )}
@@ -1461,7 +1461,7 @@ const ContentDetailPage = () => {
             </div>
 
             <div>
-              <Label className="text-zinc-500 text-xs uppercase tracking-wider">Body</Label>
+              <Label className="text-zinc-500 text-xs">Body</Label>
               <div className="mt-2 p-4 bg-zinc-50 rounded-lg prose prose-invert prose-sm max-w-none">
                 {content.body ? (
                   <div 
@@ -1549,7 +1549,7 @@ const ContentDetailPage = () => {
             {/* Source only — Category & Created By now live in the header */}
             {content.source && (
               <div>
-                <Label className="text-zinc-500 text-xs uppercase tracking-wider">Source</Label>
+                <Label className="text-zinc-500 text-xs">Source</Label>
                 <div className="flex items-center gap-2 mt-1">
                   <Globe className="w-4 h-4 text-blue-400" />
                   <span className="text-zinc-600">{content.source}</span>
@@ -1597,7 +1597,7 @@ const ContentDetailPage = () => {
                 </div>
               ) : auditLogs.length === 0 ? (
                 <div className="p-10 text-center">
-                  <History className="w-10 h-10 text-zinc-300 mx-auto mb-3" />
+                  <span className="clara-orbit clara-orbit-sm mx-auto mb-3" aria-hidden="true"><span /><span /><span /></span>
                   <p className="text-zinc-500 font-medium">No edit history yet</p>
                   <p className="text-zinc-400 text-sm mt-1">Changes will be logged when someone edits this article</p>
                 </div>
@@ -1649,7 +1649,7 @@ const ContentDetailPage = () => {
                         <div className="mt-3 space-y-2">
                           {log.changes.map((change, changeIdx) => (
                             <div key={changeIdx} className="bg-zinc-50 border border-zinc-100 rounded-lg p-3">
-                              <p className="text-[10px] font-bold uppercase tracking-wider text-[#7380b6] mb-2">{change.field}</p>
+                              <p className="text-[10px] font-bold text-[#7380b6] mb-2">{change.field}</p>
                               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
                                 <div>
                                   <p className="text-[10px] text-zinc-400 uppercase mb-1">Before</p>
@@ -1741,7 +1741,7 @@ const ContentDetailPage = () => {
                 <div className="space-y-4">
                   {wpSites.length === 0 ? (
                     <div className="text-center py-8">
-                      <Globe className="w-12 h-12 text-zinc-300 mx-auto mb-3" />
+                      <span className="clara-orbit clara-orbit-sm mx-auto mb-3" aria-hidden="true"><span /><span /><span /></span>
                       <p className="text-zinc-500">No WordPress sites configured.</p>
                       <p className="text-sm text-zinc-400">Ask an admin to add a WordPress site.</p>
                     </div>

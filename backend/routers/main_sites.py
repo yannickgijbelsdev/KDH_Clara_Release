@@ -10,7 +10,7 @@ from database import db
 from models.main_sites import (
     MainSiteCreate, MainSiteUpdate, MainSiteResponse, MainSiteListResponse,
     MainSiteUserCreate, MainSiteUserUpdate, MainSiteUserResponse,
-    AvailableFeaturesResponse, AVAILABLE_FEATURES
+    AvailableFeaturesResponse, AVAILABLE_FEATURES, RETIRED_FEATURES
 )
 from services.auth import get_current_user
 from services.audit import log_action
@@ -195,18 +195,13 @@ async def create_main_site(
         raise HTTPException(status_code=400, detail="URL may only contain letters, numbers, and hyphens")
     
     # Validate enabled features
+    data.enabled_features = [f for f in data.enabled_features if f not in RETIRED_FEATURES]
     valid_feature_ids = [f["id"] for f in AVAILABLE_FEATURES]
     for feature_id in data.enabled_features:
         if feature_id not in valid_feature_ids:
             raise HTTPException(status_code=400, detail=f"Invalid feature: {feature_id}")
 
-    # Auto-include content_library + media_library for Clara Custom sites
-    # so admins can immediately manage content for external integrations.
     effective_features = list(data.enabled_features)
-    if data.site_type == "clara_custom":
-        for f in ("content_library", "media_library"):
-            if f not in effective_features:
-                effective_features.append(f)
 
     # Zero-config News API: every main site gets `clara_publish` enabled by
     # default so admins can publish content via /api/news/* immediately —
@@ -246,36 +241,6 @@ async def create_main_site(
     main_site_doc["site_count"] = 0
     main_site_doc["user_count"] = 0
 
-    # If this is a Clara Custom site and the wizard passed initial APIs, register them now.
-    try:
-        body_json = await request.json()
-    except Exception:
-        body_json = {}
-    initial_apis = body_json.get("clara_custom_apis") if isinstance(body_json, dict) else None
-    if data.site_type == "clara_custom" and isinstance(initial_apis, list):
-        for entry in initial_apis:
-            if not isinstance(entry, dict) or not entry.get("base_url"):
-                continue
-            try:
-                await db.clara_custom_apis.insert_one({
-                    "id": str(uuid.uuid4()),
-                    "main_site_id": main_site_id,
-                    "name": entry.get("name") or entry["base_url"],
-                    "base_url": (entry["base_url"] or "").rstrip("/"),
-                    "method": (entry.get("method") or "GET").upper(),
-                    "health_check_path": entry.get("health_check_path") or "/",
-                    "expected_status": int(entry.get("expected_status") or 200),
-                    "expected_schema": entry.get("expected_schema") or None,
-                    "auth_header": entry.get("auth_header") or "",
-                    "extra_headers": entry.get("extra_headers") or [],
-                    "tags": ["wizard"],
-                    "created_at": now,
-                    "created_by": current_user.get("id"),
-                    "last_health_check": None,
-                })
-            except Exception as e:
-                logger.warning(f"Failed to insert Clara Custom API for {main_site_id}: {e}")
-    
     logger.info(f"Main site created: {data.name} ({slug}) by {current_user['email']}")
 
     # Auto-enable firewall for the new site
@@ -436,6 +401,9 @@ async def update_main_site(
         update_data["logo_url"] = data.logo_url
     
     if data.enabled_features is not None:
+        # Features that no longer exist are dropped instead of rejected, so
+        # older sites can still be saved.
+        data.enabled_features = [f for f in data.enabled_features if f not in RETIRED_FEATURES]
         valid_feature_ids = [f["id"] for f in AVAILABLE_FEATURES]
         for feature_id in data.enabled_features:
             if feature_id not in valid_feature_ids:
@@ -1489,7 +1457,6 @@ async def get_main_site_api_endpoints(
     Returned groups depend on the site's `enabled_features`:
       - "rds" feature              → Radio & RDS group (per dynamic station of THIS site)
       - "content_library" feature  → News & Content group (per category of THIS site)
-      - "clara_custom" feature     → Clara Custom group (per integration of THIS site)
     Authentication & Public is always included.
 
     Base URL is derived from the **incoming request's Host header** so the page
@@ -1671,47 +1638,6 @@ async def get_main_site_api_endpoints(
             ],
         })
 
-    # ─── Clara Custom integrations ─────────────────────────────────────────
-    # Show this group when the site has at least one registered Clara
-    # integration (auto-detected — no separate feature flag needed).
-    integrations = await db.clara_integrations.find(
-        {"main_site_id": main_site_id}, {"_id": 0, "shared_secret": 0, "integration_token": 0}
-    ).to_list(50)
-    if integrations:
-        clara_endpoints = [
-            {"name": "Inbound — Register external integration", "description": "External Emergent project POSTs here on startup with its `integration_token` to self-register against this Clara.", "method": "POST", "response_type": "application/json", "path": "/api/clara-custom/integrations/register", "full_url": f"{base_url}/api/clara-custom/integrations/register", "tag": "Inbound", "tag_color": "#dd0c51"},
-        ]
-        # Per-integration outbound endpoints
-        for ig in integrations:
-            tpl = ig.get("template", "integration")
-            base = (ig.get("base_url") or "").rstrip("/")
-            if not base:
-                continue
-            eps = ig.get("endpoints_map") or {}
-            color = "#7c1ac8"
-            for key, label in [("health", "Health"), ("list", "List items"), ("upsert_by_clara_id", "Upsert by Clara id"), ("delete_by_clara_id", "Delete by Clara id")]:
-                p = eps.get(key)
-                if not p:
-                    continue
-                clara_endpoints.append({
-                    "name": f"{tpl} — {label}",
-                    "description": f"External endpoint Clara calls on the {tpl} integration.",
-                    "method": "GET" if key in ("health", "list") else ("POST" if key.startswith("upsert") else "DELETE"),
-                    "response_type": "application/json",
-                    "path": p,
-                    "full_url": f"{base}{p}",
-                    "tag": tpl,
-                    "tag_color": color,
-                })
-        if clara_endpoints:
-            groups.append({
-                "id": "clara_custom",
-                "name": "Clara Custom",
-                "icon": "plug",
-                "description": "Integration endpoints for external Emergent projects to push/pull content via Clara as a headless CMS.",
-                "endpoints": clara_endpoints,
-            })
-
     # ─── Video Endpoints (shown when the site has any video endpoints) ────
     has_video_endpoints = False
     try:
@@ -1843,7 +1769,6 @@ def _build_extra_public_endpoint_groups(base_url: str, site: dict, existing_grou
     excluded_prefixes = (
         "/api/migration", "/api/debug", "/api/internal", "/api/test",
         "/api/vdc",                # deployment internals
-        "/api/clara-custom",       # already curated when integrations are registered
         "/api/auth/",              # all auth flows live in their own group already
         "/api/branding/upload",    # admin uploads
         "/api/canva/auth",         # OAuth callbacks, not browsable

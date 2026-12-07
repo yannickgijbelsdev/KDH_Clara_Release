@@ -258,7 +258,7 @@ const CalendarPage = () => {
             {weekDays.map((day) => (
               <div
                 key={day}
-                className="text-center text-xs font-medium text-zinc-500 uppercase tracking-wider py-2"
+                className="text-center text-xs font-medium text-zinc-500 py-2"
               >
                 {day}
               </div>
@@ -410,7 +410,7 @@ const CalendarPage = () => {
                   </div>
                 ) : (
                   <div className="space-y-3">
-                    <p className="text-xs text-zinc-500 uppercase tracking-wider mb-3">
+                    <p className="text-xs text-zinc-500 mb-3">
                       {selectedDateShows.length} show{selectedDateShows.length !== 1 ? 's' : ''}
                     </p>
                     {selectedDateShows.map((show) => (

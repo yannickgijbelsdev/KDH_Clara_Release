@@ -5,7 +5,7 @@
  * Renders the feature-aware list of public endpoints for the current site.
  * Backend: GET /api/main-sites/:id/api-endpoints
  *
- * Available only when the site has rds, content_library or clara_custom enabled.
+ * Available only when the site has rds or content_library enabled.
  */
 import { useState, useEffect, useCallback, useMemo } from 'react';
 import axios from 'axios';
@@ -28,7 +28,6 @@ const API = process.env.REACT_APP_BACKEND_URL;
 const GROUP_ICON = {
   radio_rds: Radio,
   news_content: Newspaper,
-  clara_custom: Plug,
   auth_public: Shield,
 };
 
