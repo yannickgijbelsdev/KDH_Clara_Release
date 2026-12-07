@@ -338,10 +338,11 @@ export const AuthProvider = ({ children }) => {
       const { token: newToken, user: targetUser, original_user, expires_at } = response.data;
 
       // Store original user info for the banner; the impersonation itself lives in the server session
-      localStorage.setItem('impersonating', JSON.stringify(original_user));
+      const original = { ...original_user, started_at: new Date().toISOString() };
+      localStorage.setItem('impersonating', JSON.stringify(original));
       applyToken(newToken, expires_at);
 
-      setImpersonating(original_user);
+      setImpersonating(original);
       setUser(targetUser);
       setShowSessionWarning(false);
       setLoading(false);

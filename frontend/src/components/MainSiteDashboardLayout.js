@@ -1215,20 +1215,6 @@ const MainSiteDashboardContent = () => {
             </div>
           </div>
         )}
-        {impersonating && (
-          <div className="flex-shrink-0 bg-[#7380b6] !text-white [&_svg]:!text-white px-4 py-2 z-[60]">
-            <div className="flex items-center justify-between max-w-screen-xl mx-auto">
-              <div className="flex items-center gap-2 text-sm">
-                <ArrowLeftRight className="w-4 h-4" />
-                <span>Viewing as <strong>{user?.name}</strong> ({user?.email})</span>
-              </div>
-              <Button size="sm" variant="ghost" onClick={handleExitImpersonation} className="text-white hover:bg-[#7380b6] gap-2">
-                <MI.signOut className="w-4 h-4" />
-                Return to {impersonating.name}
-              </Button>
-            </div>
-          </div>
-        )}
 
         {/* ─── Horizontal Top Navigation (Clara Campaigns layout) ─── */}
         <nav className="h-20 flex-shrink-0 sticky top-0 z-50 clara-topbar" data-testid="workspace-topbar">

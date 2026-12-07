@@ -9,6 +9,7 @@ import ClaraScanWidget from './components/ClaraScanWidget';
 import ClaraIntro from './components/shell/ClaraIntro';
 import ThemeSync from './components/shell/ThemeSync';
 import DialogHost from './components/shell/DialogHost';
+import { ImpersonationBar } from './components/shell/Impersonation';
 import ClaraGuideOverlay from './components/ClaraGuideOverlay';
 import { TopLoaderProvider } from './components/TopLoader';
 import SessionWarningModal from './components/SessionWarningModal';
@@ -354,6 +355,7 @@ function App() {
               <ClaraHealthScanWrapper />
               <Toaster />
               <DialogHost />
+              <ImpersonationBar />
               <ClaraIntro />
               <ThemeSync />
             </CallProvider>

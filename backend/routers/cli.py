@@ -444,9 +444,21 @@ async def _cmd_disconnect_configuration(sid):
     }
 
 
+@cli_router.get("/commands")
+async def list_commands(current_user: dict = Depends(get_current_user)):
+    """The command catalogue, for autocomplete in the console."""
+    return {"commands": COMMANDS}
+
+
 @cli_router.put("/features-config/{main_site_id}")
 async def update_features_config(main_site_id: str, data: dict, current_user: dict = Depends(get_current_user)):
     """Update enabled features for a main site from the configuration wizard."""
+    if not (current_user.get("is_system_admin") or current_user.get("is_network_admin")):
+        access = await db.cli_access.find_one(
+            {"user_id": current_user["id"], "main_site_id": main_site_id, "status": "approved"}, {"_id": 1}
+        )
+        if not access:
+            raise HTTPException(status_code=403, detail="CLI access not granted")
     site = await db.main_sites.find_one({"id": main_site_id}, {"_id": 0, "id": 1, "site_type": 1})
     if not site:
         raise HTTPException(status_code=404, detail="Site not found")

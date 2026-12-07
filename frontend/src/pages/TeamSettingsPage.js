@@ -70,6 +70,7 @@ import { toast } from 'sonner';
 import { getAvatarUrl } from '../utils/avatar';
 import { AnimatePresence, motion } from 'framer-motion';
 import WizardStepIndicator from '../components/workspace/WizardStepIndicator';
+import { ImpersonateDialog } from '../components/shell/Impersonation';
 
 const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
 
@@ -84,6 +85,7 @@ const SYSTEM_ROLE_ICONS = {
 
 const TeamSettingsPage = () => {
   const { user, isAdmin: isGlobalAdmin, switchToUser } = useAuth();
+  const [impersonateTarget, setImpersonateTarget] = useState(null);
   const { mainSiteSlug } = useParams();
   const navigate = useNavigate();
   const [team, setTeam] = useState(null);
@@ -792,20 +794,12 @@ const TeamSettingsPage = () => {
                             Custom permissions
                           </DropdownMenuItem>
                           <DropdownMenuItem
-                            onClick={async () => {
-                              try {
-                                await switchToUser(member.id);
-                                toast.success(`Switched to ${member.name}'s account`);
-                                // Navigate to shows page within current main site context
-                                navigate(navTo('/shows'));
-                              } catch (error) {
-                                toast.error('Failed to switch user');
-                              }
-                            }}
-                            className="text-blue-400"
+                            onClick={() => setImpersonateTarget(member)}
+                            className="text-zinc-600"
+                            data-testid={`impersonate-item-${member.id}`}
                           >
                             <ArrowLeftRight className="w-4 h-4 mr-2" />
-                            Login as User
+                            View as {member.name?.split(' ')[0]}
                           </DropdownMenuItem>
                           <DropdownMenuSeparator className="bg-zinc-200" />
                           <DropdownMenuItem
@@ -1311,6 +1305,12 @@ const TeamSettingsPage = () => {
         </DialogContent>
       </Dialog>
 
+      <ImpersonateDialog
+        member={impersonateTarget}
+        role={impersonateTarget?.role}
+        onClose={() => setImpersonateTarget(null)}
+        after={navTo('')}
+      />
     </div>
   );
 };

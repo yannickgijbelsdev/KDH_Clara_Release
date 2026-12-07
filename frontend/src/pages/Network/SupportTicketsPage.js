@@ -145,7 +145,7 @@ export default function SupportTicketsPage({ inline, onClose }) {
       const res = await axios.post(`${API}/api/admin/switch-user/${userId}`, undefined, { headers: { ...headers, 'X-Main-Site-ID': mainSiteId } });
       const { original_user } = res.data;
       // The impersonation is stored in the server-side session; a reload picks it up via the session cookie
-      localStorage.setItem('impersonating', JSON.stringify(original_user));
+      localStorage.setItem('impersonating', JSON.stringify({ ...original_user, started_at: new Date().toISOString() }));
       window.location.href = ticketDetail?.page_url || '/';
     } catch { /* noop */ }
   };
