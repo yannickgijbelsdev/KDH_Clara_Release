@@ -1,6 +1,5 @@
 /* eslint-disable */
 import { useState, useEffect, useCallback } from 'react';
-import { Bell } from 'lucide-react';
 import { Button } from '../components/ui/button';
 import axios from 'axios';
 
@@ -150,8 +149,8 @@ export default function ZeroTierAlertHistory({ mainSiteId, token }) {
                   </span>
 
                   {evt.notified_count > 0 && (
-                    <span className="text-[10px] text-amber-500/70 flex items-center gap-0.5">
-                      <Bell className="w-2.5 h-2.5" /> {evt.notified_count}
+                    <span className="text-[10px] text-amber-600">
+                      {evt.notified_count} notified
                     </span>
                   )}
                 </div>
