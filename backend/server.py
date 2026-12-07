@@ -68,6 +68,7 @@ from routers.radioplayer import radioplayer_router
 from routers.social import social_router
 from routers.mcp import mcp_router
 from routers.stock import stock_router
+from routers.inbox import inbox_router
 from routers.cli import cli_router
 from routers.canva import canva_router
 from routers.domains import domains_router
@@ -162,6 +163,7 @@ api_router.include_router(radioplayer_router)
 api_router.include_router(social_router)
 api_router.include_router(mcp_router)
 api_router.include_router(stock_router)
+api_router.include_router(inbox_router)
 api_router.include_router(licenses_router)
 api_router.include_router(environments_router)
 api_router.include_router(cli_router)
@@ -1100,6 +1102,65 @@ async def liveblog_websocket(websocket: WebSocket, content_id: str):
 
 
 
+# ============== NOTIFICATIONS WEBSOCKET ==============
+
+@app.websocket("/ws/inbox")
+async def inbox_websocket(websocket: WebSocket):
+    """Live notifications for the signed-in user.
+
+    The socket polls the inbox every few seconds rather than relying on an
+    in-process broadcast, so it also works when several workers run. While it is
+    open the user counts as online; anything that arrives while no socket is open
+    ends up in the "while you were away" bundle.
+    """
+    from services import inbox as inbox_svc
+    token = websocket.query_params.get("token")
+    try:
+        payload = jwt.decode(token or "", JWT_SECRET, algorithms=["HS256"])
+        user = await db.users.find_one({"id": payload.get("user_id")}, {"_id": 0, "id": 1})
+    except Exception:
+        user = None
+    if not user:
+        await websocket.close(code=4001, reason="Invalid token")
+        return
+    uid = user["id"]
+    await websocket.accept()
+
+    async def heartbeat():
+        until = (datetime.now(timezone.utc) + inbox_svc.ONLINE_GRACE).isoformat()
+        await db.user_presence.update_one({"user_id": uid}, {"$set": {"user_id": uid, "online_until": until}}, upsert=True)
+
+    try:
+        bundle = await inbox_svc.away_bundle(uid)
+        await heartbeat()
+        cursor = datetime.now(timezone.utc).isoformat()
+        unread = await db.notifications.count_documents({"user_id": uid, "read": False})
+        await websocket.send_json({"type": "hello", "unread": unread, "away": bundle})
+        beats = 0
+        while True:
+            try:
+                raw = await asyncio.wait_for(websocket.receive_text(), timeout=4)
+                if raw and '"ping"' in raw:
+                    await websocket.send_json({"type": "pong"})
+            except asyncio.TimeoutError:
+                pass
+            fresh = await db.notifications.find(
+                {"user_id": uid, "created_at": {"$gt": cursor}}, {"_id": 0}
+            ).sort("created_at", 1).to_list(50)
+            for n in fresh:
+                cursor = max(cursor, n["created_at"])
+                await websocket.send_json({"type": "notification", "item": inbox_svc.public(n)})
+            beats += 1
+            if beats % 5 == 0:
+                await heartbeat()
+    except WebSocketDisconnect:
+        pass
+    except Exception:
+        pass
+    finally:
+        await db.user_presence.update_one({"user_id": uid}, {"$set": {"online_until": datetime.now(timezone.utc).isoformat()}})
+
+
 # ============== CALL SIGNALING WEBSOCKET ==============
 
 @app.websocket("/ws/call/{room_id}")
@@ -1364,6 +1425,10 @@ async def startup_db_client():
     from services.notification_scheduler import start_notification_scheduler
     await start_notification_scheduler()
     logger.info("Notification digest scheduler started")
+
+    # Reminders and "while you were away" mails
+    from services.inbox import start_inbox_worker
+    await start_inbox_worker()
 
     # Start ZeroTier alert scheduler (checks monitored clients every 60s)
     from services.zerotier_alerts import start_zerotier_alert_scheduler

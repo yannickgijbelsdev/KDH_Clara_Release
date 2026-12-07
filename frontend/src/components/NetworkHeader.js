@@ -21,6 +21,7 @@ import {
   TooltipProvider,
 } from './ui/tooltip';
 import { getAvatarUrl } from '../utils/avatar';
+import { NotificationBell } from './inbox/NotificationCenter';
 import { useBranding } from '../context/BrandingContext';
 import FloatingRail from './shell/FloatingRail';
 import RailSwitcher from './shell/RailSwitcher';
@@ -220,12 +221,15 @@ export default function NetworkHeader({
             </span>
           )}
 
-          {currentEnv && (
-            <span className="hidden md:inline-flex ml-auto items-center gap-2 h-9 px-3.5 rounded-full bg-white text-sm font-medium text-zinc-600 clara-soft">
-              <span className="w-2 h-2 rounded-full" style={{ backgroundColor: currentEnv.color || '#3b82f6' }} />
-              {currentEnv.name}
-            </span>
-          )}
+          <div className="ml-auto flex items-center gap-2.5">
+            {currentEnv && (
+              <span className="hidden md:inline-flex items-center gap-2 h-9 px-3.5 rounded-full bg-white text-sm font-medium text-zinc-600 clara-soft">
+                <span className="w-2 h-2 rounded-full" style={{ backgroundColor: currentEnv.color || '#3b82f6' }} />
+                {currentEnv.name}
+              </span>
+            )}
+            <NotificationBell />
+          </div>
         </div>
       </nav>
 

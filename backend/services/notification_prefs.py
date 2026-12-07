@@ -17,6 +17,7 @@ PERSONAL = {
     "approvals": {"name": "Approvals", "description": "Articles waiting for your approval, and decisions on yours"},
     "tickets": {"name": "Support tickets", "description": "Replies and status changes on your tickets"},
     "tasks": {"name": "Task boards", "description": "Tasks you follow moving to another column"},
+    "away": {"name": "While you're away", "description": "One email with your unread notifications when you're signed out"},
 }
 
 # Activity everybody on a site may follow; the rest is for admins only.

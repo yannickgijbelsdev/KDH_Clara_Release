@@ -473,6 +473,10 @@ async def update_content_item(
         if main_site_id:
             ms = await db.main_sites.find_one({"id": main_site_id}, {"_id": 0, "name": 1})
             site_name = ms.get("name", "") if ms else ""
+        from services.inbox import approver_ids, notify_later
+        notify_later(await approver_ids(main_site_id), "approval", f"Waiting for approval: {content.get('title', 'Untitled')}",
+                     f"{current_user.get('name', 'Someone')} asked you to review this article.",
+                     link=f"/content/{content_id}", main_site_id=main_site_id, actor=current_user)
         asyncio.create_task(
             send_approval_request_notification(
                 content_title=content.get("title", "Untitled"),
@@ -602,6 +606,12 @@ async def update_content_approval(
     
     # Send email notification to content creator (if approved or rejected)
     if approval_data.approval_status in ['approved', 'rejected']:
+        from services.inbox import notify_later
+        verdict = "approved" if approval_data.approval_status == "approved" else "sent back"
+        notify_later([content.get("created_by")], "approval", f"“{content.get('title', 'Untitled')}” was {verdict}",
+                     approval_data.approval_notes or "", link=f"/content/{content_id}",
+                     main_site_id=content.get("main_site_id") or main_site_id, actor=current_user,
+                     severity="success" if approval_data.approval_status == "approved" else "warning")
         creator = await db.users.find_one({"id": content.get("created_by")})
         if creator and creator.get("email"):
             base_url = os.environ.get('REACT_APP_BACKEND_URL', '')

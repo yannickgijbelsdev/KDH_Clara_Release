@@ -10,6 +10,7 @@ from database import db
 from services.auth import get_current_user
 from services.object_storage import upload_file as s3_upload_file, get_object as s3_get_object
 from services.graph_mail import get_mail_config, mail_ready
+from services.inbox import notify_later
 
 logger = logging.getLogger(__name__)
 
@@ -121,6 +122,10 @@ async def create_ticket(body: CreateTicketBody, current_user: dict = Depends(get
     }
     await db.support_tickets.insert_one(ticket)
 
+    admins = await db.users.find({"$or": [{"is_network_admin": True}, {"is_system_admin": True}]}, {"_id": 0, "id": 1}).to_list(100)
+    notify_later([a["id"] for a in admins], "ticket", f"New support ticket: {body.subject}", body.description[:200],
+                 link=f"/network?section=support-tickets&ticket={ticket_id}", actor=current_user)
+
     # Notify in background (don't block the response)
     async def _notify():
         recipients = await _get_ticket_recipients(ticket)
@@ -231,6 +236,9 @@ async def update_ticket_status(ticket_id: str, body: UpdateStatusBody, current_u
             "$push": {"messages": system_msg}
         }
     )
+    notify_later([ticket.get("user_id")], "ticket", f"{ticket['subject']}: {status_labels.get(body.status, body.status)}",
+                 f"{current_user.get('name', 'Support')} changed the status.", link=f"/support/{ticket_id}",
+                 actor=current_user, severity="success" if body.status == "solved" else "info")
 
     # Notify in background (don't block the response)
     async def _notify():
@@ -276,6 +284,13 @@ async def add_message(ticket_id: str, body: AddMessageBody, current_user: dict =
         {"id": ticket_id},
         {"$set": update_fields, "$push": {"messages": message}}
     )
+    if sender_role == "admin":
+        notify_later([ticket.get("user_id")], "ticket", f"Reply on “{ticket['subject']}”", body.text[:200],
+                     link=f"/support/{ticket_id}", actor=current_user)
+    else:
+        admins = await db.users.find({"$or": [{"is_network_admin": True}, {"is_system_admin": True}]}, {"_id": 0, "id": 1}).to_list(100)
+        notify_later([a["id"] for a in admins], "ticket", f"{current_user.get('name', 'A user')} replied on “{ticket['subject']}”",
+                     body.text[:200], link=f"/network?section=support-tickets&ticket={ticket_id}", actor=current_user)
 
     # Notify in background (don't block the response)
     async def _notify():

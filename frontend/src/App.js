@@ -10,6 +10,8 @@ import ClaraIntro from './components/shell/ClaraIntro';
 import ThemeSync from './components/shell/ThemeSync';
 import DialogHost from './components/shell/DialogHost';
 import { ImpersonationBar } from './components/shell/Impersonation';
+import { InboxProvider } from './lib/inbox';
+import { InboxLayer } from './components/inbox/NotificationCenter';
 import ClaraGuideOverlay from './components/ClaraGuideOverlay';
 import { TopLoaderProvider } from './components/TopLoader';
 import SessionWarningModal from './components/SessionWarningModal';
@@ -344,6 +346,7 @@ function App() {
         <BrandingProvider>
           <JourneyProvider>
             <CallProvider>
+            <InboxProvider>
               <ClaraNavigationListener />
               <TwoFactorEnforcementWrapper />
               <ForcePasswordChangeModal />
@@ -358,6 +361,8 @@ function App() {
               <ImpersonationBar />
               <ClaraIntro />
               <ThemeSync />
+              <InboxLayer />
+            </InboxProvider>
             </CallProvider>
           </JourneyProvider>
         </BrandingProvider>

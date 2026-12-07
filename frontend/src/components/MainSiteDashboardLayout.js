@@ -12,6 +12,7 @@ import DevToolsPanel from './DevTools/DevToolsPanel';
 import usePageTitle from '../hooks/usePageTitle';
 import DevToolsInspector from './DevTools/DevToolsInspector';
 import ClaraCLI from './ClaraCLI';
+import { NotificationBell } from './inbox/NotificationCenter';
 import LicenseBlockedOverlay from './LicenseBlockedOverlay';
 import MaintenanceBanner from './MaintenanceBanner';
 import { 
@@ -1279,8 +1280,9 @@ const MainSiteDashboardContent = () => {
               <Terminal className="w-3.5 h-3.5 text-zinc-500" />
             </button>
           )}
-          {/* Search - Icon button that opens a centered popup */}
-          <div className="flex-shrink-0 ml-auto">
+          {/* Notifications + search */}
+          <div className="flex-shrink-0 ml-auto flex items-center gap-2.5">
+            <NotificationBell />
             <button
               onClick={() => { if (!isLicenseBlocked) setSearchExpanded(true); }}
               className={`w-12 h-12 rounded-full bg-white clara-soft flex items-center justify-center transition-all ${isLicenseBlocked ? 'opacity-30 cursor-not-allowed' : 'hover:scale-105'}`}

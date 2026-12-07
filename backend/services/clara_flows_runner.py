@@ -160,6 +160,9 @@ async def _step_in_app_notify(cfg: Dict[str, Any], main_site_id: str) -> Dict[st
             "message": message,
             "severity": severity,
             "source": "clara_flows",
+            "kind": "flow",
+            "while_away": True,
+            "emailed": False,
             "read": False,
             "created_at": now,
         }

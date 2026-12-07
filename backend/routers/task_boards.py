@@ -475,6 +475,14 @@ async def _notify_task_status_change(task, board_id, main_site_id, old_col_id, n
             if assignee and assignee["email"] not in notify_emails:
                 notify_emails.append(assignee["email"])
 
+        from services.inbox import notify
+        ids = set(member_ids)
+        if task.get("assignee_id"):
+            ids.add(task["assignee_id"])
+        await notify(ids, "task", f"{task.get('title', 'Task')} → {new_col.get('name', '')}",
+                     f"{mover.get('name', 'Someone')} moved it from {old_col.get('name', '')} on {board.get('name', '')}.",
+                     link=f"/task-boards/{board_id}", main_site_id=main_site_id, actor=mover)
+
         if notify_emails:
             await send_task_status_notification(
                 task_title=task.get("title", "Untitled"),
