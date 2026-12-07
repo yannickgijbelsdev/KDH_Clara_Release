@@ -1,5 +1,6 @@
 /* eslint-disable */
 import { useState, useEffect, useRef, useCallback } from 'react';
+import LoadingSkeleton from '../components/shell/LoadingSkeleton';
 import { useParams } from 'react-router-dom';
 import { Phone, PhoneOff, Mic, MicOff, Volume2, Signal, Loader2, CheckCircle, XCircle } from 'lucide-react';
 
@@ -190,9 +191,7 @@ export default function PublicCallPage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-[#F0F0F2] flex items-center justify-center">
-        <Loader2 className="w-8 h-8 animate-spin text-green-500" />
-      </div>
+      <div className="min-h-screen clara-canvas-bg p-6 sm:p-10"><LoadingSkeleton variant="page" className="max-w-5xl mx-auto" /></div>
     );
   }
 

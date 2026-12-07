@@ -1,5 +1,6 @@
 /* eslint-disable */
 import { useState, useEffect, useCallback } from 'react';
+import LoadingSkeleton from '../../components/shell/LoadingSkeleton';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { Button } from '../../components/ui/button';
@@ -117,9 +118,7 @@ export default function StatisticsPage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-[#F0F0F2] flex items-center justify-center">
-        <Loader2 className="w-6 h-6 animate-spin text-[#7380b6]" />
-      </div>
+      <div className="min-h-screen clara-canvas-bg p-6 sm:p-10"><LoadingSkeleton variant="page" className="max-w-5xl mx-auto" /></div>
     );
   }
 

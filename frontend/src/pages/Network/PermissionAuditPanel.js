@@ -1,5 +1,6 @@
 /* eslint-disable */
 import { useState, useEffect, useCallback } from 'react';
+import LoadingSkeleton from '../../components/shell/LoadingSkeleton';
 import { StatRow } from '../../components/shell/Overview';
 import { Button } from '../../components/ui/button';
 import {
@@ -101,9 +102,7 @@ export default function PermissionAuditPanel({ token, onClose, inline = false })
         )}
 
         {loading && !stats ? (
-          <div className="flex-1 flex items-center justify-center py-16">
-            <Loader2 className="w-6 h-6 animate-spin text-amber-500" />
-          </div>
+          <div className="w-full py-2"><LoadingSkeleton /></div>
         ) : (
           <>
             <div className={inline ? '' : 'px-6 pt-4'}>

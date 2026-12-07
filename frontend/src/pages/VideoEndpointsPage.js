@@ -11,6 +11,7 @@
  * public API (`GET /api/videos`, `GET /api/videos/public/{id}`).
  */
 import { useEffect, useMemo, useState } from 'react';
+import LoadingSkeleton from '../components/shell/LoadingSkeleton';
 import axios from 'axios';
 import { toast } from 'sonner';
 import { useMainSite } from '../context/MainSiteContext';
@@ -280,9 +281,7 @@ export default function VideoEndpointsPage() {
       )}
 
       {loading ? (
-        <div className="flex items-center justify-center py-20 text-zinc-400">
-          <Loader2 className="w-6 h-6 animate-spin" />
-        </div>
+        <div className="w-full py-2"><LoadingSkeleton /></div>
       ) : filtered.length === 0 ? (
         <div className="text-center py-16 border-2 border-dashed border-zinc-200 rounded-lg bg-zinc-50/50">
           <VideoIcon className="w-12 h-12 mx-auto mb-3 text-zinc-300" />

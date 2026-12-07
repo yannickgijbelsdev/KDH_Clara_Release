@@ -1,5 +1,6 @@
 /* eslint-disable */
 import { useState, useEffect, useCallback, useRef } from 'react';
+import LoadingSkeleton from '../../components/shell/LoadingSkeleton';
 import { useAuth } from '../../context/AuthContext';
 import { useMainSite } from '../../context/MainSiteContext';
 import { Button } from '../../components/ui/button';
@@ -996,7 +997,7 @@ function NumInput({ label, value, onChange, testId }) {
   );
 }
 function Spinner() {
-  return <div className="flex justify-center py-16"><Loader2 className="w-6 h-6 animate-spin text-[#7380b6]" /></div>;
+  return <div className="w-full py-2"><LoadingSkeleton /></div>;
 }
 function EmptyState({ icon: Icon, text }) {
   return (

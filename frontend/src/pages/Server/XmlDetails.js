@@ -1,5 +1,6 @@
 /* eslint-disable */
 import { useState, useEffect } from 'react';
+import LoadingSkeleton from '../../components/shell/LoadingSkeleton';
 import { useParams, useNavigate } from 'react-router-dom';
 import axios from 'axios';
 import { Button } from '../../components/ui/button';
@@ -58,7 +59,7 @@ export default function XmlDetails() {
     } catch { toast.error('Failed to delete'); }
   };
 
-  if (loading) return <div className="flex items-center justify-center py-20"><Loader2 className="w-6 h-6 animate-spin text-zinc-500" /></div>;
+  if (loading) return <div className="w-full py-2"><LoadingSkeleton /></div>;
   if (!imp) return null;
 
   const st = STATUS_CONFIG[imp.status] || STATUS_CONFIG.processing;

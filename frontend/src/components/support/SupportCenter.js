@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import LoadingSkeleton from '../../components/shell/LoadingSkeleton';
 import { createPortal } from 'react-dom';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import axios from 'axios';
@@ -290,7 +291,7 @@ function TicketView({ id, onBack }) {
     } catch (err) { toast.error(err.response?.data?.detail || 'Upload failed'); }
   };
 
-  if (!ticket) return <div className="flex-1 flex items-center justify-center"><Loader2 className="w-5 h-5 animate-spin text-zinc-400" /></div>;
+  if (!ticket) return <div className="w-full py-2"><LoadingSkeleton /></div>;
   const st = STATUS[ticket.status] || STATUS.open;
   const fileUrl = (a) => `${process.env.REACT_APP_BACKEND_URL}${a.url}?auth=${encodeURIComponent(token || '')}`;
 
@@ -366,7 +367,7 @@ function Home({ onNew, onOpen }) {
       )}
       <div className="mt-6 text-[11px] font-semibold text-zinc-400">Your tickets</div>
       {tickets === null ? (
-        <div className="py-8 flex justify-center"><Loader2 className="w-5 h-5 animate-spin text-zinc-400" /></div>
+        <div className="w-full py-2"><LoadingSkeleton /></div>
       ) : tickets.length === 0 ? (
         <p className="mt-3 text-sm text-zinc-500">No tickets yet. When something doesn't work, tell us here.</p>
       ) : (

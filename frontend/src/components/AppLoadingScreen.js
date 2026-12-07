@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { Loader2, WifiOff } from 'lucide-react';
+import { WifiOff } from 'lucide-react';
+import { ShellSkeleton } from './shell/LoadingSkeleton';
 
 // Shown while Clara boots. Never stays silently blank: after a while it offers a retry.
 export const AppLoadingScreen = ({ unreachable = false, onRetry }) => {
@@ -17,10 +18,11 @@ export const AppLoadingScreen = ({ unreachable = false, onRetry }) => {
   }, [unreachable, onRetry]);
 
   const showHelp = unreachable || slow;
+  if (!showHelp) return <ShellSkeleton />;
   return (
-    <div className="min-h-screen flex items-center justify-center bg-[#F0F0F2] px-6" data-testid="app-loading-screen">
+    <div className="min-h-screen flex items-center justify-center clara-canvas-bg px-6" data-testid="app-loading-screen">
       <div className="flex flex-col items-center text-center">
-        {unreachable ? <WifiOff className="h-8 w-8 text-zinc-400" /> : <Loader2 className="h-7 w-7 animate-spin text-[#7380b6]" />}
+        {unreachable ? <WifiOff className="h-8 w-8 text-zinc-400" /> : <span className="clara-orbit clara-orbit-sm" aria-hidden="true"><span /><span /><span /></span>}
         {showHelp && (
           <div className="mt-4 max-w-sm" data-testid="app-loading-help">
             <p className="text-sm font-medium text-zinc-800">

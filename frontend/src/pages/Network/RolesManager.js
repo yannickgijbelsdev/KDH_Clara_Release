@@ -1,5 +1,6 @@
 /* eslint-disable */
 import { useState, useEffect, useCallback } from 'react';
+import LoadingSkeleton from '../../components/shell/LoadingSkeleton';
 import { Button } from '../../components/ui/button';
 import { toast } from 'sonner';
 import {
@@ -196,9 +197,7 @@ export default function RolesManager({ mainSiteId, mainSiteName, token, onClose 
 
   if (loading) {
     return (
-      <div className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center">
-        <Loader2 className="w-8 h-8 animate-spin text-green-500" />
-      </div>
+      <div className="w-full py-2"><LoadingSkeleton /></div>
     );
   }
 

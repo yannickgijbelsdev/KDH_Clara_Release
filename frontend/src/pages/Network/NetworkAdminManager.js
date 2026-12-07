@@ -1,5 +1,6 @@
 /* eslint-disable */
 import axios from 'axios';
+import LoadingSkeleton from '../../components/shell/LoadingSkeleton';
 import { HeaderButton } from '../../components/shell/PageHeader';
 import { StatRow, Section, ListCard, ListRow, RowButton, Pill, EmptyState } from '../../components/shell/Overview';
 import { KoodhMark } from '../../components/support/SupportQueue';
@@ -222,9 +223,7 @@ export default function NetworkAdminManager({ open, onClose, inline = false }) {
   const content = (
     <>
       {loading ? (
-        <div className="flex items-center justify-center py-8">
-          <Loader2 className="w-6 h-6 animate-spin text-zinc-400" />
-        </div>
+        <div className="w-full py-2"><LoadingSkeleton /></div>
       ) : (
         <div className="space-y-6">
           <StatRow items={[

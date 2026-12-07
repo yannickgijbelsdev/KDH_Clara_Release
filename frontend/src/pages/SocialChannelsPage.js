@@ -1,4 +1,5 @@
 import { useCallback, useContext, useEffect, useRef, useState } from 'react';
+import LoadingSkeleton from '../components/shell/LoadingSkeleton';
 import axios from 'axios';
 import { format, parseISO } from 'date-fns';
 import { toast } from 'sonner';
@@ -200,7 +201,7 @@ export default function SocialChannelsPage() {
   };
 
   if (!state) {
-    return <div className="h-64 flex items-center justify-center text-zinc-400"><Loader2 className="w-5 h-5 animate-spin" /></div>;
+    return <div className="w-full py-2"><LoadingSkeleton /></div>;
   }
 
   const isAdmin = Boolean(site?.isAdmin?.() || user?.role === 'admin' || user?.is_network_admin || user?.is_system_admin);

@@ -1,5 +1,6 @@
 /* eslint-disable */
 import { useState, useEffect, useCallback, useMemo } from 'react';
+import LoadingSkeleton from '../../components/shell/LoadingSkeleton';
 import { PageHeader } from '../../components/shell/PageHeader';
 import { StatRow } from '../../components/shell/Overview';
 import { useNavigate } from 'react-router-dom';
@@ -226,9 +227,7 @@ const BackupDetailPanel = ({
         {/* Backup list */}
         <div className="flex-1 overflow-y-auto px-4 py-3 space-y-1.5">
           {loading ? (
-            <div className="flex items-center justify-center py-12">
-              <Loader2 className="w-5 h-5 animate-spin text-zinc-400" />
-            </div>
+            <div className="w-full py-2"><LoadingSkeleton /></div>
           ) : filteredBackups.length === 0 ? (
             <div className="text-center py-10">
               <span className="clara-orbit clara-orbit-sm mx-auto mb-2" aria-hidden="true"><span /><span /><span /></span>

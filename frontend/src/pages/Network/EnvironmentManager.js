@@ -1,5 +1,6 @@
 /* eslint-disable */
 import { useState, useEffect, useCallback } from 'react';
+import LoadingSkeleton from '../../components/shell/LoadingSkeleton';
 import { useAuth } from '../../context/AuthContext';
 import { HeaderButton } from '../../components/shell/PageHeader';
 import { StatRow, Section, ListCard, ListRow, RowIcon, RowButton, Pill, EmptyState, initials } from '../../components/shell/Overview';
@@ -167,7 +168,7 @@ export default function EnvironmentManager() {
   };
 
   if (loading) {
-    return <div className="flex items-center justify-center py-12"><Loader2 className="w-6 h-6 animate-spin text-zinc-400" /></div>;
+    return <div className="w-full py-2"><LoadingSkeleton /></div>;
   }
 
   return (

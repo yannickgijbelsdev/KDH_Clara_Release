@@ -1,5 +1,6 @@
 /* eslint-disable */
 import { useState, useEffect, useCallback, useRef } from 'react';
+import LoadingSkeleton from '../components/shell/LoadingSkeleton';
 import { useParams, useNavigate } from 'react-router-dom';
 import axios from 'axios';
 import { format, parseISO } from 'date-fns';
@@ -1227,9 +1228,7 @@ const ShowDetailPage = () => {
                         <p className="text-sm text-zinc-500 text-center py-4">This folder is empty</p>
                       )
                     ) : (
-                      <div className="flex items-center justify-center py-4">
-                        <Loader2 className="w-5 h-5 animate-spin text-zinc-500" />
-                      </div>
+                      <div className="w-full py-2"><LoadingSkeleton /></div>
                     )}
                   </div>
                 )}

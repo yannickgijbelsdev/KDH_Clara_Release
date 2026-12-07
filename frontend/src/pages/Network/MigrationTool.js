@@ -1,5 +1,6 @@
 /* eslint-disable */
 import { useState } from 'react';
+import LoadingSkeleton from '../../components/shell/LoadingSkeleton';
 import { Button } from '../../components/ui/button';
 import { Input } from '../../components/ui/input';
 import { Label } from '../../components/ui/label';
@@ -131,9 +132,7 @@ export default function MigrationTool() {
           </DialogHeader>
 
           {loading && !status && (
-            <div className="flex items-center justify-center py-8">
-              <Loader2 className="w-8 h-8 animate-spin text-[#7380b6]" />
-            </div>
+            <div className="w-full py-2"><LoadingSkeleton /></div>
           )}
 
           {status && !migrationResult && (

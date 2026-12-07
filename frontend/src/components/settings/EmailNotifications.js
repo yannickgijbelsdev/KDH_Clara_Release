@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import LoadingSkeleton from '../../components/shell/LoadingSkeleton';
 import axios from 'axios';
 import { toast } from 'sonner';
 import { Loader2 } from 'lucide-react';
@@ -71,7 +72,7 @@ export default function EmailNotifications({ className = 'bg-white rounded-[28px
   if (!data) {
     return (
       <section className={className}>
-        <div className="h-40 flex items-center justify-center text-zinc-400"><Loader2 className="w-5 h-5 animate-spin" /></div>
+        <div className="w-full py-2"><LoadingSkeleton /></div>
       </section>
     );
   }

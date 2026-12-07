@@ -1,5 +1,6 @@
 /* eslint-disable */
 import { useState, useEffect, useRef, useCallback } from 'react';
+import LoadingSkeleton from '../components/shell/LoadingSkeleton';
 import AddFromSitesDialog from '../components/team/AddFromSitesDialog';
 import { useNavigate, useParams } from 'react-router-dom';
 import axios from 'axios';
@@ -534,10 +535,7 @@ const TeamSettingsPage = () => {
 
   if (loading) {
     return (
-      <div className="animate-pulse">
-        <div className="h-8 bg-zinc-100 rounded w-48 mb-8" />
-        <div className="h-64 bg-zinc-100 rounded-xl" />
-      </div>
+      <LoadingSkeleton variant="page" />
     );
   }
 

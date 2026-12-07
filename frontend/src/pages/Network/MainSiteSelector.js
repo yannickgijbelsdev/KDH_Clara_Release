@@ -7,6 +7,7 @@ import { useAuth } from '../../context/AuthContext';
 import { useInbox } from '../../lib/inbox';
 import { SkyIcon, SkyAmbience, FocusIcon, FocusAmbience } from '../../components/shell/SkyScene';
 import { Pill, EmptyState, initials } from '../../components/shell/Overview';
+import LoadingSkeleton, { Bone } from '../../components/shell/LoadingSkeleton';
 
 const API = process.env.REACT_APP_BACKEND_URL;
 const LAST_SITE = 'clara-last-site';
@@ -102,8 +103,12 @@ export default function MainSiteSelector() {
 
   if (loading) {
     return (
-      <div className="min-h-screen clara-canvas-bg flex items-center justify-center">
-        <span className="clara-orbit" aria-hidden="true"><span /><span /><span /></span>
+      <div className="min-h-screen clara-canvas-bg">
+        <div className="max-w-[1040px] mx-auto px-5 sm:px-8 pt-24 space-y-8">
+          <div className="space-y-3"><Bone className="h-10 w-96 max-w-full rounded-2xl" /><Bone className="h-3.5 w-72 rounded-full" /></div>
+          <Bone className="h-28 w-full rounded-[22px]" />
+          <LoadingSkeleton variant="cards" rows={3} />
+        </div>
       </div>
     );
   }

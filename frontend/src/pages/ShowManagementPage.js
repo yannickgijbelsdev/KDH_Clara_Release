@@ -1,5 +1,6 @@
 /* eslint-disable */
 import { useState, useEffect, useRef } from 'react';
+import LoadingSkeleton from '../components/shell/LoadingSkeleton';
 import { useNavigate, useParams } from 'react-router-dom';
 import axios from 'axios';
 import { useAuth } from '../context/AuthContext';
@@ -360,9 +361,7 @@ const ShowManagementPage = () => {
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center h-64">
-        <Loader2 className="w-8 h-8 animate-spin text-[#7380b6]" />
-      </div>
+      <div className="w-full py-2"><LoadingSkeleton /></div>
     );
   }
 

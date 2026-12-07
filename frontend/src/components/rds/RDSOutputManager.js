@@ -1,5 +1,6 @@
 /* eslint-disable */
 import { useState, useEffect, useCallback } from 'react';
+import LoadingSkeleton from '../../components/shell/LoadingSkeleton';
 import axios from 'axios';
 import {
   Radio,
@@ -466,9 +467,7 @@ const RDSOutputManager = ({ station, stationName, color }) => {
   if (loading) {
     return (
       <div className={`bg-zinc-100 border ${colors.border} rounded-xl p-6`}>
-        <div className="flex items-center justify-center py-8">
-          <Loader2 className="w-6 h-6 animate-spin text-zinc-500" />
-        </div>
+        <div className="w-full py-2"><LoadingSkeleton /></div>
       </div>
     );
   }

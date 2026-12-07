@@ -1,5 +1,6 @@
 /* eslint-disable */
 import { useState, useEffect } from 'react';
+import LoadingSkeleton from '../components/shell/LoadingSkeleton';
 import { useNavigate, useParams } from 'react-router-dom';
 import axios from 'axios';
 import { useAuth } from '../context/AuthContext';
@@ -532,10 +533,7 @@ const LogsPage = () => {
           {/* Logs Table */}
           <div className="bg-white border border-zinc-200 rounded-xl overflow-hidden">
             {loading ? (
-              <div className="p-8 text-center">
-                <RefreshCw className="w-8 h-8 text-zinc-500 animate-spin mx-auto mb-2" />
-                <p className="text-zinc-400">Loading activity logs...</p>
-              </div>
+              <LoadingSkeleton rows={6} />
             ) : logs.length === 0 ? (
               <div className="p-8 text-center">
                 <Activity className="w-12 h-12 text-zinc-600 mx-auto mb-4" />

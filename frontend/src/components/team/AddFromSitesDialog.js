@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import LoadingSkeleton from '../../components/shell/LoadingSkeleton';
 import axios from 'axios';
 import { toast } from 'sonner';
 import { AnimatePresence, motion } from 'framer-motion';
@@ -139,7 +140,7 @@ export default function AddFromSitesDialog({ open, onClose, mainSite, roles = []
             </div>
 
             <div className="flex-1 min-h-0 overflow-y-auto px-4 py-2">
-              {people === null && <div className="py-12 flex justify-center text-zinc-400"><Loader2 className="w-5 h-5 animate-spin" /></div>}
+              {people === null && <div className="w-full py-2"><LoadingSkeleton /></div>}
               {people && !visible.length && (
                 <div className="py-12 text-center">
                   <p className="text-sm font-medium text-zinc-900">{(people || []).length ? 'Nobody matches' : 'Everyone from your other sites is already here'}</p>

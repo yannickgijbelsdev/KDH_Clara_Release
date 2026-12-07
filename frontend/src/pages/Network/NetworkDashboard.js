@@ -1,5 +1,6 @@
 /* eslint-disable */
 import { useState, useEffect } from 'react';
+import LoadingSkeleton from '../../components/shell/LoadingSkeleton';
 import { Link, NavLink } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { useAuth } from '../../context/AuthContext';
@@ -284,7 +285,7 @@ function UserAccessSection({ token, API }) {
     })();
   }, [token, API]);
 
-  if (loading) return <div className="flex justify-center py-12"><Loader2 className="w-8 h-8 animate-spin text-zinc-400" /></div>;
+  if (loading) return <div className="w-full py-2"><LoadingSkeleton /></div>;
   if (!data) return <p className="text-zinc-500 text-center py-8">Failed to load data</p>;
 
   return (

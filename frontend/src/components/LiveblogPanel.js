@@ -15,6 +15,7 @@
  *   for publish per UX spec).
  */
 import { useEffect, useMemo, useRef, useState, useCallback } from 'react';
+import LoadingSkeleton from '../components/shell/LoadingSkeleton';
 import axios from 'axios';
 import { toast } from 'sonner';
 import { Editor } from '@tinymce/tinymce-react';
@@ -293,7 +294,7 @@ const LiveblogPanel = ({ contentId, mainSiteId, token, canEdit, ended = false, e
       )}
 
       {loading ? (
-        <div className="text-center py-8 text-zinc-400"><Loader2 className="w-5 h-5 animate-spin inline" /></div>
+        <div className="w-full py-2"><LoadingSkeleton /></div>
       ) : entries.length === 0 ? (
         <div className="text-center py-10 border-2 border-dashed border-zinc-200 rounded-lg bg-zinc-50/50 text-sm text-zinc-400">
           No timeline entries yet. Click "Add timeline entry" to write the first update.

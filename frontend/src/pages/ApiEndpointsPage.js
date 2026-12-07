@@ -8,6 +8,7 @@
  * Available only when the site has rds or content_library enabled.
  */
 import { useState, useEffect, useCallback, useMemo } from 'react';
+import LoadingSkeleton from '../components/shell/LoadingSkeleton';
 import axios from 'axios';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
@@ -172,9 +173,7 @@ export default function ApiEndpointsPage() {
 
   if (loading || !data) {
     return (
-      <div className="p-8 flex items-center justify-center" data-testid="api-endpoints-loading">
-        <Loader2 className="w-6 h-6 animate-spin text-violet-500" />
-      </div>
+      <div className="w-full py-2" data-testid="api-endpoints-loading"><LoadingSkeleton /></div>
     );
   }
 

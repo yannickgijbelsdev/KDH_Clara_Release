@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import LoadingSkeleton from '../components/shell/LoadingSkeleton';
 import { useParams } from 'react-router-dom';
 import axios from 'axios';
 import { toast } from 'sonner';
@@ -67,7 +68,7 @@ function OnlineChart({ siteId }) {
       </div>
       <div className="h-56">
         {points === null ? (
-          <div className="h-full flex items-center justify-center"><Loader2 className="w-5 h-5 animate-spin text-zinc-400" /></div>
+          <div className="w-full py-2"><LoadingSkeleton /></div>
         ) : data.length < 2 ? (
           <div className="h-full flex flex-col items-center justify-center text-center text-sm text-zinc-500">
             <Network className="w-6 h-6 text-zinc-300 mb-2" />
@@ -181,7 +182,7 @@ function Rules({ siteId, open, onClose, config, onConfigSaved }) {
           <DialogDescription className="text-sm text-zinc-500">Applies to devices with alerts switched on.</DialogDescription>
         </div>
         <div className="px-6 max-h-[60vh] overflow-y-auto">
-          {!rules ? <div className="py-10 flex justify-center"><Loader2 className="w-5 h-5 animate-spin text-zinc-400" /></div> : (
+          {!rules ? <div className="w-full py-2"><LoadingSkeleton /></div> : (
             <>
               {num('alert_after_minutes', 'Alert after', 'minutes', 'How long a device may be gone before people hear about it.', 1)}
               {num('remind_after_minutes', 'Remind again after', 'minutes', 'A second alert when it is still offline. 0 = never.')}

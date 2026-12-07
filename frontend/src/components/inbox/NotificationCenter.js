@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import LoadingSkeleton from '../../components/shell/LoadingSkeleton';
 import { createPortal } from 'react-dom';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
@@ -172,7 +173,7 @@ function Reminders({ onNavigate }) {
 
       <div className="flex-1 overflow-y-auto px-2 py-2">
         {list === null ? (
-          <div className="py-10 flex justify-center"><Loader2 className="w-5 h-5 animate-spin text-zinc-400" /></div>
+          <div className="w-full py-2"><LoadingSkeleton /></div>
         ) : list.length === 0 ? (
           <div className="py-10 text-center">
             <AlarmClock className="w-7 h-7 mx-auto text-zinc-300" />
@@ -344,7 +345,7 @@ function Panel({ onClose }) {
 
           <div className="flex-1 overflow-y-auto px-2 pb-2" data-testid="notification-list">
             {items === null ? (
-              <div className="py-16 flex justify-center"><Loader2 className="w-5 h-5 animate-spin text-zinc-400" /></div>
+              <div className="w-full py-2"><LoadingSkeleton /></div>
             ) : items.length === 0 ? (
               <div className="py-16 text-center px-8">
                 <span className="mx-auto w-12 h-12 rounded-2xl bg-zinc-100 flex items-center justify-center"><Inbox className="w-5 h-5 text-zinc-400" /></span>

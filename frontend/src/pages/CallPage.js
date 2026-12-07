@@ -1,5 +1,6 @@
 /* eslint-disable */
 import { useState, useEffect, useCallback } from 'react';
+import LoadingSkeleton from '../components/shell/LoadingSkeleton';
 import { useAuth } from '../context/AuthContext';
 import { useCall } from '../context/CallContext';
 import { Button } from '../components/ui/button';
@@ -587,5 +588,5 @@ function HistoryTab({ token }) {
 
 
 function Spinner() {
-  return <div className="flex justify-center py-16"><Loader2 className="w-6 h-6 animate-spin text-green-500" /></div>;
+  return <div className="w-full py-2"><LoadingSkeleton /></div>;
 }

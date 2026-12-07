@@ -1,5 +1,6 @@
 /* eslint-disable */
 import { useState, useEffect, useCallback, useRef } from 'react';
+import LoadingSkeleton from '../../components/shell/LoadingSkeleton';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { useMainSite } from '../../context/MainSiteContext';
@@ -90,9 +91,7 @@ function TicketList() {
       </div>
 
       {loading ? (
-        <div className="flex justify-center py-16">
-          <Loader2 className="w-6 h-6 animate-spin text-[#7380b6]" />
-        </div>
+        <div className="w-full py-2"><LoadingSkeleton /></div>
       ) : tickets.length === 0 ? (
         <div className="clara-card p-16 text-center">
           <MessageSquare className="w-10 h-10 text-zinc-700 mx-auto mb-3" />
@@ -216,7 +215,7 @@ function TicketDetail({ ticketId }) {
   const isAdmin = user?.is_network_admin || false;
 
   if (loading) {
-    return <div className="flex justify-center py-20"><Loader2 className="w-6 h-6 animate-spin text-[#7380b6]" /></div>;
+    return <div className="w-full py-2"><LoadingSkeleton /></div>;
   }
   if (!ticket) {
     return <div className="text-center py-20 text-zinc-500 text-base">Ticket not found</div>;

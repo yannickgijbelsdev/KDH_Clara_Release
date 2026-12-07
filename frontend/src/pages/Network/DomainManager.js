@@ -1,5 +1,6 @@
 /* eslint-disable */
 import { useState, useEffect, useCallback } from 'react';
+import LoadingSkeleton from '../../components/shell/LoadingSkeleton';
 import { useAuth } from '../../context/AuthContext';
 import { PageTabs, HeaderButton } from '../../components/shell/PageHeader';
 import { StatRow, Section, ListCard, ListRow, RowIcon, RowButton, Pill, EmptyState } from '../../components/shell/Overview';
@@ -423,7 +424,7 @@ export default function DomainManager() {
   const activeRoutes = routes.filter(r => r.is_active);
   const routesMissingDns = activeRoutes.filter(r => !getRouteDnsStatus(r).exists);
 
-  if (loading) return <div className="flex items-center justify-center py-12" data-testid="domain-manager-loading"><Loader2 className="w-6 h-6 animate-spin text-zinc-400" /></div>;
+  if (loading) return <div className="w-full py-2" data-testid="domain-manager-loading"><LoadingSkeleton /></div>;
 
   return (
     <div className="space-y-6" data-testid="domain-manager">

@@ -1,5 +1,6 @@
 /* eslint-disable */
 import { useState, useEffect, useCallback, useRef } from 'react';
+import { ShellSkeleton } from './shell/LoadingSkeleton';
 import { Outlet, NavLink, useNavigate, useLocation, useParams } from 'react-router-dom';
 import axios from 'axios';
 import { motion, AnimatePresence, LayoutGroup } from 'framer-motion';
@@ -811,15 +812,15 @@ const MainSiteDashboardContent = () => {
 
   const navGroups = buildNavGroups();
 
-  // Loading state
+  // Loading state: the frame in grey, so it looks like Clara is filling in
   if (loading) {
-    return null;
+    return <ShellSkeleton />;
   }
 
   // Error state
   if (error || !mainSite) {
     return (
-      <div className="min-h-screen bg-[#F0F0F2] flex items-center justify-center text-zinc-900">
+      <div className="min-h-screen clara-canvas-bg flex items-center justify-center text-zinc-900">
         <div className="text-center max-w-md">
           <h1 className="text-2xl font-bold mb-2">{error || 'Site not found'}</h1>
           <p className="text-zinc-500 mb-2">The requested main site could not be loaded.</p>
@@ -1174,14 +1175,7 @@ const MainSiteDashboardContent = () => {
 
   /* ── Loading guard: show minimal UI while site context loads ── */
   if (loading && !mainSite) {
-    return (
-      <div className="h-screen flex items-center justify-center bg-[#F0F0F2]" style={{ height: '100dvh' }}>
-        <div className="flex flex-col items-center gap-3">
-          <div className="w-8 h-8 border-2 border-[#7380b6] border-t-transparent rounded-full animate-spin" />
-          <p className="text-sm text-zinc-400">Loading...</p>
-        </div>
-      </div>
-    );
+    return <ShellSkeleton />;
   }
 
   return (

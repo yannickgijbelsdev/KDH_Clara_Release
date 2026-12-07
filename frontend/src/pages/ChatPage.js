@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import LoadingSkeleton from '../components/shell/LoadingSkeleton';
 import { useSearchParams } from 'react-router-dom';
 import axios from 'axios';
 import { toast } from 'sonner';
@@ -262,7 +263,7 @@ export default function ChatPage() {
         </div>
 
         <div className="flex-1 overflow-y-auto px-2 pb-3">
-          {loading && <div className="py-10 flex justify-center text-zinc-400"><Loader2 className="w-5 h-5 animate-spin" /></div>}
+          {loading && <div className="w-full py-2"><LoadingSkeleton /></div>}
           {SECTIONS.map((sec) => {
             const items = filtered.filter(sec.match);
             if (!items.length) return null;
@@ -358,7 +359,7 @@ export default function ChatPage() {
 
             <div className="flex-1 overflow-y-auto px-4 sm:px-6 py-4">
               {loadingMessages && !messages.length ? (
-                <div className="h-full flex items-center justify-center text-zinc-400"><Loader2 className="w-5 h-5 animate-spin" /></div>
+                <div className="w-full py-2"><LoadingSkeleton /></div>
               ) : !messages.length ? (
                 <div className="h-full flex flex-col items-center justify-center text-center">
                   <ThreadAvatar thread={active} userId={userId} size={64} />

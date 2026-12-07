@@ -1,5 +1,6 @@
 /* eslint-disable */
 import { useState, useEffect, useRef } from 'react';
+import LoadingSkeleton from '../components/shell/LoadingSkeleton';
 import { useParams } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import axios from 'axios';
@@ -774,11 +775,7 @@ const MediaLibraryPage = () => {
   );
 
   if (loading) {
-    return (
-      <div className="flex items-center justify-center h-96">
-        <Loader2 className="w-8 h-8 animate-spin text-[#7380b6]" />
-      </div>
-    );
+    return <LoadingSkeleton variant="page" rows={5} />;
   }
 
   return (
@@ -1250,9 +1247,7 @@ const MediaLibraryPage = () => {
           </DialogHeader>
           
           {sharingLoading ? (
-            <div className="flex items-center justify-center py-8">
-              <Loader2 className="w-6 h-6 animate-spin text-[#7380b6]" />
-            </div>
+            <div className="w-full py-2"><LoadingSkeleton /></div>
           ) : (
             <div className="flex-1 overflow-y-auto space-y-6 py-2">
               {/* Current Shares */}
@@ -1600,9 +1595,7 @@ const MediaLibraryPage = () => {
           
           <div className="space-y-4">
             {shareLoading ? (
-              <div className="flex items-center justify-center py-8">
-                <Loader2 className="w-6 h-6 animate-spin text-[#7380b6]" />
-              </div>
+              <div className="w-full py-2"><LoadingSkeleton /></div>
             ) : shareInfo?.has_share_link ? (
               <>
                 {/* Share link active */}
@@ -1912,9 +1905,7 @@ const TextFilePreview = ({ url }) => {
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center p-8 bg-white/80 backdrop-blur rounded-lg">
-        <Loader2 className="w-8 h-8 animate-spin text-[#7380b6]" />
-      </div>
+      <div className="w-full py-2"><LoadingSkeleton /></div>
     );
   }
 

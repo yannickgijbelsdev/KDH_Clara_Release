@@ -1,5 +1,6 @@
 /* eslint-disable */
 import { useState, useEffect } from 'react';
+import LoadingSkeleton from '../../components/shell/LoadingSkeleton';
 import { useAuth } from '../../context/AuthContext';
 import { PageTabs } from '../../components/shell/PageHeader';
 import { ListCard, ListRow, RowIcon, Pill, EmptyState } from '../../components/shell/Overview';
@@ -497,7 +498,7 @@ export default function NotificationSettings({ open, onClose, inline = false, ma
             <p className="text-sm text-zinc-400">Choose per role which notifications they receive and whether real-time or as a daily summary.</p>
 
             {loadingRoles ? (
-              <div className="flex justify-center py-8"><Loader2 className="w-6 h-6 animate-spin text-zinc-400" /></div>
+              <div className="w-full py-2"><LoadingSkeleton /></div>
             ) : (
               <ListCard>
                 {roles.map((role) => {
@@ -592,7 +593,7 @@ export default function NotificationSettings({ open, onClose, inline = false, ma
             </div>
 
             {loadingLog ? (
-              <div className="flex justify-center py-8"><Loader2 className="w-6 h-6 animate-spin text-zinc-400" /></div>
+              <div className="w-full py-2"><LoadingSkeleton /></div>
             ) : notifLog.length === 0 ? (
               <EmptyState icon={History} title="No notification events yet" />
             ) : (

@@ -1,5 +1,6 @@
 /* eslint-disable */
 import { useState, useEffect, useRef, useCallback } from 'react';
+import LoadingSkeleton from '../../components/shell/LoadingSkeleton';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   LifeBuoy, Send, Paperclip, Image, Video, Smile, X, ChevronLeft,
@@ -195,7 +196,7 @@ export default function SupportTicketsPage({ inline, onClose }) {
         {/* Ticket List */}
         <div className="flex-1 overflow-y-auto">
           {loading ? (
-            <div className="flex items-center justify-center py-12"><Loader2 className="w-5 h-5 animate-spin text-zinc-300" /></div>
+            <div className="w-full py-2"><LoadingSkeleton /></div>
           ) : filteredTickets.length === 0 ? (
             <div className="text-center py-12 text-sm text-zinc-300">No tickets found</div>
           ) : (
@@ -241,7 +242,7 @@ export default function SupportTicketsPage({ inline, onClose }) {
             </div>
           </div>
         ) : !ticketDetail ? (
-          <div className="flex-1 flex items-center justify-center"><Loader2 className="w-5 h-5 animate-spin text-zinc-300" /></div>
+          <div className="w-full py-2"><LoadingSkeleton /></div>
         ) : (
           <>
             {/* Chat Header */}

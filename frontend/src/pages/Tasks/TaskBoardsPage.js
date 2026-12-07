@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import LoadingSkeleton from '../../components/shell/LoadingSkeleton';
 import { useNavigate, useParams } from 'react-router-dom';
 import axios from 'axios';
 import { toast } from 'sonner';
@@ -178,7 +179,7 @@ function BoardList({ boards, loading, people, onOpen, onCreate, onUpdate, onDele
       />
 
       {loading ? (
-        <div className="h-40 flex items-center justify-center text-zinc-400"><Loader2 className="w-5 h-5 animate-spin" /></div>
+        <div className="w-full py-2"><LoadingSkeleton /></div>
       ) : boards.length === 0 ? (
         <div className="bg-white rounded-[28px] clara-soft p-12 text-center">
           <div className="w-14 h-14 rounded-2xl bg-[#7380b6]/10 text-[#7380b6] flex items-center justify-center mx-auto"><Columns3 className="w-6 h-6" /></div>
@@ -805,7 +806,7 @@ function BoardView({ boardId, people, onBack, onBoardChanged }) {
     }
   };
 
-  if (!board) return <div className="h-64 flex items-center justify-center text-zinc-400"><Loader2 className="w-5 h-5 animate-spin" /></div>;
+  if (!board) return <div className="w-full py-2"><LoadingSkeleton /></div>;
 
   const members = (board.members || []).map((id) => people.find((p) => p.id === id)).filter(Boolean);
   const doneCol = columns.find((c) => /^done$/i.test(c.name));

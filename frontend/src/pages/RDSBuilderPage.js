@@ -1,5 +1,6 @@
 /* eslint-disable */
 import { useState, useEffect, useCallback } from 'react';
+import LoadingSkeleton from '../components/shell/LoadingSkeleton';
 import { useNavigate, useParams } from 'react-router-dom';
 import axios from 'axios';
 import { format, parseISO } from 'date-fns';
@@ -116,9 +117,7 @@ const ScheduledTextsManager = ({ station, stationName, color, navTo }) => {
   if (loading) {
     return (
       <div className={`bg-zinc-100 border ${colors.border} rounded-xl p-6`}>
-        <div className="flex items-center justify-center py-4">
-          <Loader2 className="w-5 h-5 animate-spin text-zinc-500" />
-        </div>
+        <div className="w-full py-2"><LoadingSkeleton /></div>
       </div>
     );
   }
@@ -488,9 +487,7 @@ const StationBuilder = ({ station, stationName, color }) => {
   if (loading) {
     return (
       <div className={`bg-zinc-100 border ${colors.border} rounded-xl p-6`}>
-        <div className="flex items-center justify-center py-8">
-          <Loader2 className="w-6 h-6 animate-spin text-zinc-500" />
-        </div>
+        <div className="w-full py-2"><LoadingSkeleton /></div>
       </div>
     );
   }
@@ -671,9 +668,7 @@ const RDSBuilderPage = () => {
       </div>
 
       {loadingStations ? (
-        <div className="flex items-center justify-center py-20">
-          <Loader2 className="w-6 h-6 animate-spin text-zinc-400" />
-        </div>
+        <div className="w-full py-2"><LoadingSkeleton /></div>
       ) : stations.length === 0 ? (
         <div className="text-center py-20 space-y-3">
           <span className="clara-orbit clara-orbit-sm mx-auto mb-3" aria-hidden="true"><span /><span /><span /></span>

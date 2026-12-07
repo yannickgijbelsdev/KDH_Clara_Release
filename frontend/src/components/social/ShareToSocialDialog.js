@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import LoadingSkeleton from '../../components/shell/LoadingSkeleton';
 import { Link as RouterLink, useParams } from 'react-router-dom';
 import axios from 'axios';
 import { format, parseISO } from 'date-fns';
@@ -164,7 +165,7 @@ export default function ShareToSocialDialog({ open, onOpenChange, contentId }) {
         </div>
 
         {loading || !draft ? (
-          <div className="h-80 flex items-center justify-center text-zinc-400"><Loader2 className="w-5 h-5 animate-spin" /></div>
+          <div className="w-full py-2"><LoadingSkeleton /></div>
         ) : accounts.length === 0 ? (
           <div className="p-10 text-center">
             <div className="flex justify-center gap-2 mb-4">
