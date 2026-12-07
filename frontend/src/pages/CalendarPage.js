@@ -31,6 +31,7 @@ import { useAuth } from '../context/AuthContext';
 import { Button } from '../components/ui/button';
 import { toast } from 'sonner';
 import CreateShowDialog from '../components/CreateShowDialog';
+import { PageHeader, HeaderButton } from '../components/shell/PageHeader';
 
 const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
 
@@ -208,20 +209,11 @@ const CalendarPage = () => {
     <div data-testid="calendar-page" className="flex flex-col lg:flex-row gap-6 lg:gap-8">
       {/* Calendar Grid */}
       <div className="flex-1 min-w-0">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
-          <div>
-            <h1 className="text-2xl sm:text-3xl font-black text-zinc-900 mb-1">Schedule</h1>
-            <p className="text-sm sm:text-base text-zinc-400">Plan your radio shows calendar</p>
-          </div>
-          <Button
-            data-testid="create-show-calendar-btn"
-            onClick={() => setIsCreateOpen(true)}
-            className="bg-[#7380b6] hover:bg-[#5f6ca3] !text-white [&_svg]:!text-white gap-2 h-10 sm:h-11 px-4 sm:px-5 btn-primary w-full sm:w-auto"
-          >
-            <Plus className="w-5 h-5" />
-            New Show
-          </Button>
-        </div>
+        <PageHeader
+          title="Schedule"
+          subtitle="Plan your radio shows"
+          actions={<HeaderButton primary icon={Plus} onClick={() => setIsCreateOpen(true)} data-testid="create-show-calendar-btn">New show</HeaderButton>}
+        />
 
         {/* Calendar Header */}
         <div className="bg-white border border-zinc-200 rounded-xl p-4 sm:p-6">

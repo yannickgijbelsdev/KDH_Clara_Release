@@ -71,6 +71,7 @@ import { getAvatarUrl } from '../utils/avatar';
 import { AnimatePresence, motion } from 'framer-motion';
 import WizardStepIndicator from '../components/workspace/WizardStepIndicator';
 import { ImpersonateDialog } from '../components/shell/Impersonation';
+import { PageHeader, HeaderButton, PageTabs } from '../components/shell/PageHeader';
 
 const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
 
@@ -532,11 +533,7 @@ const TeamSettingsPage = () => {
 
   return (
     <div data-testid="team-settings-page">
-      {/* Header */}
-      <div className="mb-8">
-        <h1 className="text-2xl sm:text-3xl font-black text-zinc-900 mb-1 sm:mb-2">Site Settings</h1>
-        <p className="text-zinc-400">Manage users for {mainSite?.name || 'this site'}</p>
-      </div>
+      <PageHeader title="Team" subtitle={`People who work on ${mainSite?.name || 'this site'}`} />
 
       {/* Team Info */}
       <div className="bg-white border border-zinc-200 rounded-xl p-6 mb-8">
@@ -589,7 +586,7 @@ const TeamSettingsPage = () => {
             <Button
               data-testid="invite-user-btn"
               onClick={() => setInviteDialogOpen(true)}
-              className="gap-2 bg-violet-500 hover:bg-violet-600 text-white"
+              className="gap-2 bg-[#7380b6] hover:bg-[#5f6ca3] text-white"
             >
               <UserPlus className="w-4 h-4" />
               Invite User

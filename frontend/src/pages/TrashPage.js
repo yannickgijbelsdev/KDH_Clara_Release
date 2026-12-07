@@ -34,6 +34,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from '../components/ui/alert-dialog';
+import { PageHeader, HeaderButton } from '../components/shell/PageHeader';
 
 const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
 
@@ -139,30 +140,11 @@ const TrashPage = () => {
   return (
     <div data-testid="trash-page">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6 sm:mb-8">
-        <div>
-          <h1 className="text-2xl sm:text-3xl font-black text-zinc-900 mb-1 sm:mb-2">
-            Trash
-          </h1>
-          <p className="text-sm sm:text-base text-zinc-400">
-            {deletedContent.length > 0 ? (
-              <span>
-                {deletedContent.length} deleted item{deletedContent.length !== 1 ? 's' : ''}
-              </span>
-            ) : (
-              'No deleted content'
-            )}
-          </p>
-        </div>
-        <Button
-          onClick={fetchDeletedContent}
-          variant="outline"
-          className="bg-transparent border-zinc-300 text-zinc-600 hover:bg-zinc-100 gap-2"
-        >
-          <RefreshCw className="w-4 h-4" />
-          Refresh
-        </Button>
-      </div>
+      <PageHeader
+        title="Trash"
+        subtitle={deletedContent.length > 0 ? `${deletedContent.length} deleted item${deletedContent.length !== 1 ? 's' : ''}` : 'No deleted content'}
+        actions={<HeaderButton icon={RefreshCw} onClick={fetchDeletedContent}>Refresh</HeaderButton>}
+      />
 
       {/* Search */}
       {deletedContent.length > 0 && (

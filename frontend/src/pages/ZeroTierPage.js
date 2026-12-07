@@ -12,6 +12,7 @@ import { Dialog, DialogContent, DialogDescription, DialogTitle } from '../compon
 import { Switch } from '../components/ui/switch';
 import { confirmAction, promptText } from '../lib/dialogs';
 import ZeroTierAlertHistory from './ZeroTierAlertHistory';
+import { PageHeader } from '../components/shell/PageHeader';
 import { getAvatarUrl } from '../utils/avatar';
 
 const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
@@ -368,17 +369,14 @@ export default function ZeroTierPage() {
 
   return (
     <div data-testid="zerotier-page">
-      <div className="flex flex-wrap items-end gap-4 mb-6">
-        <div>
-          <h1 className="text-[28px] font-bold tracking-tight text-zinc-900">ZeroTier</h1>
-          <p className="text-sm text-zinc-500 inline-flex items-center gap-1.5"><Network className="w-3.5 h-3.5" />{network?.name || config.network_id} <span className="font-mono text-zinc-400">{config.network_id}</span></p>
-        </div>
-        <div className="ml-auto flex items-center gap-2">
-          <div className="flex p-1 rounded-full bg-white clara-soft">
-            {[['devices', 'Devices'], ['history', 'Alert history']].map(([id, l]) => (
-              <button key={id} type="button" onClick={() => setTab(id)} className={`h-9 px-4 rounded-full text-[13px] font-medium ${tab === id ? 'bg-zinc-900 text-white' : 'text-zinc-600 hover:text-zinc-900'}`} data-testid={`zt-tab-${id === 'devices' ? 'members' : 'history'}`}>{l}</button>
-            ))}
-          </div>
+      <PageHeader
+        title="ZeroTier"
+        subtitle={<span className="inline-flex items-center gap-1.5"><Network className="w-3.5 h-3.5" />{network?.name || config.network_id} <span className="font-mono text-zinc-400">{config.network_id}</span></span>}
+        tabs={[{ id: 'devices', label: 'Devices', testId: 'zt-tab-members' }, { id: 'history', label: 'Alert history', testId: 'zt-tab-history' }]}
+        tab={tab}
+        onTab={setTab}
+        actions={(
+          <>
           <button type="button" onClick={refresh} className="w-11 h-11 rounded-full bg-white clara-soft flex items-center justify-center text-zinc-600 hover:text-zinc-900" title="Refresh" data-testid="zt-refresh-btn"><RefreshCw className={`w-4 h-4 ${refreshing ? 'animate-spin' : ''}`} /></button>
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
@@ -389,8 +387,9 @@ export default function ZeroTierPage() {
               <DropdownMenuItem onClick={() => act(() => axios.post(`${API}/zerotier/${siteId}/send-daily-summary`), 'Daily summary is on its way')} className="rounded-xl" data-testid="zt-send-summary-btn"><Mail className="w-4 h-4 mr-2" />Send the daily summary now</DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
-        </div>
-      </div>
+          </>
+        )}
+      />
 
       {tab === 'history' ? (
         <div className="rounded-[24px] bg-white clara-soft p-5"><ZeroTierAlertHistory mainSiteId={siteId} /></div>

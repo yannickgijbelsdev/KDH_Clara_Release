@@ -50,6 +50,7 @@ import { toast } from 'sonner';
 import { useAuth } from '../context/AuthContext';
 import { useMainSite } from '../context/MainSiteContext';
 import { ShieldAlert } from 'lucide-react';
+import { PageHeader, HeaderButton, PageTabs } from '../components/shell/PageHeader';
 
 const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
 
@@ -268,26 +269,16 @@ const WordPressSettingsPage = () => {
 
   return (
     <div data-testid="wordpress-settings-page">
-      {/* Header */}
-      <div className="flex items-center justify-between mb-8">
-        <div>
-          <h1 className="text-3xl font-black text-zinc-900 mb-2">WordPress Sites</h1>
-          <p className="text-zinc-400">Connect multiple WordPress sites to publish content</p>
-        </div>
-        <Button
-          data-testid="add-wp-site-btn"
-          onClick={openAddDialog}
-          className="bg-violet-500 hover:bg-violet-600 text-white gap-2"
-        >
-          <Plus className="w-5 h-5" />
-          Add Site
-        </Button>
-      </div>
+      <PageHeader
+        title="WordPress"
+        subtitle="Connect WordPress sites to publish content"
+        actions={<HeaderButton primary icon={Plus} onClick={openAddDialog} data-testid="add-wp-site-btn">Add site</HeaderButton>}
+      />
 
       {/* Info Box */}
-      <div className="bg-violet-500/10 border border-violet-500/30 rounded-xl p-4 mb-8">
+      <div className="clara-notice mb-8">
         <div className="flex items-start gap-3">
-          <Info className="w-5 h-5 text-violet-400 mt-0.5" />
+          <span className="clara-toast-icon clara-toast-icon--info"><Info className="w-4 h-4" /></span>
           <div>
             <h3 className="text-zinc-900 font-medium mb-1">WordPress Application Passwords</h3>
             <p className="text-sm text-zinc-400 mb-2">
@@ -314,7 +305,7 @@ const WordPressSettingsPage = () => {
           <p className="text-zinc-400 mb-6">Add your first WordPress site to start publishing content</p>
           <Button
             onClick={openAddDialog}
-            className="bg-violet-500 hover:bg-violet-600 text-white"
+            className="bg-[#7380b6] hover:bg-[#5f6ca3] text-white"
           >
             <Plus className="w-4 h-4 mr-2" />
             Add WordPress Site
@@ -581,7 +572,7 @@ const WordPressSettingsPage = () => {
                 type="submit"
                 data-testid="save-wp-btn"
                 disabled={saving}
-                className="flex-1 bg-violet-500 hover:bg-violet-600 text-white"
+                className="flex-1 bg-[#7380b6] hover:bg-[#5f6ca3] text-white"
               >
                 {saving ? (
                   <>

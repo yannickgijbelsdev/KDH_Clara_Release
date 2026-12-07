@@ -121,7 +121,7 @@ export default function DiscoveryTokensPage() {
           </div>
           <Button
             onClick={() => setCreateOpen(true)}
-            className="gap-2 bg-[#7c1ac8] hover:bg-[#6b14b0] !text-white [&_svg]:!text-white"
+            className="gap-2 bg-[#7380b6] hover:bg-[#5f6ca3] !text-white [&_svg]:!text-white"
             data-testid="create-token-btn"
           >
             <Plus className="w-4 h-4" /> Generate token
@@ -208,7 +208,7 @@ export default function DiscoveryTokensPage() {
             </div>
             <div className="flex justify-end gap-2">
               <Button variant="outline" onClick={() => setCreateOpen(false)} disabled={creating}>Cancel</Button>
-              <Button onClick={create} disabled={creating || !envId} className="gap-2 bg-[#7c1ac8] hover:bg-[#6b14b0] !text-white [&_svg]:!text-white" data-testid="confirm-create-btn">
+              <Button onClick={create} disabled={creating || !envId} className="gap-2 bg-[#7380b6] hover:bg-[#5f6ca3] !text-white [&_svg]:!text-white" data-testid="confirm-create-btn">
                 {creating ? <Loader2 className="w-4 h-4 animate-spin" /> : <Plus className="w-4 h-4" />} Generate
               </Button>
             </div>

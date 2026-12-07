@@ -48,6 +48,7 @@ import { Textarea } from '../components/ui/textarea';
 import { Switch } from '../components/ui/switch';
 import { Card } from '../components/ui/card';
 import { confirmAction, promptText } from '../lib/dialogs';
+import { PageHeader, HeaderButton, PageTabs } from '../components/shell/PageHeader';
 
 const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
 
@@ -139,35 +140,13 @@ const ClaraFlowsPage = () => {
   );
 
   return (
-    <div className="min-h-screen bg-zinc-50">
-      <div className="max-w-7xl mx-auto px-6 py-6">
-        <header className="flex items-center justify-between mb-6">
-          <div>
-            <div className="flex items-center gap-2 text-zinc-500 text-xs mb-1">
-              <button onClick={() => navigate(`/${mainSiteSlug}/dashboard`)} className="hover:text-zinc-900">
-                {mainSiteSlug}
-              </button>
-              <ChevronRight className="w-3 h-3" />
-              <span>Clara Flows</span>
-            </div>
-            <h1 className="text-3xl font-semibold tracking-tight text-zinc-900 flex items-center gap-3">
-              <Sparkles className="w-7 h-7 text-violet-500" />
-              Clara Flows
-            </h1>
-            <p className="text-zinc-500 text-sm mt-1 max-w-xl">
-              Visual workflow builder for notifications &amp; API flows. Connect triggers (events, schedule, webhook) with actions (email, HTTP, AI, in-app, Slack, Telegram).
-            </p>
-          </div>
-          <Button
-            onClick={handleCreate}
-            disabled={creating}
-            className="bg-violet-600 hover:bg-violet-700 text-white"
-            data-testid="create-flow-btn"
-          >
-            {creating ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Plus className="w-4 h-4 mr-2" />}
-            New flow
-          </Button>
-        </header>
+    <div>
+      <div>
+        <PageHeader
+          title="Clara Flows"
+          subtitle="Connect a trigger (event, schedule, webhook) to actions like email, HTTP, AI, in-app, Slack or Telegram."
+          actions={<HeaderButton primary icon={creating ? Loader2 : Plus} onClick={handleCreate} disabled={creating} className={creating ? '[&_svg]:animate-spin' : ''} data-testid="create-flow-btn">New flow</HeaderButton>}
+        />
 
         <div className="grid grid-cols-12 gap-6">
           {/* Sidebar — flow list */}
@@ -405,7 +384,7 @@ const FlowEditor = ({ flow, catalog, onChange, onDelete }) => {
             {running ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Play className="w-4 h-4 mr-2" />}
             Run now
           </Button>
-          <Button onClick={handleSave} disabled={!dirty || saving} className="bg-violet-600 hover:bg-violet-700 text-white" data-testid="save-flow-btn">
+          <Button onClick={handleSave} disabled={!dirty || saving} className="bg-[#7380b6] hover:bg-[#5f6ca3] text-white" data-testid="save-flow-btn">
             {saving ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Save className="w-4 h-4 mr-2" />}
             Save
           </Button>

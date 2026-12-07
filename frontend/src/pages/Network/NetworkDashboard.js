@@ -5,6 +5,7 @@ import { motion } from 'framer-motion';
 import { useAuth } from '../../context/AuthContext';
 import { useTopLoader } from '../../components/TopLoader';
 import NetworkHeader from '../../components/NetworkHeader';
+import { PageHeader } from '../../components/shell/PageHeader';
 import MaintenanceBanner from '../../components/MaintenanceBanner';
 import SetupWizard from '../../components/SetupWizard';
 import { Button } from '../../components/ui/button';
@@ -844,15 +845,8 @@ export default function NetworkDashboard() {
           {/* ═══════════ NETWORK ADMINS ═══════════ */}
           {activeSection === 'admins' && (
             <div className="flex flex-col h-full gap-4">
-              <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4 }}
-                className="bg-white rounded-2xl border border-black/[0.05] shadow-[0_6px_30px_rgba(0,0,0,0.06)] p-4 flex items-center gap-4 flex-shrink-0">
-                <Crown className="w-5 h-5 text-[#7380b6]" />
-                <div>
-                  <div className="text-[10px] text-zinc-400 uppercase tracking-wider font-medium">Network Admins</div>
-                  <div className="text-sm font-semibold text-zinc-700">Manage network administrator access and permissions</div>
-                </div>
-              </motion.div>
-              <div className="flex-1 overflow-y-auto bg-white/60 backdrop-blur-xl rounded-2xl border border-white/40 shadow-[0_4px_24px_rgba(0,0,0,0.04)] p-5">
+              <PageHeader className="!mb-0 flex-shrink-0" title="Admins" subtitle="Manage network administrator access and permissions" />
+              <div className="flex-1 overflow-y-auto bg-white rounded-[24px] clara-soft p-5">
                 <NetworkAdminManager open={true} onClose={() => setActiveSection('sites')} inline />
               </div>
             </div>
@@ -861,15 +855,8 @@ export default function NetworkDashboard() {
           {/* ═══════════ NOTIFICATIONS ═══════════ */}
           {activeSection === 'notifications' && (
             <div className="flex flex-col h-full gap-4">
-              <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4 }}
-                className="bg-white rounded-2xl border border-black/[0.05] shadow-[0_6px_30px_rgba(0,0,0,0.06)] p-4 flex items-center gap-4 flex-shrink-0">
-                <Bell className="w-5 h-5 text-[#7380b6]" />
-                <div>
-                  <div className="text-[10px] text-zinc-400 uppercase tracking-wider font-medium">Notifications</div>
-                  <div className="text-sm font-semibold text-zinc-700">Configure email notifications per site and role</div>
-                </div>
-              </motion.div>
-              <div className="flex-1 overflow-y-auto bg-white/60 backdrop-blur-xl rounded-2xl border border-white/40 shadow-[0_4px_24px_rgba(0,0,0,0.04)] p-5">
+              <PageHeader className="!mb-0 flex-shrink-0" title="Notifications" subtitle="Configure email notifications per site and role" />
+              <div className="flex-1 overflow-y-auto bg-white rounded-[24px] clara-soft p-5">
                 <NotificationSettings open={true} onClose={() => setActiveSection('sites')} inline mainSites={mainSites} />
               </div>
             </div>
@@ -878,15 +865,8 @@ export default function NetworkDashboard() {
           {/* ═══════════ BRANDING ═══════════ */}
           {activeSection === 'branding' && (
             <div className="flex flex-col h-full gap-4">
-              <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4 }}
-                className="bg-white rounded-2xl border border-black/[0.05] shadow-[0_6px_30px_rgba(0,0,0,0.06)] p-4 flex items-center gap-4 flex-shrink-0">
-                <Paintbrush className="w-5 h-5 text-[#7380b6]" />
-                <div>
-                  <div className="text-[10px] text-zinc-400 uppercase tracking-wider font-medium">Branding</div>
-                  <div className="text-sm font-semibold text-zinc-700">Customize platform name, logo, favicon, and login page</div>
-                </div>
-              </motion.div>
-              <div className="flex-1 overflow-y-auto bg-white/60 backdrop-blur-xl rounded-2xl border border-white/40 shadow-[0_4px_24px_rgba(0,0,0,0.04)] p-5">
+              <PageHeader className="!mb-0 flex-shrink-0" title="Branding" subtitle="Customize platform name, logo, favicon, and login page" />
+              <div className="flex-1 overflow-y-auto bg-white rounded-[24px] clara-soft p-5">
                 <BrandingSettings />
               </div>
             </div>
@@ -896,15 +876,8 @@ export default function NetworkDashboard() {
           {/* ═══════════ LICENSE MANAGER ═══════════ */}
           {activeSection === 'licenses' && (
             <div className="flex flex-col h-full gap-4">
-              <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4 }}
-                className="bg-white rounded-2xl border border-black/[0.05] shadow-[0_6px_30px_rgba(0,0,0,0.06)] p-4 flex items-center gap-4 flex-shrink-0">
-                <Shield className="w-5 h-5 text-[#7380b6]" />
-                <div>
-                  <div className="text-[10px] text-zinc-400 uppercase tracking-wider font-medium">License Manager</div>
-                  <div className="text-sm font-semibold text-zinc-700">Manage license packages and site assignments</div>
-                </div>
-              </motion.div>
-              <div className="flex-1 overflow-y-auto bg-white/60 backdrop-blur-xl rounded-2xl border border-white/40 shadow-[0_4px_24px_rgba(0,0,0,0.04)] p-5">
+              <PageHeader className="!mb-0 flex-shrink-0" title="License Manager" subtitle="Manage license packages and site assignments" />
+              <div className="flex-1 overflow-y-auto bg-white rounded-[24px] clara-soft p-5">
                 <LicenseManager />
               </div>
             </div>
@@ -913,15 +886,8 @@ export default function NetworkDashboard() {
           {/* ═══════════ DOMAIN MANAGER ═══════════ */}
           {activeSection === 'domains' && (
             <div className="flex flex-col h-full gap-4">
-              <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4 }}
-                className="bg-white rounded-2xl border border-black/[0.05] shadow-[0_6px_30px_rgba(0,0,0,0.06)] p-4 flex items-center gap-4 flex-shrink-0">
-                <Globe className="w-5 h-5 text-[#7380b6]" />
-                <div>
-                  <div className="text-[10px] text-zinc-400 uppercase tracking-wider font-medium">Domain Manager</div>
-                  <div className="text-sm font-semibold text-zinc-700">Manage domains, subdomain routing, and Cloudflare integration</div>
-                </div>
-              </motion.div>
-              <div className="flex-1 overflow-y-auto bg-white/60 backdrop-blur-xl rounded-2xl border border-white/40 shadow-[0_4px_24px_rgba(0,0,0,0.04)] p-5">
+              <PageHeader className="!mb-0 flex-shrink-0" title="Domain Manager" subtitle="Manage domains, subdomain routing, and Cloudflare integration" />
+              <div className="flex-1 overflow-y-auto bg-white rounded-[24px] clara-soft p-5">
                 <DomainManager />
               </div>
             </div>
@@ -930,18 +896,8 @@ export default function NetworkDashboard() {
           {/* ═══════════ ENVIRONMENTS ═══════════ */}
           {activeSection === 'environments' && (
             <div className="flex flex-col h-full gap-4">
-              <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4 }}
-                className="bg-white rounded-2xl border border-black/[0.05] shadow-[0_6px_30px_rgba(0,0,0,0.06)] p-4 flex items-center gap-4 flex-shrink-0">
-                <Server className="w-5 h-5 text-[#7380b6]" />
-                <div>
-                  <div className="text-[10px] text-zinc-400 uppercase tracking-wider font-medium">Environments</div>
-                  <div className="text-sm font-semibold text-zinc-700">Manage Clara environments, admins, and site assignments</div>
-                </div>
-                <div className="w-px h-8 bg-black/[0.06] mx-1" />
-                <div className="text-3xl font-bold text-zinc-900">{environments.length}</div>
-                <div className="text-sm text-zinc-500">Environments</div>
-              </motion.div>
-              <div className="flex-1 overflow-y-auto bg-white/60 backdrop-blur-xl rounded-2xl border border-white/40 shadow-[0_4px_24px_rgba(0,0,0,0.04)] p-5">
+              <PageHeader className="!mb-0 flex-shrink-0" title="Environments" subtitle={`${environments.length} environment${environments.length === 1 ? '' : 's'} · admins and site assignments`} />
+              <div className="flex-1 overflow-y-auto bg-white rounded-[24px] clara-soft p-5">
                 <EnvironmentManager />
               </div>
             </div>
@@ -951,15 +907,8 @@ export default function NetworkDashboard() {
           {/* ═══════════ PERMISSION AUDIT ═══════════ */}
           {activeSection === 'audit' && (
             <div className="flex flex-col h-full gap-4">
-              <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4 }}
-                className="bg-white rounded-2xl border border-black/[0.05] shadow-[0_6px_30px_rgba(0,0,0,0.06)] p-4 flex items-center gap-4 flex-shrink-0">
-                <ShieldAlert className="w-5 h-5 text-[#7380b6]" />
-                <div>
-                  <div className="text-[10px] text-zinc-400 uppercase tracking-wider font-medium">Permission Audit</div>
-                  <div className="text-sm font-semibold text-zinc-700">Audit and verify role permissions across all sites</div>
-                </div>
-              </motion.div>
-              <div className="flex-1 overflow-y-auto bg-white/60 backdrop-blur-xl rounded-2xl border border-white/40 shadow-[0_4px_24px_rgba(0,0,0,0.04)] p-5">
+              <PageHeader className="!mb-0 flex-shrink-0" title="Permission Audit" subtitle="Audit and verify role permissions across all sites" />
+              <div className="flex-1 overflow-y-auto bg-white rounded-[24px] clara-soft p-5">
                 <PermissionAuditPanel token={token} onClose={() => setActiveSection('sites')} inline />
               </div>
             </div>
@@ -968,15 +917,8 @@ export default function NetworkDashboard() {
           {/* ═══════════ USER ACCESS DEBUG ═══════════ */}
           {activeSection === 'user-access' && (
             <div className="flex flex-col h-full gap-4">
-              <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4 }}
-                className="bg-white rounded-2xl border border-black/[0.05] shadow-[0_6px_30px_rgba(0,0,0,0.06)] p-4 flex items-center gap-4 flex-shrink-0">
-                <UserCog className="w-5 h-5 text-[#7380b6]" />
-                <div>
-                  <div className="text-[10px] text-zinc-400 uppercase tracking-wider font-medium">User Access</div>
-                  <div className="text-sm font-semibold text-zinc-700">Debug and manage user access across all sites</div>
-                </div>
-              </motion.div>
-              <div className="flex-1 overflow-y-auto bg-white/60 backdrop-blur-xl rounded-2xl border border-white/40 shadow-[0_4px_24px_rgba(0,0,0,0.04)] p-5">
+              <PageHeader className="!mb-0 flex-shrink-0" title="User Access" subtitle="Debug and manage user access across all sites" />
+              <div className="flex-1 overflow-y-auto bg-white rounded-[24px] clara-soft p-5">
                 <UserAccessSection token={token} API={API} openUserAccessPanel={openUserAccessPanel} userAccessPanel={userAccessPanel} mainSites={mainSites} roleIcons={roleIcons} roleLabels={roleLabels} />
               </div>
             </div>
@@ -990,25 +932,13 @@ export default function NetworkDashboard() {
           {/* ═══════════ ACCOUNT SECURITY ═══════════ */}
           {activeSection === 'security' && (
             <div className="flex flex-col h-full gap-4">
-              <div className="flex items-start justify-between flex-shrink-0">
-                <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4 }}
-                  className="bg-white rounded-2xl border border-black/[0.05] shadow-[0_6px_30px_rgba(0,0,0,0.06)] p-4 flex items-center gap-4">
-                  <Shield className="w-5 h-5 text-[#7380b6]" />
-                  <div>
-                    <div className="text-[10px] text-zinc-400 uppercase tracking-wider font-medium">Account Security</div>
-                    <div className="text-sm font-semibold text-zinc-700">Manage your two-factor authentication settings</div>
-                  </div>
-                  {user?.totp_enabled && (
-                    <>
-                      <div className="w-px h-8 bg-black/[0.06] mx-1" />
+              <PageHeader className="!mb-0 flex-shrink-0" title="Account security" subtitle="Manage your two-factor authentication settings"
+                actions={user?.totp_enabled && (
                       <span className="flex items-center gap-1.5 text-xs text-emerald-600 bg-emerald-50 px-3 py-1.5 rounded-full border border-emerald-200">
                         <CheckCircle className="w-3.5 h-3.5" /> 2FA Active
                       </span>
-                    </>
-                  )}
-                </motion.div>
-              </div>
-              <div className="flex-1 overflow-y-auto bg-white/60 backdrop-blur-xl rounded-2xl border border-white/40 shadow-[0_4px_24px_rgba(0,0,0,0.04)] p-5">
+                )} />
+              <div className="flex-1 overflow-y-auto bg-white rounded-[24px] clara-soft p-5">
                 <Card className="bg-white border-zinc-200 max-w-lg">
                   <CardContent className="p-6">
                     <TwoFactorSetup user={user} onUpdate={refreshUser} />

@@ -1077,7 +1077,7 @@ const ShowDetailPage = () => {
                     }
                   }}
                   disabled={savingRecurrence}
-                  className="gap-2 bg-violet-500 hover:bg-violet-600 text-white"
+                  className="gap-2 bg-[#7380b6] hover:bg-[#5f6ca3] text-white"
                 >
                   <Save className="w-4 h-4" />
                   {savingRecurrence ? 'Saving...' : 'Save'}
@@ -1299,7 +1299,7 @@ const ShowDetailPage = () => {
             <Button
               onClick={() => handleSave(true)}
               disabled={saving}
-              className="bg-violet-500 hover:bg-violet-600 text-white"
+              className="bg-[#7380b6] hover:bg-[#5f6ca3] text-white"
             >
               {saving ? 'Saving...' : 'All Occurrences'}
             </Button>
@@ -1496,7 +1496,7 @@ const ShowDetailPage = () => {
                 }
               }}
               disabled={savingRecurrence}
-              className="bg-violet-500 hover:bg-violet-600 text-white"
+              className="bg-[#7380b6] hover:bg-[#5f6ca3] text-white"
               data-testid="confirm-enable-recurrence-btn"
             >
               {savingRecurrence ? 'Enabling...' : 'Enable Recurrence'}

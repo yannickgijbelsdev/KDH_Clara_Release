@@ -10,6 +10,7 @@ import { NetworkMark } from '../components/social/SocialPreview';
 import { useAuth } from '../context/AuthContext';
 import MainSiteContext from '../context/MainSiteContext';
 import { confirmAction, promptText } from '../lib/dialogs';
+import { PageHeader, HeaderButton, PageTabs } from '../components/shell/PageHeader';
 
 const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
 
@@ -205,13 +206,8 @@ export default function SocialChannelsPage() {
   const isAdmin = Boolean(site?.isAdmin?.() || user?.role === 'admin' || user?.is_network_admin || user?.is_system_admin);
 
   return (
-    <div className="max-w-5xl space-y-6" data-testid="social-channels-page">
-      <div>
-        <h1 className="text-2xl font-semibold text-zinc-900">Social channels</h1>
-        <p className="text-sm text-zinc-500 mt-1">
-          Connect your pages once. After that, every article in the Content Library gets a Share button with a live preview per network.
-        </p>
-      </div>
+    <div className="space-y-6" data-testid="social-channels-page">
+      <PageHeader className="!mb-0" title="Social channels" subtitle="Connect your pages once; every article then gets a Share button with a live preview per network." />
 
       <Panel>
         <div className="flex items-center justify-between mb-4">

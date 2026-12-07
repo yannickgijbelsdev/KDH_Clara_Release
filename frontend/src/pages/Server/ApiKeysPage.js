@@ -8,6 +8,7 @@ import { Label } from '../../components/ui/label';
 import { toast } from 'sonner';
 import { Key, Plus, Trash2, Copy, CheckCircle2, Clock, Shield, Eye, EyeOff } from 'lucide-react';
 import { confirmAction, promptText } from '../../lib/dialogs';
+import { PageHeader, HeaderButton, PageTabs } from '../../components/shell/PageHeader';
 
 const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
 
@@ -66,15 +67,12 @@ export default function ApiKeysPage() {
 
   return (
     <div className="space-y-6" data-testid="api-keys-page">
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-2xl font-bold text-zinc-900">API Keys</h1>
-          <p className="text-sm text-zinc-400 mt-1">Manage API keys for external sync agents</p>
-        </div>
-        <Button onClick={() => { setShowCreate(true); setNewKey(null); }} className="bg-[#7380b6] hover:bg-[#5f6ca3] !text-white [&_svg]:!text-white" data-testid="create-key-btn">
-          <Plus className="w-4 h-4 mr-2" />New API Key
-        </Button>
-      </div>
+      <PageHeader
+        className="!mb-0"
+        title="API keys"
+        subtitle="Keys for external sync agents"
+        actions={<HeaderButton primary icon={Plus} onClick={() => { setShowCreate(true); setNewKey(null); }} data-testid="create-key-btn">New API key</HeaderButton>}
+      />
 
       {/* New key reveal */}
       {newKey && (

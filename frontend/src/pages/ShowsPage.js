@@ -24,6 +24,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from '../components/ui/alert-dialog';
+import { PageHeader, HeaderButton } from '../components/shell/PageHeader';
 
 const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
 
@@ -367,22 +368,13 @@ const ShowsPage = () => {
 
   return (
     <div data-testid="shows-page">
-      {/* Page Header — title left, primary CTA right */}
-      <div className="flex items-start justify-between mb-10">
-        <div data-testid="panel-show-count">
-          <h1 className="text-4xl font-bold text-slate-900 tracking-tight">Shows</h1>
-          <p className="text-sm text-zinc-500 mt-1">{loading ? '…' : `${shows.length} radio show(s)`}</p>
-        </div>
-        {canCreateShows && (
-          <Button
-            data-testid="create-show-btn"
-            onClick={() => setIsCreateOpen(true)}
-            className="gap-2 shadow-lg shadow-[#7380b6]/20"
-          >
-            <Plus className="w-4 h-4" /> New Show
-          </Button>
+      <PageHeader
+        title="Shows"
+        subtitle={<span data-testid="panel-show-count">{loading ? '…' : `${shows.length} show${shows.length === 1 ? '' : 's'}`}</span>}
+        actions={canCreateShows && (
+          <HeaderButton primary icon={Plus} onClick={() => setIsCreateOpen(true)} data-testid="create-show-btn">New show</HeaderButton>
         )}
-      </div>
+      />
 
       {/* Filters */}
       <div className="flex items-center gap-4 mb-6">

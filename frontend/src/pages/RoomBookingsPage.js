@@ -30,6 +30,7 @@ import {
 } from 'lucide-react';
 import { useMainSite } from '../context/MainSiteContext';
 import { confirmAction, promptText } from '../lib/dialogs';
+import { PageHeader, HeaderButton, PageTabs } from '../components/shell/PageHeader';
 
 const API = process.env.REACT_APP_BACKEND_URL + '/api';
 
@@ -219,35 +220,20 @@ export default function RoomBookingsPage() {
   };
 
   return (
-    <div className="p-6 max-w-6xl mx-auto" data-testid="room-bookings-page">
-      <div className="flex items-center justify-between mb-6">
-        <h1 className="text-2xl font-semibold text-zinc-900">Room bookings</h1>
-        <div className="flex gap-1 bg-zinc-100 rounded-lg p-1">
-          <button
-            onClick={() => setTab('bookings')}
-            className={`px-4 py-1.5 text-sm rounded-md ${tab === 'bookings' ? 'bg-white shadow-sm text-zinc-900' : 'text-zinc-600'}`}
-            data-testid="tab-bookings"
-          >
-            <CalendarClock className="w-3.5 h-3.5 mr-1.5 inline" /> Bookings
-          </button>
-          <button
-            onClick={() => setTab('rooms')}
-            className={`px-4 py-1.5 text-sm rounded-md ${tab === 'rooms' ? 'bg-white shadow-sm text-zinc-900' : 'text-zinc-600'}`}
-            data-testid="tab-rooms"
-          >
-            <DoorOpen className="w-3.5 h-3.5 mr-1.5 inline" /> Rooms
-          </button>
-        </div>
-      </div>
+    <div data-testid="room-bookings-page">
+      <PageHeader
+        title="Room bookings"
+        subtitle="Book a studio or room. Shows in the same room and time block it automatically."
+        tabs={[{ id: 'bookings', label: 'Bookings', icon: CalendarClock, testId: 'tab-bookings' }, { id: 'rooms', label: 'Rooms', icon: DoorOpen, testId: 'tab-rooms' }]}
+        tab={tab}
+        onTab={setTab}
+        actions={tab === 'bookings'
+          ? <HeaderButton primary icon={Plus} onClick={openNewBooking} data-testid="new-booking-btn">New booking</HeaderButton>
+          : isAdmin && <HeaderButton primary icon={Plus} onClick={openNewRoom} data-testid="new-room-btn">New room</HeaderButton>}
+      />
 
       {tab === 'bookings' && (
         <div>
-          <div className="flex justify-between mb-4">
-            <p className="text-sm text-zinc-500">Book a room. Radio shows using the same room and time block the booking automatically.</p>
-            <Button onClick={openNewBooking} className="bg-[#7380b6] text-white hover:bg-[#7380b6]" data-testid="new-booking-btn">
-              <Plus className="w-4 h-4 mr-1" /> New booking
-            </Button>
-          </div>
           {bookings.length === 0 ? (
             <div className="border border-dashed border-zinc-200 rounded-xl p-12 text-center text-zinc-400" data-testid="bookings-empty">
               No bookings yet — click &ldquo;New booking&rdquo; to get started.
@@ -309,11 +295,7 @@ export default function RoomBookingsPage() {
             <p className="text-sm text-zinc-500">
               Rooms are shared with the radio schedule (Studios). {isAdmin ? '' : 'Only admins can create or edit rooms.'}
             </p>
-            {isAdmin && (
-              <Button onClick={openNewRoom} className="bg-[#7380b6] !text-white [&_svg]:!text-white hover:bg-[#5f6ca3]" data-testid="new-room-btn">
-                <Plus className="w-4 h-4 mr-1" /> New room
-              </Button>
-            )}
+
           </div>
           {rooms.length === 0 ? (
             <div className="border border-dashed border-zinc-200 rounded-xl p-12 text-center text-zinc-400">No rooms yet.</div>

@@ -7,6 +7,7 @@ import RDSSettingsPage from './RDSSettingsPage';
 import RDSMonitorPage from './RDSMonitorPage';
 import RDSBuilderPage from './RDSBuilderPage';
 import RDSSchedulerPage from './RDSSchedulerPage';
+import { PageHeader } from '../components/shell/PageHeader';
 
 const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
 
@@ -212,25 +213,13 @@ export default function RDSPage() {
 
   return (
     <div data-testid="rds-unified-page">
-      <div className="flex flex-wrap items-end gap-4 mb-6">
-        <div>
-          <h1 className="text-[28px] font-bold tracking-tight text-zinc-900">RDS</h1>
-          <p className="text-sm text-zinc-500">What your listeners see on their radio, live.</p>
-        </div>
-        <div className="ml-auto flex p-1 rounded-full bg-white clara-soft overflow-x-auto" data-testid="rds-tab-bar">
-          {TABS.map((t) => (
-            <button
-              key={t.id}
-              type="button"
-              onClick={() => change(t.id)}
-              className={`shrink-0 h-9 px-4 rounded-full text-[13px] font-medium inline-flex items-center gap-1.5 transition-colors ${tab === t.id ? 'bg-zinc-900 text-white' : 'text-zinc-600 hover:text-zinc-900'}`}
-              data-testid={`rds-tab-${t.id}`}
-            >
-              <t.icon className="w-4 h-4" />{t.label}
-            </button>
-          ))}
-        </div>
-      </div>
+      <PageHeader
+        title="RDS"
+        subtitle="What your listeners see on their radio, live."
+        tabs={TABS.map((t) => ({ ...t, testId: `rds-tab-${t.id}` }))}
+        tab={tab}
+        onTab={change}
+      />
 
       {tab !== 'settings' && <OnAirStrip stations={stations} />}
 

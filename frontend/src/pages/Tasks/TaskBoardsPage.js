@@ -20,6 +20,7 @@ import { Input } from '../../components/ui/input';
 import { getAvatarUrl } from '../../utils/avatar';
 import { confirmAction } from '../../lib/dialogs';
 import TaskCalendarView from './TaskCalendarView';
+import { PageHeader, HeaderButton, PageTabs } from '../../components/shell/PageHeader';
 
 const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
 
@@ -169,15 +170,12 @@ function BoardList({ boards, loading, people, onOpen, onCreate, onUpdate, onDele
 
   return (
     <div className="space-y-6" data-testid="board-list">
-      <div className="flex items-end justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-semibold text-zinc-900">Task boards</h1>
-          <p className="text-sm text-zinc-500 mt-1">Plan the work, drag cards along as it moves.</p>
-        </div>
-        <button type="button" onClick={() => setDialog('new')} className="inline-flex items-center gap-2 h-11 px-5 rounded-full bg-[#7380b6] hover:bg-[#5f6ca3] text-white text-sm font-medium shadow-lg shadow-[#7380b6]/25" data-testid="create-board-btn">
-          <Plus className="w-4 h-4" /> New board
-        </button>
-      </div>
+      <PageHeader
+        className="!mb-0"
+        title="Task boards"
+        subtitle="Plan the work, drag cards along as it moves."
+        actions={<HeaderButton primary icon={Plus} onClick={() => setDialog('new')} data-testid="create-board-btn">New board</HeaderButton>}
+      />
 
       {loading ? (
         <div className="h-40 flex items-center justify-center text-zinc-400"><Loader2 className="w-5 h-5 animate-spin" /></div>

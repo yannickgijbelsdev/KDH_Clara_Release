@@ -39,6 +39,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '../components/ui/select';
+import { PageHeader, HeaderButton, PageTabs } from '../components/shell/PageHeader';
 
 const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
 
@@ -318,39 +319,20 @@ const LogsPage = () => {
 
   return (
     <div data-testid="logs-page">
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
-        <div>
-          <h1 className="text-2xl sm:text-3xl font-black text-zinc-900 mb-1 sm:mb-2">Activity Logs</h1>
-          <p className="text-sm text-zinc-400">Track all user actions and system events</p>
-        </div>
-        <div className="flex gap-2">
-          {shouldShowArchiveOption && (
-            <Button
-              onClick={() => {
-                setShowArchive(!showArchive);
-                setSelectedDate(null);
-              }}
-              variant={showArchive ? "default" : "outline"}
-              className={showArchive 
-                ? "gap-2 bg-[#7380b6] hover:bg-[#5f6ca3] !text-white [&_svg]:!text-white" 
-                : "gap-2 border-zinc-300 text-zinc-600 hover:bg-zinc-100"
-              }
-            >
-              <Archive className="w-4 h-4" />
-              {showArchive ? 'Exit Archive' : 'View Archive'}
-            </Button>
-          )}
-          <Button
-            onClick={() => { fetchLogs(); fetchStats(); }}
-            variant="outline"
-            className="gap-2 border-zinc-300 text-zinc-600 hover:bg-zinc-100"
-          >
-            <RefreshCw className="w-4 h-4" />
-            Refresh
-          </Button>
-        </div>
-      </div>
+      <PageHeader
+        title="Activity logs"
+        subtitle="Every user action and system event"
+        actions={(
+          <>
+            {shouldShowArchiveOption && (
+              <HeaderButton icon={Archive} onClick={() => { setShowArchive(!showArchive); setSelectedDate(null); }} className={showArchive ? '!bg-zinc-900 !text-white' : ''}>
+                {showArchive ? 'Exit archive' : 'Archive'}
+              </HeaderButton>
+            )}
+            <HeaderButton icon={RefreshCw} onClick={() => { fetchLogs(); fetchStats(); }}>Refresh</HeaderButton>
+          </>
+        )}
+      />
 
       {/* Stats Cards */}
       {stats && (

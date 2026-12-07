@@ -26,6 +26,7 @@ import { toast } from 'sonner';
 import axios from 'axios';
 import { useMainSite } from '../../context/MainSiteContext';
 import { getAuthToken } from '../../lib/authToken';
+import { PageHeader, HeaderButton, PageTabs } from '../../components/shell/PageHeader';
 
 const API = process.env.REACT_APP_BACKEND_URL;
 
@@ -129,23 +130,12 @@ export default function SitesListPage() {
 
   return (
     <div className="space-y-6">
-      {/* Header */}
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-3">
-          <Globe className="h-8 w-8 text-[#7380b6]" />
-          <div>
-            <h1 className="text-2xl font-bold text-zinc-900">Sites</h1>
-            <p className="text-sm text-zinc-400">Manage your public landing pages</p>
-          </div>
-        </div>
-        <Button 
-          onClick={() => setShowCreateDialog(true)}
-          className="bg-[#7380b6] hover:bg-[#5f6ca3]"
-        >
-          <Plus className="h-4 w-4 mr-2" />
-          New site
-        </Button>
-      </div>
+      <PageHeader
+        className="!mb-0"
+        title="Sites"
+        subtitle="Your public landing pages"
+        actions={<HeaderButton primary icon={Plus} onClick={() => setShowCreateDialog(true)}>New site</HeaderButton>}
+      />
 
       {/* Sites Grid */}
       {sites.length === 0 ? (

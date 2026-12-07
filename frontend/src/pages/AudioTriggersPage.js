@@ -52,6 +52,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '../components/ui/select';
+import { PageHeader, HeaderButton, PageTabs } from '../components/shell/PageHeader';
 
 const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
 
@@ -679,44 +680,22 @@ const AudioTriggersPage = () => {
   }
 
   return (
-    <div className="p-6">
-      {/* Header */}
-      <div className="flex items-center justify-between mb-6">
-        <div>
-          <h1 className="text-2xl font-bold text-zinc-900 flex items-center gap-3">
-            <Volume2 className="w-7 h-7 text-[#7380b6]" />
-            Audio Triggers
-          </h1>
-          <p className="text-zinc-400 mt-1">
-            Detect specific sounds in the stream and trigger RDS text changes automatically
-          </p>
-        </div>
-        <div className="flex gap-3">
-          <Button
-            variant="outline"
-            onClick={() => setShowLogs(!showLogs)}
-            className="border-zinc-300"
-          >
-            <Calendar className="w-4 h-4 mr-2" />
-            {showLogs ? 'Hide Logs' : 'Show Logs'}
-          </Button>
-          <Button
-            onClick={() => {
-              setEditingTrigger(null);
-              setDialogOpen(true);
-            }}
-            className="bg-[#7380b6] hover:bg-[#5f6ca3] !text-white [&_svg]:!text-white"
-          >
-            <Plus className="w-4 h-4 mr-2" />
-            New Audio Trigger
-          </Button>
-        </div>
-      </div>
+    <div>
+      <PageHeader
+        title="Audio triggers"
+        subtitle="Detect sounds in the stream and switch the RDS text automatically"
+        actions={(
+          <>
+            <HeaderButton icon={Calendar} onClick={() => setShowLogs(!showLogs)} className={showLogs ? '!bg-zinc-900 !text-white' : ''}>{showLogs ? 'Hide log' : 'Log'}</HeaderButton>
+            <HeaderButton primary icon={Plus} onClick={() => { setEditingTrigger(null); setDialogOpen(true); }}>New trigger</HeaderButton>
+          </>
+        )}
+      />
 
       {/* Info Banner */}
-      <div className="bg-blue-500/10 border border-blue-500/30 rounded-lg p-4 mb-6">
-        <h3 className="text-blue-400 font-medium mb-2">How Audio Triggers Work</h3>
-        <ul className="text-sm text-blue-300/80 space-y-1">
+      <div className="clara-notice mb-6 block">
+        <h3 className="font-semibold mb-2">How audio triggers work</h3>
+        <ul className="text-sm text-zinc-600 space-y-1">
           <li>• Upload an "IN sound" (e.g., commercial jingle) that triggers the RDS text change</li>
           <li>• Optionally upload an "OUT sound" that ends the triggered state</li>
           <li>• Set time windows when the system should listen (e.g., only during drive time)</li>

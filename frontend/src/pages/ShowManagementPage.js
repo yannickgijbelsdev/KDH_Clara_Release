@@ -62,6 +62,7 @@ import {
 import { toast } from 'sonner';
 import { getAvatarUrl } from '../utils/avatar';
 import WizardStepIndicator from '../components/workspace/WizardStepIndicator';
+import { PageHeader, HeaderButton, PageTabs } from '../components/shell/PageHeader';
 
 const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
 
@@ -367,33 +368,18 @@ const ShowManagementPage = () => {
 
   return (
     <div data-testid="show-management-page">
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
-        <div>
-          <h1 className="text-2xl sm:text-3xl font-black text-zinc-900 mb-1 sm:mb-2">
-            Show Management
-          </h1>
-          <p className="text-sm sm:text-base text-zinc-400">Manage show titles and studios for your team</p>
-        </div>
-      </div>
-
       <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
-        <TabsList className="bg-zinc-100 border border-zinc-200 p-1">
-          <TabsTrigger 
-            value="titles" 
-            className="data-[state=active]:bg-[#7380b6] data-[state=active]:text-white"
-          >
-            <Radio className="w-4 h-4 mr-2" />
-            Show Titles ({showTitles.length})
-          </TabsTrigger>
-          <TabsTrigger 
-            value="studios"
-            className="data-[state=active]:bg-violet-500 data-[state=active]:text-white"
-          >
-            <Building2 className="w-4 h-4 mr-2" />
-            Studios ({studios.length})
-          </TabsTrigger>
-        </TabsList>
+        <PageHeader
+          className="!mb-0"
+          title="Show management"
+          subtitle="Show titles and studios for your team"
+          tabs={[
+            { id: 'titles', label: 'Show titles', icon: Radio, count: showTitles.length },
+            { id: 'studios', label: 'Studios', icon: Building2, count: studios.length },
+          ]}
+          tab={activeTab}
+          onTab={setActiveTab}
+        />
 
         {/* Show Titles Tab */}
         <TabsContent value="titles">
@@ -537,7 +523,7 @@ const ShowManagementPage = () => {
               <Button
                 data-testid="add-studio-btn"
                 onClick={openCreateStudioDialog}
-                className="gap-2 bg-violet-500 hover:bg-violet-600 text-white"
+                className="gap-2 bg-[#7380b6] hover:bg-[#5f6ca3] text-white"
               >
                 <Plus className="w-4 h-4" />
                 Add Studio
@@ -549,7 +535,7 @@ const ShowManagementPage = () => {
                 <Building2 className="w-16 h-16 mx-auto mb-4 opacity-30" />
                 <p className="text-lg">No studios yet</p>
                 <p className="text-sm mb-4">Add studios/rooms where shows are broadcast from</p>
-                <Button onClick={openCreateStudioDialog} className="bg-violet-500 hover:bg-violet-600">
+                <Button onClick={openCreateStudioDialog} className="bg-[#7380b6] hover:bg-[#5f6ca3]">
                   <Plus className="w-4 h-4 mr-2" />
                   Add First Studio
                 </Button>

@@ -77,6 +77,7 @@ import { Switch } from '../components/ui/switch';
 import { cn } from '../lib/utils';
 import { usePermissions } from '../context/PermissionsContext';
 import { confirmAction, promptText } from '../lib/dialogs';
+import { PageHeader, HeaderButton, PageTabs } from '../components/shell/PageHeader';
 
 const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
 
@@ -782,55 +783,26 @@ const MediaLibraryPage = () => {
 
   return (
     <div data-testid="media-library-page">
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6 sm:mb-8">
-        <div>
-          <h1 className="text-2xl sm:text-3xl font-black text-zinc-900 mb-1 sm:mb-2">Media Library</h1>
-          <p className="text-xs sm:text-sm text-zinc-400">
-            {currentFolder ? currentNode?.name || 'Folder' : 'All files and folders'}
-          </p>
-        </div>
-
-        <div className="flex gap-2">
-          {canEdit && (
-              <Button
-                data-testid="new-folder-btn"
-                onClick={() => setShowNewFolderDialog(true)}
-                variant="outline"
-                className="border-zinc-300 text-zinc-600 hover:bg-zinc-100"
-              >
-                <FolderPlus className="w-4 h-4 mr-2" />
-                New Folder
-              </Button>
-          )}
-              <input
-                ref={fileInputRef}
-                type="file"
-                multiple
-                accept=".pdf,.docx,.txt,.mp3,.wav,.m4a,.ogg,.oga,.aac,.flac,.opus,.aif,.aiff,.wma,.jpg,.jpeg,.png,.gif,.webp,.heic,.heif,.mp4,.mov,.webm,.m4v,.avi,audio/*,video/*,image/*"
-                onChange={handleFileUpload}
-                className="hidden"
-              />
-              <Button
-                data-testid="upload-media-btn"
-                onClick={() => fileInputRef.current?.click()}
-                disabled={uploading}
-                className="bg-[#7380b6] hover:bg-[#5f6ca3]"
-              >
-                {uploading ? (
-                  <>
-                    <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                    {uploadProgress > 0 ? `${uploadProgress}%` : 'Uploading...'}
-                  </>
-                ) : (
-                  <>
-                    <Upload className="w-4 h-4 mr-2" />
-                    Upload
-                  </>
-                )}
-              </Button>
-        </div>
-      </div>
+      <PageHeader
+        title="Media library"
+        subtitle={currentFolder ? currentNode?.name || 'Folder' : 'All files and folders'}
+        actions={(
+          <>
+            {canEdit && <HeaderButton icon={FolderPlus} onClick={() => setShowNewFolderDialog(true)} data-testid="new-folder-btn">New folder</HeaderButton>}
+            <input
+              ref={fileInputRef}
+              type="file"
+              multiple
+              accept=".pdf,.docx,.txt,.mp3,.wav,.m4a,.ogg,.oga,.aac,.flac,.opus,.aif,.aiff,.wma,.jpg,.jpeg,.png,.gif,.webp,.heic,.heif,.mp4,.mov,.webm,.m4v,.avi,audio/*,video/*,image/*"
+              onChange={handleFileUpload}
+              className="hidden"
+            />
+            <HeaderButton primary icon={uploading ? Loader2 : Upload} onClick={() => fileInputRef.current?.click()} disabled={uploading} data-testid="upload-media-btn" className={uploading ? '[&_svg]:animate-spin' : ''}>
+              {uploading ? (uploadProgress > 0 ? `${uploadProgress}%` : 'Uploading…') : 'Upload'}
+            </HeaderButton>
+          </>
+        )}
+      />
 
       {/* Main layout with sidebar wrapped in DndContext */}
       <DndContext 

@@ -41,6 +41,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '../components/ui/dropdown-menu';
+import { PageHeader, HeaderButton, PageTabs } from '../components/shell/PageHeader';
 
 const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
 
@@ -247,31 +248,11 @@ const AdminApprovalPage = () => {
 
   return (
     <div data-testid="admin-approval-page">
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6 sm:mb-8">
-        <div>
-          <h1 className="text-2xl sm:text-3xl font-black text-zinc-900 mb-1 sm:mb-2">
-            Content Approval
-          </h1>
-          <p className="text-sm sm:text-base text-zinc-500">
-            {pendingCount > 0 ? (
-              <span>
-                {pendingCount} item{pendingCount !== 1 ? 's' : ''} pending your approval
-              </span>
-            ) : (
-              'Review and approve content before publishing'
-            )}
-          </p>
-        </div>
-        <Button
-          onClick={fetchContent}
-          variant="outline"
-          className="bg-white border-zinc-200 text-zinc-700 hover:bg-zinc-50 gap-2 rounded-full"
-        >
-          <RefreshCw className="w-4 h-4" />
-          Refresh
-        </Button>
-      </div>
+      <PageHeader
+        title="Approvals"
+        subtitle={pendingCount > 0 ? `${pendingCount} item${pendingCount !== 1 ? 's' : ''} waiting for your approval` : 'Review content before it is published'}
+        actions={<HeaderButton icon={RefreshCw} onClick={fetchContent}>Refresh</HeaderButton>}
+      />
 
       {/* Filters */}
       <div className="flex flex-wrap items-center gap-3 mb-6">

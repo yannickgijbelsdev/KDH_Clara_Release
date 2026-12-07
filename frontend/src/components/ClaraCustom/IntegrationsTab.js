@@ -242,7 +242,7 @@ export default function IntegrationsTab({ mainSite, token }) {
         </div>
         <Button
           onClick={() => setPickTemplateOpen(true)}
-          className="gap-2 bg-[#7c1ac8] hover:bg-[#6b14b0] !text-white [&_svg]:!text-white"
+          className="gap-2 bg-[#7380b6] hover:bg-[#5f6ca3] !text-white [&_svg]:!text-white"
           data-testid="add-integration-btn"
         >
           <Plus className="w-4 h-4" /> Add integration
@@ -257,7 +257,7 @@ export default function IntegrationsTab({ mainSite, token }) {
           </div>
           <h3 className="text-base font-semibold text-zinc-900 mb-1">No integrations yet</h3>
           <p className="text-sm text-zinc-500 mb-4">Generate a prompt for a feature (like News/Blog) and have the other Emergent project implement it.</p>
-          <Button onClick={() => setPickTemplateOpen(true)} className="gap-2 bg-[#7c1ac8] hover:bg-[#6b14b0] !text-white [&_svg]:!text-white">
+          <Button onClick={() => setPickTemplateOpen(true)} className="gap-2 bg-[#7380b6] hover:bg-[#5f6ca3] !text-white [&_svg]:!text-white">
             <Plus className="w-4 h-4" /> Generate first prompt
           </Button>
         </div>
@@ -524,7 +524,7 @@ export default function IntegrationsTab({ mainSite, token }) {
           )}
           <div className="flex justify-end gap-2 pt-2 border-t">
             <Button variant="outline" onClick={() => setEditTarget(null)}>Cancel</Button>
-            <Button onClick={saveEdit} disabled={busyId === editTarget?.integ?.id} className="gap-1.5 bg-[#7c1ac8] hover:bg-[#6b14b0] !text-white [&_svg]:!text-white" data-testid="edit-save-btn">
+            <Button onClick={saveEdit} disabled={busyId === editTarget?.integ?.id} className="gap-1.5 bg-[#7380b6] hover:bg-[#5f6ca3] !text-white [&_svg]:!text-white" data-testid="edit-save-btn">
               {busyId === editTarget?.integ?.id ? <Loader2 className="w-4 h-4 animate-spin" /> : <CheckCircle2 className="w-4 h-4" />} Save & re-check
             </Button>
           </div>

@@ -21,6 +21,7 @@ import { Input } from '../components/ui/input';
 import { Button } from '../components/ui/button';
 import { toast } from 'sonner';
 import { getAuthToken } from '../lib/authToken';
+import { PageHeader, HeaderButton, PageTabs } from '../components/shell/PageHeader';
 
 const API = process.env.REACT_APP_BACKEND_URL;
 
@@ -179,13 +180,8 @@ export default function ApiEndpointsPage() {
   }
 
   return (
-    <div className="p-6 sm:p-8 max-w-5xl mx-auto" data-testid="api-endpoints-page">
-      <div className="mb-6">
-        <h1 className="text-2xl font-bold text-zinc-900">API Endpoints</h1>
-        <p className="text-sm text-zinc-500 mt-1">
-          Public API endpoints available for <strong>{data.site?.name}</strong>. Copy any URL to use in external systems (RDS, mobile apps, embedded websites, MagicRDS).
-        </p>
-      </div>
+    <div data-testid="api-endpoints-page">
+      <PageHeader title="API endpoints" subtitle={<>Public endpoints for <strong>{data.site?.name}</strong>. Copy a URL to use it in RDS, apps, websites or Magic RDS.</>} />
 
       <div className="mb-5 flex items-center gap-3 flex-wrap">
         <div className="relative flex-1 min-w-[200px] max-w-md">

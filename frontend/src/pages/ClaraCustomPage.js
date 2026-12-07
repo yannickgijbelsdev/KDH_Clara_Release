@@ -23,6 +23,7 @@ import {
 } from 'lucide-react';
 import PendingSetupBanner from '../components/ClaraCustom/PendingSetupBanner';
 import IntegrationsTab from '../components/ClaraCustom/IntegrationsTab';
+import { PageHeader, HeaderButton, PageTabs } from '../components/shell/PageHeader';
 
 const API = process.env.REACT_APP_BACKEND_URL;
 
@@ -191,39 +192,21 @@ export default function ClaraCustomPage() {
   }
 
   return (
-    <div className="min-h-full bg-[#F0F0F2] p-6">
-      <div className="max-w-7xl mx-auto">
-        {/* Header */}
-        <div className="flex items-center justify-between mb-6">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-[#7c1ac8] to-[#7380b6] flex items-center justify-center text-white shadow-sm">
-              <Plug className="w-5 h-5" />
-            </div>
-            <div>
-              <h1 className="text-xl font-bold text-zinc-900">Clara Custom</h1>
-              <p className="text-xs text-zinc-500">External API connections for <strong>{mainSite.name}</strong></p>
-            </div>
-          </div>
-          <div className="flex items-center gap-2">
-            <Button
-              variant="outline"
-              onClick={checkAll}
-              disabled={checkingAll || apis.length === 0}
-              className="gap-2"
-              data-testid="check-all-btn"
-            >
-              {checkingAll ? <Loader2 className="w-4 h-4 animate-spin" /> : <Activity className="w-4 h-4" />}
-              Check all
-            </Button>
-            <Button
-              onClick={() => setAddOpen(true)}
-              className="gap-2 bg-[#7c1ac8] hover:bg-[#6b14b0] !text-white [&_svg]:!text-white"
-              data-testid="add-api-btn"
-            >
-              <Plus className="w-4 h-4" /> Add API
-            </Button>
-          </div>
-        </div>
+    <div>
+      <div>
+        <PageHeader
+          title="Clara Custom"
+          subtitle={<>External API connections for <strong>{mainSite.name}</strong></>}
+          tabs={[{ id: 'apis', label: 'API endpoints', testId: 'tab-apis' }, { id: 'integrations', label: 'Feature integrations', testId: 'tab-integrations' }]}
+          tab={activeSection}
+          onTab={setActiveSection}
+          actions={(
+            <>
+              <HeaderButton icon={checkingAll ? Loader2 : Activity} onClick={checkAll} disabled={checkingAll || apis.length === 0} className={checkingAll ? '[&_svg]:animate-spin' : ''} data-testid="check-all-btn">Check all</HeaderButton>
+              <HeaderButton primary icon={Plus} onClick={() => setAddOpen(true)} data-testid="add-api-btn">Add API</HeaderButton>
+            </>
+          )}
+        />
 
         {/* Pending setup banner — shown for auto-discovered sites awaiting admin completion */}
         {mainSite?.pending_setup && (
@@ -235,27 +218,6 @@ export default function ClaraCustomPage() {
             onRefresh={fetchApis}
           />
         )}
-
-        {/* Tabs */}
-        <div className="flex items-center gap-1 mb-4 border-b border-zinc-200">
-          {[
-            { id: 'apis', label: 'API Endpoints' },
-            { id: 'integrations', label: 'Feature Integrations' },
-          ].map((t) => (
-            <button
-              key={t.id}
-              onClick={() => setActiveSection(t.id)}
-              data-testid={`tab-${t.id}`}
-              className={`px-4 py-2 text-sm font-semibold border-b-2 transition-colors ${
-                activeSection === t.id
-                  ? 'border-[#7c1ac8] text-[#7c1ac8]'
-                  : 'border-transparent text-zinc-500 hover:text-zinc-800'
-              }`}
-            >
-              {t.label}
-            </button>
-          ))}
-        </div>
 
         {activeSection === 'integrations' && (
           <IntegrationsTab mainSite={mainSite} token={token} />
@@ -296,7 +258,7 @@ export default function ClaraCustomPage() {
             </div>
             <h3 className="text-base font-semibold text-zinc-900 mb-1">No APIs registered yet</h3>
             <p className="text-sm text-zinc-500 mb-4">Add external services to monitor their connectivity from Clara.</p>
-            <Button onClick={() => setAddOpen(true)} className="gap-2 bg-[#7c1ac8] hover:bg-[#6b14b0] !text-white [&_svg]:!text-white"><Plus className="w-4 h-4" /> Add first API</Button>
+            <Button onClick={() => setAddOpen(true)} className="gap-2 bg-[#7380b6] hover:bg-[#5f6ca3] !text-white [&_svg]:!text-white"><Plus className="w-4 h-4" /> Add first API</Button>
           </div>
         )}
 
@@ -480,7 +442,7 @@ export default function ClaraCustomPage() {
 
             <div className="flex justify-end gap-2 mt-4">
               <Button variant="outline" onClick={() => setAddOpen(false)} disabled={importing}>Cancel</Button>
-              <Button onClick={submitImport} disabled={importing} className="gap-2 bg-[#7c1ac8] hover:bg-[#6b14b0] !text-white [&_svg]:!text-white" data-testid="submit-import-btn">
+              <Button onClick={submitImport} disabled={importing} className="gap-2 bg-[#7380b6] hover:bg-[#5f6ca3] !text-white [&_svg]:!text-white" data-testid="submit-import-btn">
                 {importing ? <><Loader2 className="w-4 h-4 animate-spin" /> Processing...</> : (activeTab === 'manual' ? 'Add API' : 'Import')}
               </Button>
             </div>

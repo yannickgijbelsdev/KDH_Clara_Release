@@ -12,6 +12,7 @@ import { ConnectionStatus } from '../components/ConnectionStatus';
 import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';
 import { getAuthToken } from '../lib/authToken';
+import { PageHeader, HeaderButton, PageTabs } from '../components/shell/PageHeader';
 
 const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
 
@@ -136,38 +137,24 @@ const RadioplayerPage = () => {
   const hasStation = config?.rpid && config?.station_name;
 
   return (
-    <div className="min-h-screen bg-[#F0F0F2] p-6">
+    <div>
       <div className="space-y-6">
-        {/* Header */}
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <div className="w-12 h-12 rounded-full bg-[#7380b6]/20 flex items-center justify-center">
-              <RadioplayerIcon size={24} className="text-[#7380b6]" />
-            </div>
-            <div>
-              <h1 className="text-2xl font-bold text-zinc-900" data-testid="radioplayer-title">Radioplayer Integration</h1>
-              <div className="flex items-center gap-3">
-                <p className="text-sm text-zinc-400">Push now playing and schedule data to radioplayer.org</p>
-                {config?.enabled && (
-                  <div className="flex items-center gap-1.5 text-xs">
-                    <Activity className="w-3 h-3 text-emerald-400 animate-pulse" />
-                    <span className="text-emerald-400">Auto-sync active</span>
-                    {lastRefresh && (
-                      <span className="text-zinc-600">
-                        — updated {lastRefresh.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', second: '2-digit' })}
-                      </span>
-                    )}
-                  </div>
-                )}
-              </div>
-            </div>
-          </div>
-          <div className="flex items-center gap-2">
-            <Button size="sm" variant="ghost" className="text-zinc-400" onClick={fetchData} data-testid="rp-refresh-btn">
-              <RefreshCw className="w-4 h-4" />
-            </Button>
-          </div>
-        </div>
+        <PageHeader
+          className="!mb-0"
+          title={<span data-testid="radioplayer-title">Radioplayer</span>}
+          subtitle={(
+            <span className="inline-flex flex-wrap items-center gap-x-3">
+              Push now playing and schedule data to radioplayer.org
+              {config?.enabled && (
+                <span className="inline-flex items-center gap-1.5 text-xs text-emerald-600">
+                  <Activity className="w-3 h-3 animate-pulse" /> Auto-sync on
+                  {lastRefresh && <span className="text-zinc-400">· {lastRefresh.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}</span>}
+                </span>
+              )}
+            </span>
+          )}
+          actions={<HeaderButton icon={RefreshCw} onClick={fetchData} data-testid="rp-refresh-btn" aria-label="Refresh" />}
+        />
 
         {/* Step Indicator */}
         <StepIndicator steps={['API Credentials', 'Station Info', 'Enable & Configure', 'Verify & Push']} current={setupStep} />

@@ -33,6 +33,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '.
 import { Switch } from '../components/ui/switch';
 import usePageTitle from '../hooks/usePageTitle';
 import { confirmAction, promptText } from '../lib/dialogs';
+import { PageHeader, HeaderButton, PageTabs } from '../components/shell/PageHeader';
 
 const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
 
@@ -187,25 +188,12 @@ export default function VideoEndpointsPage() {
   };
 
   return (
-    <div className="p-6 md:p-10 max-w-7xl mx-auto" data-testid="video-endpoints-page">
-      <div className="flex items-center justify-between mb-8 flex-wrap gap-3">
-        <div>
-          <h1 className="text-3xl font-bold text-zinc-900 flex items-center gap-3">
-            <VideoIcon className="w-7 h-7 text-[#7380b6]" /> Video Endpoints
-          </h1>
-          <p className="text-sm text-zinc-500 mt-1">
-            Reusable library of video embeds and uploaded ads. Link these to shows in the Calendar
-            to surface video info via the public <code className="bg-zinc-100 px-1 rounded">/api/videos</code> endpoint.
-          </p>
-        </div>
-        <Button
-          onClick={openCreate}
-          data-testid="new-video-endpoint-btn"
-          className="bg-[#7380b6] hover:bg-[#5f6ca3] !text-white [&_svg]:!text-white"
-        >
-          <Plus className="w-4 h-4 mr-2" /> New endpoint
-        </Button>
-      </div>
+    <div data-testid="video-endpoints-page">
+      <PageHeader
+        title="Video endpoints"
+        subtitle={<>Video embeds and uploaded ads to link to shows, exposed through <code className="bg-zinc-100 px-1 rounded">/api/videos</code>.</>}
+        actions={<HeaderButton primary icon={Plus} onClick={openCreate} data-testid="new-video-endpoint-btn">New endpoint</HeaderButton>}
+      />
 
       <div className="flex items-center gap-3 mb-6 flex-wrap">
         <div className="relative flex-1 min-w-[240px] max-w-md">

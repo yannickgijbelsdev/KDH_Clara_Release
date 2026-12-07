@@ -29,6 +29,7 @@ import {
 } from 'lucide-react';
 import { Button } from '../components/ui/button';
 import { toast } from 'sonner';
+import { PageHeader, HeaderButton, PageTabs } from '../components/shell/PageHeader';
 
 const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
 
@@ -325,20 +326,13 @@ const ContentCalendarPage = () => {
     <div data-testid="content-calendar-page" className="flex flex-col lg:flex-row gap-6 lg:gap-8">
       {/* Calendar Grid */}
       <div className="flex-1 min-w-0">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
-          <div>
-            <h1 className="text-2xl sm:text-3xl font-black text-zinc-900 mb-1">Content Calendar</h1>
-            <p className="text-sm sm:text-base text-zinc-400">Published and scheduled articles overview</p>
-          </div>
-          <Button
-            variant="outline"
-            onClick={() => navigate(navTo('/content'))}
-            className="bg-transparent border-zinc-300 text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900"
-          >
-            <List className="w-4 h-4 mr-2" />
-            Back to list
-          </Button>
-        </div>
+        <PageHeader
+          title="Content library"
+          subtitle="Published and scheduled articles"
+          tabs={[{ id: 'list', label: 'List', icon: List }, { id: 'calendar', label: 'Calendar' }]}
+          tab="calendar"
+          onTab={(id) => id === 'list' && navigate(navTo('/content'))}
+        />
 
         <div className="bg-white border border-zinc-200 rounded-xl p-4 sm:p-6">
           {/* Calendar Header */}

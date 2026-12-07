@@ -419,7 +419,7 @@ const RDSOutputManager = ({ station, stationName, color }) => {
       border: 'border-violet-500/30',
       bg: 'bg-violet-500/10',
       text: 'text-violet-400',
-      button: 'bg-violet-500 hover:bg-violet-600'
+      button: 'bg-[#7380b6] hover:bg-[#5f6ca3]'
     }
   };
   const colors = colorClasses[color] || colorClasses.orange;

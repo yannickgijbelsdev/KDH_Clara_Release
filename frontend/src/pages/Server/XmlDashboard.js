@@ -11,6 +11,7 @@ import {
   Upload, Search, Filter, ArrowUpDown, Loader2, CheckCircle2, XCircle, Clock
 } from 'lucide-react';
 import { confirmAction, promptText } from '../../lib/dialogs';
+import { PageHeader, HeaderButton, PageTabs } from '../../components/shell/PageHeader';
 
 const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
 
@@ -75,20 +76,12 @@ export default function XmlDashboard() {
 
   return (
     <div className="space-y-6" data-testid="xml-dashboard">
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-2xl font-bold text-zinc-900">XML Imports</h1>
-          <p className="text-sm text-zinc-400 mt-1">{total} imports total</p>
-        </div>
-        <Button
-          onClick={() => navigate('xml-upload')}
-          className="bg-[#7380b6] hover:bg-[#5f6ca3] !text-white [&_svg]:!text-white"
-          data-testid="upload-xml-btn"
-        >
-          <Upload className="w-4 h-4 mr-2" />
-          Upload XML
-        </Button>
-      </div>
+      <PageHeader
+        className="!mb-0"
+        title="XML imports"
+        subtitle={`${total} import${total === 1 ? '' : 's'}`}
+        actions={<HeaderButton primary icon={Upload} onClick={() => navigate('xml-upload')} data-testid="upload-xml-btn">Upload XML</HeaderButton>}
+      />
 
       {/* Filters */}
       <div className="flex flex-wrap items-center gap-3">

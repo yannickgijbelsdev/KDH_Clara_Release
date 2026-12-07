@@ -43,6 +43,7 @@ import { defaultAvatar } from '../utils/avatar';
 import ShareToSocialDialog from '../components/social/ShareToSocialDialog';
 import StockPhotoPicker from '../components/stock/StockPhotoPicker';
 import { confirmAction, promptText } from '../lib/dialogs';
+import { PageHeader, HeaderButton, PageTabs } from '../components/shell/PageHeader';
 
 const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
 
@@ -442,47 +443,21 @@ const ContentLibraryPage = () => {
 
   return (
     <div data-testid="content-library-page">
-      {/* Quick Action Bar */}
-      <div className="flex items-center justify-between mb-6 sm:mb-8">
-        <div className="bg-white rounded-2xl border border-black/[0.05] shadow-[0_6px_30px_rgba(0,0,0,0.06)] p-4 flex items-center gap-4" data-testid="panel-content-count">
-          <div className="text-3xl font-bold text-zinc-900">{loading ? '–' : allContent.length}</div>
-          <div>
-            <div className="text-[10px] text-zinc-400 uppercase tracking-wider font-medium">Content Library</div>
-            <div className="text-sm font-semibold text-zinc-700">
-              {loading ? 'Loading...' : (filteredContent.length === allContent.length ? 'Articles' : `${filteredContent.length} filtered`)}
-            </div>
-          </div>
-          {isEditor && (
-            <Button
-              data-testid="create-content-btn"
-              onClick={() => setIsCreateOpen(true)}
-              className="ml-1 bg-[#7380b6] hover:bg-[#5f6ca3] !text-white [&_svg]:!text-white rounded-full px-4 gap-1.5 text-sm shadow-lg shadow-[#7380b6]/20"
-            >
-              <Plus className="w-3.5 h-3.5" /> New Article
-            </Button>
-          )}
-          {isAdmin && (
-            <Button
-              data-testid="unpublish-all-news-btn"
-              onClick={unpublishAllNews}
-              variant="outline"
-              className="ml-1 border-[#7380b6]/30 text-[#7380b6] hover:bg-[#7380b6]/10 rounded-full px-4 gap-1.5 text-sm"
-              title="Admin-only: unpublish every News API article on this site"
-            >
-              <Trash2 className="w-3.5 h-3.5" /> /delete all-news
-            </Button>
-          )}
-        </div>
-        <Button
-          data-testid="content-calendar-btn"
-          onClick={() => navigate(buildPath('/content/calendar'))}
-          variant="outline"
-          className="bg-transparent border-zinc-300 text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900 gap-2"
-        >
-          <CalendarDays className="w-4 h-4" />
-          Calendar
-        </Button>
-      </div>
+      <PageHeader
+        title="Content library"
+        subtitle={<span data-testid="panel-content-count">{loading ? 'Loading…' : filteredContent.length === allContent.length ? `${allContent.length} article${allContent.length === 1 ? '' : 's'}` : `${filteredContent.length} of ${allContent.length} articles`}</span>}
+        tabs={[{ id: 'list', label: 'List' }, { id: 'calendar', label: 'Calendar', icon: CalendarDays, testId: 'content-calendar-btn' }]}
+        tab="list"
+        onTab={(id) => id === 'calendar' && navigate(buildPath('/content/calendar'))}
+        actions={(
+          <>
+            {isAdmin && (
+              <HeaderButton icon={Trash2} onClick={unpublishAllNews} data-testid="unpublish-all-news-btn" title="Admin only: unpublish every News API article on this site">Unpublish all news</HeaderButton>
+            )}
+            {isEditor && <HeaderButton primary icon={Plus} onClick={() => setIsCreateOpen(true)} data-testid="create-content-btn">New article</HeaderButton>}
+          </>
+        )}
+      />
 
       {/* Search and Filters */}
       <div className="flex flex-wrap items-center gap-3 mb-6">
