@@ -1,7 +1,8 @@
 /* eslint-disable */
 import { useState, useEffect, useCallback } from 'react';
 import { useAuth } from '../../context/AuthContext';
-import { motion } from 'framer-motion';
+import { PageTabs, HeaderButton } from '../../components/shell/PageHeader';
+import { StatRow, Section, ListCard, ListRow, RowIcon, RowButton, Pill, EmptyState } from '../../components/shell/Overview';
 import { Button } from '../../components/ui/button';
 import { Input } from '../../components/ui/input';
 import { Label } from '../../components/ui/label';
@@ -14,8 +15,6 @@ import {
   Infinity, AlertTriangle, Loader2, ChevronDown, Clock, CheckCircle, XCircle, FileText
 } from 'lucide-react';
 
-const SITE_TYPE_IMAGES = { radio: '/images/env_license.jpg', technical: '/images/env_license.jpg', server: '/images/env_license.jpg', task_scheduler: '/images/env_license.jpg', external_host: '/images/env_license.jpg', wp_security: '/images/env_license.jpg' };
-const CYCLING_IMAGES = ['/images/env_license.jpg'];
 import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
   AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
@@ -261,393 +260,168 @@ export default function LicenseManager() {
     );
   }
 
+  const pendingCount = licenseRequests.filter(r => r.status === 'pending').length;
+  const money = (pkg, v) => (v > 0 ? `${pkg.currency || 'EUR'} ${Number(v).toFixed(2)}` : 'Free');
+  const typeLabel = (t) => SITE_TYPE_LABELS[t] || t;
+  const sortedSites = [...unassignedSites.filter(s => !s.is_demo), ...unassignedSites.filter(s => s.is_demo), ...assignedSites];
+
   return (
     <div className="space-y-6" data-testid="license-manager">
-      {/* Tabs */}
-      <div className="flex gap-2 border-b border-zinc-200 pb-2">
-        {[
-          { id: 'overview', label: 'License Overview', icon: Globe },
-          { id: 'requests', label: 'Requests', icon: FileText, badge: licenseRequests.filter(r => r.status === 'pending').length },
-          { id: 'packages', label: 'Packages', icon: Package },
-        ].map(tab => (
-          <button
-            key={tab.id}
-            data-testid={`license-tab-${tab.id}`}
-            onClick={() => setActiveTab(tab.id)}
-            className={`flex items-center gap-2 px-4 py-2 text-sm font-medium rounded-t-lg transition-colors ${
-              activeTab === tab.id
-                ? 'bg-white text-zinc-900 border-b-2 border-[#7380b6]'
-                : 'text-zinc-400 hover:text-zinc-700'
-            }`}
-          >
-            <tab.icon className="w-4 h-4" />
-            {tab.label}
-            {tab.badge > 0 && (
-              <span className="ml-1 px-1.5 py-0.5 text-[10px] font-bold rounded-full bg-[#7380b6] !text-white [&_svg]:!text-white">{tab.badge}</span>
-            )}
-          </button>
-        ))}
+      <div className="flex flex-wrap items-center gap-3">
+        <PageTabs
+          value={activeTab}
+          onChange={setActiveTab}
+          tabs={[
+            { id: 'overview', label: 'Sites', icon: Globe, count: overview.length, testId: 'license-tab-overview' },
+            { id: 'requests', label: 'Requests', icon: FileText, count: pendingCount || null, testId: 'license-tab-requests' },
+            { id: 'packages', label: 'Packages', icon: Package, count: packages.length, testId: 'license-tab-packages' },
+          ]}
+        />
+        <div className="ml-auto flex items-center gap-2">
+          {activeTab === 'overview' && unassignedSites.length > 0 && (
+            <HeaderButton primary icon={CreditCard} onClick={() => openAssign('')} data-testid="assign-license-btn">Assign license</HeaderButton>
+          )}
+          {activeTab === 'packages' && (
+            <HeaderButton primary icon={Plus} onClick={openCreatePkg} data-testid="create-package-btn">New package</HeaderButton>
+          )}
+        </div>
       </div>
 
-      {/* Overview Tab */}
       {activeTab === 'overview' && (
         <div className="space-y-6">
-          {/* Stats as isometric image cards */}
-          <div className="flex flex-wrap justify-center gap-4 sm:gap-6">
-            {[
-              { label: 'TOTAL SITES', value: overview.length, icon: Globe, color: '#2876f5', img: '/images/env_license.jpg' },
-              { label: 'LICENSED', value: assignedSites.length, icon: Check, color: '#199044', img: '/images/env_license.jpg' },
-              { label: 'NO LICENSE', value: unassignedSites.filter(s => !s.is_demo).length, icon: AlertTriangle, color: '#ed2c2c', img: '/images/env_license.jpg' },
-              { label: 'DEMO', value: overview.filter(s => s.is_demo).length, icon: Globe, color: '#a853e9', img: '/images/env_license.jpg' },
-              { label: 'LIFETIME', value: assignedSites.filter(s => s.is_lifetime).length, icon: Infinity, color: '#a855f7', img: '/images/env_license.jpg' },
-            ].map((stat, i) => (
-              <motion.div
-                key={stat.label}
-                initial={{ opacity: 0, y: 30 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: i * 0.08 + 0.1, duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
-                className="group w-[260px] flex-shrink-0"
-              >
-                <div className="rounded-2xl overflow-hidden border border-black/[0.06] shadow-[0_4px_24px_rgba(0,0,0,0.06)] group-hover:shadow-[0_8px_32px_rgba(0,0,0,0.10)] group-hover:scale-[1.02] transition-all duration-300" style={{ background: 'linear-gradient(160deg, #ffffff 0%, #f9f8f6 100%)' }}>
-                  <div className="relative h-[180px] overflow-hidden bg-[#F0F0F2]">
-                    <img src={stat.img} alt="" className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" style={{ WebkitMaskImage: 'radial-gradient(ellipse 60% 65% at center 55%, black 50%, transparent 100%)', maskImage: 'radial-gradient(ellipse 60% 65% at center 55%, black 50%, transparent 100%)' }} />
-                    <div className="absolute top-3 left-3 bg-white/90 backdrop-blur-lg rounded-lg px-2.5 py-1 border border-black/[0.06] shadow-sm">
-                      <div className="flex items-center gap-1.5">
-                        <stat.icon className="w-3 h-3" style={{ color: stat.color }} />
-                        <span className="text-[10px] font-bold tracking-wider" style={{ color: stat.color }}>{stat.label}</span>
-                      </div>
-                    </div>
-                    <div className="absolute top-3 right-3 flex items-center gap-1.5 bg-white/90 backdrop-blur-lg rounded-lg px-2 py-1 border border-black/[0.06] shadow-sm">
-                      <span className="text-sm font-bold text-zinc-700">{stat.value}</span>
-                    </div>
-                  </div>
-                  <div className="px-3.5 py-3">
-                    <h3 className="text-sm font-bold text-zinc-800">{stat.label.charAt(0) + stat.label.slice(1).toLowerCase()}</h3>
-                    <p className="text-[11px] text-zinc-400 mt-0.5">{stat.value} site{stat.value !== 1 ? 's' : ''}</p>
-                  </div>
-                  <div className="h-1" style={{ background: `linear-gradient(90deg, ${stat.color}, ${stat.color}60)` }} />
-                </div>
-              </motion.div>
-            ))}
-          </div>
+          <StatRow items={[
+            { label: 'Sites', value: overview.length, icon: Globe, tone: 'neutral' },
+            { label: 'Licensed', value: assignedSites.length, tone: 'green', ratio: overview.length ? assignedSites.length / overview.length : 0, hint: overview.length ? `${Math.round(assignedSites.length / overview.length * 100)}% of all sites` : undefined },
+            { label: 'Without license', value: unassignedSites.filter(s => !s.is_demo).length, icon: AlertTriangle, tone: unassignedSites.some(s => !s.is_demo) ? 'red' : 'neutral' },
+            { label: 'Demo', value: overview.filter(s => s.is_demo).length, icon: Clock, tone: 'amber' },
+            { label: 'Lifetime', value: assignedSites.filter(s => s.is_lifetime).length, icon: Infinity, tone: 'violet' },
+          ]} />
 
-          {/* Unassigned sites as 260px cards */}
-          {unassignedSites.length > 0 && (
-            <div>
-              <div className="flex items-center gap-2 mb-3 px-1">
-                <AlertTriangle className="w-4 h-4 text-[#7380b6]" />
-                <span className="text-sm font-medium text-[#7380b6]">Sites Without License ({unassignedSites.length})</span>
-              </div>
-              <div className="flex flex-wrap justify-center gap-4 sm:gap-6">
-                {unassignedSites.map((site, i) => {
-                  const siteImg = SITE_TYPE_IMAGES[site.site_type] || CYCLING_IMAGES[i % CYCLING_IMAGES.length];
-                  return (
-                  <motion.div
-                    key={site.site_id}
-                    initial={{ opacity: 0, y: 30 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: i * 0.08 + 0.1, duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
-                    className="group w-[260px] flex-shrink-0"
-                  >
-                    <div className="rounded-2xl overflow-hidden border border-black/[0.06] shadow-[0_4px_24px_rgba(0,0,0,0.06)] group-hover:shadow-[0_8px_32px_rgba(0,0,0,0.10)] group-hover:scale-[1.02] transition-all duration-300" style={{ background: 'linear-gradient(160deg, #ffffff 0%, #f9f8f6 100%)' }}>
-                      <div className="relative h-[180px] overflow-hidden bg-[#F0F0F2]">
-                        <img src={siteImg} alt="" className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" style={{ WebkitMaskImage: 'radial-gradient(ellipse 60% 65% at center 55%, black 50%, transparent 100%)', maskImage: 'radial-gradient(ellipse 60% 65% at center 55%, black 50%, transparent 100%)' }} />
-                        <div className="absolute top-3 left-3 bg-white/90 backdrop-blur-lg rounded-lg px-2.5 py-1 border border-black/[0.06] shadow-sm">
-                          <div className="flex items-center gap-1.5">
-                            <AlertTriangle className="w-3 h-3 text-[#7380b6]" />
-                            <span className="text-[10px] font-bold tracking-wider text-[#7380b6]">
-                              {(SITE_TYPE_LABELS[site.site_type] || site.site_type).toUpperCase()}
-                            </span>
-                          </div>
-                        </div>
-                        {site.is_demo && (
-                          <div className="absolute top-3 right-3 bg-white/90 backdrop-blur-lg rounded-lg px-2.5 py-1 border border-black/[0.06] shadow-sm">
-                            <span className="text-[10px] font-bold tracking-wider text-amber-600">DEMO</span>
-                          </div>
-                        )}
-                      </div>
-                      <div className="px-3.5 py-3">
-                        <h3 className="text-sm font-bold text-zinc-800 truncate">{site.site_name}</h3>
-                        <p className="text-[11px] text-[#7380b6] mt-0.5">No license assigned</p>
-                        <div className="flex gap-1.5 mt-2">
-                          <button
-                            onClick={() => toggleDemo(site.site_id, site.is_demo)}
-                            className={`flex-1 h-6 text-[10px] font-medium rounded-lg border transition-colors ${
-                              site.is_demo
-                                ? 'bg-amber-500/15 border-amber-400/40 text-amber-600'
-                                : 'bg-zinc-50 border-zinc-200 text-zinc-500 hover:bg-zinc-100'
-                            }`}
-                            data-testid={`toggle-demo-${site.site_slug}`}
-                          >
-                            {site.is_demo ? 'Demo On' : 'Demo Off'}
-                          </button>
-                          <Button size="sm" onClick={() => openAssign(site.site_id)} className="flex-1 h-6 text-[10px] rounded-lg" data-testid={`assign-license-${site.site_slug}`}>
-                            <CreditCard className="w-3 h-3 mr-0.5" /> Assign
-                          </Button>
-                        </div>
-                      </div>
-                      <div className="h-1" style={{ background: 'linear-gradient(90deg, #ef4444, #ef444460)' }} />
-                    </div>
-                  </motion.div>
-                  );
-                })}
-              </div>
-            </div>
-          )}
-
-          {/* Assigned sites as 260px cards */}
-          {assignedSites.length > 0 && (
-            <div>
-              <div className="flex items-center gap-2 mb-3 px-1">
-                <Shield className="w-4 h-4 text-emerald-500" />
-                <span className="text-sm font-medium text-emerald-600">Licensed Sites ({assignedSites.length})</span>
-              </div>
-              <div className="flex flex-wrap justify-center gap-4 sm:gap-6">
-                {assignedSites.map((site, i) => {
-                  const siteImg = SITE_TYPE_IMAGES[site.site_type] || CYCLING_IMAGES[i % CYCLING_IMAGES.length];
-                  return (
-                  <motion.div
-                    key={site.site_id}
-                    initial={{ opacity: 0, y: 30 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: i * 0.08 + 0.1, duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
-                    className="group w-[260px] flex-shrink-0"
-                  >
-                    <div className="rounded-2xl overflow-hidden border border-black/[0.06] shadow-[0_4px_24px_rgba(0,0,0,0.06)] group-hover:shadow-[0_8px_32px_rgba(0,0,0,0.10)] group-hover:scale-[1.02] transition-all duration-300" style={{ background: 'linear-gradient(160deg, #ffffff 0%, #f9f8f6 100%)' }}>
-                      <div className="relative h-[180px] overflow-hidden bg-[#F0F0F2]">
-                        <img src={siteImg} alt="" className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" style={{ WebkitMaskImage: 'radial-gradient(ellipse 60% 65% at center 55%, black 50%, transparent 100%)', maskImage: 'radial-gradient(ellipse 60% 65% at center 55%, black 50%, transparent 100%)' }} />
-                        <div className="absolute top-3 left-3 bg-white/90 backdrop-blur-lg rounded-lg px-2.5 py-1 border border-black/[0.06] shadow-sm">
-                          <div className="flex items-center gap-1.5">
-                            <Shield className="w-3 h-3 text-emerald-500" />
-                            <span className="text-[10px] font-bold tracking-wider text-emerald-600">
-                              {(SITE_TYPE_LABELS[site.site_type] || site.site_type).toUpperCase()}
-                            </span>
-                          </div>
-                        </div>
-                        <div className="absolute top-3 right-3 bg-white/90 backdrop-blur-lg rounded-lg px-2.5 py-1 border border-black/[0.06] shadow-sm">
-                          <span className="text-[10px] font-bold text-emerald-600">{site.license_package}</span>
-                        </div>
-                        {site.is_lifetime && (
-                          <div className="absolute bottom-3 right-3 bg-white/90 backdrop-blur-lg rounded-lg px-2 py-0.5 border border-black/[0.06] shadow-sm flex items-center gap-1">
-                            <Infinity className="w-2.5 h-2.5 text-purple-600" />
-                            <span className="text-[9px] font-bold text-purple-600">LIFETIME</span>
-                          </div>
-                        )}
-                        {site.is_demo && (
-                          <div className="absolute bottom-3 left-3 bg-white/90 backdrop-blur-lg rounded-lg px-2 py-0.5 border border-black/[0.06] shadow-sm">
-                            <span className="text-[9px] font-bold text-amber-600">DEMO</span>
-                          </div>
-                        )}
-                      </div>
-                      <div className="px-3.5 py-3">
-                        <h3 className="text-sm font-bold text-zinc-800 truncate">{site.site_name}</h3>
-                        {!site.is_lifetime && (
-                          <p className="text-[11px] text-zinc-400 mt-0.5 capitalize">{site.billing_cycle}</p>
-                        )}
-                        <Button
-                          size="sm" variant="ghost"
-                          onClick={() => setDeleteDialog({ open: true, type: 'assignment', id: site.assignment_id, name: site.site_name })}
-                          className="w-full h-6 text-[10px] text-[#7380b6] hover:text-[#7380b6] hover:bg-[#7380b6]/10 mt-2 rounded-lg"
-                          data-testid={`remove-license-${site.site_slug}`}
-                        >
-                          <X className="w-3 h-3 mr-0.5" /> Remove License
-                        </Button>
-                      </div>
-                      <div className="h-1" style={{ background: 'linear-gradient(90deg, #22c55e, #22c55e60)' }} />
-                    </div>
-                  </motion.div>
-                  );
-                })}
-              </div>
-            </div>
-          )}
-        </div>
-      )}
-
-      {/* Requests Tab */}
-      {activeTab === 'requests' && (
-        <div className="space-y-4" data-testid="license-requests-tab">
-          <p className="text-sm text-zinc-400">
-            License requests are automatically created when a new site is created. Review and approve or deny them below.
-          </p>
-
-          {licenseRequests.length === 0 ? (
-            <div className="flex flex-col items-center justify-center py-16">
-              <FileText className="w-12 h-12 text-zinc-300 mb-3" />
-              <p className="text-zinc-400 text-sm">No license requests yet</p>
-            </div>
+          {overview.length === 0 ? (
+            <EmptyState icon={Globe} title="No sites yet" hint="Sites appear here as soon as they are created." />
           ) : (
-            <div className="flex flex-wrap justify-center gap-4 sm:gap-6">
-              {licenseRequests.map((req, i) => {
-                const isPending = req.status === 'pending';
-                const isApproved = req.status === 'approved';
-                const color = isPending ? '#7c1ac8' : isApproved ? '#22c55e' : '#ef4444';
-                const StatusIcon = isPending ? Clock : isApproved ? CheckCircle : XCircle;
-                return (
-                  <motion.div
-                    key={req.id}
-                    initial={{ opacity: 0, y: 30 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: i * 0.08 + 0.1, duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
-                    className="group w-[260px] flex-shrink-0"
-                    data-testid={`license-request-${req.id}`}
-                  >
-                    <div className="rounded-2xl overflow-hidden border border-black/[0.06] shadow-[0_4px_24px_rgba(0,0,0,0.06)] group-hover:shadow-[0_8px_32px_rgba(0,0,0,0.10)] group-hover:scale-[1.02] transition-all duration-300" style={{ background: 'linear-gradient(160deg, #ffffff 0%, #f9f8f6 100%)' }}>
-                      <div className="relative h-[180px] overflow-hidden bg-[#F0F0F2]">
-                        <img src={SITE_TYPE_IMAGES[req.site_type] || CYCLING_IMAGES[i % CYCLING_IMAGES.length]} alt="" className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" style={{ WebkitMaskImage: 'radial-gradient(ellipse 60% 65% at center 55%, black 50%, transparent 100%)', maskImage: 'radial-gradient(ellipse 60% 65% at center 55%, black 50%, transparent 100%)' }} />
-                        <div className="absolute top-3 left-3 bg-white/90 backdrop-blur-lg rounded-lg px-2.5 py-1 border border-black/[0.06] shadow-sm">
-                          <div className="flex items-center gap-1.5">
-                            <StatusIcon className="w-3 h-3" style={{ color }} />
-                            <span className="text-[10px] font-bold tracking-wider" style={{ color }}>{req.status.toUpperCase()}</span>
-                          </div>
-                        </div>
-                        <div className="absolute top-3 right-3 bg-white/90 backdrop-blur-lg rounded-lg px-2.5 py-1 border border-black/[0.06] shadow-sm">
-                          <span className="text-[10px] font-bold tracking-wider text-zinc-500">
-                            {(SITE_TYPE_LABELS[req.site_type] || req.site_type).toUpperCase()}
-                          </span>
-                        </div>
-                      </div>
-                      <div className="px-3.5 py-3">
-                        <h3 className="text-sm font-bold text-zinc-800 truncate">{req.site_name}</h3>
-                        <p className="text-[11px] text-zinc-400 font-mono truncate">/{req.site_slug}</p>
-                        <div className="grid grid-cols-2 gap-x-2 gap-y-1 mt-2">
-                          <span className="text-[10px] text-zinc-400">Environment</span>
-                          <span className="text-[10px] text-zinc-600 truncate">{req.environment_name}</span>
-                          <span className="text-[10px] text-zinc-400">Requested by</span>
-                          <span className="text-[10px] text-zinc-600 truncate">{req.requester_name}</span>
-                          <span className="text-[10px] text-zinc-400">Date</span>
-                          <span className="text-[10px] text-zinc-600">{new Date(req.created_at).toLocaleDateString('en-GB', { day: '2-digit', month: '2-digit', year: 'numeric' })}</span>
-                        </div>
-                        {req.reviewed_by && (
-                          <p className="text-[10px] text-zinc-400 mt-2 border-t border-zinc-100 pt-1.5">
-                            Reviewed by {req.reviewed_by}
-                          </p>
-                        )}
-                        {isPending && (
-                          <div className="flex gap-1.5 mt-2">
-                            <Button
-                              size="sm"
-                              className="flex-1 h-7 text-[10px] bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg"
-                              onClick={() => handleRequestAction(req.id, 'approved')}
-                              data-testid={`approve-request-${req.id}`}
-                            >
-                              <Check className="w-3 h-3 mr-1" /> Approve
-                            </Button>
-                            <Button
-                              size="sm"
-                              variant="outline"
-                              className="flex-1 h-7 text-[10px] border-[#7380b6]/40 text-[#7380b6] hover:bg-[#7380b6]/10 rounded-lg"
-                              onClick={() => handleRequestAction(req.id, 'denied')}
-                              data-testid={`deny-request-${req.id}`}
-                            >
-                              <X className="w-3 h-3 mr-1" /> Deny
-                            </Button>
-                          </div>
-                        )}
-                      </div>
-                      <div className="h-1" style={{ background: `linear-gradient(90deg, ${color}, ${color}60)` }} />
+            <ListCard testId="license-site-list">
+              <div className="hidden md:grid grid-cols-[minmax(0,2fr)_minmax(0,1.2fr)_minmax(0,1fr)_auto] gap-4 px-4 py-2.5 text-[12px] font-medium text-zinc-500 bg-zinc-50/60">
+                <span>Site</span><span>License</span><span>Billing</span><span className="w-[180px] text-right">Actions</span>
+              </div>
+              {sortedSites.map((site) => (
+                <div key={site.site_id} className="grid grid-cols-1 md:grid-cols-[minmax(0,2fr)_minmax(0,1.2fr)_minmax(0,1fr)_auto] gap-x-4 gap-y-2 items-center px-4 py-3" data-testid={`license-row-${site.site_slug}`}>
+                  <div className="flex items-center gap-3 min-w-0">
+                    <RowIcon tone={site.has_license ? 'green' : site.is_demo ? 'amber' : 'red'}>{(site.site_name || '?').charAt(0).toUpperCase()}</RowIcon>
+                    <div className="min-w-0">
+                      <div className="text-sm font-medium text-zinc-900 truncate">{site.site_name}</div>
+                      <div className="text-[12px] text-zinc-500 truncate">{typeLabel(site.site_type)}{site.site_slug ? ` · /${site.site_slug}` : ''}</div>
                     </div>
-                  </motion.div>
-                );
-              })}
-            </div>
+                  </div>
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    {site.has_license
+                      ? <Pill tone="green" dot>{site.license_package}</Pill>
+                      : <Pill tone="red" dot>No license</Pill>}
+                    {site.is_demo && <Pill tone="amber">Demo</Pill>}
+                  </div>
+                  <div className="text-[13px] text-zinc-600">
+                    {site.has_license
+                      ? (site.is_lifetime ? <span className="inline-flex items-center gap-1"><Infinity className="w-3.5 h-3.5 text-violet-500" />Lifetime</span> : <span className="capitalize">{site.billing_cycle}</span>)
+                      : <span className="text-zinc-400">—</span>}
+                  </div>
+                  <div className="flex items-center justify-start md:justify-end gap-1 md:w-[180px]">
+                    {site.has_license ? (
+                      <RowButton danger icon={X} onClick={() => setDeleteDialog({ open: true, type: 'assignment', id: site.assignment_id, name: site.site_name })} data-testid={`remove-license-${site.site_slug}`}>Remove</RowButton>
+                    ) : (
+                      <>
+                        <RowButton onClick={() => toggleDemo(site.site_id, site.is_demo)} data-testid={`toggle-demo-${site.site_slug}`}>{site.is_demo ? 'End demo' : 'Demo'}</RowButton>
+                        <RowButton primary icon={CreditCard} onClick={() => openAssign(site.site_id)} data-testid={`assign-license-${site.site_slug}`}>Assign</RowButton>
+                      </>
+                    )}
+                  </div>
+                </div>
+              ))}
+            </ListCard>
           )}
         </div>
       )}
 
-      {/* Packages Tab */}
-      {activeTab === 'packages' && (
-        <div className="space-y-4">
-          <div className="flex justify-between items-center">
-            <p className="text-sm text-zinc-400">
-              Manage license packages and their included features
-            </p>
-            <Button onClick={openCreatePkg} size="sm" data-testid="create-package-btn">
-              <Plus className="w-4 h-4 mr-1" /> New Package
-            </Button>
-          </div>
-
-          <div className="flex flex-wrap justify-center gap-4 sm:gap-6">
-            {packages.map((pkg, i) => (
-              <motion.div
-                key={pkg.id}
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: i * 0.06, duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
-                className="group w-[260px] flex-shrink-0"
-                data-testid={`package-card-${pkg.slug}`}
-              >
-                <div className="rounded-2xl overflow-hidden border border-black/[0.06] shadow-[0_4px_24px_rgba(0,0,0,0.06)] group-hover:shadow-[0_8px_32px_rgba(0,0,0,0.10)] group-hover:scale-[1.02] transition-all duration-300" style={{ background: 'linear-gradient(160deg, #ffffff 0%, #f9f8f6 100%)' }}>
-                  <div className="relative h-[180px] overflow-hidden bg-[#F0F0F2]">
-                    <img src={CYCLING_IMAGES[i % CYCLING_IMAGES.length]} alt="" className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" style={{ WebkitMaskImage: 'radial-gradient(ellipse 60% 65% at center 55%, black 50%, transparent 100%)', maskImage: 'radial-gradient(ellipse 60% 65% at center 55%, black 50%, transparent 100%)' }} />
-                    <div className="absolute top-3 left-3 bg-white/90 backdrop-blur-lg rounded-lg px-2.5 py-1 border border-black/[0.06] shadow-sm">
-                      <div className="flex items-center gap-1.5">
-                        <Package className="w-3 h-3 text-[#7380b6]" />
-                        <span className="text-[10px] font-bold tracking-wider text-[#5f6ca3]">PACKAGE</span>
-                      </div>
-                    </div>
-                    {pkg.is_default && (
-                      <div className="absolute top-3 right-3 bg-white/90 backdrop-blur-lg rounded-lg px-2.5 py-1 border border-black/[0.06] shadow-sm">
-                        <span className="text-[10px] font-bold tracking-wider text-zinc-500">DEFAULT</span>
-                      </div>
-                    )}
-                    <div className="absolute bottom-3 right-3 bg-white/90 backdrop-blur-lg rounded-lg px-2 py-0.5 border border-black/[0.06] shadow-sm">
-                      <span className="text-[9px] font-bold text-zinc-500">{pkg.features?.length || 0} features</span>
-                    </div>
-                  </div>
-                  <div className="px-3.5 py-3">
-                    <h3 className="text-sm font-bold text-zinc-800 truncate">{pkg.name}</h3>
-                    {pkg.description && <p className="text-[11px] text-zinc-400 truncate mt-0.5">{pkg.description}</p>}
-                    {/* Pricing */}
-                    <div className="flex gap-2 mt-2">
-                      <div className="bg-zinc-50 rounded-lg px-2 py-1 text-center flex-1">
-                        <p className="text-[9px] text-zinc-400 uppercase">Monthly</p>
-                        <p className="text-xs font-semibold text-zinc-700">{pkg.monthly_price > 0 ? `${pkg.currency} ${pkg.monthly_price.toFixed(2)}` : 'Free'}</p>
-                      </div>
-                      <div className="bg-zinc-50 rounded-lg px-2 py-1 text-center flex-1">
-                        <p className="text-[9px] text-zinc-400 uppercase">Yearly</p>
-                        <p className="text-xs font-semibold text-zinc-700">{pkg.yearly_price > 0 ? `${pkg.currency} ${pkg.yearly_price.toFixed(2)}` : 'Free'}</p>
-                      </div>
-                    </div>
-                    {/* Feature tags */}
-                    <div className="flex flex-wrap gap-1 mt-2">
-                      {(pkg.features || []).slice(0, 4).map(fId => {
-                        const feat = availableFeatures.find(f => f.id === fId);
-                        return <span key={fId} className="px-1.5 py-0.5 rounded text-[9px] bg-[#7380b6]/10 text-[#5f6ca3] border border-[#7380b6]/20">{feat?.name || fId}</span>;
-                      })}
-                      {(pkg.features || []).length > 4 && <span className="px-1.5 py-0.5 rounded text-[9px] bg-zinc-100 text-zinc-500">+{pkg.features.length - 4}</span>}
-                    </div>
-                    {/* Actions */}
-                    <div className="flex gap-1.5 mt-2">
-                      <Button size="sm" variant="ghost" onClick={() => openEditPkg(pkg)} className="flex-1 h-7 text-[10px] rounded-lg" data-testid={`edit-pkg-${pkg.slug}`}>
-                        <Edit className="w-3 h-3 mr-1" /> Edit
-                      </Button>
-                      {!pkg.is_default && (
-                        <Button size="sm" variant="ghost" onClick={() => setDeleteDialog({ open: true, type: 'package', id: pkg.id, name: pkg.name })} className="h-7 text-[10px] text-[#7380b6] hover:text-[#7380b6] rounded-lg" data-testid={`delete-pkg-${pkg.slug}`}>
-                          <Trash2 className="w-3 h-3" />
-                        </Button>
+      {activeTab === 'requests' && (
+        <Section hint="A request is created automatically for every new site. Approve or deny it here." className="space-y-4" >
+          <div data-testid="license-requests-tab">
+            {licenseRequests.length === 0 ? (
+              <EmptyState icon={FileText} title="No license requests" hint="New sites will show up here for review." />
+            ) : (
+              <ListCard>
+                {licenseRequests.map((req) => {
+                  const isPending = req.status === 'pending';
+                  const isApproved = req.status === 'approved';
+                  return (
+                    <ListRow
+                      key={req.id}
+                      testId={`license-request-${req.id}`}
+                      lead={<RowIcon icon={isPending ? Clock : isApproved ? CheckCircle : XCircle} tone={isPending ? 'brand' : isApproved ? 'green' : 'red'} />}
+                      title={<span>{req.site_name} <span className="font-normal text-zinc-400">/{req.site_slug}</span></span>}
+                      meta={[
+                        typeLabel(req.site_type),
+                        req.environment_name,
+                        req.requester_name && `by ${req.requester_name}`,
+                        req.created_at && new Date(req.created_at).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }),
+                        req.reviewed_by && `reviewed by ${req.reviewed_by}`,
+                      ].filter(Boolean).join(' · ')}
+                    >
+                      {isPending ? (
+                        <>
+                          <RowButton danger icon={X} onClick={() => handleRequestAction(req.id, 'denied')} data-testid={`deny-request-${req.id}`}>Deny</RowButton>
+                          <RowButton primary icon={Check} onClick={() => handleRequestAction(req.id, 'approved')} data-testid={`approve-request-${req.id}`}>Approve</RowButton>
+                        </>
+                      ) : (
+                        <Pill tone={isApproved ? 'green' : 'red'} dot><span className="capitalize">{req.status}</span></Pill>
                       )}
-                    </div>
-                  </div>
-                  <div className="h-1" style={{ background: 'linear-gradient(90deg, #7380b6, #7380b660)' }} />
-                </div>
-              </motion.div>
-            ))}
-            {/* Add new package card */}
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: packages.length * 0.06, duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
-              className="w-[260px] flex-shrink-0"
-            >
-              <button onClick={openCreatePkg} className="w-full rounded-2xl overflow-hidden border-2 border-dashed border-zinc-200 hover:border-[#7380b6]/40 transition-colors h-full min-h-[260px] flex flex-col items-center justify-center gap-3 group" data-testid="create-package-card">
-                <div className="w-12 h-12 rounded-full bg-zinc-100 group-hover:bg-[#7380b6]/15 flex items-center justify-center transition-colors">
-                  <Plus className="w-6 h-6 text-zinc-400 group-hover:text-[#7380b6] transition-colors" />
-                </div>
-                <span className="text-sm text-zinc-400 group-hover:text-[#7380b6] font-medium transition-colors">New Package</span>
-              </button>
-            </motion.div>
+                    </ListRow>
+                  );
+                })}
+              </ListCard>
+            )}
           </div>
+        </Section>
+      )}
+
+      {activeTab === 'packages' && (
+        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3 clara-stagger">
+          {packages.map((pkg) => {
+            const feats = pkg.features || [];
+            const inUse = assignedSites.filter(s => s.license_package === pkg.name).length;
+            return (
+              <div key={pkg.id} className="clara-card clara-lift p-5 flex flex-col" data-testid={`package-card-${pkg.slug}`}>
+                <div className="flex items-start gap-3">
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-center gap-2">
+                      <h3 className="text-[15px] font-semibold text-zinc-900 truncate">{pkg.name}</h3>
+                      {pkg.is_default && <Pill>Default</Pill>}
+                    </div>
+                    <p className="text-[12px] text-zinc-500 truncate">{pkg.description || `${feats.length} features`}</p>
+                  </div>
+                </div>
+                <div className="mt-4 flex items-baseline gap-1">
+                  <span className="text-[24px] font-semibold tracking-tight text-zinc-900 tabular-nums">{money(pkg, pkg.monthly_price)}</span>
+                  {pkg.monthly_price > 0 && <span className="text-[12px] text-zinc-500">/ month</span>}
+                </div>
+                <p className="text-[12px] text-zinc-500">{pkg.yearly_price > 0 ? `${money(pkg, pkg.yearly_price)} per year` : 'No yearly price'} · {inUse} site{inUse === 1 ? '' : 's'}</p>
+                <div className="flex flex-wrap gap-1.5 mt-4">
+                  {feats.slice(0, 6).map(fId => {
+                    const feat = availableFeatures.find(f => f.id === fId);
+                    return <Pill key={fId}>{feat?.name || fId}</Pill>;
+                  })}
+                  {feats.length > 6 && <Pill tone="brand">+{feats.length - 6} more</Pill>}
+                </div>
+                <div className="mt-auto pt-4 flex items-center gap-1 border-t border-black/[0.05] -mx-5 px-5 mt-5">
+                  <RowButton onClick={() => openEditPkg(pkg)} data-testid={`edit-pkg-${pkg.slug}`}>Edit</RowButton>
+                  {!pkg.is_default && (
+                    <RowButton danger onClick={() => setDeleteDialog({ open: true, type: 'package', id: pkg.id, name: pkg.name })} data-testid={`delete-pkg-${pkg.slug}`}>Delete</RowButton>
+                  )}
+                </div>
+              </div>
+            );
+          })}
+          <button onClick={openCreatePkg} className="rounded-[22px] border-2 border-dashed border-black/[0.08] hover:border-[#7380b6]/40 hover:bg-[#7380b6]/[0.03] min-h-[220px] flex flex-col items-center justify-center gap-2 text-zinc-500 hover:text-[#5f6ca3] transition-colors" data-testid="create-package-card">
+            <span className="text-sm font-medium">+ New package</span>
+          </button>
         </div>
       )}
 
@@ -691,10 +465,10 @@ export default function LicenseManager() {
               <div className="space-y-3 max-h-[300px] overflow-y-auto">
                 {Object.entries(featureGroups).map(([group, features]) => (
                   <div key={group}>
-                    <p className="text-xs text-zinc-500 uppercase mb-1 capitalize">{group}</p>
+                    <p className="text-[12px] font-medium text-zinc-500 mb-1 capitalize">{group}</p>
                     <div className="space-y-1">
                       {features.map(f => (
-                        <label key={f.id} className="flex items-center gap-2 px-2 py-1 rounded hover:bg-zinc-100 cursor-pointer">
+                        <label key={f.id} className="flex items-center gap-2.5 px-2.5 py-1.5 rounded-lg hover:bg-zinc-50 cursor-pointer">
                           <Checkbox
                             checked={pkgForm.features.includes(f.id)}
                             onCheckedChange={() => toggleFeature(f.id)}
@@ -728,7 +502,7 @@ export default function LicenseManager() {
             <div>
               <Label>Site</Label>
               <select
-                className="w-full rounded-md border border-zinc-300 bg-zinc-100 px-3 py-2 text-sm text-zinc-700"
+                className="w-full h-10 rounded-xl border border-black/[0.08] bg-white px-3.5 text-sm text-zinc-800 focus:outline-none focus:border-[#7380b6]/60 focus:ring-4 focus:ring-[#7380b6]/15"
                 value={assignForm.main_site_id}
                 onChange={e => setAssignForm(p => ({ ...p, main_site_id: e.target.value }))}
                 data-testid="assign-site-select"
@@ -744,7 +518,7 @@ export default function LicenseManager() {
             <div>
               <Label>Package</Label>
               <select
-                className="w-full rounded-md border border-zinc-300 bg-zinc-100 px-3 py-2 text-sm text-zinc-700"
+                className="w-full h-10 rounded-xl border border-black/[0.08] bg-white px-3.5 text-sm text-zinc-800 focus:outline-none focus:border-[#7380b6]/60 focus:ring-4 focus:ring-[#7380b6]/15"
                 value={assignForm.package_id}
                 onChange={e => setAssignForm(p => ({ ...p, package_id: e.target.value }))}
                 data-testid="assign-package-select"
@@ -761,10 +535,10 @@ export default function LicenseManager() {
                   <button
                     key={c.value}
                     onClick={() => setAssignForm(p => ({ ...p, billing_cycle: c.value }))}
-                    className={`flex-1 px-3 py-1.5 rounded text-sm transition-colors ${
+                    className={`flex-1 h-9 px-3 rounded-full text-sm font-medium transition-colors ${
                       assignForm.billing_cycle === c.value
-                        ? 'bg-[#7380b6] !text-white [&_svg]:!text-white'
-                        : 'bg-zinc-100 text-zinc-400 hover:bg-zinc-200'
+                        ? 'bg-zinc-900 text-white'
+                        : 'bg-zinc-100 text-zinc-600 hover:text-zinc-900'
                     }`}
                     data-testid={`billing-cycle-${c.value}`}
                   >
@@ -774,7 +548,7 @@ export default function LicenseManager() {
                 ))}
               </div>
               {assignForm.billing_cycle === 'lifetime' && (
-                <p className="text-xs text-purple-400 mt-1">Lifetime licenses do not require payment.</p>
+                <p className="text-xs text-violet-600 mt-1.5">Lifetime licenses do not require payment.</p>
               )}
             </div>
             <div>
@@ -814,18 +588,6 @@ export default function LicenseManager() {
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
-    </div>
-  );
-}
-
-function StatCard({ label, value, icon: Icon, color }) {
-  return (
-    <div className="bg-white border border-zinc-200 rounded-lg p-3">
-      <div className="flex items-center gap-2 mb-1">
-        <Icon className={`w-4 h-4 ${color}`} />
-        <span className="text-xs text-zinc-500">{label}</span>
-      </div>
-      <p className="text-2xl font-bold text-zinc-100">{value}</p>
     </div>
   );
 }

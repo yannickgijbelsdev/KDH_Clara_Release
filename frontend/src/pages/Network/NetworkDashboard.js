@@ -896,7 +896,7 @@ export default function NetworkDashboard() {
           {/* ═══════════ ENVIRONMENTS ═══════════ */}
           {activeSection === 'environments' && (
             <div className="flex flex-col h-full gap-4">
-              <PageHeader className="!mb-0 flex-shrink-0" title="Environments" subtitle={`${environments.length} environment${environments.length === 1 ? '' : 's'} · admins and site assignments`} />
+              <PageHeader className="!mb-0 flex-shrink-0" title="Environments" subtitle="Clara environments, their admins and site assignments" />
               <div className="flex-1 min-h-0">
                 <EnvironmentManager />
               </div>
@@ -1090,7 +1090,7 @@ export default function NetworkDashboard() {
                   <div className="space-y-2">
                     <Label>Site Name</Label>
                     <Input value={formData.name} onChange={(e) => { const name = e.target.value; setFormData(p => ({ ...p, name, slug: autoSlug(name) })); }}
-                      placeholder="e.g. Radiogroup MFY/GRK" className="bg-zinc-50 border-zinc-200" autoFocus data-testid="create-site-name-input" />
+                      placeholder="e.g. Radiogroup MFY/GRK"  autoFocus data-testid="create-site-name-input" />
                   </div>
                   <div className="space-y-2">
                     <Label>URL Slug</Label>
@@ -1117,7 +1117,7 @@ export default function NetworkDashboard() {
                     {PACKAGES.map(pkg => (
                       <button key={pkg.type} data-testid={`package-${pkg.type}`}
                         onClick={() => setFormData(p => ({ ...p, site_type: pkg.type, enabled_features: pkg.features }))}
-                        className={`w-full flex items-center gap-4 p-3 rounded-lg border text-left transition-all ${
+                        className={`w-full flex items-center gap-4 p-3 rounded-2xl border text-left transition-all ${
                           formData.site_type === pkg.type ? `${PACKAGE_COLORS[pkg.color]} border-2` : 'bg-zinc-100/50 border-zinc-300 hover:border-zinc-600'
                         }`}>
                         <div className={`w-10 h-10 rounded-lg flex items-center justify-center ${formData.site_type === pkg.type ? 'bg-white/10' : 'bg-zinc-700/50'}`}>

@@ -1,5 +1,7 @@
 /* eslint-disable */
 import axios from 'axios';
+import { HeaderButton } from '../../components/shell/PageHeader';
+import { StatRow, Section, ListCard, ListRow, RowButton, Pill, EmptyState } from '../../components/shell/Overview';
 import { KoodhMark } from '../../components/support/SupportQueue';
 import { useState, useEffect } from 'react';
 import { useAuth } from '../../context/AuthContext';
@@ -175,7 +177,7 @@ export default function NetworkAdminManager({ open, onClose, inline = false }) {
 
   const PermissionToggles = () => (
     <div className="space-y-4">
-      <div className="flex items-center justify-between p-3 rounded-lg bg-zinc-100/70 border border-zinc-300">
+      <div className="flex items-center justify-between p-3 rounded-2xl bg-white ring-1 ring-black/[0.06]">
         <div className="flex items-center gap-3">
           <Lock className="w-4 h-4 text-amber-400" />
           <div>
@@ -194,7 +196,7 @@ export default function NetworkAdminManager({ open, onClose, inline = false }) {
         {PERMISSION_CATEGORIES.map(cat => {
           const Icon = cat.icon;
           return (
-            <div key={cat.id} className="flex items-center justify-between p-3 rounded-lg bg-zinc-100/70 border border-zinc-300">
+            <div key={cat.id} className="flex items-center justify-between p-3 rounded-2xl bg-white ring-1 ring-black/[0.06]">
               <div className="flex items-center gap-3">
                 <Icon className="w-4 h-4 text-zinc-400" />
                 <div>
@@ -224,72 +226,65 @@ export default function NetworkAdminManager({ open, onClose, inline = false }) {
           <Loader2 className="w-6 h-6 animate-spin text-zinc-400" />
         </div>
       ) : (
-        <div className="space-y-4">
-          {admins.map(admin => (
-            <Card key={admin.id} className={`bg-white border-zinc-200 ${admin.is_primary_network_admin ? 'border-[#7380b6]/30' : ''}`}>
-              <CardContent className="flex items-center justify-between p-4">
-                <div className="flex items-center gap-3">
-                  <img
-                    src={getAvatarUrl({ avatar_url: admin.avatar_url })}
-                    alt={admin.name || 'avatar'}
-                    className="w-10 h-10 rounded-full object-cover border border-zinc-200 bg-zinc-100 flex-shrink-0"
-                  />
-                  <div>
-                    <div className="flex items-center gap-2">
-                      <span className="text-sm font-medium text-zinc-900">{admin.name}</span>
-                      {admin.is_primary_network_admin && (
-                        <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-[#7380b6]/20 text-[#7380b6] border border-[#7380b6]/20">
-                          Primary
-                        </span>
-                      )}
-                      {admin.network_permissions?.read_only && (
-                        <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-amber-500/20 text-amber-400 border border-amber-500/20">
-                          Read-only
-                        </span>
-                      )}
-                    </div>
-                    <p className="text-xs text-zinc-500">{admin.email}</p>
-                  </div>
-                </div>
-                <div className="flex items-center gap-2">
-                {(isPrimary || isNetworkAdmin) && (
-                  <button
-                    type="button"
-                    onClick={() => toggleStaff(admin)}
-                    className={`h-8 pl-1.5 pr-3 rounded-full text-xs font-medium inline-flex items-center gap-1.5 transition-colors ${admin.is_support_staff ? 'bg-[#004cb4]/10 text-[#004cb4]' : 'bg-zinc-100 text-zinc-500 hover:bg-zinc-200'}`}
-                    title={admin.is_support_staff ? 'Remove from Koodh Support Staff' : 'Make Koodh Support Staff'}
-                    data-testid={`support-staff-${admin.id}`}
+        <div className="space-y-6">
+          <StatRow items={[
+            { label: 'Network admins', value: admins.length, tone: 'brand' },
+            { label: 'Koodh Support Staff', value: admins.filter(a => a.is_support_staff).length, tone: 'blue' },
+            { label: 'Read-only', value: admins.filter(a => a.network_permissions?.read_only).length, tone: 'amber' },
+          ]} />
+          <Section
+            title="Admins"
+            count={admins.length}
+            actions={(isPrimary || isNetworkAdmin) && (
+              <HeaderButton primary onClick={() => { resetForm(); setShowAddDialog(true); }} data-testid="add-network-admin-btn">Add admin</HeaderButton>
+            )}
+          >
+            {admins.length === 0 ? (
+              <EmptyState title="No network admins yet" />
+            ) : (
+              <ListCard>
+                {admins.map(admin => (
+                  <ListRow
+                    key={admin.id}
+                    lead={
+                      <img
+                        src={getAvatarUrl({ avatar_url: admin.avatar_url })}
+                        alt={admin.name || 'avatar'}
+                        className="w-9 h-9 rounded-full object-cover bg-zinc-100 flex-shrink-0"
+                      />
+                    }
+                    title={
+                      <span className="inline-flex items-center gap-2">
+                        {admin.name}
+                        {admin.is_primary_network_admin && <Pill tone="brand">Primary</Pill>}
+                        {admin.network_permissions?.read_only && <Pill tone="amber">Read-only</Pill>}
+                      </span>
+                    }
+                    meta={admin.email}
                   >
-                    <span className="w-5 h-5 rounded-full bg-white flex items-center justify-center"><KoodhMark className="w-3.5 h-3.5" /></span>
-                    {admin.is_support_staff ? 'Koodh Support Staff' : 'Not support staff'}
-                  </button>
-                )}
-                {(isPrimary || isNetworkAdmin) && !admin.is_primary_network_admin && admin.id !== user?.id && (
-                  <div className="flex gap-1">
-                    <Button variant="ghost" size="icon" onClick={() => openEditPermissions(admin)} data-testid={`edit-admin-${admin.id}`}>
-                      <Edit className="w-4 h-4 text-zinc-400" />
-                    </Button>
-                    <Button variant="ghost" size="icon" onClick={() => handleRemove(admin.id)} data-testid={`remove-admin-${admin.id}`}>
-                      <Trash2 className="w-4 h-4 text-[#7380b6]" />
-                    </Button>
-                  </div>
-                )}
-                </div>
-              </CardContent>
-            </Card>
-          ))}
-
-          {(isPrimary || isNetworkAdmin) && (
-            <Button
-              onClick={() => { resetForm(); setShowAddDialog(true); }}
-              className="w-full gap-2 bg-zinc-50 hover:bg-zinc-100 border border-zinc-200 border-dashed"
-              variant="outline"
-              data-testid="add-network-admin-btn"
-            >
-              <UserPlus className="w-4 h-4" />
-              Add Network Admin
-            </Button>
-          )}
+                    {(isPrimary || isNetworkAdmin) && (
+                      <button
+                        type="button"
+                        onClick={() => toggleStaff(admin)}
+                        className={`h-8 pl-1.5 pr-3 rounded-full text-xs font-medium inline-flex items-center gap-1.5 transition-colors ${admin.is_support_staff ? 'bg-[#004cb4]/10 text-[#004cb4]' : 'bg-zinc-100 text-zinc-500 hover:bg-zinc-200'}`}
+                        title={admin.is_support_staff ? 'Remove from Koodh Support Staff' : 'Make Koodh Support Staff'}
+                        data-testid={`support-staff-${admin.id}`}
+                      >
+                        <span className="w-5 h-5 rounded-full bg-white flex items-center justify-center"><KoodhMark className="w-3.5 h-3.5" /></span>
+                        {admin.is_support_staff ? 'Support staff' : 'Not support staff'}
+                      </button>
+                    )}
+                    {(isPrimary || isNetworkAdmin) && !admin.is_primary_network_admin && admin.id !== user?.id && (
+                      <>
+                        <RowButton icon={Edit} title="Edit permissions" onClick={() => openEditPermissions(admin)} data-testid={`edit-admin-${admin.id}`} />
+                        <RowButton danger icon={Trash2} title="Remove admin" onClick={() => handleRemove(admin.id)} data-testid={`remove-admin-${admin.id}`} />
+                      </>
+                    )}
+                  </ListRow>
+                ))}
+              </ListCard>
+            )}
+          </Section>
         </div>
       )}
 
@@ -324,7 +319,7 @@ export default function NetworkAdminManager({ open, onClose, inline = false }) {
                 <div>
                   <Label className="text-sm text-zinc-600 mb-2 block">Select existing user</Label>
                   <select
-                    className="w-full h-10 px-3 rounded-md bg-zinc-50 border border-zinc-200 text-zinc-900 text-sm"
+                    className="w-full h-10 px-3.5 rounded-xl bg-white border border-black/[0.08] text-zinc-900 text-sm"
                     value=""
                     onChange={(e) => {
                       const selected = allUsers.find(u => u.id === e.target.value);
@@ -343,9 +338,9 @@ export default function NetworkAdminManager({ open, onClose, inline = false }) {
                     }
                   </select>
                   <div className="flex items-center gap-2 my-3">
-                    <div className="h-px flex-1 bg-zinc-700" />
+                    <div className="h-px flex-1 bg-zinc-100" />
                     <span className="text-xs text-zinc-500">or enter manually</span>
-                    <div className="h-px flex-1 bg-zinc-700" />
+                    <div className="h-px flex-1 bg-zinc-100" />
                   </div>
                 </div>
               )}
@@ -357,7 +352,7 @@ export default function NetworkAdminManager({ open, onClose, inline = false }) {
                     placeholder="John Doe"
                     value={formData.name}
                     onChange={(e) => setFormData(prev => ({ ...prev, name: e.target.value }))}
-                    className="bg-zinc-50 border-zinc-200"
+                    
                     data-testid="admin-name-input"
                   />
                 </div>
@@ -368,7 +363,7 @@ export default function NetworkAdminManager({ open, onClose, inline = false }) {
                     placeholder="john@example.com"
                     value={formData.email}
                     onChange={(e) => setFormData(prev => ({ ...prev, email: e.target.value }))}
-                    className="bg-zinc-50 border-zinc-200"
+                    
                     data-testid="admin-email-input"
                   />
                 </div>

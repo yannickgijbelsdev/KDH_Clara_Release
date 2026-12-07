@@ -45,14 +45,14 @@ function timeAgo(iso) {
 
 /* ── Config ── */
 const SITE_TYPE_CONFIG = {
-  radio:          { icon: Radio,        color: '#7380b6', label: 'Radio',       bg: '/images/env_radio.jpg' },
-  server:         { icon: HardDrive,    color: '#3b82f6', label: 'Datacenter',  bg: '/images/env_server.jpg' },
-  technical:      { icon: Network,      color: '#0c8d62', label: 'Data Conn.',  bg: '/images/env_technical.jpg' },
-  task_scheduler: { icon: LayoutGrid,   color: '#8b5cf6', label: 'Tasks',       bg: '/images/env_task_scheduler.jpg' },
-  external_host:  { icon: ExternalLink, color: '#04889f', label: 'Ext. Host',   bg: '/images/env_external_host.jpg' },
-  wp_security:    { icon: Shield,       color: '#ef4444', label: 'WP Security', bg: '/images/env_wp_security.jpg' },
-  clara_custom:   { icon: Plug,         color: '#a853e9', label: 'Clara Custom', bg: '/images/env_technical.jpg' },
-  custom:         { icon: Plug,         color: '#a853e9', label: 'Custom',      bg: '/images/env_technical.jpg' },
+  radio:          { icon: Radio,        color: '#7380b6', label: 'Radio' },
+  server:         { icon: HardDrive,    color: '#3b82f6', label: 'Datacenter' },
+  technical:      { icon: Network,      color: '#0c8d62', label: 'Data Conn.' },
+  task_scheduler: { icon: LayoutGrid,   color: '#8b5cf6', label: 'Tasks' },
+  external_host:  { icon: ExternalLink, color: '#04889f', label: 'Ext. Host' },
+  wp_security:    { icon: Shield,       color: '#ef4444', label: 'WP Security' },
+  clara_custom:   { icon: Plug,         color: '#a853e9', label: 'Clara Custom' },
+  custom:         { icon: Plug,         color: '#a853e9', label: 'Custom' },
 };
 
 const STATUS_CONFIG = {
@@ -68,80 +68,26 @@ const TYPE_LABELS = {
 };
 
 
-/* ═══════════════════════════════════════════════════
-   Isometric Backup Card (per site)
-   ═══════════════════════════════════════════════════ */
-const BackupSiteCard = ({ site, index, isSelected, onClick, backupCount, lastBackupTime }) => {
+/* One site in the backup overview */
+const BackupSiteCard = ({ site, isSelected, onClick, backupCount, lastBackupTime }) => {
   const cfg = SITE_TYPE_CONFIG[site.site_type] || SITE_TYPE_CONFIG.radio;
-  const Icon = cfg.icon;
-
   return (
-    <motion.div
+    <button
+      type="button"
       data-testid={`backup-card-${site.slug || site.id}`}
-      initial={{ opacity: 0, y: 30 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ delay: index * 0.08 + 0.1, duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
       onClick={onClick}
-      className="cursor-pointer group relative w-[260px] flex-shrink-0"
+      className={`clara-card clara-lift w-full text-left p-4 flex items-start gap-3 ${isSelected ? 'ring-2 ring-[#7380b6]/50' : ''}`}
     >
-      <div
-        className={`relative rounded-2xl overflow-hidden transition-all duration-300 border ${
-          isSelected
-            ? 'border-[#7380b6]/40 shadow-[0_8px_40px_rgba(221,12,81,0.15)] scale-[1.03]'
-            : 'border-black/[0.06] shadow-[0_4px_24px_rgba(0,0,0,0.06)] group-hover:shadow-[0_8px_32px_rgba(0,0,0,0.10)] group-hover:scale-[1.02]'
-        }`}
-        style={{ background: 'linear-gradient(160deg, #ffffff 0%, #f9f8f6 100%)' }}
-      >
-        {/* Room image */}
-        <div className="relative h-[180px] overflow-hidden bg-[#F0F0F2]">
-          <img
-            src={cfg.bg}
-            alt=""
-            className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-            style={{
-              WebkitMaskImage: 'radial-gradient(ellipse 60% 65% at center 55%, black 50%, transparent 100%)',
-              maskImage: 'radial-gradient(ellipse 60% 65% at center 55%, black 50%, transparent 100%)',
-            }}
-          />
-          {/* Type badge */}
-          <div className="absolute top-3 left-3 bg-white/90 backdrop-blur-lg rounded-lg px-2.5 py-1 border border-black/[0.06] shadow-sm">
-            <div className="flex items-center gap-1.5">
-              <Icon className="w-3 h-3" style={{ color: cfg.color }} />
-              <span className="text-[10px] font-bold tracking-wider" style={{ color: cfg.color }}>{cfg.label.toUpperCase()}</span>
-            </div>
-          </div>
-          {/* Backup count badge */}
-          <div className="absolute top-3 right-3 flex items-center gap-1.5 bg-white/90 backdrop-blur-lg rounded-lg px-2 py-1 border border-black/[0.06] shadow-sm">
-            <Database className="w-3 h-3 text-zinc-500" />
-            <span className="text-[10px] font-semibold text-zinc-600">{backupCount}</span>
-          </div>
-        </div>
-
-        {/* Info */}
-        <div className="px-3.5 py-3">
-          <h3 className="text-sm font-bold text-zinc-800 truncate">{site.name}</h3>
-          <p className="text-[11px] text-zinc-400 mt-0.5">/{site.slug}</p>
-          <div className="flex items-center gap-2 mt-2">
-            <div className="flex items-center gap-1 text-[10px] text-zinc-400">
-              <Clock className="w-3 h-3" />
-              <span>{lastBackupTime || 'No backups'}</span>
-            </div>
-          </div>
-        </div>
-
-        {/* Bottom accent bar */}
-        <div className="h-1" style={{ background: `linear-gradient(90deg, ${cfg.color}, ${cfg.color}60)` }} />
-      </div>
-
-      {/* Selection indicator */}
-      {isSelected && (
-        <motion.div
-          layoutId="backup-select-bar"
-          className="absolute -bottom-2 left-1/2 -translate-x-1/2 h-1 w-12 rounded-full bg-[#7380b6]"
-          style={{ boxShadow: '0 0 12px rgba(221,12,81,0.5)' }}
-        />
-      )}
-    </motion.div>
+      <span className="w-2.5 h-2.5 mt-1.5 rounded-full shrink-0" style={{ backgroundColor: cfg.color }} />
+      <span className="min-w-0 flex-1">
+        <span className="block text-sm font-medium text-zinc-900 truncate">{site.name}</span>
+        <span className="block text-[12px] text-zinc-500 truncate">{cfg.label} · /{site.slug}</span>
+        <span className="mt-2 flex items-center gap-3 text-[12px] text-zinc-500">
+          <span className="tabular-nums">{backupCount} backup{backupCount === 1 ? '' : 's'}</span>
+          <span className="truncate">Last: {lastBackupTime || 'never'}</span>
+        </span>
+      </span>
+    </button>
   );
 };
 
@@ -662,7 +608,7 @@ export default function BackupManagementPage() {
                         </div>
                       </div>
                     )}
-                    <div className="flex flex-wrap justify-center gap-4 sm:gap-6">
+                    <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3 clara-stagger">
                       {envSites.map((site, i) => {
                         const sbc = siteBackupCounts[site.id] || { count: 0, lastBackup: null };
                         return (

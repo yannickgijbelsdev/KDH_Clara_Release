@@ -1,7 +1,8 @@
 /* eslint-disable */
 import { useState, useEffect } from 'react';
 import { useAuth } from '../../context/AuthContext';
-import { motion } from 'framer-motion';
+import { PageTabs } from '../../components/shell/PageHeader';
+import { ListCard, ListRow, RowIcon, Pill, EmptyState } from '../../components/shell/Overview';
 import { Button } from '../../components/ui/button';
 import { Input } from '../../components/ui/input';
 import { Label } from '../../components/ui/label';
@@ -230,25 +231,17 @@ export default function NotificationSettings({ open, onClose, inline = false, ma
 
   const content = (
     <>
-      {/* Tabs */}
-      <div className="flex gap-1 bg-zinc-100/70 rounded-lg p-1 mb-4">
-        {[
-          { id: 'smtp', label: 'Email delivery', icon: Mail },
-          { id: 'alert', label: 'System Alert', icon: AlertCircle },
-          { id: 'roles', label: 'Role Notifications', icon: Users },
-          { id: 'history', label: 'History', icon: History },
-        ].map(t => (
-          <button
-            key={t.id}
-            onClick={() => setTab(t.id)}
-            className={`flex-1 flex items-center justify-center gap-2 py-2 px-3 rounded-md text-sm transition-colors ${tab === t.id ? 'bg-zinc-200 text-zinc-700' : 'text-zinc-400 hover:text-zinc-600'}`}
-            data-testid={`notif-tab-${t.id}`}
-          >
-            <t.icon className="w-4 h-4" />
-            {t.label}
-          </button>
-        ))}
-      </div>
+      <PageTabs
+        value={tab}
+        onChange={setTab}
+        tabs={[
+          { id: 'smtp', label: 'Email delivery', icon: Mail, testId: 'notif-tab-smtp' },
+          { id: 'alert', label: 'System alert', icon: AlertCircle, testId: 'notif-tab-alert' },
+          { id: 'roles', label: 'Per role', icon: Users, testId: 'notif-tab-roles' },
+          { id: 'history', label: 'History', icon: History, testId: 'notif-tab-history' },
+        ]}
+      />
+      <div className="h-5" />
 
         {/* SMTP Config Tab */}
         {tab === 'smtp' && (
@@ -265,7 +258,7 @@ export default function NotificationSettings({ open, onClose, inline = false, ma
               <div className="relative">
                 <button
                   onClick={() => setProviderOpen(!providerOpen)}
-                  className="w-full flex items-center justify-between p-3 rounded-lg bg-zinc-50 border border-zinc-200 hover:border-zinc-300 text-left"
+                  className="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-white border border-black/[0.08] hover:border-black/[0.14] text-left"
                   data-testid="smtp-provider-select"
                 >
                   <div>
@@ -277,12 +270,12 @@ export default function NotificationSettings({ open, onClose, inline = false, ma
                   <ChevronDown className={`w-4 h-4 text-zinc-400 transition-transform ${providerOpen ? 'rotate-180' : ''}`} />
                 </button>
                 {providerOpen && (
-                  <div className="absolute z-50 mt-1 w-full bg-zinc-50 border border-zinc-200 rounded-lg shadow-xl overflow-hidden">
+                  <div className="absolute z-50 mt-1 w-full bg-white border border-black/[0.06] rounded-2xl shadow-[0_16px_40px_-12px_rgba(15,23,42,0.25)] p-1 overflow-hidden">
                     {providers.map(p => (
                       <button
                         key={p.id}
                         onClick={() => selectProvider(p.id)}
-                        className={`w-full flex items-center gap-3 p-3 text-left hover:bg-zinc-200 transition-colors ${smtpForm.provider === p.id ? 'bg-zinc-100' : ''}`}
+                        className={`w-full flex items-center gap-3 p-3 text-left hover:bg-zinc-50 rounded-xl transition-colors ${smtpForm.provider === p.id ? 'bg-zinc-100' : ''}`}
                         data-testid={`smtp-provider-${p.id}`}
                       >
                         <Mail className="w-4 h-4 text-zinc-400 flex-shrink-0" />
@@ -303,11 +296,11 @@ export default function NotificationSettings({ open, onClose, inline = false, ma
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <Label>SMTP Host</Label>
-                  <Input value={smtpForm.host} onChange={e => setSmtpForm(p => ({ ...p, host: e.target.value }))} className="bg-zinc-50 border-zinc-200" placeholder="smtp.example.com" data-testid="smtp-host" />
+                  <Input value={smtpForm.host} onChange={e => setSmtpForm(p => ({ ...p, host: e.target.value }))}  placeholder="smtp.example.com" data-testid="smtp-host" />
                 </div>
                 <div>
                   <Label>Port</Label>
-                  <Input type="number" value={smtpForm.port} onChange={e => setSmtpForm(p => ({ ...p, port: parseInt(e.target.value) || 587 }))} className="bg-zinc-50 border-zinc-200" data-testid="smtp-port" />
+                  <Input type="number" value={smtpForm.port} onChange={e => setSmtpForm(p => ({ ...p, port: parseInt(e.target.value) || 587 }))}  data-testid="smtp-port" />
                 </div>
               </div>
             )}
@@ -315,29 +308,29 @@ export default function NotificationSettings({ open, onClose, inline = false, ma
             <div className="grid grid-cols-2 gap-3">
               <div>
                 <Label>Username / Email</Label>
-                <Input value={smtpForm.username} onChange={e => setSmtpForm(p => ({ ...p, username: e.target.value }))} className="bg-zinc-50 border-zinc-200" placeholder="user@example.com" data-testid="smtp-username" />
+                <Input value={smtpForm.username} onChange={e => setSmtpForm(p => ({ ...p, username: e.target.value }))}  placeholder="user@example.com" data-testid="smtp-username" />
               </div>
               <div>
                 <Label>Password / App Password</Label>
-                <Input type="password" value={smtpForm.password} onChange={e => setSmtpForm(p => ({ ...p, password: e.target.value }))} className="bg-zinc-50 border-zinc-200" placeholder="••••••••" data-testid="smtp-password" />
+                <Input type="password" value={smtpForm.password} onChange={e => setSmtpForm(p => ({ ...p, password: e.target.value }))}  placeholder="••••••••" data-testid="smtp-password" />
               </div>
             </div>
 
             <div className="grid grid-cols-2 gap-3">
               <div>
                 <Label>Sender Email</Label>
-                <Input value={smtpForm.from_email} onChange={e => setSmtpForm(p => ({ ...p, from_email: e.target.value }))} className="bg-zinc-50 border-zinc-200" placeholder="noreply@example.com" data-testid="smtp-from-email" />
+                <Input value={smtpForm.from_email} onChange={e => setSmtpForm(p => ({ ...p, from_email: e.target.value }))}  placeholder="noreply@example.com" data-testid="smtp-from-email" />
               </div>
               <div>
                 <Label>Sender Name</Label>
-                <Input value={smtpForm.from_name} onChange={e => setSmtpForm(p => ({ ...p, from_name: e.target.value }))} className="bg-zinc-50 border-zinc-200" placeholder="Clara Radio Dashboard" data-testid="smtp-from-name" />
+                <Input value={smtpForm.from_name} onChange={e => setSmtpForm(p => ({ ...p, from_name: e.target.value }))}  placeholder="Clara Radio Dashboard" data-testid="smtp-from-name" />
               </div>
             </div>
 
             {/* Status & Actions */}
             <div className="flex items-center gap-2 pt-2">
               {smtpConfig?.configured && (
-                <span className="flex items-center gap-1.5 text-xs text-emerald-400 bg-emerald-500/10 px-2.5 py-1 rounded-full border border-emerald-500/20">
+                <span className="flex items-center gap-1.5 text-xs text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full">
                   <Check className="w-3 h-3" /> Configured
                 </span>
               )}
@@ -354,13 +347,13 @@ export default function NotificationSettings({ open, onClose, inline = false, ma
 
             {/* Test Email */}
             {smtpConfig?.configured && (
-              <Card className="bg-zinc-100/70 border-zinc-300">
+              <Card >
                 <CardContent className="flex items-center gap-3 p-4">
                   <Send className="w-5 h-5 text-zinc-400 flex-shrink-0" />
                   <Input
                     value={testEmailAddr}
                     onChange={e => setTestEmailAddr(e.target.value)}
-                    className="bg-zinc-50 border-zinc-200 flex-1"
+                    className="flex-1"
                     placeholder="test@example.com"
                     data-testid="test-email-input"
                   />
@@ -381,9 +374,9 @@ export default function NotificationSettings({ open, onClose, inline = false, ma
               Configure a system-wide alert email that receives <strong className="text-zinc-900">all</strong> notifications from all sites — ideal for global administrators.
             </p>
 
-            <div className="flex items-center justify-between p-4 rounded-lg bg-zinc-100/70 border border-zinc-300">
+            <div className="flex items-center justify-between p-4 rounded-2xl bg-white ring-1 ring-black/[0.06]">
               <div className="flex items-center gap-3">
-                <div className={`p-2 rounded-lg ${systemAlert.enabled ? 'bg-emerald-500/10' : 'bg-zinc-700'}`}>
+                <div className={`p-2 rounded-lg ${systemAlert.enabled ? 'bg-emerald-500/10' : 'bg-zinc-100'}`}>
                   <Bell className={`w-5 h-5 ${systemAlert.enabled ? 'text-emerald-400' : 'text-zinc-500'}`} />
                 </div>
                 <div>
@@ -393,7 +386,7 @@ export default function NotificationSettings({ open, onClose, inline = false, ma
               </div>
               <button
                 onClick={() => setSystemAlert(prev => ({ ...prev, enabled: !prev.enabled }))}
-                className={`relative w-11 h-6 rounded-full transition-colors ${systemAlert.enabled ? 'bg-emerald-500' : 'bg-zinc-600'}`}
+                className={`relative w-11 h-6 rounded-full transition-colors ${systemAlert.enabled ? 'bg-[#7380b6]' : 'bg-zinc-200'}`}
                 data-testid="system-alert-toggle"
               >
                 <span className={`absolute top-0.5 w-5 h-5 rounded-full bg-white shadow transition-transform ${systemAlert.enabled ? 'translate-x-[22px]' : 'translate-x-0.5'}`} />
@@ -408,7 +401,7 @@ export default function NotificationSettings({ open, onClose, inline = false, ma
                   value={systemAlert.email}
                   onChange={(e) => setSystemAlert(prev => ({ ...prev, email: e.target.value }))}
                   placeholder="clara.global@koodh.com"
-                  className="bg-zinc-50 border-zinc-200 mt-1"
+                  className="mt-1"
                   data-testid="system-alert-email"
                 />
               </div>
@@ -424,15 +417,15 @@ export default function NotificationSettings({ open, onClose, inline = false, ma
                     <button
                       key={m.id}
                       onClick={() => setSystemAlert(prev => ({ ...prev, mode: m.id }))}
-                      className={`p-3 rounded-lg border text-left transition-colors ${
+                      className={`p-3 rounded-2xl border text-left transition-colors ${
                         systemAlert.mode === m.id
                           ? 'border-[#7380b6]/50 bg-[#7380b6]/10'
-                          : 'border-zinc-300 bg-zinc-100/70 hover:border-zinc-300'
+                          : 'border-black/[0.08] bg-white hover:border-black/[0.14]'
                       }`}
                       data-testid={`system-alert-mode-${m.id}`}
                     >
                       <m.icon className={`w-4 h-4 mb-1 ${systemAlert.mode === m.id ? 'text-[#7380b6]' : 'text-zinc-500'}`} />
-                      <p className={`text-xs font-medium ${systemAlert.mode === m.id ? 'text-[#7380b6]' : 'text-white'}`}>{m.label}</p>
+                      <p className={`text-xs font-medium ${systemAlert.mode === m.id ? 'text-[#5f6ca3]' : 'text-zinc-800'}`}>{m.label}</p>
                       <p className="text-[10px] text-zinc-500">{m.desc}</p>
                     </button>
                   ))}
@@ -456,7 +449,7 @@ export default function NotificationSettings({ open, onClose, inline = false, ma
               <div className="relative">
                 <button
                   onClick={() => setSiteDropdownOpen(!siteDropdownOpen)}
-                  className="w-full flex items-center justify-between p-3 rounded-lg bg-zinc-50 border border-zinc-200 hover:border-zinc-300 text-left"
+                  className="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-white border border-black/[0.08] hover:border-black/[0.14] text-left"
                   data-testid="site-selector"
                 >
                   <div className="flex items-center gap-2">
@@ -466,10 +459,10 @@ export default function NotificationSettings({ open, onClose, inline = false, ma
                   <ChevronDown className={`w-4 h-4 text-zinc-400 transition-transform ${siteDropdownOpen ? 'rotate-180' : ''}`} />
                 </button>
                 {siteDropdownOpen && (
-                  <div className="absolute z-50 mt-1 w-full bg-zinc-50 border border-zinc-200 rounded-lg shadow-xl overflow-hidden max-h-60 overflow-y-auto">
+                  <div className="absolute z-50 mt-1 w-full bg-white border border-black/[0.06] rounded-2xl shadow-[0_16px_40px_-12px_rgba(15,23,42,0.25)] p-1 overflow-hidden max-h-60 overflow-y-auto">
                     <button
                       onClick={() => { setSelectedSiteId(''); setSiteDropdownOpen(false); }}
-                      className={`w-full flex items-center gap-3 p-3 text-left hover:bg-zinc-200 transition-colors ${!selectedSiteId ? 'bg-zinc-100' : ''}`}
+                      className={`w-full flex items-center gap-3 p-3 text-left hover:bg-zinc-50 rounded-xl transition-colors ${!selectedSiteId ? 'bg-zinc-100' : ''}`}
                       data-testid="site-option-global"
                     >
                       <Globe className="w-4 h-4 text-zinc-400 flex-shrink-0" />
@@ -483,10 +476,10 @@ export default function NotificationSettings({ open, onClose, inline = false, ma
                       <button
                         key={site.id}
                         onClick={() => { setSelectedSiteId(site.id); setSiteDropdownOpen(false); }}
-                        className={`w-full flex items-center gap-3 p-3 text-left hover:bg-zinc-200 transition-colors ${selectedSiteId === site.id ? 'bg-zinc-100' : ''}`}
+                        className={`w-full flex items-center gap-3 p-3 text-left hover:bg-zinc-50 rounded-xl transition-colors ${selectedSiteId === site.id ? 'bg-zinc-100' : ''}`}
                         data-testid={`site-option-${site.slug}`}
                       >
-                        <div className={`w-6 h-6 rounded flex items-center justify-center flex-shrink-0 ${site.cloned_from ? 'bg-blue-500/10' : site.site_type === 'technical' ? 'bg-emerald-500/10' : 'bg-zinc-700'}`}>
+                        <div className={`w-6 h-6 rounded flex items-center justify-center flex-shrink-0 ${site.cloned_from ? 'bg-blue-500/10' : site.site_type === 'technical' ? 'bg-emerald-500/10' : 'bg-zinc-100'}`}>
                           {site.site_type === 'technical' ? <Monitor className="w-3.5 h-3.5 text-emerald-400" /> : <Globe className="w-3.5 h-3.5 text-zinc-400" />}
                         </div>
                         <div>
@@ -506,114 +499,76 @@ export default function NotificationSettings({ open, onClose, inline = false, ma
             {loadingRoles ? (
               <div className="flex justify-center py-8"><Loader2 className="w-6 h-6 animate-spin text-zinc-400" /></div>
             ) : (
-              <div className="flex flex-wrap justify-center gap-4 sm:gap-6">
-                {roles.map((role, i) => {
+              <ListCard>
+                {roles.map((role) => {
                   const roleCfg = roleSettings[role.slug] || { categories: [], mode: 'daily' };
                   const isExpanded = selectedRole === role.slug;
                   const activeCount = (roleCfg.categories || []).length;
-                  const roleColor = role.slug === 'admin' ? '#7380b6' : role.slug === 'presenter' ? '#3b82f6' : role.slug === 'editor' ? '#8b5cf6' : '#22c55e';
-                  const ROLE_IMAGES = ['/images/env_notification.jpg'];
-                  const roleImg = ROLE_IMAGES[i % ROLE_IMAGES.length];
-
+                  const modeLabel = roleCfg.mode === 'realtime' ? 'Real-time' : roleCfg.mode === 'both' ? 'Real-time + daily' : 'Daily summary';
                   return (
-                    <motion.div
-                      key={role.slug}
-                      initial={{ opacity: 0, y: 30 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      transition={{ delay: i * 0.08 + 0.1, duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
-                      className={`${isExpanded ? 'w-full max-w-lg' : 'w-[260px]'} flex-shrink-0 group transition-all duration-300`}
-                    >
-                      <div className={`rounded-2xl overflow-hidden border shadow-[0_4px_24px_rgba(0,0,0,0.06)] group-hover:shadow-[0_8px_32px_rgba(0,0,0,0.10)] transition-all duration-300 ${isExpanded ? 'border-[#7380b6]/30 shadow-[0_8px_32px_rgba(0,0,0,0.10)]' : 'border-black/[0.06] group-hover:scale-[1.02]'}`} style={{ background: 'linear-gradient(160deg, #ffffff 0%, #f9f8f6 100%)' }}>
-                        {/* Clickable header area */}
-                        <button
-                          className="w-full text-left"
-                          onClick={() => setSelectedRole(isExpanded ? null : role.slug)}
-                          data-testid={`role-notif-${role.slug}`}
-                        >
-                          <div className="relative h-[180px] overflow-hidden bg-[#F0F0F2]">
-                            <img src={roleImg} alt="" className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" style={{ WebkitMaskImage: 'radial-gradient(ellipse 60% 65% at center 55%, black 50%, transparent 100%)', maskImage: 'radial-gradient(ellipse 60% 65% at center 55%, black 50%, transparent 100%)' }} />
-                            <div className="absolute top-3 left-3 bg-white/90 backdrop-blur-lg rounded-lg px-2.5 py-1 border border-black/[0.06] shadow-sm">
-                              <div className="flex items-center gap-1.5">
-                                <Users className="w-3 h-3" style={{ color: roleColor }} />
-                                <span className="text-[10px] font-bold tracking-wider" style={{ color: roleColor }}>{role.name?.toUpperCase()}</span>
-                              </div>
+                    <div key={role.slug}>
+                      <ListRow
+                        onClick={() => setSelectedRole(isExpanded ? null : role.slug)}
+                        testId={`role-notif-${role.slug}`}
+                        lead={<RowIcon icon={Users} tone={role.slug === 'admin' ? 'brand' : role.slug === 'presenter' ? 'blue' : role.slug === 'editor' ? 'violet' : 'green'} />}
+                        title={role.name}
+                        meta={activeCount > 0 ? `${activeCount} categor${activeCount === 1 ? 'y' : 'ies'} · ${modeLabel}` : 'No notifications'}
+                      >
+                        {activeCount > 0 ? <Pill tone="brand" dot>On</Pill> : <Pill>Off</Pill>}
+                        <ChevronDown className={`w-4 h-4 text-zinc-400 transition-transform ${isExpanded ? 'rotate-180' : ''}`} />
+                      </ListRow>
+                      {isExpanded && (
+                        <div className="px-4 pb-5 pt-1 space-y-5 bg-zinc-50/50">
+                          <div>
+                            <p className="text-[12px] font-medium text-zinc-500 mb-2">Delivery</p>
+                            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                              {MODE_OPTIONS.map(m => (
+                                <button
+                                  key={m.id}
+                                  onClick={() => setRoleMode(role.slug, m.id)}
+                                  className={`flex items-start gap-2.5 p-3 rounded-2xl text-left transition-all ${
+                                    roleCfg.mode === m.id
+                                      ? 'bg-white ring-2 ring-[#7380b6]/50 text-zinc-900'
+                                      : 'bg-white ring-1 ring-black/[0.06] text-zinc-600 hover:ring-black/[0.12]'
+                                  }`}
+                                  data-testid={`role-mode-${role.slug}-${m.id}`}
+                                >
+                                  <span>
+                                    <span className="block text-sm font-medium">{m.label}</span>
+                                    <span className="block text-[11px] text-zinc-500">{m.desc}</span>
+                                  </span>
+                                </button>
+                              ))}
                             </div>
-                            <div className="absolute top-3 right-3 bg-white/90 backdrop-blur-lg rounded-lg px-2.5 py-1 border border-black/[0.06] shadow-sm">
-                              <span className="text-[10px] font-bold text-zinc-500">{activeCount} cat.</span>
-                            </div>
-                            {activeCount > 0 && (
-                              <div className="absolute bottom-3 right-3 bg-white/90 backdrop-blur-lg rounded-lg px-2 py-0.5 border border-black/[0.06] shadow-sm">
-                                <span className="text-[9px] font-bold" style={{ color: roleColor }}>
-                                  {roleCfg.mode === 'realtime' ? 'Real-time' : roleCfg.mode === 'both' ? 'Both' : 'Daily'}
-                                </span>
-                              </div>
-                            )}
-                            <ChevronDown className={`absolute bottom-3 left-3 w-4 h-4 text-zinc-400 transition-transform ${isExpanded ? 'rotate-180' : ''}`} />
                           </div>
-                        </button>
-
-                        {/* Expanded settings */}
-                        {isExpanded && (
-                          <div className="px-4 py-4 space-y-4 border-t border-zinc-100">
-                            {/* Mode selector */}
-                            <div>
-                              <Label className="text-xs text-zinc-400 mb-2 block">Notification Type</Label>
-                              <div className="grid grid-cols-3 gap-2">
-                                {MODE_OPTIONS.map(m => (
-                                  <button
-                                    key={m.id}
-                                    onClick={() => setRoleMode(role.slug, m.id)}
-                                    className={`flex flex-col items-center gap-1 p-3 rounded-lg border transition-colors ${
-                                      roleCfg.mode === m.id
-                                        ? 'bg-[#7380b6]/10 border-[#7380b6]/30 text-[#7380b6]'
-                                        : 'bg-zinc-50 border-zinc-200 text-zinc-400 hover:border-zinc-300'
-                                    }`}
-                                    data-testid={`role-mode-${role.slug}-${m.id}`}
-                                  >
-                                    <m.icon className="w-4 h-4" />
-                                    <span className="text-xs font-medium">{m.label}</span>
-                                    <span className="text-[10px] text-zinc-500">{m.desc}</span>
-                                  </button>
-                                ))}
-                              </div>
-                            </div>
-
-                            {/* Category toggles */}
-                            <div>
-                              <Label className="text-xs text-zinc-400 mb-2 block">Categories</Label>
-                              <div className="space-y-1">
-                                {categories.map(cat => {
-                                  const Icon = CATEGORY_ICONS[cat.id] || Bell;
-                                  const active = (roleCfg.categories || []).includes(cat.id);
-                                  return (
-                                    <div key={cat.id} className="flex items-center justify-between p-2.5 rounded-lg hover:bg-zinc-50">
-                                      <div className="flex items-center gap-2.5">
-                                        <Icon className={`w-4 h-4 ${active ? 'text-[#7380b6]' : 'text-zinc-400'}`} />
-                                        <div>
-                                          <span className="text-sm text-zinc-700">{cat.name}</span>
-                                          <p className="text-xs text-zinc-400">{cat.description}</p>
-                                        </div>
-                                      </div>
-                                      <Switch
-                                        checked={active}
-                                        onCheckedChange={() => toggleRoleCategory(role.slug, cat.id)}
-                                        data-testid={`role-cat-${role.slug}-${cat.id}`}
-                                      />
+                          <div>
+                            <p className="text-[12px] font-medium text-zinc-500 mb-2">Categories</p>
+                            <div className="rounded-2xl bg-white ring-1 ring-black/[0.06] divide-y divide-black/[0.05]">
+                              {categories.map(cat => {
+                                const Icon = CATEGORY_ICONS[cat.id] || Bell;
+                                const active = (roleCfg.categories || []).includes(cat.id);
+                                return (
+                                  <div key={cat.id} className="flex items-center gap-3 px-3.5 py-2.5">
+                                    <div className="min-w-0 flex-1">
+                                      <span className="text-sm text-zinc-800">{cat.name}</span>
+                                      <p className="text-[12px] text-zinc-500 truncate">{cat.description}</p>
                                     </div>
-                                  );
-                                })}
-                              </div>
+                                    <Switch
+                                      checked={active}
+                                      onCheckedChange={() => toggleRoleCategory(role.slug, cat.id)}
+                                      data-testid={`role-cat-${role.slug}-${cat.id}`}
+                                    />
+                                  </div>
+                                );
+                              })}
                             </div>
                           </div>
-                        )}
-
-                        {/* Bottom accent */}
-                        <div className="h-1" style={{ background: `linear-gradient(90deg, ${roleColor}, ${roleColor}60)` }} />
-                      </div>
-                    </motion.div>
+                        </div>
+                      )}
+                    </div>
                   );
                 })}
-              </div>
+              </ListCard>
             )}
 
             <div className="flex justify-end pt-2">
@@ -639,60 +594,27 @@ export default function NotificationSettings({ open, onClose, inline = false, ma
             {loadingLog ? (
               <div className="flex justify-center py-8"><Loader2 className="w-6 h-6 animate-spin text-zinc-400" /></div>
             ) : notifLog.length === 0 ? (
-              <div className="flex flex-col items-center justify-center py-16">
-                <History className="w-12 h-12 text-zinc-300 mb-3" />
-                <p className="text-zinc-400 text-sm">No notification events yet</p>
-              </div>
+              <EmptyState icon={History} title="No notification events yet" />
             ) : (
-              <div className="flex flex-wrap justify-center gap-4 sm:gap-6 max-h-[500px] overflow-y-auto">
+              <ListCard>
                 {notifLog.map((evt, i) => {
                   const Icon = CATEGORY_ICONS[evt.category] || Bell;
                   const sentCount = (evt.emails_sent || []).length;
                   const failedCount = (evt.emails_failed || []).length;
                   const attemptedCount = (evt.emails_attempted || []).length;
-                  const evtColor = failedCount > 0 ? '#ef4444' : sentCount > 0 ? '#22c55e' : '#71717a';
-                  const HIST_IMAGES = ['/images/env_notification.jpg'];
                   return (
-                    <motion.div
-                      key={i}
-                      initial={{ opacity: 0, y: 30 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      transition={{ delay: i * 0.06, duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
-                      className="group w-[260px] flex-shrink-0"
-                      data-testid={`notif-log-${i}`}
+                    <ListRow key={i} testId={`notif-log-${i}`}
+                      lead={<RowIcon icon={Icon} tone={failedCount > 0 ? 'red' : sentCount > 0 ? 'green' : 'neutral'} />}
+                      title={evt.event_type}
+                      meta={[evt.category, evt.details, new Date(evt.timestamp).toLocaleString('en-GB', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' })].filter(Boolean).join(' · ')}
                     >
-                      <div className="rounded-2xl overflow-hidden border border-black/[0.06] shadow-[0_4px_24px_rgba(0,0,0,0.06)] group-hover:shadow-[0_8px_32px_rgba(0,0,0,0.10)] group-hover:scale-[1.02] transition-all duration-300" style={{ background: 'linear-gradient(160deg, #ffffff 0%, #f9f8f6 100%)' }}>
-                        <div className="relative h-[120px] overflow-hidden bg-[#F0F0F2]">
-                          <img src={HIST_IMAGES[i % HIST_IMAGES.length]} alt="" className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" style={{ WebkitMaskImage: 'radial-gradient(ellipse 60% 65% at center 55%, black 50%, transparent 100%)', maskImage: 'radial-gradient(ellipse 60% 65% at center 55%, black 50%, transparent 100%)' }} />
-                          <div className="absolute top-3 left-3 bg-white/90 backdrop-blur-lg rounded-lg px-2.5 py-1 border border-black/[0.06] shadow-sm">
-                            <div className="flex items-center gap-1.5">
-                              <Icon className="w-3 h-3" style={{ color: evtColor }} />
-                              <span className="text-[10px] font-bold tracking-wider text-zinc-500">{evt.category?.toUpperCase()}</span>
-                            </div>
-                          </div>
-                          <div className="flex items-center gap-1 absolute top-3 right-3">
-                            {sentCount > 0 && (
-                              <span className="bg-white/90 backdrop-blur-lg rounded-lg px-2 py-0.5 border border-black/[0.06] shadow-sm text-[9px] font-bold text-emerald-600">{sentCount} sent</span>
-                            )}
-                            {failedCount > 0 && (
-                              <span className="bg-white/90 backdrop-blur-lg rounded-lg px-2 py-0.5 border border-black/[0.06] shadow-sm text-[9px] font-bold text-[#7380b6]" data-testid={`notif-log-${i}-failed`}>{failedCount} failed</span>
-                            )}
-                            {attemptedCount === 0 && sentCount === 0 && failedCount === 0 && (
-                              <span className="bg-white/90 backdrop-blur-lg rounded-lg px-2 py-0.5 border border-black/[0.06] shadow-sm text-[9px] text-zinc-500">none</span>
-                            )}
-                          </div>
-                        </div>
-                        <div className="px-3.5 py-2">
-                          <p className="text-xs font-medium text-zinc-800 truncate">{evt.event_type}</p>
-                          <p className="text-[10px] text-zinc-400 truncate">{evt.details}</p>
-                          <p className="text-[10px] text-zinc-400 mt-1">{new Date(evt.timestamp).toLocaleString('en-GB')}</p>
-                        </div>
-                        <div className="h-1" style={{ background: `linear-gradient(90deg, ${evtColor}, ${evtColor}60)` }} />
-                      </div>
-                    </motion.div>
+                      {sentCount > 0 && <Pill tone="green">{sentCount} sent</Pill>}
+                      {failedCount > 0 && <span data-testid={`notif-log-${i}-failed`}><Pill tone="red">{failedCount} failed</Pill></span>}
+                      {attemptedCount === 0 && sentCount === 0 && failedCount === 0 && <Pill>No recipients</Pill>}
+                    </ListRow>
                   );
                 })}
-              </div>
+              </ListCard>
             )}
           </div>
         )}

@@ -69,6 +69,52 @@ h1, h2, h3, h4, h5, h6, .font-display {
   .clara-page-in, .clara-rise { animation: none; }
 }
 
+/* Children of a list or grid slide in one after another */
+.clara-stagger > * {
+  animation: clara-rise 0.45s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+.clara-stagger > *:nth-child(2) { animation-delay: 40ms; }
+.clara-stagger > *:nth-child(3) { animation-delay: 80ms; }
+.clara-stagger > *:nth-child(4) { animation-delay: 120ms; }
+.clara-stagger > *:nth-child(5) { animation-delay: 160ms; }
+.clara-stagger > *:nth-child(6) { animation-delay: 200ms; }
+.clara-stagger > *:nth-child(7) { animation-delay: 240ms; }
+.clara-stagger > *:nth-child(8) { animation-delay: 280ms; }
+.clara-stagger > *:nth-child(n+9) { animation-delay: 320ms; }
+
+/* Cards that can be hovered lift a little */
+.clara-lift { transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease; }
+.clara-lift:hover { transform: translateY(-2px); }
+
+/* Bars fill up smoothly */
+.clara-meter { transition: width 1s cubic-bezier(0.22, 1, 0.36, 1); }
+
+/* Live status dots breathe */
+@keyframes clara-ping {
+  0% { transform: scale(1); opacity: 0.55; }
+  80%, 100% { transform: scale(2.6); opacity: 0; }
+}
+.clara-ping { animation: clara-ping 1.8s cubic-bezier(0, 0, 0.2, 1) infinite; }
+
+/* Empty state: three soft rings that breathe in turn */
+.clara-orbit { position: relative; width: 56px; height: 56px; display: inline-block; }
+.clara-orbit > span {
+  position: absolute; inset: 0; border-radius: 9999px;
+  border: 1.5px solid rgba(115, 128, 182, 0.35);
+  animation: clara-orbit 3.2s ease-in-out infinite;
+}
+.clara-orbit > span:nth-child(2) { inset: 10px; animation-delay: 0.4s; border-color: rgba(115, 128, 182, 0.5); }
+.clara-orbit > span:nth-child(3) { inset: 21px; animation-delay: 0.8s; background: #7380b6; border: 0; }
+@keyframes clara-orbit {
+  0%, 100% { transform: scale(0.92); opacity: 0.55; }
+  50% { transform: scale(1.06); opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .clara-stagger > *, .clara-ping, .clara-orbit > span { animation: none; }
+  .clara-lift:hover { transform: none; }
+}
+
 /* Plain tables pick up the same calm look as the rest */
 @layer base {
   table { border-collapse: separate; border-spacing: 0; }

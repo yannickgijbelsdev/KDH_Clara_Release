@@ -207,3 +207,5 @@
 .theme-dark .hover\:bg-zinc-200\/80:hover{background-color:rgb(46 53 66)}
 .theme-dark .data-\[state\=unchecked\]\:bg-zinc-200[data-state=unchecked]{background-color:rgb(52 60 74)}
 .theme-dark .data-\[state\=active\]\:bg-zinc-900[data-state=active]{background-color:rgb(42 49 64)}
+.theme-dark .divide-black\/\[0\.05\]>:not([hidden])~:not([hidden]){border-color:rgba(255,255,255,0.06)}
+.theme-dark .text-rose-700{color:rgb(253 164 175)}

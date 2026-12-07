@@ -39,101 +39,35 @@ const CATEGORY_COLORS = [
   '#d946ef', '#7c1ac8', '#14b8a6', '#6366f1', '#ec4899', '#84cc16',
 ];
 
-const CATEGORY_BACKGROUNDS = {
-  'Audio Triggers': 'https://static.prod-images.emergentagent.com/jobs/701f0662-a1b9-4b1a-b3cd-31d39c15bdb0/images/cdbc0ec77c67d4102d8e55d4313aa73cb0210199936caa8734bc9d3fff940929.png',
-  'Authentication': 'https://static.prod-images.emergentagent.com/jobs/701f0662-a1b9-4b1a-b3cd-31d39c15bdb0/images/ddcc112f784aa15ab27d1f355287d1c35d7040288b22271a30d666cfc155ab28.png',
-  'Chat': 'https://static.prod-images.emergentagent.com/jobs/701f0662-a1b9-4b1a-b3cd-31d39c15bdb0/images/1623884d783dc77fb620b7141b19cab668065447d0b4af7bf48658dfaeb34786.png',
-  'Content': 'https://static.prod-images.emergentagent.com/jobs/701f0662-a1b9-4b1a-b3cd-31d39c15bdb0/images/2e57c3783c9eb5d8f9f552a215e0fefc2c94ca5962508ed3ad906efb84554e27.png',
-  'Logs': 'https://static.prod-images.emergentagent.com/jobs/701f0662-a1b9-4b1a-b3cd-31d39c15bdb0/images/4f16739c844e5dd3896fdf9d635ea53249628b77a538fee5ed6153257303a17d.png',
-  'Main Sites': 'https://static.prod-images.emergentagent.com/jobs/701f0662-a1b9-4b1a-b3cd-31d39c15bdb0/images/22f2f45a0fc5b946a4fce7f42e72cdb6a1cee099c233bdf9ae31b1c5411a5148.png',
-  'Media': 'https://static.prod-images.emergentagent.com/jobs/701f0662-a1b9-4b1a-b3cd-31d39c15bdb0/images/8db81cf457a5dc2a0479af6355d9137dda931ef1fae1e1eac5875a04dfe41e98.png',
-  'Other': 'https://static.prod-images.emergentagent.com/jobs/701f0662-a1b9-4b1a-b3cd-31d39c15bdb0/images/5f02546a9528327087ac36c645eefb895b5a121776c7216b1e7895840de18f80.png',
-  'Public': 'https://static.prod-images.emergentagent.com/jobs/701f0662-a1b9-4b1a-b3cd-31d39c15bdb0/images/b298f8d0606e3d28910cb9767ff851b9549c708afe2f5b4ad63c81f08a5bccf8.png',
-  'RDS': 'https://static.prod-images.emergentagent.com/jobs/701f0662-a1b9-4b1a-b3cd-31d39c15bdb0/images/51eb36617c111a9a618e323da5489f43bcaaf0e139c26ec379ea0410e524a79f.png',
-  'Series': 'https://static.prod-images.emergentagent.com/jobs/701f0662-a1b9-4b1a-b3cd-31d39c15bdb0/images/6980b52fd9ba9df33dfd25a2a992310f115d506bd87a6662aef5ac709f41f901.png',
-  'Shows': '/images/api_shows.jpg',
-  'Sites': 'https://static.prod-images.emergentagent.com/jobs/701f0662-a1b9-4b1a-b3cd-31d39c15bdb0/images/6dd071033ba8c741f7f70709538bd21f0d6726c1c25ce2071c04c88aa300e46b.png',
-  'Stream': 'https://static.prod-images.emergentagent.com/jobs/701f0662-a1b9-4b1a-b3cd-31d39c15bdb0/images/3afc3db3770de3c7909a5f709397c2e01b3b59e8a011476466bfa22e8ecaee4a.png',
-  'Teams': 'https://static.prod-images.emergentagent.com/jobs/701f0662-a1b9-4b1a-b3cd-31d39c15bdb0/images/dc0b1b5472311e46eb11b640d3b70db069606fbf6864a24d0cf67cb84d959f37.png',
-  'Users': '/images/api_users.jpg',
-  'WordPress': 'https://static.prod-images.emergentagent.com/jobs/701f0662-a1b9-4b1a-b3cd-31d39c15bdb0/images/4428e8135ecbf9042058f2dedc916a01ec3434bc0394eb662afcfbb922dddb45.png',
-};
 
 
-/* ═══════════════════════════════════════════════════
-   Category Card (isometric style)
-   ═══════════════════════════════════════════════════ */
-const CategoryCard = ({ category, data, index, isSelected, onClick, color }) => {
-  const IconComponent = iconMap[data.icon] || Code;
-  const bgImage = CATEGORY_BACKGROUNDS[category] || CATEGORY_BACKGROUNDS['Other'];
-
+/* One API group in the overview */
+const CategoryCard = ({ category, data, isSelected, onClick, color }) => {
   return (
-    <motion.div
+    <button
+      type="button"
       data-testid={`endpoint-card-${category}`}
-      initial={{ opacity: 0, y: 30 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ delay: index * 0.06 + 0.1, duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
       onClick={onClick}
-      className="cursor-pointer group relative w-[260px] flex-shrink-0"
+      className={`clara-card clara-lift w-full text-left p-4 ${isSelected ? 'ring-2 ring-[#7380b6]/50' : ''}`}
     >
-      <div
-        className={`relative rounded-2xl overflow-hidden transition-all duration-300 border ${
-          isSelected
-            ? 'border-[#7380b6]/40 shadow-[0_8px_40px_rgba(221,12,81,0.15)] scale-[1.03]'
-            : 'border-black/[0.06] shadow-[0_4px_24px_rgba(0,0,0,0.06)] group-hover:shadow-[0_8px_32px_rgba(0,0,0,0.10)] group-hover:scale-[1.02]'
-        }`}
-        style={{ background: 'linear-gradient(160deg, #ffffff 0%, #f9f8f6 100%)' }}
-      >
-        {/* Room image */}
-        <div className="relative h-[180px] overflow-hidden bg-[#F0F0F2]">
-          <img
-            src={bgImage}
-            alt=""
-            className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-            style={{
-              WebkitMaskImage: 'radial-gradient(ellipse 60% 65% at center 55%, black 50%, transparent 100%)',
-              maskImage: 'radial-gradient(ellipse 60% 65% at center 55%, black 50%, transparent 100%)',
-            }}
-          />
-          <div className="absolute top-3 left-3 bg-white/90 backdrop-blur-lg rounded-lg px-2.5 py-1 border border-black/[0.06] shadow-sm">
-            <div className="flex items-center gap-1.5">
-              <IconComponent className="w-3 h-3" style={{ color }} />
-              <span className="text-[10px] font-bold tracking-wider" style={{ color }}>{category.toUpperCase()}</span>
-            </div>
-          </div>
-          <div className="absolute top-3 right-3 flex items-center gap-1.5 bg-white/90 backdrop-blur-lg rounded-lg px-2 py-1 border border-black/[0.06] shadow-sm">
-            <Code className="w-3 h-3 text-zinc-500" />
-            <span className="text-[10px] font-semibold text-zinc-600">{data.endpoints.length}</span>
-          </div>
-        </div>
-
-        <div className="px-3.5 py-3">
-          <h3 className="text-sm font-bold text-zinc-800 truncate">{category}</h3>
-          <p className="text-[11px] text-zinc-400 mt-0.5 line-clamp-2">{data.description}</p>
-          <div className="flex flex-wrap gap-1 mt-2">
-            {['GET', 'POST', 'PUT', 'DELETE'].map(m => {
-              const count = data.endpoints.filter(e => e.method === m).length;
-              if (!count) return null;
-              return (
-                <span key={m} className={`text-[9px] px-1.5 py-0.5 rounded-md border font-medium ${methodColors[m]}`}>
-                  {m} ({count})
-                </span>
-              );
-            })}
-          </div>
-        </div>
-
-        <div className="h-1" style={{ background: `linear-gradient(90deg, ${color}, ${color}60)` }} />
-      </div>
-
-      {isSelected && (
-        <motion.div
-          layoutId="endpoint-select-bar"
-          className="absolute -bottom-2 left-1/2 -translate-x-1/2 h-1 w-12 rounded-full bg-[#7380b6]"
-          style={{ boxShadow: '0 0 12px rgba(221,12,81,0.5)' }}
-        />
-      )}
-    </motion.div>
+      <span className="flex items-start gap-3">
+        <span className="w-2.5 h-2.5 mt-1.5 rounded-full shrink-0" style={{ backgroundColor: color }} />
+        <span className="min-w-0 flex-1">
+          <span className="flex items-center gap-2">
+            <span className="text-sm font-medium text-zinc-900 truncate">{category}</span>
+            <span className="ml-auto text-[12px] text-zinc-400 tabular-nums">{data.endpoints.length}</span>
+          </span>
+          <span className="block text-[12px] text-zinc-500 line-clamp-2 mt-0.5">{data.description}</span>
+        </span>
+      </span>
+      <span className="flex flex-wrap gap-1 mt-3">
+        {['GET', 'POST', 'PUT', 'DELETE'].map(m => {
+          const count = data.endpoints.filter(e => e.method === m).length;
+          if (!count) return null;
+          return <span key={m} className={`text-[10px] px-2 py-0.5 rounded-full border font-medium ${methodColors[m]}`}>{m} {count}</span>;
+        })}
+      </span>
+    </button>
   );
 };
 
@@ -361,7 +295,7 @@ const ApiExplorerPage = () => {
 
         {/* ── Center: Card area ── */}
         <div className="flex-1 flex justify-center relative overflow-y-auto overflow-x-hidden">
-          <div className={`flex flex-wrap justify-center gap-4 sm:gap-6 py-4 content-start transition-all duration-300 ${selectedCategory ? 'mr-[500px]' : ''}`}>
+          <div className={`w-full grid gap-3 sm:grid-cols-2 xl:grid-cols-3 clara-stagger py-4 content-start transition-all duration-300 ${selectedCategory ? 'mr-[500px]' : ''}`}>
               {categoryEntries.map(([catName, catData], i) => (
                 <CategoryCard
                   key={catName}

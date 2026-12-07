@@ -1,7 +1,8 @@
 /* eslint-disable */
 import { useState, useEffect, useCallback } from 'react';
 import { useAuth } from '../../context/AuthContext';
-import { motion } from 'framer-motion';
+import { HeaderButton } from '../../components/shell/PageHeader';
+import { StatRow, Section, ListCard, ListRow, RowIcon, RowButton, Pill, EmptyState, initials } from '../../components/shell/Overview';
 import { Button } from '../../components/ui/button';
 import { Input } from '../../components/ui/input';
 import { Label } from '../../components/ui/label';
@@ -171,135 +172,57 @@ export default function EnvironmentManager() {
 
   return (
     <div className="space-y-6" data-testid="environment-manager">
-      {/* Header */}
-      <div className="flex items-center justify-between">
-        <div>
-          {isSystemAdmin && (
-            <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded text-xs bg-[#7380b6]/15 text-[#7380b6] border border-[#7380b6]/25 mb-2">
-              <Crown className="w-3 h-3" /> System Administrator
-            </span>
-          )}
-        </div>
-        {isSystemAdmin && (
-          <Button onClick={openCreate} size="sm" data-testid="create-env-btn">
-            <Plus className="w-4 h-4 mr-1" /> New Environment
-          </Button>
-        )}
+      <div className="flex flex-wrap items-center gap-3">
+        <StatRow className="flex-1" items={[
+          { label: 'Environments', value: environments.length, icon: Server, tone: 'brand' },
+          { label: 'Sites', value: environments.reduce((n, e) => n + (e.site_count || 0), 0), icon: Globe, tone: 'neutral' },
+          { label: 'Admins', value: environments.reduce((n, e) => n + (e.admin_count || 0), 0), icon: Users, tone: 'neutral' },
+          { label: 'Cloud storage', value: environments.filter(e => e.s3_enabled !== false).length, hint: `of ${environments.length} environments`, ratio: environments.length ? environments.filter(e => e.s3_enabled !== false).length / environments.length : 0, tone: 'green' },
+        ]} />
       </div>
 
-      {/* Environment Cards — 260px isometric grid */}
-      <div className="flex flex-wrap justify-center gap-4 sm:gap-6">
-        {environments.map((env, i) => {
-          const siteCount = env.site_count || 0;
-          const adminCount = env.admin_count || 0;
-          const envImg = '/images/env_environment.jpg';
-          return (
-            <motion.div
-              key={env.id}
-              initial={{ opacity: 0, y: 30 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: i * 0.08 + 0.1, duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
-              className="cursor-pointer group relative w-[260px] flex-shrink-0"
-              data-testid={`env-card-${env.slug}`}
-            >
-              <div
-                className="relative rounded-2xl overflow-hidden transition-all duration-300 border border-black/[0.06] shadow-[0_4px_24px_rgba(0,0,0,0.06)] group-hover:shadow-[0_8px_32px_rgba(0,0,0,0.10)] group-hover:scale-[1.02]"
-                style={{ background: 'linear-gradient(160deg, #ffffff 0%, #f9f8f6 100%)' }}
-              >
-                {/* Room image */}
-                <div className="relative h-[180px] overflow-hidden bg-[#F0F0F2]">
-                  <img
-                    src={envImg}
-                    alt=""
-                    className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-                    style={{
-                      WebkitMaskImage: 'radial-gradient(ellipse 60% 65% at center 55%, black 50%, transparent 100%)',
-                      maskImage: 'radial-gradient(ellipse 60% 65% at center 55%, black 50%, transparent 100%)',
-                    }}
-                  />
-
-                  {/* Type badge */}
-                  <div className="absolute top-3 left-3 bg-white/90 backdrop-blur-lg rounded-lg px-2.5 py-1 border border-black/[0.06] shadow-sm">
-                    <div className="flex items-center gap-1.5">
-                      <div className="w-2 h-2 rounded-full" style={{ backgroundColor: env.color || '#3b82f6' }} />
-                      <span className="text-[10px] font-bold tracking-wider" style={{ color: env.color || '#3b82f6' }}>
-                        {env.is_default ? 'DEFAULT' : 'ENV'}
-                      </span>
-                    </div>
-                  </div>
-
-                  {/* Site count badge */}
-                  <div className="absolute top-3 right-3 flex items-center gap-1.5 bg-white/90 backdrop-blur-lg rounded-lg px-2 py-1 border border-black/[0.06] shadow-sm">
-                    <Globe className="w-3 h-3 text-zinc-500" />
-                    <span className="text-[10px] font-semibold text-zinc-600">{siteCount}</span>
-                  </div>
-
-                  {/* S3 status */}
-                  <div className="absolute bottom-3 right-3">
-                    <div className={`flex items-center gap-1 px-2 py-0.5 rounded-full text-[9px] font-medium ${env.s3_enabled !== false ? 'bg-emerald-50 text-emerald-600 border border-emerald-200' : 'bg-[#7380b6]/10 text-[#7380b6] border border-[#7380b6]/30'}`}>
-                      {env.s3_enabled !== false ? <Cloud className="w-2.5 h-2.5" /> : <CloudOff className="w-2.5 h-2.5" />}
-                      {env.s3_enabled !== false ? 'Cloud' : 'No Cloud'}
-                    </div>
-                  </div>
-                </div>
-
-                {/* Info */}
-                <div className="px-3.5 py-3">
-                  <h3 className="text-sm font-bold text-zinc-800 truncate flex items-center gap-2">
-                    {env.name}
-                  </h3>
-                  {env.description && <p className="text-[11px] text-zinc-400 mt-0.5 truncate">{env.description}</p>}
-                  <div className="flex items-center gap-3 mt-2">
-                    <div className="flex items-center gap-1 text-[10px] text-zinc-400">
-                      <Users className="w-3 h-3" />
-                      <span>{adminCount} admins</span>
-                    </div>
-                    <div className="flex items-center gap-1 text-[10px] text-zinc-400">
-                      <Server className="w-3 h-3" />
-                      <span>max {env.max_racks || 5} racks</span>
-                    </div>
-                  </div>
+      <Section
+        title="All environments"
+        count={environments.length}
+        hint={isSystemAdmin ? 'You are signed in as system administrator.' : undefined}
+        actions={isSystemAdmin && <HeaderButton primary icon={Plus} onClick={openCreate} data-testid="create-env-btn">New environment</HeaderButton>}
+      >
+        {environments.length === 0 ? (
+          <EmptyState icon={Server} title="No environments yet" hint="An environment groups sites, racks and admins." />
+        ) : (
+          <ListCard>
+            {environments.map((env) => {
+              const color = env.color || '#3b82f6';
+              const cloud = env.s3_enabled !== false;
+              return (
+                <ListRow
+                  key={env.id}
+                  testId={`env-card-${env.slug}`}
+                  lead={
+                    <RowIcon color={color}>{initials(env.name)}</RowIcon>
+                  }
+                  title={<span className="inline-flex items-center gap-2">{env.name}{env.is_default && <Pill tone="brand">Default</Pill>}</span>}
+                  meta={[
+                    env.description,
+                    `${env.site_count || 0} site${(env.site_count || 0) === 1 ? '' : 's'}`,
+                    `${env.admin_count || 0} admin${(env.admin_count || 0) === 1 ? '' : 's'}`,
+                    `max ${env.max_racks || 5} racks`,
+                  ].filter(Boolean).join(' · ')}
+                >
+                  <Pill tone={cloud ? 'green' : 'neutral'} dot>{cloud ? 'Cloud' : 'No cloud'}</Pill>
                   {isSystemAdmin && (
-                    <div className="flex gap-1.5 mt-2">
-                      <Button size="sm" variant="outline" className="flex-1 h-6 text-[10px] rounded-lg" onClick={(e) => { e.stopPropagation(); openEdit(env); }}>
-                        <Edit className="w-3 h-3 mr-0.5" /> Edit
-                      </Button>
-                      <Button size="sm" variant="outline" className="flex-1 h-6 text-[10px] rounded-lg" onClick={(e) => { e.stopPropagation(); openAdminDialog(env.id, env.name); }}>
-                        <Shield className="w-3 h-3 mr-0.5" /> Admins
-                      </Button>
-                      <Button size="sm" variant="outline" className="flex-1 h-6 text-[10px] rounded-lg" onClick={(e) => { e.stopPropagation(); openCopyDialog(env.id, env.name); }}>
-                        <Copy className="w-3 h-3 mr-0.5" /> Copy
-                      </Button>
-                    </div>
+                    <span className="flex items-center gap-0.5 ml-1">
+                      <RowButton icon={Edit} title="Edit" onClick={(e) => { e.stopPropagation(); openEdit(env); }}>Edit</RowButton>
+                      <RowButton icon={Shield} title="Admins" onClick={(e) => { e.stopPropagation(); openAdminDialog(env.id, env.name); }}>Admins</RowButton>
+                      <RowButton icon={Copy} title="Copy a site into this environment" onClick={(e) => { e.stopPropagation(); openCopyDialog(env.id, env.name); }}>Copy site</RowButton>
+                    </span>
                   )}
-                </div>
-
-                {/* Bottom accent bar */}
-                <div className="h-1" style={{ background: `linear-gradient(90deg, ${env.color || '#3b82f6'}, ${env.color || '#3b82f6'}60)` }} />
-              </div>
-            </motion.div>
-          );
-        })}
-
-        {/* New Environment card */}
-        {isSystemAdmin && (
-          <motion.div
-            initial={{ opacity: 0, y: 30 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: environments.length * 0.08 + 0.1, duration: 0.5 }}
-            onClick={openCreate}
-            className="cursor-pointer group w-[260px] flex-shrink-0"
-            data-testid="create-env-btn"
-          >
-            <div className="rounded-2xl border-2 border-dashed border-zinc-200 hover:border-[#7380b6]/40 h-full min-h-[220px] flex flex-col items-center justify-center gap-3 transition-all duration-300 group-hover:shadow-[0_8px_32px_rgba(0,0,0,0.06)]">
-              <div className="w-12 h-12 rounded-xl bg-zinc-100 group-hover:bg-[#7380b6]/10 flex items-center justify-center transition-colors">
-                <Plus className="w-6 h-6 text-zinc-400 group-hover:text-[#7380b6] transition-colors" />
-              </div>
-              <span className="text-sm font-medium text-zinc-400 group-hover:text-zinc-600">New Environment</span>
-            </div>
-          </motion.div>
+                </ListRow>
+              );
+            })}
+          </ListCard>
         )}
-      </div>
+      </Section>
 
       {/* Create Wizard */}
       <CreateEnvironmentWizard

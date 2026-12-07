@@ -982,7 +982,7 @@ function SettingsTab({ token, mainSiteId }) {
 // ============== SHARED ==============
 function Toggle({ checked, onChange, testId }) {
   return (
-    <button onClick={() => onChange(!checked)} className={`relative w-12 h-7 rounded-full transition-colors ${checked ? 'bg-green-600' : 'bg-zinc-700'}`} data-testid={testId}>
+    <button onClick={() => onChange(!checked)} className={`relative w-12 h-7 rounded-full transition-colors ${checked ? 'bg-[#7380b6]' : 'bg-zinc-200'}`} data-testid={testId}>
       <span className={`absolute top-0.5 w-6 h-6 rounded-full bg-white transition-transform ${checked ? 'left-[22px]' : 'left-0.5'}`} />
     </button>
   );

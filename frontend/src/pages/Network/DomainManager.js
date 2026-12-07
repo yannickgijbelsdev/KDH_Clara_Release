@@ -1,7 +1,9 @@
 /* eslint-disable */
 import { useState, useEffect, useCallback } from 'react';
 import { useAuth } from '../../context/AuthContext';
-import { motion } from 'framer-motion';
+import { PageTabs, HeaderButton } from '../../components/shell/PageHeader';
+import { StatRow, Section, ListCard, ListRow, RowIcon, RowButton, Pill, EmptyState } from '../../components/shell/Overview';
+import { Notice } from '../../components/ui/notice';
 import { Button } from '../../components/ui/button';
 import { Input } from '../../components/ui/input';
 import { Label } from '../../components/ui/label';
@@ -97,8 +99,6 @@ const ROUTE_TYPE_COLORS = {
 };
 const SITE_TYPE_COLORS = { radio: 'bg-[#7380b6]/20 text-[#7380b6]', technical: 'bg-emerald-500/20 text-emerald-400', server: 'bg-blue-500/20 text-blue-400', task_scheduler: 'bg-violet-500/20 text-violet-400', external_host: 'bg-cyan-500/20 text-cyan-400' };
 const SITE_TYPE_LABELS = { radio: 'Radio', technical: 'Data Connection', server: 'Virtual Datacenter', task_scheduler: 'Tasks', external_host: 'External Host' };
-const SITE_TYPE_IMAGES = { radio: '/images/env_domain.jpg', technical: '/images/env_domain.jpg', server: '/images/env_domain.jpg', task_scheduler: '/images/env_domain.jpg', external_host: '/images/env_domain.jpg', wp_security: '/images/env_domain.jpg' };
-const CYCLING_IMAGES = ['/images/env_domain.jpg'];
 const STATUS_CONFIGS = {
   verified: { icon: CheckCircle, color: 'text-emerald-400', label: 'Verified' },
   pending: { icon: Clock, color: 'text-amber-400', label: 'Pending' },
@@ -427,255 +427,110 @@ export default function DomainManager() {
 
   return (
     <div className="space-y-6" data-testid="domain-manager">
-      {/* Tabs */}
-      <div className="flex gap-2 border-b border-zinc-200 pb-2">
-        {[
-          { id: 'overview', label: 'Overview', icon: Globe },
-          { id: 'sites', label: 'Site Domains', icon: Link2 },
-          { id: 'routing', label: 'Subdomain Routing', icon: ArrowRight },
-          { id: 'cloudflare', label: 'Cloudflare', icon: Shield },
-        ].map(tab => (
-          <button key={tab.id} data-testid={`domain-tab-${tab.id}`} onClick={() => setActiveTab(tab.id)}
-            className={`flex items-center gap-2 px-4 py-2 text-sm font-medium rounded-t-lg transition-colors ${
-              activeTab === tab.id ? 'bg-white text-zinc-900 border-b-2 border-[#7380b6]' : 'text-zinc-500 hover:text-zinc-700'}`}>
-            <tab.icon className="w-4 h-4" />{tab.label}
-          </button>
-        ))}
-      </div>
+      <PageTabs
+        value={activeTab}
+        onChange={setActiveTab}
+        tabs={[
+          { id: 'overview', label: 'Overview', icon: Globe, testId: 'domain-tab-overview' },
+          { id: 'sites', label: 'Site domains', icon: Link2, testId: 'domain-tab-sites' },
+          { id: 'routing', label: 'Subdomain routing', icon: ArrowRight, testId: 'domain-tab-routing' },
+          { id: 'cloudflare', label: 'Cloudflare', icon: Shield, testId: 'domain-tab-cloudflare' },
+        ]}
+      />
 
       {/* ═══════ OVERVIEW ═══════ */}
       {activeTab === 'overview' && overview && (
         <div className="space-y-6">
-          <div className="flex flex-wrap justify-center gap-4 sm:gap-6">
-            {[
-              { label: 'CONFIGURED', value: overview.configured_domains, extra: `/ ${overview.total_sites}`, icon: Link2, color: '#0c8d62', img: '/images/env_domain.jpg' },
-              { label: 'KOODH.COM', value: overview.koodh_domains, icon: Globe, color: '#3b82f6', img: '/images/env_domain.jpg' },
-              { label: 'CUSTOM', value: overview.custom_domains, icon: ExternalLink, color: '#a855f7', img: '/images/env_domain.jpg' },
-              { label: 'VERIFIED', value: overview.verified, icon: CheckCircle, color: '#22c55e', img: '/images/env_domain.jpg' },
-            ].map((stat, i) => (
-              <motion.div
-                key={stat.label}
-                initial={{ opacity: 0, y: 30 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: i * 0.08 + 0.1, duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
-                className="group w-[260px] flex-shrink-0"
-              >
-                <div className="rounded-2xl overflow-hidden border border-black/[0.06] shadow-[0_4px_24px_rgba(0,0,0,0.06)] group-hover:shadow-[0_8px_32px_rgba(0,0,0,0.10)] group-hover:scale-[1.02] transition-all duration-300" style={{ background: 'linear-gradient(160deg, #ffffff 0%, #f9f8f6 100%)' }}>
-                  <div className="relative h-[180px] overflow-hidden bg-[#F0F0F2]">
-                    <img src={stat.img} alt="" className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" style={{ WebkitMaskImage: 'radial-gradient(ellipse 60% 65% at center 55%, black 50%, transparent 100%)', maskImage: 'radial-gradient(ellipse 60% 65% at center 55%, black 50%, transparent 100%)' }} />
-                    <div className="absolute top-3 left-3 bg-white/90 backdrop-blur-lg rounded-lg px-2.5 py-1 border border-black/[0.06] shadow-sm">
-                      <div className="flex items-center gap-1.5">
-                        <stat.icon className="w-3 h-3" style={{ color: stat.color }} />
-                        <span className="text-[10px] font-bold tracking-wider" style={{ color: stat.color }}>{stat.label}</span>
-                      </div>
-                    </div>
-                    <div className="absolute top-3 right-3 flex items-center gap-1.5 bg-white/90 backdrop-blur-lg rounded-lg px-2 py-1 border border-black/[0.06] shadow-sm">
-                      <span className="text-sm font-bold text-zinc-700">{stat.value}</span>
-                      {stat.extra && <span className="text-[10px] text-zinc-400">{stat.extra}</span>}
-                    </div>
-                  </div>
-                  <div className="px-3.5 py-3">
-                    <h3 className="text-sm font-bold text-zinc-800">{stat.label.charAt(0) + stat.label.slice(1).toLowerCase()} Domains</h3>
-                    <p className="text-[11px] text-zinc-400 mt-0.5">{stat.value} domain{stat.value !== 1 ? 's' : ''}</p>
-                  </div>
-                  <div className="h-1" style={{ background: `linear-gradient(90deg, ${stat.color}, ${stat.color}60)` }} />
-                </div>
-              </motion.div>
-            ))}
-          </div>
+          <StatRow items={[
+            { label: 'Configured', value: overview.configured_domains, hint: `of ${overview.total_sites} sites`, icon: Link2, tone: 'green' },
+            { label: 'koodh.com', value: overview.koodh_domains, icon: Globe, tone: 'blue' },
+            { label: 'Custom', value: overview.custom_domains, icon: ExternalLink, tone: 'violet' },
+            { label: 'Verified', value: overview.verified, icon: CheckCircle, tone: 'green' },
+          ]} />
 
           {overview.unconfigured > 0 && (
-            <div className="rounded-xl border border-amber-200 bg-amber-50 p-3 flex items-center gap-3">
-              <AlertTriangle className="w-5 h-5 text-amber-500 flex-shrink-0" />
-              <div>
-                <p className="text-sm text-amber-700 font-medium">{overview.unconfigured} site{overview.unconfigured !== 1 ? 's' : ''} without domain configuration</p>
-                <p className="text-xs text-amber-500">Go to "Site Domains" to assign domains</p>
-              </div>
-              <Button size="sm" variant="outline" className="ml-auto" onClick={() => setActiveTab('sites')}>Configure</Button>
-            </div>
+            <Notice tone="warning" title={`${overview.unconfigured} site${overview.unconfigured !== 1 ? 's' : ''} without a domain`}
+              action={<RowButton onClick={() => setActiveTab('sites')}>Set up</RowButton>}>
+              Assign a domain under Site domains.
+            </Notice>
           )}
-
           {!overview.cloudflare_configured && (
-            <div className="rounded-xl border border-zinc-200 bg-white p-3 flex items-center gap-3">
-              <Shield className="w-5 h-5 text-zinc-400 flex-shrink-0" />
-              <div>
-                <p className="text-sm text-zinc-600 font-medium">Cloudflare API not configured</p>
-                <p className="text-xs text-zinc-400">Set up your Cloudflare API Token to manage DNS records automatically</p>
-              </div>
-            </div>
+            <Notice tone="info" title="Cloudflare API not connected"
+              action={<RowButton onClick={() => setActiveTab('cloudflare')}>Connect</RowButton>}>
+              Add an API token so Clara can manage DNS records for you.
+            </Notice>
           )}
 
-          {/* Active Routes as isometric cards */}
-          <div>
-            <div className="flex items-center gap-2 mb-3 px-1">
-              <ArrowRight className="w-4 h-4 text-zinc-400" />
-              <span className="text-sm font-medium text-zinc-600">Active Subdomain Routes</span>
-            </div>
-            <div className="flex flex-wrap justify-center gap-4 sm:gap-6">
-              {routes.filter(r => r.is_active).map((route, i) => (
-                <motion.div
-                  key={route.id}
-                  initial={{ opacity: 0, y: 30 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: i * 0.08 + 0.3, duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
-                  className="group w-[260px] flex-shrink-0"
-                >
-                  <div className="rounded-2xl overflow-hidden border border-black/[0.06] shadow-[0_4px_24px_rgba(0,0,0,0.06)] group-hover:shadow-[0_8px_32px_rgba(0,0,0,0.10)] group-hover:scale-[1.02] transition-all duration-300" style={{ background: 'linear-gradient(160deg, #ffffff 0%, #f9f8f6 100%)' }}>
-                    <div className="relative h-[180px] overflow-hidden bg-[#F0F0F2]">
-                      <img src="/images/env_domain.jpg" alt="" className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" style={{ WebkitMaskImage: 'radial-gradient(ellipse 60% 65% at center 55%, black 50%, transparent 100%)', maskImage: 'radial-gradient(ellipse 60% 65% at center 55%, black 50%, transparent 100%)' }} />
-                      <div className="absolute top-3 left-3 bg-white/90 backdrop-blur-lg rounded-lg px-2.5 py-1 border border-black/[0.06] shadow-sm">
-                        <div className="flex items-center gap-1.5">
-                          <ArrowRight className="w-3 h-3 text-indigo-500" />
-                          <span className="text-[10px] font-bold tracking-wider text-indigo-500">{(ROUTE_TYPE_LABELS[route.route_type] || route.route_type).toUpperCase()}</span>
-                        </div>
-                      </div>
-                    </div>
-                    <div className="px-3.5 py-3">
-                      <h3 className="text-sm font-bold font-mono text-zinc-800 truncate">{route.subdomain}.{baseDomain}</h3>
-                      <p className="text-[11px] text-zinc-400 truncate mt-0.5">{route.label} → {route.target_path}</p>
-                    </div>
-                    <div className="h-1" style={{ background: 'linear-gradient(90deg, #6366f1, #6366f160)' }} />
-                  </div>
-                </motion.div>
-              ))}
-              {routes.filter(r => r.is_active).length === 0 && (
-                <p className="text-sm text-zinc-400 text-center py-4 w-full">No active routes</p>
-              )}
-            </div>
-          </div>
+          <Section title="Active subdomain routes" count={activeRoutes.length}>
+            {activeRoutes.length === 0 ? (
+              <EmptyState icon={ArrowRight} title="No active routes" />
+            ) : (
+              <ListCard>
+                {activeRoutes.map((route) => (
+                  <ListRow key={route.id}
+                    lead={<RowIcon icon={ArrowRight} tone="brand" />}
+                    title={<span className="font-mono">{route.subdomain}.{baseDomain}</span>}
+                    meta={`${route.label} → ${route.target_path}`}
+                  >
+                    <Pill>{ROUTE_TYPE_LABELS[route.route_type] || route.route_type}</Pill>
+                  </ListRow>
+                ))}
+              </ListCard>
+            )}
+          </Section>
         </div>
       )}
 
       {/* ═══════ SITE DOMAINS ═══════ */}
       {activeTab === 'sites' && (
         <div className="space-y-6">
-          {configs.length > 0 && (
-            <div>
-              <div className="flex items-center gap-2 mb-3 px-1">
-                <CheckCircle className="w-4 h-4 text-emerald-500" />
-                <span className="text-sm font-medium text-emerald-600">Configured Domains ({configs.length})</span>
-              </div>
-              <div className="flex flex-wrap justify-center gap-4 sm:gap-6">
-                {configs.map((config, i) => {
-                  const verStatus = STATUS_CONFIGS[config.verification_status] || STATUS_CONFIGS.pending;
-                  const VerIcon = verStatus.icon;
-                  const isCustom = config.domain_type === 'custom';
-                  const domainColor = isCustom ? '#a855f7' : '#3b82f6';
-                  const siteImg = SITE_TYPE_IMAGES[config.site_type] || CYCLING_IMAGES[i % CYCLING_IMAGES.length];
-                  return (
-                    <motion.div
-                      key={config.id}
-                      initial={{ opacity: 0, y: 30 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      transition={{ delay: i * 0.08 + 0.1, duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
-                      className="group w-[260px] flex-shrink-0"
-                      data-testid={`domain-config-${config.main_site_id}`}
-                    >
-                      <div className="rounded-2xl overflow-hidden border border-black/[0.06] shadow-[0_4px_24px_rgba(0,0,0,0.06)] group-hover:shadow-[0_8px_32px_rgba(0,0,0,0.10)] group-hover:scale-[1.02] transition-all duration-300" style={{ background: 'linear-gradient(160deg, #ffffff 0%, #f9f8f6 100%)' }}>
-                        <div className="relative h-[180px] overflow-hidden bg-[#F0F0F2]">
-                          <img src={siteImg} alt="" className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" style={{ WebkitMaskImage: 'radial-gradient(ellipse 60% 65% at center 55%, black 50%, transparent 100%)', maskImage: 'radial-gradient(ellipse 60% 65% at center 55%, black 50%, transparent 100%)' }} />
-                          <div className="absolute top-3 left-3 bg-white/90 backdrop-blur-lg rounded-lg px-2.5 py-1 border border-black/[0.06] shadow-sm">
-                            <div className="flex items-center gap-1.5">
-                              {isCustom ? <ExternalLink className="w-3 h-3" style={{ color: domainColor }} /> : <Globe className="w-3 h-3" style={{ color: domainColor }} />}
-                              <span className="text-[10px] font-bold tracking-wider" style={{ color: domainColor }}>{isCustom ? 'CUSTOM' : 'KOODH'}</span>
-                            </div>
-                          </div>
-                          <div className={`absolute top-3 right-3 rounded-lg px-2.5 py-1 border backdrop-blur-lg shadow-sm ${
-                            config.verification_status === 'verified' ? 'bg-white/90 border-black/[0.06]' :
-                            config.verification_status === 'failed' ? 'bg-white/90 border-black/[0.06]' :
-                            'bg-white/90 border-black/[0.06]'
-                          }`}>
-                            <div className="flex items-center gap-1">
-                              <VerIcon className={`w-3 h-3 ${
-                                config.verification_status === 'verified' ? 'text-emerald-600' :
-                                config.verification_status === 'failed' ? 'text-[#7380b6]' : 'text-amber-600'
-                              }`} />
-                              <span className={`text-[10px] font-bold ${
-                                config.verification_status === 'verified' ? 'text-emerald-600' :
-                                config.verification_status === 'failed' ? 'text-[#7380b6]' : 'text-amber-600'
-                              }`}>{verStatus.label}</span>
-                            </div>
-                          </div>
-                          {config.ssl_enabled && (
-                            <div className="absolute bottom-3 right-3 bg-white/90 backdrop-blur-lg rounded-lg px-2 py-0.5 border border-black/[0.06] shadow-sm flex items-center gap-1">
-                              <Lock className="w-2.5 h-2.5 text-emerald-600" />
-                              <span className="text-[9px] font-bold text-emerald-600">SSL</span>
-                            </div>
-                          )}
-                        </div>
-                        <div className="px-3.5 py-3">
-                          <h3 className="text-sm font-bold text-zinc-800 truncate">{config.site_name}</h3>
-                          <p className="text-[11px] font-mono text-zinc-400 truncate mt-0.5">{config.full_domain || `${config.subdomain}.${baseDomain}`}</p>
-                          <div className="flex gap-1.5 mt-2">
-                            <Button size="sm" variant="ghost" onClick={() => openDomainConfig({ id: config.main_site_id, slug: config.site_slug, name: config.site_name })} className="flex-1 h-6 text-[10px] rounded-lg">
-                              <Edit className="w-3 h-3 mr-0.5" /> Edit
-                            </Button>
-                            {isCustom && config.verification_status !== 'verified' && (
-                              <Button size="sm" variant="outline" onClick={() => verifyDomain(config.main_site_id)} disabled={verifying === config.main_site_id} className="h-6 text-[10px] rounded-lg" data-testid={`verify-domain-${config.main_site_id}`}>
-                                {verifying === config.main_site_id ? <Loader2 className="w-3 h-3 animate-spin" /> : <RefreshCw className="w-3 h-3" />}
-                              </Button>
-                            )}
-                            <Button size="sm" variant="ghost" onClick={() => setDeleteDialog({ open: true, type: 'domain', id: config.main_site_id, name: config.site_name })} className="h-6 text-[10px] text-[#7380b6] hover:text-[#7380b6] rounded-lg">
-                              <Trash2 className="w-3 h-3" />
-                            </Button>
-                          </div>
-                        </div>
-                        <div className="h-1" style={{ background: `linear-gradient(90deg, ${domainColor}, ${domainColor}60)` }} />
-                      </div>
-                    </motion.div>
-                  );
-                })}
-              </div>
-            </div>
+          {unconfiguredSites.length > 0 && (
+            <Section title="Without domain" count={unconfiguredSites.length}>
+              <ListCard>
+                {unconfiguredSites.map((site) => (
+                  <ListRow key={site.id}
+                    lead={<RowIcon icon={Link2} tone="amber" />}
+                    title={site.name}
+                    meta={`${SITE_TYPE_LABELS[site.site_type] || site.site_type} · /${site.slug}`}
+                  >
+                    <RowButton primary icon={Link2} onClick={() => openDomainConfig(site)} data-testid={`configure-domain-${site.slug}`}>Set up domain</RowButton>
+                  </ListRow>
+                ))}
+              </ListCard>
+            </Section>
           )}
 
-          {unconfiguredSites.length > 0 && (
-            <div>
-              <div className="flex items-center gap-2 mb-3 px-1">
-                <AlertTriangle className="w-4 h-4 text-amber-500" />
-                <span className="text-sm font-medium text-amber-600">Not Configured ({unconfiguredSites.length})</span>
-              </div>
-              <div className="flex flex-wrap justify-center gap-4 sm:gap-6">
-                {unconfiguredSites.map((site, i) => {
-                  const siteImg = SITE_TYPE_IMAGES[site.site_type] || CYCLING_IMAGES[i % CYCLING_IMAGES.length];
+          <Section title="Configured domains" count={configs.length}>
+            {configs.length === 0 ? (
+              <EmptyState icon={Globe} title="No domains configured yet" />
+            ) : (
+              <ListCard>
+                {configs.map((config) => {
+                  const verStatus = STATUS_CONFIGS[config.verification_status] || STATUS_CONFIGS.pending;
+                  const isCustom = config.domain_type === 'custom';
+                  const vTone = config.verification_status === 'verified' ? 'green' : config.verification_status === 'failed' ? 'red' : 'amber';
                   return (
-                  <motion.div
-                    key={site.id}
-                    initial={{ opacity: 0, y: 30 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: i * 0.08 + 0.1, duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
-                    className="group w-[260px] flex-shrink-0"
-                  >
-                    <div className="rounded-2xl overflow-hidden border border-black/[0.06] shadow-[0_4px_24px_rgba(0,0,0,0.06)] group-hover:shadow-[0_8px_32px_rgba(0,0,0,0.10)] group-hover:scale-[1.02] transition-all duration-300" style={{ background: 'linear-gradient(160deg, #ffffff 0%, #f9f8f6 100%)' }}>
-                      <div className="relative h-[180px] overflow-hidden bg-[#F0F0F2]">
-                        <img src={siteImg} alt="" className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" style={{ WebkitMaskImage: 'radial-gradient(ellipse 60% 65% at center 55%, black 50%, transparent 100%)', maskImage: 'radial-gradient(ellipse 60% 65% at center 55%, black 50%, transparent 100%)' }} />
-                        <div className="absolute top-3 left-3 bg-white/90 backdrop-blur-lg rounded-lg px-2.5 py-1 border border-black/[0.06] shadow-sm">
-                          <div className="flex items-center gap-1.5">
-                            <Link2 className="w-3 h-3 text-amber-500" />
-                            <span className="text-[10px] font-bold tracking-wider text-amber-500">
-                              {(SITE_TYPE_LABELS[site.site_type] || site.site_type).toUpperCase()}
-                            </span>
-                          </div>
-                        </div>
-                        <div className="absolute top-3 right-3 bg-white/90 backdrop-blur-lg rounded-lg px-2.5 py-1 border border-black/[0.06] shadow-sm">
-                          <span className="text-[10px] font-bold text-amber-600">NO DOMAIN</span>
-                        </div>
-                      </div>
-                      <div className="px-3.5 py-3">
-                        <h3 className="text-sm font-bold text-zinc-800 truncate">{site.name}</h3>
-                        <p className="text-[11px] font-mono text-zinc-400 truncate mt-0.5">/{site.slug}</p>
-                        <Button size="sm" variant="outline" onClick={() => openDomainConfig(site)} className="w-full h-6 text-[10px] mt-2 rounded-lg" data-testid={`configure-domain-${site.slug}`}>
-                          <Link2 className="w-3 h-3 mr-1" /> Set up domain
-                        </Button>
-                      </div>
-                      <div className="h-1" style={{ background: 'linear-gradient(90deg, #7c1ac8, #7c1ac860)' }} />
-                    </div>
-                  </motion.div>
+                    <ListRow key={config.id} testId={`domain-config-${config.main_site_id}`}
+                      lead={<RowIcon icon={isCustom ? ExternalLink : Globe} tone={isCustom ? 'violet' : 'blue'} />}
+                      title={config.site_name}
+                      meta={<span className="font-mono">{config.full_domain || `${config.subdomain}.${baseDomain}`}</span>}
+                    >
+                      <span className="hidden sm:flex items-center gap-1.5">
+                        <Pill>{isCustom ? 'Custom' : 'koodh.com'}</Pill>
+                        {config.ssl_enabled && <Pill tone="green" icon={Lock}>SSL</Pill>}
+                        <Pill tone={vTone} dot>{verStatus.label}</Pill>
+                      </span>
+                      {isCustom && config.verification_status !== 'verified' && (
+                        <RowButton busy={verifying === config.main_site_id} icon={verifying === config.main_site_id ? Loader2 : RefreshCw} title="Verify" onClick={() => verifyDomain(config.main_site_id)} disabled={verifying === config.main_site_id} data-testid={`verify-domain-${config.main_site_id}`} />
+                      )}
+                      <RowButton icon={Edit} title="Edit" onClick={() => openDomainConfig({ id: config.main_site_id, slug: config.site_slug, name: config.site_name })} />
+                      <RowButton danger icon={Trash2} title="Remove" onClick={() => setDeleteDialog({ open: true, type: 'domain', id: config.main_site_id, name: config.site_name })} />
+                    </ListRow>
                   );
                 })}
-              </div>
-            </div>
-          )}
+              </ListCard>
+            )}
+          </Section>
         </div>
       )}
 
@@ -737,92 +592,39 @@ export default function DomainManager() {
             </div>
           )}
 
-          <div className="flex flex-wrap justify-center gap-4 sm:gap-6">
-            {routes.map((route, i) => {
-              const dns = getRouteDnsStatus(route);
-              const routeColor = route.is_active ? '#6366f1' : '#71717a';
-              const routeImg = CYCLING_IMAGES[i % CYCLING_IMAGES.length];
-              return (
-              <motion.div
-                key={route.id}
-                initial={{ opacity: 0, y: 30 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: i * 0.08 + 0.1, duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
-                className="group w-[260px] flex-shrink-0"
-                data-testid={`route-card-${route.subdomain}`}
-              >
-                <div className={`rounded-2xl overflow-hidden border shadow-[0_4px_24px_rgba(0,0,0,0.06)] group-hover:shadow-[0_8px_32px_rgba(0,0,0,0.10)] group-hover:scale-[1.02] transition-all duration-300 ${route.is_active ? 'border-black/[0.06]' : 'border-zinc-200 opacity-60'}`} style={{ background: 'linear-gradient(160deg, #ffffff 0%, #f9f8f6 100%)' }}>
-                  <div className="relative h-[180px] overflow-hidden bg-[#F0F0F2]">
-                    <img src={routeImg} alt="" className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" style={{ WebkitMaskImage: 'radial-gradient(ellipse 60% 65% at center 55%, black 50%, transparent 100%)', maskImage: 'radial-gradient(ellipse 60% 65% at center 55%, black 50%, transparent 100%)' }} />
-                    <div className="absolute top-3 left-3 bg-white/90 backdrop-blur-lg rounded-lg px-2.5 py-1 border border-black/[0.06] shadow-sm">
-                      <div className="flex items-center gap-1.5">
-                        <ArrowRight className="w-3 h-3" style={{ color: routeColor }} />
-                        <span className="text-[10px] font-bold tracking-wider" style={{ color: routeColor }}>
-                          {(ROUTE_TYPE_LABELS[route.route_type] || route.route_type).toUpperCase()}
+          {routes.length > 0 && (
+            <ListCard>
+              {routes.map((route) => {
+                const dns = getRouteDnsStatus(route);
+                return (
+                  <ListRow key={route.id} testId={`route-card-${route.subdomain}`}
+                    className={route.is_active ? '' : 'opacity-60'}
+                    lead={<RowIcon icon={ArrowRight} tone={route.is_active ? 'brand' : 'neutral'} />}
+                    title={<span className="inline-flex items-center gap-2"><span className="font-mono">{route.subdomain}.{baseDomain}</span>{route.is_system && <Pill>System</Pill>}</span>}
+                    meta={<span>{route.label}{route.description ? ` — ${route.description}` : ''} · <span className="font-mono">{route.target_path}</span></span>}
+                  >
+                    <span className="hidden md:flex items-center gap-1.5">
+                      <Pill>{ROUTE_TYPE_LABELS[route.route_type] || route.route_type}</Pill>
+                      {cfConfig?.configured && route.is_active && (
+                        <span data-testid={dns.exists ? `dns-ok-${route.subdomain}` : `dns-missing-${route.subdomain}`}>
+                          <Pill tone={dns.exists ? 'green' : 'amber'} dot>{dns.exists ? 'DNS OK' : 'No DNS'}</Pill>
                         </span>
-                      </div>
-                    </div>
-                    {route.is_system && (
-                      <div className="absolute top-3 right-3 bg-white/90 backdrop-blur-lg rounded-lg px-2.5 py-1 border border-black/[0.06] shadow-sm">
-                        <span className="text-[10px] font-bold text-zinc-500">SYSTEM</span>
-                      </div>
-                    )}
-                    {cfConfig?.configured && route.is_active && (
-                      <div className="absolute bottom-3 right-3 bg-white/90 backdrop-blur-lg rounded-lg px-2 py-0.5 border border-black/[0.06] shadow-sm flex items-center gap-1">
-                        {dns.exists ? <CheckCircle className="w-2.5 h-2.5 text-emerald-600" /> : <AlertTriangle className="w-2.5 h-2.5 text-amber-600" />}
-                        <span className={`text-[9px] font-bold ${dns.exists ? 'text-emerald-600' : 'text-amber-600'}`} data-testid={dns.exists ? `dns-ok-${route.subdomain}` : `dns-missing-${route.subdomain}`}>
-                          {dns.exists ? 'DNS OK' : 'No DNS'}
-                        </span>
-                      </div>
-                    )}
-                    <div className={`absolute bottom-3 left-3 w-2.5 h-2.5 rounded-full ${route.is_active ? 'bg-emerald-400' : 'bg-zinc-400'}`} />
-                  </div>
-                  <div className="px-3.5 py-3">
-                    <h3 className="text-sm font-bold font-mono text-zinc-800 truncate">{route.subdomain}.{baseDomain}</h3>
-                    <p className="text-[11px] text-zinc-400 truncate mt-0.5">{route.label}{route.description ? ` — ${route.description}` : ''}</p>
-                    <div className="flex items-center gap-1 mt-1 text-[11px] text-zinc-400">
-                      <ArrowRight className="w-3 h-3" />
-                      <span className="font-mono truncate">{route.target_path}</span>
-                    </div>
-                    <div className="flex items-center gap-1.5 mt-2">
-                      <button onClick={() => toggleRouteActive(route)} className={`relative w-9 h-5 rounded-full transition-colors flex-shrink-0 ${route.is_active ? 'bg-emerald-500' : 'bg-zinc-300'}`} data-testid={`toggle-route-${route.subdomain}`}>
-                        <div className={`absolute top-0.5 w-4 h-4 rounded-full bg-white shadow transition-transform ${route.is_active ? 'translate-x-4' : 'translate-x-0.5'}`} />
-                      </button>
-                      <Button size="sm" variant="ghost" onClick={() => openEditRoute(route)} className="flex-1 h-6 text-[10px] rounded-lg" data-testid={`edit-route-${route.subdomain}`}>
-                        <Edit className="w-3 h-3 mr-0.5" /> Edit
-                      </Button>
-                      {!route.is_system && (
-                        <Button size="sm" variant="ghost" onClick={() => setDeleteDialog({ open: true, type: 'route', id: route.id, name: `${route.subdomain}.${baseDomain}` })} className="h-6 text-[10px] text-[#7380b6] hover:text-[#7380b6] rounded-lg" data-testid={`delete-route-${route.subdomain}`}>
-                          <Trash2 className="w-3 h-3" />
-                        </Button>
                       )}
-                    </div>
-                  </div>
-                  <div className="h-1" style={{ background: `linear-gradient(90deg, ${routeColor}, ${routeColor}60)` }} />
-                </div>
-              </motion.div>
-              );
-            })}
-            {/* New Route card */}
-            <motion.div
-              initial={{ opacity: 0, y: 30 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: routes.length * 0.08, duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
-              className="w-[260px] flex-shrink-0"
-            >
-              <button onClick={openCreateRoute} className="w-full rounded-2xl overflow-hidden border-2 border-dashed border-zinc-200 hover:border-indigo-300 transition-colors h-full min-h-[300px] flex flex-col items-center justify-center gap-3 group" data-testid="create-route-card">
-                <div className="w-12 h-12 rounded-full bg-zinc-100 group-hover:bg-indigo-100 flex items-center justify-center transition-colors">
-                  <Plus className="w-6 h-6 text-zinc-400 group-hover:text-indigo-500 transition-colors" />
-                </div>
-                <span className="text-sm text-zinc-400 group-hover:text-indigo-500 font-medium transition-colors">New Route</span>
-              </button>
-            </motion.div>
-          </div>
+                    </span>
+                    <button onClick={() => toggleRouteActive(route)} title={route.is_active ? 'Turn off' : 'Turn on'} className={`relative w-10 h-6 rounded-full transition-colors flex-shrink-0 ${route.is_active ? 'bg-[#7380b6]' : 'bg-zinc-200'}`} data-testid={`toggle-route-${route.subdomain}`}>
+                      <span className={`absolute top-0.5 w-5 h-5 rounded-full bg-white shadow transition-transform ${route.is_active ? 'translate-x-[18px]' : 'translate-x-0.5'}`} />
+                    </button>
+                    <RowButton icon={Edit} title="Edit" onClick={() => openEditRoute(route)} data-testid={`edit-route-${route.subdomain}`} />
+                    {!route.is_system && (
+                      <RowButton danger icon={Trash2} title="Delete" onClick={() => setDeleteDialog({ open: true, type: 'route', id: route.id, name: `${route.subdomain}.${baseDomain}` })} data-testid={`delete-route-${route.subdomain}`} />
+                    )}
+                  </ListRow>
+                );
+              })}
+            </ListCard>
+          )}
           {routes.length === 0 && (
-            <div className="flex flex-col items-center justify-center py-16">
-              <ArrowRight className="w-12 h-12 text-zinc-300 mb-3" />
-              <p className="text-zinc-400 text-sm">No subdomain routes configured yet</p>
-            </div>
+            <EmptyState icon={ArrowRight} title="No subdomain routes yet" action={<HeaderButton primary icon={Plus} onClick={openCreateRoute} data-testid="create-route-card">New route</HeaderButton>} />
           )}
         </div>
       )}

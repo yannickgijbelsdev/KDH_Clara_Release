@@ -7,6 +7,8 @@ import {
   Plus, Pencil, Trash2, Plug, Search, Loader2, Users,
 } from 'lucide-react';
 import RackFirewallPanel from './RackFirewallPanel';
+import { PageHeader, PageTabs, HeaderButton } from '../shell/PageHeader';
+import { StatRow, Pill, EmptyState, initials } from '../shell/Overview';
 import { getAuthToken } from '../../lib/authToken';
 
 const API = process.env.REACT_APP_BACKEND_URL;
@@ -87,54 +89,38 @@ export default function SitesOverview({ sites = [], onCreateSite, onEditSite, on
     <>
       <div className="absolute inset-0 overflow-y-auto" data-testid="sites-overview">
         <div className={`max-w-[1240px] mx-auto px-4 sm:px-6 pb-32 ${topOffset ? 'pt-24' : 'pt-4'}`}>
-          <motion.div
-            initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, ease: [0.2, 0.8, 0.2, 1] }}
-            className="flex flex-col gap-1 px-1 pt-4 pb-7"
-          >
-            <span className="text-[13px] font-semibold uppercase tracking-[0.08em] text-zinc-500">{env?.name || 'All environments'}</span>
-            <h1 className="text-[40px] leading-tight font-bold tracking-tight text-zinc-900">Sites</h1>
-          </motion.div>
+          <div className="pt-4">
+            <PageHeader
+              title="Sites"
+              subtitle={env?.name || 'All environments'}
+              actions={
+                <>
+                  <HeaderButton onClick={() => setFirewallPanel(true)} disabled={!sites.length} data-testid="rack-firewall-manage-btn">Firewall</HeaderButton>
+                  <HeaderButton primary icon={Plus} onClick={onCreateSite} data-testid="create-site-btn">New site</HeaderButton>
+                </>
+              }
+            />
+          </div>
 
-          {/* Summary + actions */}
-          <motion.div
-            initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, delay: 0.06, ease: [0.2, 0.8, 0.2, 1] }}
-            className="flex flex-wrap items-center gap-3 mb-5"
-          >
-            <div className="flex items-center gap-4 h-[52px] px-5 rounded-full bg-white text-sm text-zinc-500 clara-soft" data-testid="panel-server-count">
-              <span><b className="text-lg font-bold text-zinc-900">{sites.length}</b> sites</span>
-              <span className="w-px h-[18px] bg-zinc-200" />
-              <span className="flex items-center gap-1.5"><Users className="w-4 h-4" /><b className="text-lg font-bold text-zinc-900">{totalUsers}</b> users</span>
-            </div>
-
-            <div className="flex items-center gap-2 h-[52px] pl-4 pr-1.5 rounded-full bg-white text-sm clara-soft" data-testid="rack-firewall-toggle">
-              {allProtected ? <ShieldCheck className="w-4 h-4 text-emerald-500" /> : protectedCount > 0 ? <Shield className="w-4 h-4 text-amber-500" /> : <ShieldOff className="w-4 h-4 text-zinc-400" />}
-              <span className="font-medium text-zinc-700">Firewall {protectedCount}/{sites.length}</span>
-              <button
-                onClick={toggleFirewall}
-                disabled={firewallBusy || !sites.length}
-                className="ml-1 h-10 px-4 rounded-full bg-zinc-100 hover:bg-zinc-200 text-zinc-700 text-[13px] font-medium transition-colors disabled:opacity-50"
-                data-testid="rack-firewall-toggle-btn"
-              >
-                {firewallBusy ? <Loader2 className="w-4 h-4 animate-spin" /> : allProtected ? 'Disable' : 'Enable all'}
-              </button>
-              <button
-                onClick={() => setFirewallPanel(true)}
-                disabled={!sites.length}
-                className="h-10 px-4 rounded-full bg-zinc-100 hover:bg-zinc-200 text-zinc-700 text-[13px] font-medium transition-colors disabled:opacity-50"
-                data-testid="rack-firewall-manage-btn"
-              >
-                Manage
-              </button>
-            </div>
-
+          <div className="mb-6" data-testid="panel-server-count">
+            <StatRow items={[
+              { label: 'Sites', value: sites.length, tone: 'brand' },
+              { label: 'Users', value: totalUsers, tone: 'neutral' },
+              { label: 'Firewall on', value: protectedCount, hint: `of ${sites.length} sites`, ratio: sites.length ? protectedCount / sites.length : 0, tone: allProtected ? 'green' : protectedCount ? 'amber' : 'neutral' },
+              { label: 'Setup incomplete', value: sites.filter(x => x.pending_setup).length, tone: sites.some(x => x.pending_setup) ? 'amber' : 'neutral' },
+            ]} />
+          </div>
+          <div className="flex items-center gap-2 -mt-3 mb-6 text-[12px] text-zinc-500" data-testid="rack-firewall-toggle">
+            <span>{allProtected ? 'Every site is behind the firewall.' : `${sites.length - protectedCount} site${sites.length - protectedCount === 1 ? '' : 's'} without firewall.`}</span>
             <button
-              onClick={onCreateSite}
-              className="ml-auto flex items-center gap-2 h-[52px] px-6 rounded-full bg-[#7380b6] hover:bg-[#5f6ca3] text-white text-sm font-semibold shadow-[0_10px_24px_rgba(95,108,166,0.32)] transition-colors"
-              data-testid="create-site-btn"
+              onClick={toggleFirewall}
+              disabled={firewallBusy || !sites.length}
+              className="font-medium text-[#5f6ca3] hover:underline disabled:opacity-50"
+              data-testid="rack-firewall-toggle-btn"
             >
-              <Plus className="w-4 h-4" />New site
+              {firewallBusy ? 'Working…' : allProtected ? 'Turn off for all' : 'Turn on for all'}
             </button>
-          </motion.div>
+          </div>
 
           {/* Search + type filter */}
           <motion.div
@@ -142,7 +128,6 @@ export default function SitesOverview({ sites = [], onCreateSite, onEditSite, on
             className="flex flex-wrap items-center gap-3 mb-6"
           >
             <label className="flex flex-1 min-w-[220px] items-center gap-2.5 h-11 px-4 rounded-full bg-white text-zinc-400 clara-soft">
-              <Search className="w-4 h-4" />
               <input
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
@@ -151,28 +136,23 @@ export default function SitesOverview({ sites = [], onCreateSite, onEditSite, on
                 data-testid="sites-search"
               />
             </label>
-            <div className="flex flex-wrap gap-2">
-              {['all', ...typesPresent].map((t) => {
-                const on = type === t;
-                return (
-                  <button
-                    key={t}
-                    onClick={() => setType(t)}
-                    className={`h-10 px-4 rounded-full text-sm font-medium transition-colors ${on ? 'bg-slate-900 text-white shadow-lg shadow-slate-900/25 clara-rail-pill is-active' : 'bg-white text-zinc-600 hover:text-zinc-900 clara-soft'}`}
-                  >
-                    {t === 'all' ? 'All' : (SITE_TYPES[t]?.label || t)}
-                  </button>
-                );
-              })}
-            </div>
+            <PageTabs
+              value={type}
+              onChange={setType}
+              tabs={['all', ...typesPresent].map((t) => ({
+                id: t,
+                label: t === 'all' ? 'All' : (SITE_TYPES[t]?.label || t),
+                count: t === 'all' ? sites.length : sites.filter(x => x.site_type === t).length,
+              }))}
+            />
           </motion.div>
 
           {/* Grid */}
           {visible.length === 0 ? (
-            <div className="flex flex-col items-center gap-2 py-20 text-center">
-              <span className="text-base font-semibold text-zinc-800">{sites.length ? 'No sites match your search' : 'No sites in this environment yet'}</span>
-              {!sites.length && <span className="text-sm text-zinc-500">Create the first one to get started.</span>}
-            </div>
+            <EmptyState
+              title={sites.length ? 'No sites match your search' : 'No sites in this environment yet'}
+              hint={sites.length ? undefined : 'Create the first one to get started.'}
+            />
           ) : (
             <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-5">
               {visible.map((site, i) => (
@@ -225,8 +205,8 @@ function SiteTile({ site, index, firewallOn, onEdit, onDelete }) {
               <img src={logo} alt="" className="w-[46px] h-[46px] object-contain" onError={() => setLogoFailed(true)} />
             </span>
           ) : (
-            <span className="w-14 h-14 shrink-0 rounded-[18px] flex items-center justify-center" style={{ backgroundColor: `${cfg.color}1f`, color: cfg.color }}>
-              <Icon className="w-6 h-6" />
+            <span className="w-14 h-14 shrink-0 rounded-[18px] flex items-center justify-center text-[18px] font-semibold tracking-tight" style={{ backgroundColor: `${cfg.color}1f`, color: cfg.color }}>
+              {initials(site.name)}
             </span>
           )}
           <span className="text-[11px] font-semibold px-2.5 py-1 rounded-full transition-opacity group-hover:opacity-0" style={{ backgroundColor: `${cfg.color}1f`, color: cfg.color }}>
@@ -247,7 +227,7 @@ function SiteTile({ site, index, firewallOn, onEdit, onDelete }) {
         <div className="flex items-center gap-2 pt-3 border-t border-zinc-100 text-[13px] text-zinc-600 min-w-0">
           <span className="w-2 h-2 shrink-0 rounded-full" style={{ backgroundColor: site.environment_color || '#3b82f6' }} />
           <span className="truncate">{site.environment_name || 'Production'}</span>
-          {firewallOn && <ShieldCheck className="ml-auto w-4 h-4 shrink-0 text-emerald-500" title="Firewall active" />}
+          {firewallOn && <span className="ml-auto shrink-0"><Pill tone="green" live>Firewall</Pill></span>}
         </div>
       </Link>
 
