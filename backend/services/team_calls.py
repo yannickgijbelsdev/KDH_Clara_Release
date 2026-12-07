@@ -93,19 +93,29 @@ STATUS_TEXT = {
 }
 
 
-async def availability(user_id: str) -> str:
-    """'online' only when the person set themselves online and has Clara open."""
-    doc = await db.user_presence.find_one({"user_id": user_id}, {"_id": 0, "status": 1, "online_until": 1}) or {}
+async def availability_detail(user_id: str) -> dict:
+    """Status plus since when. 'online' only when the person set themselves
+    online and has Clara open; 'offline' is dated from when they were last seen."""
+    doc = await db.user_presence.find_one({"user_id": user_id}, {"_id": 0, "status": 1, "status_since": 1, "online_until": 1}) or {}
     status = doc.get("status") or "online"
     if status in ("dnd", "away"):
-        return status
-    if (doc.get("online_until") or "") <= iso():
-        return "offline"
-    return "online"
+        return {"status": status, "since": doc.get("status_since")}
+    last_seen = doc.get("online_until")
+    if (last_seen or "") <= iso():
+        return {"status": "offline", "since": last_seen}
+    return {"status": "online", "since": doc.get("status_since")}
+
+
+async def availability(user_id: str) -> str:
+    return (await availability_detail(user_id))["status"]
+
+
+async def availability_details(user_ids: Iterable[str]) -> Dict[str, dict]:
+    return {u: await availability_detail(u) for u in {u for u in user_ids if u}}
 
 
 async def availability_many(user_ids: Iterable[str]) -> Dict[str, str]:
-    return {u: await availability(u) for u in {u for u in user_ids if u}}
+    return {u: d["status"] for u, d in (await availability_details(user_ids)).items()}
 
 
 # ── Delivery ─────────────────────────────────────────────────────────
@@ -174,9 +184,9 @@ async def start(user: dict, main_site_id: str, user_ids: list, video: bool, thre
     if not callees:
         return {"type": "error", "message": "Nobody on this site to call."}
     callees = callees[: MAX_PARTICIPANTS - 1]
-    status = await availability_many(callees)
-    skipped = [{**(await user_card(u)), "status": status[u]} for u in callees if status[u] != "online"]
-    callees = [u for u in callees if status[u] == "online"]
+    detail = await availability_details(callees)
+    skipped = [{**(await user_card(u)), **detail[u]} for u in callees if detail[u]["status"] != "online"]
+    callees = [u for u in callees if detail[u]["status"] == "online"]
     if skipped:
         await _tried_to_call(user, main_site_id, [p["id"] for p in skipped], thread_id, video)
     if not callees:
@@ -306,9 +316,9 @@ async def invite(user: dict, call_id: str, user_ids: list):
     if not call or user["id"] not in call["joined"] or call["status"] == "ended":
         return None
     new = [u for u in await site_members(call["main_site_id"], user_ids) if u not in call["participants"]]
-    status = await availability_many(new)
-    skipped = [{**(await user_card(u)), "status": status[u]} for u in new if status[u] != "online"]
-    new = [u for u in new if status[u] == "online"]
+    detail = await availability_details(new)
+    skipped = [{**(await user_card(u)), **detail[u]} for u in new if detail[u]["status"] != "online"]
+    new = [u for u in new if detail[u]["status"] == "online"]
     if skipped:
         await _tried_to_call(user, call["main_site_id"], [p["id"] for p in skipped], call.get("thread_id"), call.get("video"))
         await send(user["id"], {"type": "unavailable", "call_id": call_id, "people": skipped, "during_call": True})

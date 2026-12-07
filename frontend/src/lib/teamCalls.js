@@ -18,13 +18,29 @@ export const STATUS_TEXT = {
 };
 const STATUS_SHORT = { dnd: 'Do not disturb', away: 'away', offline: 'offline' };
 
+/** "since 14:20", "since yesterday 18:05" or "since Mon 7 Dec". */
+export function sinceLabel(iso) {
+  if (!iso) return '';
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return '';
+  const now = new Date();
+  const time = d.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+  const startOf = (x) => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime();
+  const days = Math.round((startOf(now) - startOf(d)) / 86400000);
+  if (days <= 0) return `since ${time}`;
+  if (days === 1) return `since yesterday ${time}`;
+  if (days < 7) return `since ${d.toLocaleDateString('en-GB', { weekday: 'long' })} ${time}`;
+  return `since ${d.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' })}`;
+}
+
 /** Tell the caller who was not rung and why. */
 function explainUnavailable(people = [], { during = false, nobody = false } = {}) {
   if (!people.length) return;
   const first = (p) => (p.name || p.email || 'Your colleague').split(' ')[0];
   if (people.length === 1) {
     const p = people[0];
-    toast.message(`${p.name || 'Your colleague'} ${STATUS_TEXT[p.status] || 'is not available'}`, {
+    const since = sinceLabel(p.since);
+    toast.message(`${p.name || 'Your colleague'} ${STATUS_TEXT[p.status] || 'is not available'}${since ? ` ${since}` : ''}`, {
       description: nobody || during
         ? 'Calls only ring for colleagues who are Online. They will see that you tried to call.'
         : 'They were not rung. They will see that you tried to call.',
@@ -33,18 +49,18 @@ function explainUnavailable(people = [], { during = false, nobody = false } = {}
     return;
   }
   toast.message(nobody ? 'Nobody can be called right now' : 'Not everyone was rung', {
-    description: `${people.map((p) => `${first(p)} (${STATUS_SHORT[p.status] || 'unavailable'})`).join(', ')}. Calls only ring for colleagues who are Online.`,
+    description: `${people.map((p) => `${first(p)} (${STATUS_SHORT[p.status] || 'unavailable'}${p.since ? ` ${sinceLabel(p.since)}` : ''})`).join(', ')}. Calls only ring for colleagues who are Online.`,
     duration: 8000,
   });
 }
 
-export async function fetchAvailability(userIds) {
-  if (!userIds?.length) return {};
+export async function fetchAvailability(userIds, { withSince = false } = {}) {
+  if (!userIds?.length) return withSince ? { status: {}, since: {} } : {};
   try {
     const { data } = await axios.get(`${API}/team-calls/availability`, { params: { user_ids: userIds.join(',') } });
-    return data?.status || {};
+    return withSince ? { status: data?.status || {}, since: data?.since || {} } : (data?.status || {});
   } catch {
-    return {};
+    return withSince ? { status: {}, since: {} } : {};
   }
 }
 

@@ -27,4 +27,8 @@ async def get_history(request: Request, current_user: dict = Depends(get_current
 async def get_availability(user_ids: str = "", current_user: dict = Depends(get_current_user)):
     """online / away / dnd / offline per colleague, for the call buttons."""
     ids = [u for u in user_ids.split(",") if u][:20]
-    return {"status": await team_calls.availability_many(ids)}
+    detail = await team_calls.availability_details(ids)
+    return {
+        "status": {u: d["status"] for u, d in detail.items()},
+        "since": {u: d.get("since") for u, d in detail.items()},
+    }

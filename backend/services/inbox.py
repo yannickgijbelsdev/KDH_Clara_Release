@@ -67,7 +67,12 @@ async def get_status(user_id: str) -> str:
 
 
 async def set_status(user_id: str, status: str):
-    await db.user_presence.update_one({"user_id": user_id}, {"$set": {"user_id": user_id, "status": status}}, upsert=True)
+    """Store the status; `status_since` only moves when the status really changes."""
+    doc = await db.user_presence.find_one({"user_id": user_id}, {"_id": 0, "status": 1})
+    update = {"user_id": user_id, "status": status}
+    if (doc or {}).get("status") != status:
+        update["status_since"] = iso()
+    await db.user_presence.update_one({"user_id": user_id}, {"$set": update}, upsert=True)
 
 
 async def receives_live(user_id: str) -> bool:

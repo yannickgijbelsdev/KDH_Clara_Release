@@ -1,7 +1,7 @@
 import { useContext, useEffect, useState } from 'react';
 import { Phone, Video } from 'lucide-react';
 import MainSiteContext from '../../context/MainSiteContext';
-import { STATUS_TEXT, fetchAvailability, useTeamCall } from '../../lib/teamCalls';
+import { STATUS_TEXT, fetchAvailability, sinceLabel, useTeamCall } from '../../lib/teamCalls';
 
 /**
  * Audio and video call buttons for a chat thread. A private chat calls the
@@ -19,10 +19,15 @@ export default function CallButtons({ thread, userId, siteMembers = [], small = 
 
   // Who is reachable right now; refreshed every 30 seconds.
   const [status, setStatus] = useState({});
+  const [since, setSince] = useState({});
   useEffect(() => {
     if (!key) return undefined;
     let alive = true;
-    const load = () => fetchAvailability(key.split(',')).then((s) => alive && setStatus(s));
+    const load = () => fetchAvailability(key.split(','), { withSince: true }).then((r) => {
+      if (!alive) return;
+      setStatus(r.status);
+      setSince(r.since);
+    });
     load();
     const id = setInterval(load, 30000);
     return () => { alive = false; clearInterval(id); };
@@ -34,7 +39,7 @@ export default function CallButtons({ thread, userId, siteMembers = [], small = 
   const reachable = !known || online.length > 0;
   const solo = targets.length === 1 ? (thread.members || []).find((m) => m.id === targets[0]) : null;
   const why = !reachable
-    ? (solo ? `${(solo.name || 'Your colleague').split(' ')[0]} ${STATUS_TEXT[status[targets[0]]] || 'is not available'}` : 'Nobody in this chat is online')
+    ? (solo ? `${(solo.name || 'Your colleague').split(' ')[0]} ${STATUS_TEXT[status[targets[0]]] || 'is not available'} ${sinceLabel(since[targets[0]])}`.trim() : 'Nobody in this chat is online')
     : null;
 
   const who = thread.type === 'private' ? 'Call' : `Call ${online.length || targets.length} ${(online.length || targets.length) === 1 ? 'person' : 'people'}`;
@@ -52,6 +57,9 @@ export default function CallButtons({ thread, userId, siteMembers = [], small = 
         >
           <span className={`w-1.5 h-1.5 rounded-full ${{ online: 'bg-emerald-500', away: 'bg-amber-500', dnd: 'bg-rose-500' }[status[targets[0]]] || 'bg-zinc-400'}`} />
           {{ online: 'Online', away: 'Away', dnd: 'Do not disturb' }[status[targets[0]]] || 'Offline'}
+          {status[targets[0]] !== 'online' && since[targets[0]] && (
+            <span className="font-normal opacity-75">· {sinceLabel(since[targets[0]])}</span>
+          )}
         </span>
       )}
       <button type="button" onClick={() => go(false)} disabled={busy} title={why || `${who} (audio)`} aria-label={`${who} (audio)`}
