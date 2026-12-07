@@ -6,7 +6,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel
 from database import db
 from services.auth import get_current_user
-from services.zerotier_alerts import _send_daily_summary
+from services.zerotier_alerts import _send_daily_summary, get_rules, DEFAULT_RULES
 
 zerotier_router = APIRouter(prefix="/zerotier", tags=["zerotier"])
 
@@ -173,10 +173,21 @@ async def list_members(main_site_id: str, current_user: dict = Depends(get_curre
             "active_bridge": member_config.get("activeBridge", False),
             "hidden": m.get("hidden", False),
             "category": categories_map.get(node_id, "client"),
+            # Seen by ZeroTier in the last 5 minutes means it reached the internet;
+            # physicalAddress is the public IP it came from.
+            "internet": is_online,
+            "public_ip": (m.get("physicalAddress") or "").split("/")[0],
         })
 
     # Sort: online first, then by name
     members.sort(key=lambda x: (not x["online"], x["name"].lower()))
+
+    # Uptime over the last 24 hours from the 5-minute samples
+    since = datetime.fromtimestamp(now_ts / 1000 - 86400, tz=timezone.utc).isoformat()
+    samples = await db.zerotier_samples.find({"main_site_id": main_site_id, "t": {"$gte": since}}, {"_id": 0, "online_ids": 1}).to_list(400)
+    if samples:
+        for m in members:
+            m["uptime_24h"] = round(100 * sum(1 for x in samples if m["id"] in (x.get("online_ids") or [])) / len(samples), 1)
 
     online_count = sum(1 for m in members if m["online"])
     return {
@@ -439,6 +450,53 @@ async def get_alert_history(
 
     return {"events": events, "stats": stats}
 
+
+
+class RulesUpdate(BaseModel):
+    alert_after_minutes: Optional[int] = None
+    remind_after_minutes: Optional[int] = None
+    notify_email: Optional[bool] = None
+    notify_in_clara: Optional[bool] = None
+    notify_recovery: Optional[bool] = None
+    auto_deauthorize_days: Optional[int] = None
+
+
+@zerotier_router.get("/{main_site_id}/rules")
+async def read_rules(main_site_id: str, current_user: dict = Depends(get_current_user)):
+    """What happens when a monitored device goes offline."""
+    await require_site_access(main_site_id, current_user)
+    return await get_rules(db, main_site_id)
+
+
+@zerotier_router.put("/{main_site_id}/rules")
+async def update_rules(main_site_id: str, data: RulesUpdate, current_user: dict = Depends(get_current_user)):
+    await require_site_access(main_site_id, current_user)
+    upd = {k: v for k, v in data.model_dump().items() if v is not None and k in DEFAULT_RULES}
+    limits = {"alert_after_minutes": (1, 1440), "remind_after_minutes": (0, 10080), "auto_deauthorize_days": (0, 365)}
+    for k, (lo, hi) in limits.items():
+        if k in upd:
+            upd[k] = max(lo, min(hi, int(upd[k])))
+    upd.update(main_site_id=main_site_id, updated_at=datetime.now(timezone.utc).isoformat(), updated_by=current_user.get("email", ""))
+    await db.zerotier_rules.update_one({"main_site_id": main_site_id}, {"$set": upd}, upsert=True)
+    return await get_rules(db, main_site_id)
+
+
+@zerotier_router.get("/{main_site_id}/history")
+async def online_history(main_site_id: str, hours: int = 24, current_user: dict = Depends(get_current_user)):
+    """Online device counts over time (a sample every 5 minutes, kept 14 days)."""
+    await require_site_access(main_site_id, current_user)
+    hours = max(1, min(336, hours))
+    since = datetime.fromtimestamp(datetime.now(timezone.utc).timestamp() - hours * 3600, tz=timezone.utc).isoformat()
+    rows = await db.zerotier_samples.find({"main_site_id": main_site_id, "t": {"$gte": since}},
+                                          {"_id": 0, "t": 1, "online": 1, "total": 1}).sort("t", 1).to_list(5000)
+    # Long ranges: average into at most ~300 points so the chart stays light.
+    step = max(1, len(rows) // 300)
+    points = []
+    for i in range(0, len(rows), step):
+        chunk = rows[i:i + step]
+        points.append({"t": chunk[-1]["t"], "online": round(sum(r["online"] for r in chunk) / len(chunk), 1),
+                       "total": max(r["total"] for r in chunk)})
+    return {"points": points, "hours": hours}
 
 
 @zerotier_router.post("/{main_site_id}/send-daily-summary")

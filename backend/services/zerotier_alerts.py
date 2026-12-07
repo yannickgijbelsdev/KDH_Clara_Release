@@ -16,6 +16,57 @@ AUTO_DEAUTH_DAYS = 30
 _task = None
 _daily_task = None
 
+DEFAULT_RULES = {
+    "alert_after_minutes": 5,        # wait this long before calling a device offline
+    "remind_after_minutes": 0,       # second alert when still offline (0 = never)
+    "notify_email": True,
+    "notify_in_clara": True,
+    "notify_recovery": True,         # tell people when it's back
+    "auto_deauthorize_days": AUTO_DEAUTH_DAYS,  # 0 = never
+}
+
+SAMPLE_EVERY_MINUTES = 5
+SAMPLE_KEEP_DAYS = 14
+
+
+async def get_rules(db, main_site_id: str) -> dict:
+    doc = await db.zerotier_rules.find_one({"main_site_id": main_site_id}, {"_id": 0}) or {}
+    return {**DEFAULT_RULES, **{k: v for k, v in doc.items() if k in DEFAULT_RULES}}
+
+
+async def _notify_in_clara(db, main_site_id: str, recipients: list, title: str, body: str, severity: str):
+    """Recipients are stored by email; whoever has a Clara account also gets it in the bell."""
+    from services.inbox import notify
+    emails = [r.get("email") for r in recipients if r.get("email")]
+    if not emails:
+        return
+    ids = [u["id"] async for u in db.users.find({"email": {"$in": emails}}, {"_id": 0, "id": 1})]
+    if ids:
+        await notify(ids, "system", title, body, link="/zerotier", main_site_id=main_site_id, severity=severity)
+
+
+async def _sample_sites(db):
+    """Every few minutes: how many devices are online, for the chart and uptime."""
+    configs = await db.zerotier_config.find({"api_token": {"$exists": True, "$ne": ""}}, {"_id": 0}).to_list(100)
+    now = datetime.now(timezone.utc)
+    for config in configs:
+        if not config.get("network_id"):
+            continue
+        try:
+            members = await _fetch_zt_members(config["api_token"], config["network_id"])
+        except Exception:
+            continue
+        if members is None:
+            continue
+        now_ts = now.timestamp() * 1000
+        online = [(m.get("nodeId") or m.get("id", "")) for m in members
+                  if (m.get("lastSeen") or 0) > 0 and now_ts - (m.get("lastSeen") or 0) < 300_000]
+        await db.zerotier_samples.insert_one({
+            "main_site_id": config["main_site_id"], "t": now.isoformat(),
+            "online": len(online), "total": len(members), "online_ids": online,
+        })
+    await db.zerotier_samples.delete_many({"t": {"$lt": (now - timedelta(days=SAMPLE_KEEP_DAYS)).isoformat()}})
+
 
 async def _fetch_zt_members(api_token: str, network_id: str):
     """Fetch all members from ZeroTier API."""
@@ -51,7 +102,6 @@ async def _check_alerts(db):
     """
     from services.email_service import send_email_with_config, build_notification_html, _get_branding_info
 
-    OFFLINE_ALERT_DELAY_SECONDS = 300  # 5 minutes before alerting
 
     configs = await db.zerotier_config.find(
         {"api_token": {"$exists": True, "$ne": ""}},
@@ -80,6 +130,8 @@ async def _check_alerts(db):
             continue
 
         monitored_ids = {a["member_id"] for a in alerts}
+        rules = await get_rules(db, main_site_id)
+        OFFLINE_ALERT_DELAY_SECONDS = max(1, int(rules["alert_after_minutes"])) * 60
 
         try:
             members_raw = await _fetch_zt_members(api_token, network_id)
@@ -92,7 +144,8 @@ async def _check_alerts(db):
 
         now = datetime.now(timezone.utc)
         now_ts = now.timestamp() * 1000
-        deauth_threshold_ms = AUTO_DEAUTH_DAYS * 24 * 60 * 60 * 1000
+        deauth_days = int(rules.get("auto_deauthorize_days") or 0)
+        deauth_threshold_ms = deauth_days * 24 * 60 * 60 * 1000
 
         status_map = {}
         name_map = {}
@@ -107,12 +160,13 @@ async def _check_alerts(db):
 
             # Auto-deauthorize if offline for 30+ days and currently authorized
             member_config = m.get("config", {})
-            if (not is_online
+            if (deauth_days > 0
+                    and not is_online
                     and last_seen > 0
                     and (now_ts - last_seen) > deauth_threshold_ms
                     and member_config.get("authorized", False)):
                 member_name = name_map[node_id]
-                logger.info(f"Auto-deauthorizing {member_name} ({node_id}) — offline for 30+ days")
+                logger.info(f"Auto-deauthorizing {member_name} ({node_id}) — offline for {deauth_days}+ days")
                 try:
                     success = await _deauthorize_member(api_token, network_id, node_id)
                     if success:
@@ -125,7 +179,7 @@ async def _check_alerts(db):
                             "site_name": "",
                             "timestamp": now.isoformat(),
                             "notified_count": 0,
-                            "reason": f"Offline for 30+ days (last seen: {datetime.fromtimestamp(last_seen/1000, tz=timezone.utc).strftime('%Y-%m-%d %H:%M')} UTC)",
+                            "reason": f"Offline for {deauth_days}+ days (last seen: {datetime.fromtimestamp(last_seen/1000, tz=timezone.utc).strftime('%Y-%m-%d %H:%M')} UTC)",
                         })
                         logger.info(f"Auto-deauthorized {member_name} ({node_id})")
                 except Exception as e:
@@ -162,9 +216,11 @@ async def _check_alerts(db):
                     offline_duration = (now - offline_start).total_seconds()
 
                     if offline_duration >= OFFLINE_ALERT_DELAY_SECONDS:
-                        # 5+ minutes offline — send alert
                         recipients = alert.get("recipients", [])
-                        if recipients and mail_ready(smtp_config):
+                        if recipients and rules["notify_in_clara"]:
+                            await _notify_in_clara(db, main_site_id, recipients, f"{member_name} is offline",
+                                                   f"Offline for {int(offline_duration / 60)} minutes on {site_name}.", "error")
+                        if recipients and rules["notify_email"] and mail_ready(smtp_config):
                             minutes_offline = int(offline_duration / 60)
                             details = (
                                 f"Client '{member_name}' ({member_id}) on {site_name} has been "
@@ -200,13 +256,40 @@ async def _check_alerts(db):
                             })
 
                         update_fields["offline_alert_sent"] = True
+                elif rules["remind_after_minutes"] and not alert.get("offline_reminder_sent"):
+                    offline_start = datetime.fromisoformat(offline_since)
+                    offline_duration = (now - offline_start).total_seconds()
+                    if offline_duration >= int(rules["remind_after_minutes"]) * 60:
+                        recipients = alert.get("recipients", [])
+                        hours = round(offline_duration / 3600, 1)
+                        text = f"Still offline after {hours} h on {site_name}."
+                        if recipients and rules["notify_in_clara"]:
+                            await _notify_in_clara(db, main_site_id, recipients, f"{member_name} is still offline", text, "error")
+                        if recipients and rules["notify_email"] and mail_ready(smtp_config):
+                            html = build_notification_html("ZeroTier Client Still Offline", "system", f"Client '{member_name}' ({member_id}): {text}", site_name,
+                                                           brand_name=branding["brand_name"], brand_logo_url=branding["brand_logo_url"])
+                            for recipient in recipients:
+                                if recipient.get("email"):
+                                    try:
+                                        await send_email_with_config(smtp_config, recipient["email"], f"Clara Global Protect - {member_name} still offline ({hours}h)", html)
+                                    except Exception as e:
+                                        logger.error(f"Failed to send ZT reminder to {recipient.get('email')}: {e}")
+                        await db.zerotier_alert_history.insert_one({
+                            "main_site_id": main_site_id, "member_id": member_id, "member_name": member_name,
+                            "old_status": "offline", "new_status": "still_offline", "site_name": site_name,
+                            "timestamp": now.isoformat(), "notified_count": len([r for r in recipients if r.get("email")]),
+                            "offline_duration_minutes": int(offline_duration / 60),
+                        })
+                        update_fields["offline_reminder_sent"] = True
 
             elif current_status == "online":
                 # Client is back online
-                if offline_since or last_status == "offline":
+                if (offline_since or last_status == "offline") and alert.get("offline_alert_sent", True):
                     # Send recovery notification
-                    recipients = alert.get("recipients", [])
-                    if recipients and mail_ready(smtp_config):
+                    recipients = alert.get("recipients", []) if rules["notify_recovery"] else []
+                    if recipients and rules["notify_in_clara"]:
+                        await _notify_in_clara(db, main_site_id, recipients, f"{member_name} is back online", f"On {site_name}.", "success")
+                    if recipients and rules["notify_email"] and mail_ready(smtp_config):
                         offline_duration_str = ""
                         if offline_since:
                             offline_start = datetime.fromisoformat(offline_since)
@@ -248,6 +331,7 @@ async def _check_alerts(db):
                 # Clear offline tracking
                 update_fields["offline_since"] = None
                 update_fields["offline_alert_sent"] = False
+                update_fields["offline_reminder_sent"] = False
 
             await db.zerotier_alerts.update_one(
                 {"main_site_id": main_site_id, "member_id": member_id},
@@ -490,11 +574,18 @@ async def _send_daily_summary(db, main_site_id=None):
 
 async def _scheduler_loop(db):
     """Run the ZeroTier alert check every 60 seconds."""
+    tick = 0
     while True:
         try:
             await _check_alerts(db)
         except Exception as e:
             logger.error(f"ZeroTier alert scheduler error: {e}")
+        if tick % SAMPLE_EVERY_MINUTES == 0:
+            try:
+                await _sample_sites(db)
+            except Exception as e:
+                logger.error(f"ZeroTier sampling error: {e}")
+        tick += 1
         await asyncio.sleep(60)
 
 
