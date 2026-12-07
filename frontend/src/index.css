@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Geist:wght@300..700&family=Outfit:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
 
 @tailwind base;
 @tailwind components;
@@ -6,8 +6,10 @@
 
 /* Clara Campaigns design-system typography — Outfit everywhere, matching the "Clara" wordmark in the menu */
 body {
-  font-family: 'Outfit', 'Plus Jakarta Sans', 'Inter', sans-serif;
+  font-family: 'Geist', 'Outfit', 'Inter', sans-serif;
   background: transparent;
+  font-feature-settings: 'ss01', 'cv11';
+  letter-spacing: -0.005em;
 }
 h1, h2, h3, h4, h5, h6, .font-display {
   font-family: 'Outfit', sans-serif;
@@ -27,6 +29,59 @@ h1, h2, h3, h4, h5, h6, .font-display {
   transform: translateY(-2px);
   box-shadow: 0 2px 4px rgba(15, 23, 42, 0.05), 0 14px 32px rgba(15, 23, 42, 0.09);
 }
+@layer components {
+/* Surfaces inside a page: white, borderless, lifted by shadow only */
+.clara-card {
+  background-color: #fff;
+  border-radius: 22px;
+  box-shadow: 0 0 0 1px rgba(15, 23, 42, 0.04), 0 1px 2px rgba(15, 23, 42, 0.04), 0 10px 28px -8px rgba(15, 23, 42, 0.08);
+}
+/* Quiet inset area for secondary content (lists in cards, code, hints) */
+.clara-well {
+  background-color: #f6f7f9;
+  border-radius: 16px;
+}
+}
+
+/* App backdrop: calm grey with a faint brand glow in the corner */
+.clara-canvas-bg {
+  background-color: #f3f4f7;
+  background-image: radial-gradient(1200px 600px at 0% 0%, rgba(115, 128, 182, 0.10), transparent 60%),
+    radial-gradient(900px 500px at 100% 100%, rgba(115, 128, 182, 0.06), transparent 60%);
+}
+
+/* Each page fades in when you navigate to it */
+@keyframes clara-page-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+.clara-page-in {
+  animation: clara-page-in 0.28s ease-out backwards;
+}
+@keyframes clara-rise {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
+.clara-rise {
+  animation: clara-rise 0.4s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+@media (prefers-reduced-motion: reduce) {
+  .clara-page-in, .clara-rise { animation: none; }
+}
+
+/* Plain tables pick up the same calm look as the rest */
+@layer base {
+  table { border-collapse: separate; border-spacing: 0; }
+  thead th { font-weight: 500; color: #71717a; font-size: 12px; }
+  tbody tr { transition: background-color 0.15s ease; }
+  tbody tr:hover { background-color: rgba(15, 23, 42, 0.02); }
+  :focus-visible { outline-color: #7380b6; }
+}
+
+.panel-scroll { scrollbar-width: thin; scrollbar-color: rgba(15, 23, 42, 0.14) transparent; }
+.panel-scroll::-webkit-scrollbar { width: 8px; }
+.panel-scroll::-webkit-scrollbar-thumb { background: rgba(15, 23, 42, 0.14); border-radius: 8px; border: 2px solid transparent; background-clip: padding-box; }
+
 .clara-trans {
   transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
 }
@@ -51,8 +106,8 @@ h1, h2, h3, h4, h5, h6, .font-display {
   --destructive-foreground: 0 0% 100%;
   --border: 240 5% 87%;
   --input: 240 5% 87%;
-  --ring: 338 90% 46%;
-  --radius: 0.75rem;
+  --ring: 229 29% 58%;
+  --radius: 1rem;
 }
 
 html {
@@ -61,7 +116,7 @@ html {
 
 body {
   margin: 0;
-  font-family: 'Outfit', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  font-family: 'Geist', 'Outfit', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   background-color: transparent;

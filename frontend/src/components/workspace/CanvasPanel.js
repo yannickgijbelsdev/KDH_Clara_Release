@@ -54,9 +54,8 @@ export const CanvasPanel = ({
       className={cn(
         'absolute z-10',
         'bg-white',
-        'border border-zinc-200/60',
-        'shadow-[0_8px_40px_rgba(0,0,0,0.06),0_1px_3px_rgba(0,0,0,0.03)]',
-        'rounded-[20px] flex flex-col',
+        'shadow-[0_0_0_1px_rgba(15,23,42,0.04),0_20px_50px_-24px_rgba(15,23,42,0.18)]',
+        'rounded-[28px] flex flex-col',
         posClass,
         widthClass,
         className
@@ -78,7 +77,7 @@ export const CanvasPanel = ({
       <div
         className={cn(
           'flex-1 min-h-0',
-          title ? 'px-5 pb-4' : 'p-5',
+          title ? 'px-6 pb-5' : 'p-6 sm:p-8',
           scrollable && 'overflow-y-auto overflow-x-hidden panel-scroll'
         )}
       >

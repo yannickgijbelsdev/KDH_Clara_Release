@@ -233,7 +233,7 @@ export default function ClaraCustomPage() {
               const meta = STATUS_META[status];
               const Icon = meta.icon;
               return (
-                <div key={status} className="bg-white rounded-xl border border-zinc-200 p-3 flex items-center gap-3" data-testid={`stat-${status}`}>
+                <div key={status} className="clara-card p-3 flex items-center gap-3" data-testid={`stat-${status}`}>
                   <div className="w-10 h-10 rounded-lg flex items-center justify-center" style={{ backgroundColor: `${meta.color}1a` }}>
                     <Icon className="w-5 h-5" style={{ color: meta.color }} />
                   </div>
@@ -252,7 +252,7 @@ export default function ClaraCustomPage() {
           <div className="flex items-center justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-zinc-400" /></div>
         )}
         {!loading && apis.length === 0 && (
-          <div className="bg-white rounded-2xl border border-zinc-200 p-10 text-center" data-testid="empty-state">
+          <div className="clara-card p-10 text-center" data-testid="empty-state">
             <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-[#7c1ac8]/15 to-[#7380b6]/15 mx-auto mb-3 flex items-center justify-center">
               <Plug className="w-7 h-7 text-[#7c1ac8]" />
             </div>
@@ -272,7 +272,7 @@ export default function ClaraCustomPage() {
                   initial={{ opacity: 0, y: 6 }}
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: -6 }}
-                  className="bg-white rounded-xl border border-zinc-200 p-4 flex items-center gap-4 hover:border-zinc-300 transition-colors"
+                  className="clara-card p-4 flex items-center gap-4 hover:border-zinc-300 transition-colors"
                   data-testid={`api-row-${api.id}`}
                 >
                   <div className="w-10 h-10 rounded-lg bg-[#7c1ac8]/10 flex items-center justify-center flex-shrink-0">

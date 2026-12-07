@@ -151,7 +151,7 @@ function CallsTab({ token }) {
   return (
     <div className="space-y-6" data-testid="calls-tab">
       {/* Audio Profile Selector */}
-      <div className="bg-white/80 backdrop-blur rounded-xl border border-zinc-200 p-5">
+      <div className="clara-card p-5">
         <h3 className="text-sm font-semibold mb-3 flex items-center gap-2">
           <Settings className="w-4 h-4 text-zinc-400" /> Active Audio Profile
         </h3>
@@ -179,7 +179,7 @@ function CallsTab({ token }) {
       </div>
 
       {/* Create Invite */}
-      <div className="bg-white/80 backdrop-blur rounded-xl border border-zinc-200 p-5">
+      <div className="clara-card p-5">
         <h3 className="text-sm font-semibold mb-3 flex items-center gap-2">
           <Link2 className="w-4 h-4 text-green-400" /> Create Invite Link
         </h3>
@@ -212,7 +212,7 @@ function CallsTab({ token }) {
             const isThisCallActive = activeCall?.inviteId === invite.id && callState !== 'idle';
 
             return (
-              <div key={invite.id} className="bg-white/80 backdrop-blur rounded-xl border border-zinc-200 p-5" data-testid={`invite-${invite.id}`}>
+              <div key={invite.id} className="clara-card p-5" data-testid={`invite-${invite.id}`}>
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-4">
                     <div className={`w-10 h-10 rounded-full flex items-center justify-center ${
@@ -293,7 +293,7 @@ function CallsTab({ token }) {
       )}
 
       {activeInvites.length === 0 && (
-        <div className="bg-white/80 backdrop-blur rounded-xl border border-zinc-200 p-12 text-center">
+        <div className="clara-card p-12 text-center">
           <Phone className="w-8 h-8 text-zinc-700 mx-auto mb-2" />
           <p className="text-sm text-zinc-500">No active invite links. Create one to start calling.</p>
         </div>
@@ -417,7 +417,7 @@ function ProfilesTab({ token }) {
       </div>
 
       {showForm && (
-        <div className="bg-white/80 backdrop-blur rounded-xl border border-zinc-200 p-5 space-y-4" data-testid="profile-form">
+        <div className="clara-card p-5 space-y-4" data-testid="profile-form">
           <div>
             <label className="text-xs text-zinc-500 mb-1 block">Profile Name</label>
             <input
@@ -473,7 +473,7 @@ function ProfilesTab({ token }) {
 
       <div className="space-y-3">
         {profiles.length === 0 ? (
-          <div className="bg-white/80 backdrop-blur rounded-xl border border-zinc-200 p-12 text-center">
+          <div className="clara-card p-12 text-center">
             <Settings className="w-8 h-8 text-zinc-700 mx-auto mb-2" />
             <p className="text-sm text-zinc-500">No audio profiles yet. Create one to get started.</p>
           </div>
@@ -555,14 +555,14 @@ function HistoryTab({ token }) {
       <p className="text-sm text-zinc-500">{invites.length} completed call(s)</p>
 
       {invites.length === 0 ? (
-        <div className="bg-white/80 backdrop-blur rounded-xl border border-zinc-200 p-12 text-center">
+        <div className="clara-card p-12 text-center">
           <Clock className="w-8 h-8 text-zinc-700 mx-auto mb-2" />
           <p className="text-sm text-zinc-500">No call history yet.</p>
         </div>
       ) : (
         <div className="space-y-2">
           {invites.map(invite => (
-            <div key={invite.id} className="bg-white/80 backdrop-blur rounded-xl border border-zinc-200 px-5 py-3.5 flex items-center justify-between">
+            <div key={invite.id} className="clara-card px-5 py-3.5 flex items-center justify-between">
               <div className="flex items-center gap-4">
                 <div className="w-9 h-9 rounded-lg bg-zinc-200 flex items-center justify-center">
                   <PhoneOff className="w-4 h-4 text-zinc-500" />

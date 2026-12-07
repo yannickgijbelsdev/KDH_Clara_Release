@@ -529,7 +529,7 @@ export default function ServerRackView({ sites, onCreateSite, onEditSite, onDele
           <div className="flex-1" />
           <motion.div
             initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2, duration: 0.4 }}
-            className="bg-white rounded-2xl border border-black/[0.05] shadow-[0_6px_30px_rgba(0,0,0,0.06)] p-3.5 flex items-center gap-3"
+            className="clara-card p-3.5 flex items-center gap-3"
             data-testid="panel-status"
           >
             <div className="w-2.5 h-2.5 rounded-full bg-emerald-500" style={{ boxShadow: '0 0 8px rgba(34,197,94,0.5)' }} />

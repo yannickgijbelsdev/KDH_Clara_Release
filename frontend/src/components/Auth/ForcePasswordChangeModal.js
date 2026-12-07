@@ -46,7 +46,7 @@ export default function ForcePasswordChangeModal() {
 
   return (
     <div className="fixed inset-0 z-[9999] bg-black/80 backdrop-blur-sm flex items-center justify-center" data-testid="force-password-modal">
-      <div className="bg-white/80 backdrop-blur rounded-2xl border border-zinc-200 p-8 w-full max-w-md shadow-2xl">
+      <div className="clara-card p-8 w-full max-w-md shadow-2xl">
         <div className="flex items-center gap-3 mb-6">
           <div className="w-12 h-12 rounded-xl bg-[#7380b6]/10 flex items-center justify-center">
             <ShieldAlert className="w-6 h-6 text-[#7380b6]" />

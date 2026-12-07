@@ -203,3 +203,7 @@
 .theme-dark .border-amber-100{border-color:rgb(245 158 11 / 0.3)}
 .theme-dark .border-amber-200{border-color:rgb(245 158 11 / 0.3)}
 .theme-dark .border-amber-200\/60{border-color:rgb(245 158 11 / 0.25)}
+.theme-dark .border-black\/\[0\.14\],.theme-dark .hover\:border-black\/\[0\.14\]:hover{border-color:rgba(255,255,255,0.16)}
+.theme-dark .hover\:bg-zinc-200\/80:hover{background-color:rgb(46 53 66)}
+.theme-dark .data-\[state\=unchecked\]\:bg-zinc-200[data-state=unchecked]{background-color:rgb(52 60 74)}
+.theme-dark .data-\[state\=active\]\:bg-zinc-900[data-state=active]{background-color:rgb(42 49 64)}

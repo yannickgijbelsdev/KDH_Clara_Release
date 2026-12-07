@@ -251,7 +251,7 @@ export default function IntegrationsTab({ mainSite, token }) {
 
       {/* Empty state */}
       {integrations.length === 0 && (
-        <div className="bg-white rounded-2xl border border-zinc-200 p-10 text-center">
+        <div className="clara-card p-10 text-center">
           <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-[#7c1ac8]/15 to-[#7380b6]/15 mx-auto mb-3 flex items-center justify-center">
             <Plug className="w-7 h-7 text-[#7c1ac8]" />
           </div>
@@ -271,7 +271,7 @@ export default function IntegrationsTab({ mainSite, token }) {
           const meta = STATUS_META[it.status] || STATUS_META.error;
           const StatusIcon = meta.icon;
           return (
-            <div key={it.id} className="bg-white rounded-2xl border border-zinc-200 p-4" data-testid={`integration-row-${it.id}`}>
+            <div key={it.id} className="clara-card p-4" data-testid={`integration-row-${it.id}`}>
               <div className="flex items-start gap-3">
                 <div className="w-10 h-10 rounded-lg bg-[#7c1ac8]/10 flex items-center justify-center flex-shrink-0">
                   <Icon className="w-5 h-5 text-[#7c1ac8]" />

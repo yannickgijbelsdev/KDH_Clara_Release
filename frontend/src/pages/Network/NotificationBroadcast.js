@@ -37,7 +37,7 @@ const AUDIENCES = [
 
 function SectionCard({ icon: Icon, title, action, children, testId }) {
   return (
-    <div className="bg-white/80 backdrop-blur rounded-xl border border-zinc-200 p-5" data-testid={testId}>
+    <div className="clara-card p-5" data-testid={testId}>
       <div className="flex items-center justify-between mb-4">
         <div className="flex items-center gap-2">
           {Icon && <Icon className="w-4 h-4 text-zinc-500" />}

@@ -326,7 +326,7 @@ const ApiExplorerPage = () => {
         <div className="flex items-start justify-between flex-shrink-0 mb-4">
           <motion.div
             initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4 }}
-            className="bg-white rounded-2xl border border-black/[0.05] shadow-[0_6px_30px_rgba(0,0,0,0.06)] p-4 flex items-center gap-4"
+            className="clara-card p-4 flex items-center gap-4"
             data-testid="panel-endpoint-header"
           >
             <button onClick={() => navigate('/network')} className="w-8 h-8 rounded-xl flex items-center justify-center hover:bg-black/[0.05] transition-colors" data-testid="endpoint-back-btn">
@@ -343,7 +343,7 @@ const ApiExplorerPage = () => {
 
           <motion.div
             initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4, delay: 0.05 }}
-            className="bg-white rounded-2xl border border-black/[0.05] shadow-[0_6px_30px_rgba(0,0,0,0.06)] p-4 flex items-center gap-3"
+            className="clara-card p-4 flex items-center gap-3"
             data-testid="panel-endpoint-stats"
           >
             <div className="flex items-center gap-2">
@@ -401,7 +401,7 @@ const ApiExplorerPage = () => {
           <div className="flex-1" />
           <motion.div
             initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2, duration: 0.4 }}
-            className="bg-white rounded-2xl border border-black/[0.05] shadow-[0_6px_30px_rgba(0,0,0,0.06)] p-3.5 flex items-center gap-3"
+            className="clara-card p-3.5 flex items-center gap-3"
             data-testid="panel-endpoint-status"
           >
             <div className="w-2.5 h-2.5 rounded-full bg-emerald-500" style={{ boxShadow: '0 0 8px rgba(34,197,94,0.5)' }} />

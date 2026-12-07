@@ -221,7 +221,7 @@ export default function PermissionAuditPanel({ token, onClose, inline = false })
 
 function StatCard({ label, value, sub, icon: Icon, color }) {
   return (
-    <div className="bg-white/80 backdrop-blur rounded-xl border border-zinc-200 p-4">
+    <div className="clara-card p-4">
       <div className="flex items-center gap-2 mb-2">
         <Icon className={`w-4 h-4 ${color}`} />
         <span className="text-xs text-zinc-500">{label}</span>

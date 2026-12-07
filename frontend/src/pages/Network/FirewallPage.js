@@ -108,7 +108,7 @@ function OverviewTab({ token, mainSiteId }) {
         {cards.map(c => {
           const Icon = c.icon;
           return (
-            <div key={c.label} className="bg-white/80 backdrop-blur rounded-xl border border-zinc-200 p-5">
+            <div key={c.label} className="clara-card p-5">
               <div className="flex items-center gap-3 mb-3">
                 <div className={`w-10 h-10 rounded-lg ${c.bg} flex items-center justify-center`}>
                   <Icon className={`w-5 h-5 ${c.color}`} />
@@ -121,7 +121,7 @@ function OverviewTab({ token, mainSiteId }) {
         })}
       </div>
       {stats?.top_blocked_ips?.length > 0 && (
-        <div className="bg-white/80 backdrop-blur rounded-xl border border-zinc-200 p-5">
+        <div className="clara-card p-5">
           <h3 className="text-base font-semibold mb-4 flex items-center gap-2"><Ban className="w-4 h-4 text-[#7380b6]" />Top Blocked IPs</h3>
           <div className="space-y-2">
             {stats.top_blocked_ips.map((item, i) => (
@@ -192,7 +192,7 @@ function AuditTab({ token, mainSiteId }) {
   return (
     <div className="space-y-6" data-testid="audit-tab">
       {/* Score Card */}
-      <div className="bg-white/80 backdrop-blur rounded-xl border border-zinc-200 p-6">
+      <div className="clara-card p-6">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-5">
             <div className={`w-20 h-20 rounded-2xl ${scoreBg} flex items-center justify-center`}>
@@ -219,7 +219,7 @@ function AuditTab({ token, mainSiteId }) {
             const SevIcon = severityIcon[issue.severity] || Info;
             const sevColor = severityColor[issue.severity] || severityColor.info;
             return (
-              <div key={i} className="bg-white/80 backdrop-blur rounded-xl border border-zinc-200 p-4 flex items-start gap-4">
+              <div key={i} className="clara-card p-4 flex items-start gap-4">
                 <div className={`w-9 h-9 rounded-lg ${sevColor.split(' ')[1]} flex items-center justify-center flex-shrink-0`}>
                   <SevIcon className={`w-5 h-5 ${sevColor.split(' ')[0]}`} />
                 </div>
@@ -236,7 +236,7 @@ function AuditTab({ token, mainSiteId }) {
 
       {/* Weak Password Users */}
       {audit.weak_password_users?.length > 0 && (
-        <div className="bg-white/80 backdrop-blur rounded-xl border border-zinc-200 p-5">
+        <div className="clara-card p-5">
           <h3 className="text-base font-semibold mb-4 flex items-center gap-2">
             <KeyRound className="w-4 h-4 text-amber-400" /> Users with Weak Passwords
           </h3>
@@ -270,7 +270,7 @@ function AuditTab({ token, mainSiteId }) {
 
       {/* Users without 2FA */}
       {audit.users_without_2fa_list?.length > 0 && (
-        <div className="bg-white/80 backdrop-blur rounded-xl border border-zinc-200 p-5">
+        <div className="clara-card p-5">
           <h3 className="text-base font-semibold mb-4 flex items-center gap-2">
             <ShieldOff className="w-4 h-4 text-[#7380b6]" /> Users without 2FA
           </h3>
@@ -350,14 +350,14 @@ function SessionsTab({ token, mainSiteId }) {
       </div>
 
       {sessions.length === 0 ? (
-        <div className="bg-white/80 backdrop-blur rounded-xl border border-zinc-200 p-12 text-center">
+        <div className="clara-card p-12 text-center">
           <Users className="w-8 h-8 text-zinc-700 mx-auto mb-2" />
           <p className="text-sm text-zinc-500">No active sessions</p>
         </div>
       ) : (
         <div className="space-y-3">
           {sessions.map(session => (
-            <div key={session.id} className="bg-white/80 backdrop-blur rounded-xl border border-zinc-200 p-5" data-testid={`session-${session.id}`}>
+            <div key={session.id} className="clara-card p-5" data-testid={`session-${session.id}`}>
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-4">
                   <div className="w-10 h-10 rounded-full bg-green-500/10 flex items-center justify-center">
@@ -505,7 +505,7 @@ function EndpointsTab({ token, mainSiteId }) {
           const isExpanded = expandedGroup === group.id;
 
           return (
-            <div key={group.id} className="bg-white/80 backdrop-blur rounded-xl border border-zinc-200 overflow-hidden" data-testid={`endpoint-${group.id}`}>
+            <div key={group.id} className="clara-card overflow-hidden" data-testid={`endpoint-${group.id}`}>
               <div className="p-4 flex items-center justify-between">
                 <div
                   className="flex items-center gap-3 flex-1 cursor-pointer"
@@ -646,7 +646,7 @@ function RulesTab({ token, mainSiteId }) {
         </Button>
       </div>
       {showForm && (
-        <div className="bg-white/80 backdrop-blur rounded-xl border border-zinc-200 p-5 space-y-4" data-testid="rule-form">
+        <div className="clara-card p-5 space-y-4" data-testid="rule-form">
           <div className="grid grid-cols-2 gap-4">
             <div>
               <label className="text-xs text-zinc-500 mb-1 block">Rule Name</label>
@@ -757,7 +757,7 @@ function BlocksTab({ token, mainSiteId }) {
         </Button>
       </div>
       {showForm && (
-        <div className="bg-white/80 backdrop-blur rounded-xl border border-zinc-200 p-5 space-y-4" data-testid="block-form">
+        <div className="clara-card p-5 space-y-4" data-testid="block-form">
           <div className="grid grid-cols-3 gap-4">
             <div>
               <label className="text-xs text-zinc-500 mb-1 block">IP Address</label>
@@ -782,7 +782,7 @@ function BlocksTab({ token, mainSiteId }) {
         {blocks.length === 0 ? (
           <EmptyState icon={ShieldCheck} text="No blocked IPs" />
         ) : blocks.map(block => (
-          <div key={block.id} className="bg-white/80 backdrop-blur rounded-xl border border-zinc-200 p-5">
+          <div key={block.id} className="clara-card p-5">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-4">
                 <div className="w-10 h-10 rounded-lg bg-[#7380b6]/10 flex items-center justify-center"><Ban className="w-5 h-5 text-[#7380b6]" /></div>
@@ -863,7 +863,7 @@ function LogsTab({ token, mainSiteId }) {
           {logs.length === 0 ? <EmptyState icon={Activity} text="No events found" /> : logs.map(log => {
             const colors = EC[log.event_type] || 'text-zinc-400 bg-zinc-500/10';
             return (
-              <div key={log.id} className="bg-white/80 backdrop-blur rounded-xl border border-zinc-200 px-5 py-3.5 flex items-center gap-4">
+              <div key={log.id} className="clara-card px-5 py-3.5 flex items-center gap-4">
                 <div className={`w-8 h-8 rounded-lg ${colors.split(' ')[1]} flex items-center justify-center flex-shrink-0`}>
                   <Activity className={`w-4 h-4 ${colors.split(' ')[0]}`} />
                 </div>
@@ -930,7 +930,7 @@ function SettingsTab({ token, mainSiteId }) {
 
   return (
     <div className="space-y-6" data-testid="settings-tab">
-      <div className="bg-white/80 backdrop-blur rounded-xl border border-zinc-200 p-6 space-y-6">
+      <div className="clara-card p-6 space-y-6">
         <div className="flex items-center justify-between">
           <div>
             <h3 className="text-base font-semibold">Firewall Enabled</h3>
@@ -1000,7 +1000,7 @@ function Spinner() {
 }
 function EmptyState({ icon: Icon, text }) {
   return (
-    <div className="bg-white/80 backdrop-blur rounded-xl border border-zinc-200 p-12 text-center">
+    <div className="clara-card p-12 text-center">
       <Icon className="w-8 h-8 text-zinc-700 mx-auto mb-2" />
       <p className="text-sm text-zinc-500">{text}</p>
     </div>

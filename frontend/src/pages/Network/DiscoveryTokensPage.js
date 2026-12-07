@@ -144,13 +144,13 @@ export default function DiscoveryTokensPage() {
         {loading ? (
           <div className="flex items-center justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-zinc-400" /></div>
         ) : tokens.length === 0 ? (
-          <div className="bg-white rounded-2xl border border-zinc-200 p-10 text-center">
+          <div className="clara-card p-10 text-center">
             <Key className="w-10 h-10 text-zinc-300 mx-auto mb-3" />
             <h3 className="text-base font-semibold text-zinc-900 mb-1">No discovery tokens yet</h3>
             <p className="text-sm text-zinc-500 mb-4">Generate one to start auto-discovering external projects.</p>
           </div>
         ) : (
-          <div className="bg-white rounded-2xl border border-zinc-200 divide-y divide-zinc-100">
+          <div className="clara-card divide-y divide-zinc-100">
             {tokens.map((t) => (
               <div key={t.id} className="px-4 py-3 flex items-center gap-4" data-testid={`token-row-${t.id}`}>
                 <div className={`w-9 h-9 rounded-lg flex items-center justify-center flex-shrink-0 ${t.revoked ? 'bg-zinc-100' : 'bg-emerald-50'}`}>

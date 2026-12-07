@@ -518,7 +518,7 @@ export function InboxLayer() {
             initial={{ opacity: 0, y: -10 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -10 }}
-            className="fixed z-[140] top-[76px] right-4 sm:right-6 w-[calc(100vw-32px)] sm:w-[360px] bg-white rounded-[24px] clara-soft shadow-[0_24px_60px_rgba(16,24,40,0.18)] p-5"
+            className="fixed z-[140] top-[76px] right-4 sm:right-6 w-[calc(100vw-32px)] sm:w-[360px] clara-card shadow-[0_24px_60px_rgba(16,24,40,0.18)] p-5"
             data-testid="away-card"
           >
             <div className="flex items-start gap-3">

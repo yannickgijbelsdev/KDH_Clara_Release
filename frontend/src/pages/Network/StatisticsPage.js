@@ -189,7 +189,7 @@ export default function StatisticsPage() {
         {overview?.wordpress_sites?.length > 0 && (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mb-8" data-testid="wp-site-stats">
             {overview.wordpress_sites.map(site => (
-              <div key={site.site_id} className="bg-white/80 backdrop-blur rounded-xl border border-zinc-200 p-4">
+              <div key={site.site_id} className="clara-card p-4">
                 <div className="flex items-center gap-2 mb-3">
                   <Globe className="w-4 h-4 text-zinc-500" />
                   <span className="text-sm font-medium">{site.site_name}</span>
@@ -212,7 +212,7 @@ export default function StatisticsPage() {
         {/* Charts Row */}
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
           {/* Monthly Trend Chart */}
-          <div className="lg:col-span-2 bg-white/80 backdrop-blur rounded-xl border border-zinc-200 p-5" data-testid="monthly-chart">
+          <div className="lg:col-span-2 clara-card p-5" data-testid="monthly-chart">
             <div className="flex items-center gap-2 mb-4">
               <TrendingUp className="w-4 h-4 text-zinc-500" />
               <h3 className="text-sm font-semibold">Monthly Trend (12 months)</h3>
@@ -250,7 +250,7 @@ export default function StatisticsPage() {
           </div>
 
           {/* Approval Breakdown */}
-          <div className="bg-white/80 backdrop-blur rounded-xl border border-zinc-200 p-5" data-testid="approval-chart">
+          <div className="clara-card p-5" data-testid="approval-chart">
             <div className="flex items-center gap-2 mb-4">
               <BarChart3 className="w-4 h-4 text-zinc-500" />
               <h3 className="text-sm font-semibold">Approval Status</h3>
@@ -293,7 +293,7 @@ export default function StatisticsPage() {
 
         {/* Per-Site Monthly Stacked Bar */}
         {perSite?.months?.length > 0 && perSite?.site_names?.length > 0 && (
-          <div className="bg-white/80 backdrop-blur rounded-xl border border-zinc-200 p-5 mb-8" data-testid="per-site-chart">
+          <div className="clara-card p-5 mb-8" data-testid="per-site-chart">
             <div className="flex items-center gap-2 mb-4">
               <Globe className="w-4 h-4 text-zinc-500" />
               <h3 className="text-sm font-semibold">Publishing per WordPress Site</h3>
@@ -315,7 +315,7 @@ export default function StatisticsPage() {
 
         {/* Weekly Activity */}
         {weeklyActivity?.weeks?.length > 0 && (
-          <div className="bg-white/80 backdrop-blur rounded-xl border border-zinc-200 p-5 mb-8" data-testid="weekly-chart">
+          <div className="clara-card p-5 mb-8" data-testid="weekly-chart">
             <div className="flex items-center gap-2 mb-4">
               <BarChart3 className="w-4 h-4 text-zinc-500" />
               <h3 className="text-sm font-semibold">Weekly Content Activity</h3>
@@ -334,7 +334,7 @@ export default function StatisticsPage() {
 
         {/* Category Breakdown */}
         {overview?.categories?.length > 0 && (
-          <div className="bg-white/80 backdrop-blur rounded-xl border border-zinc-200 p-5 mb-8" data-testid="category-stats">
+          <div className="clara-card p-5 mb-8" data-testid="category-stats">
             <div className="flex items-center gap-2 mb-4">
               <BarChart3 className="w-4 h-4 text-zinc-500" />
               <h3 className="text-sm font-semibold">Content per Category</h3>
@@ -362,7 +362,7 @@ export default function StatisticsPage() {
 
         {/* Top Authors */}
         {authors?.authors?.length > 0 && (
-          <div className="bg-white/80 backdrop-blur rounded-xl border border-zinc-200 p-5 mb-8" data-testid="top-authors">
+          <div className="clara-card p-5 mb-8" data-testid="top-authors">
             <div className="flex items-center gap-2 mb-4">
               <Award className="w-4 h-4 text-zinc-500" />
               <h3 className="text-sm font-semibold">Top Content Creators</h3>
@@ -420,7 +420,7 @@ export default function StatisticsPage() {
 
 function KPICard({ icon: Icon, label, value, color }) {
   return (
-    <div className="bg-white/80 backdrop-blur rounded-xl border border-zinc-200 p-4" data-testid={`kpi-${label.toLowerCase().replace(/\s/g,'-')}`}>
+    <div className="clara-card p-4" data-testid={`kpi-${label.toLowerCase().replace(/\s/g,'-')}`}>
       <div className="flex items-center gap-2 mb-2">
         <Icon className={`w-4 h-4 ${color}`} />
         <span className="text-xs text-zinc-500">{label}</span>

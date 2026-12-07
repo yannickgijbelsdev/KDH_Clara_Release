@@ -94,7 +94,7 @@ function TicketList() {
           <Loader2 className="w-6 h-6 animate-spin text-[#7380b6]" />
         </div>
       ) : tickets.length === 0 ? (
-        <div className="bg-white/80 backdrop-blur rounded-xl border border-zinc-200 p-16 text-center">
+        <div className="clara-card p-16 text-center">
           <MessageSquare className="w-10 h-10 text-zinc-700 mx-auto mb-3" />
           <p className="text-base text-zinc-500">No tickets yet</p>
         </div>
@@ -108,7 +108,7 @@ function TicketList() {
               <div
                 key={ticket.id}
                 onClick={() => navigate(`/${mainSiteSlug}/tickets/${ticket.id}`)}
-                className="bg-white/80 backdrop-blur rounded-xl border border-zinc-200 hover:border-zinc-300 p-5 cursor-pointer transition-colors"
+                className="clara-card hover:border-zinc-300 p-5 cursor-pointer transition-colors"
                 data-testid={`ticket-row-${ticket.id}`}
               >
                 <div className="flex items-start gap-4">
@@ -265,7 +265,7 @@ function TicketDetail({ ticketId }) {
         {/* Left: Conversation */}
         <div className="lg:col-span-2 space-y-5">
           {/* Original Description */}
-          <div className="bg-white/80 backdrop-blur rounded-xl border border-zinc-200 p-5">
+          <div className="clara-card p-5">
             <div className="flex items-center gap-3 mb-3">
               <div className="w-9 h-9 rounded-full bg-[#7380b6]/20 flex items-center justify-center text-[#7380b6] text-sm font-bold">
                 {ticket.creator_name?.charAt(0)?.toUpperCase() || '?'}
@@ -338,7 +338,7 @@ function TicketDetail({ ticketId }) {
         {/* Right: Info + Visual Journey */}
         <div className="space-y-6">
           {/* Ticket Meta */}
-          <div className="bg-white/80 backdrop-blur rounded-xl border border-zinc-200 p-5 space-y-4" data-testid="ticket-meta">
+          <div className="clara-card p-5 space-y-4" data-testid="ticket-meta">
             <MetaRow icon={Globe} label="Page" value={ticket.page_name} />
             <MetaRow icon={MapPin} label="URL" value={ticket.page_url?.replace(/^https?:\/\/[^/]+/, '')} />
             <MetaRow icon={Monitor} label="Browser" value={ticket.browser_info} />
@@ -348,7 +348,7 @@ function TicketDetail({ ticketId }) {
 
           {/* Visual User Journey */}
           {ticket.user_journey?.length > 0 && (
-            <div className="bg-white/80 backdrop-blur rounded-xl border border-zinc-200 p-5" data-testid="visual-journey">
+            <div className="clara-card p-5" data-testid="visual-journey">
               <h3 className="text-sm font-semibold text-zinc-400 mb-4 flex items-center gap-2">
                 <MapPin className="w-4 h-4" />
                 User Journey

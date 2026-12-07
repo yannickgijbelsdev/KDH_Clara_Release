@@ -5,10 +5,10 @@
  */
 export function PageHeader({ title, subtitle, tabs, tab, onTab, actions, children, className = '', testId }) {
   return (
-    <div className={`mb-6 ${className}`} data-testid={testId}>
+    <div className={`mb-7 clara-rise ${className}`} data-testid={testId}>
       <div className="flex flex-wrap items-end gap-x-4 gap-y-3">
         <div className="min-w-0 mr-auto">
-          <h1 className="text-[28px] leading-tight font-bold tracking-tight text-zinc-900">{title}</h1>
+          <h1 className="text-[30px] leading-[1.1] font-semibold tracking-[-0.02em] text-zinc-900">{title}</h1>
           {subtitle && <p className="mt-0.5 text-sm text-zinc-500">{subtitle}</p>}
         </div>
         {(tabs?.length > 0 || actions) && (

@@ -7,7 +7,7 @@ export const WorkspaceCanvas = ({ children, className, backgroundImage }) => {
   return (
     <div
       data-testid="workspace-canvas"
-      className={cn('relative w-full h-full overflow-hidden bg-[#F5F6F8]', className)}
+      className={cn('relative w-full h-full overflow-hidden', className)}
     >
       {/* Layer 1: Background image with center-only mask */}
       {bgUrl && (

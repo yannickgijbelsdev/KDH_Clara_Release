@@ -355,7 +355,7 @@ const RundownEditor = ({ showId, canEdit = true, showStartTime = null, presenter
       <div className="sticky top-0 z-10 bg-zinc-100 pb-4 -mx-6 px-6 pt-0 border-b border-zinc-200/50 mb-6">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-4">
-            <div className="bg-white rounded-2xl border border-black/[0.05] shadow-[0_6px_30px_rgba(0,0,0,0.06)] p-4 flex items-center gap-4" data-testid="panel-rundown-count">
+            <div className="clara-card p-4 flex items-center gap-4" data-testid="panel-rundown-count">
               <div className="text-3xl font-bold text-zinc-900">{items.length}</div>
               <div>
                 <div className="text-[10px] text-zinc-400 uppercase tracking-wider font-medium">Rundown</div>

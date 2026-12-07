@@ -1202,7 +1202,7 @@ const MainSiteDashboardContent = () => {
     <DevToolsProvider enabled={isClone}>
     <TooltipProvider delayDuration={0}>
       {/* Outer shell: banners + workspace */}
-      <div className="h-screen flex flex-col overflow-hidden bg-[#F5F6F8] lg:pl-[104px]" style={{ height: '100dvh' }}>
+      <div className="h-screen flex flex-col overflow-hidden clara-canvas-bg lg:pl-[104px]" style={{ height: '100dvh' }}>
         {/* Maintenance/announcement banners (active broadcasts) */}
         <MaintenanceBanner mainSiteId={mainSite?.id || ''} />
         {/* Banners */}
@@ -1613,11 +1613,13 @@ const MainSiteDashboardContent = () => {
             </div>
           ) : (
             <CanvasPanel position="main" scrollable testId="main-content-panel">
-              {isInSiteContext && currentSite ? (
-                <Outlet context={{ siteTab, setSiteTab, currentSite, fetchCurrentSite }} />
-              ) : (
-                <Outlet />
-              )}
+              <div key={location.pathname} className="clara-page-in h-full">
+                {isInSiteContext && currentSite ? (
+                  <Outlet context={{ siteTab, setSiteTab, currentSite, fetchCurrentSite }} />
+                ) : (
+                  <Outlet />
+                )}
+              </div>
             </CanvasPanel>
           )}
         </WorkspaceCanvas>

@@ -792,7 +792,7 @@ export default function NetworkDashboard() {
 
   return (
     <TooltipProvider delayDuration={0}>
-    <div className="h-screen flex flex-col overflow-hidden bg-[#F0F0F2] lg:pl-[104px]" style={{ height: '100dvh' }}>
+    <div className="h-screen flex flex-col overflow-hidden clara-canvas-bg lg:pl-[104px]" style={{ height: '100dvh' }}>
 
         <MaintenanceBanner />
 
@@ -839,14 +839,14 @@ export default function NetworkDashboard() {
             </>
           ) : (
           <CanvasPanel position="main" scrollable testId="main-content-panel">
-            <div className="p-2 sm:p-4">
+            <div key={activeSection} className="clara-page-in h-full">
 
 
           {/* ═══════════ NETWORK ADMINS ═══════════ */}
           {activeSection === 'admins' && (
             <div className="flex flex-col h-full gap-4">
               <PageHeader className="!mb-0 flex-shrink-0" title="Admins" subtitle="Manage network administrator access and permissions" />
-              <div className="flex-1 overflow-y-auto bg-white rounded-[24px] clara-soft p-5">
+              <div className="flex-1 min-h-0">
                 <NetworkAdminManager open={true} onClose={() => setActiveSection('sites')} inline />
               </div>
             </div>
@@ -856,7 +856,7 @@ export default function NetworkDashboard() {
           {activeSection === 'notifications' && (
             <div className="flex flex-col h-full gap-4">
               <PageHeader className="!mb-0 flex-shrink-0" title="Notifications" subtitle="Configure email notifications per site and role" />
-              <div className="flex-1 overflow-y-auto bg-white rounded-[24px] clara-soft p-5">
+              <div className="flex-1 min-h-0">
                 <NotificationSettings open={true} onClose={() => setActiveSection('sites')} inline mainSites={mainSites} />
               </div>
             </div>
@@ -866,7 +866,7 @@ export default function NetworkDashboard() {
           {activeSection === 'branding' && (
             <div className="flex flex-col h-full gap-4">
               <PageHeader className="!mb-0 flex-shrink-0" title="Branding" subtitle="Customize platform name, logo, favicon, and login page" />
-              <div className="flex-1 overflow-y-auto bg-white rounded-[24px] clara-soft p-5">
+              <div className="flex-1 min-h-0">
                 <BrandingSettings />
               </div>
             </div>
@@ -877,7 +877,7 @@ export default function NetworkDashboard() {
           {activeSection === 'licenses' && (
             <div className="flex flex-col h-full gap-4">
               <PageHeader className="!mb-0 flex-shrink-0" title="License Manager" subtitle="Manage license packages and site assignments" />
-              <div className="flex-1 overflow-y-auto bg-white rounded-[24px] clara-soft p-5">
+              <div className="flex-1 min-h-0">
                 <LicenseManager />
               </div>
             </div>
@@ -887,7 +887,7 @@ export default function NetworkDashboard() {
           {activeSection === 'domains' && (
             <div className="flex flex-col h-full gap-4">
               <PageHeader className="!mb-0 flex-shrink-0" title="Domain Manager" subtitle="Manage domains, subdomain routing, and Cloudflare integration" />
-              <div className="flex-1 overflow-y-auto bg-white rounded-[24px] clara-soft p-5">
+              <div className="flex-1 min-h-0">
                 <DomainManager />
               </div>
             </div>
@@ -897,7 +897,7 @@ export default function NetworkDashboard() {
           {activeSection === 'environments' && (
             <div className="flex flex-col h-full gap-4">
               <PageHeader className="!mb-0 flex-shrink-0" title="Environments" subtitle={`${environments.length} environment${environments.length === 1 ? '' : 's'} · admins and site assignments`} />
-              <div className="flex-1 overflow-y-auto bg-white rounded-[24px] clara-soft p-5">
+              <div className="flex-1 min-h-0">
                 <EnvironmentManager />
               </div>
             </div>
@@ -908,7 +908,7 @@ export default function NetworkDashboard() {
           {activeSection === 'audit' && (
             <div className="flex flex-col h-full gap-4">
               <PageHeader className="!mb-0 flex-shrink-0" title="Permission Audit" subtitle="Audit and verify role permissions across all sites" />
-              <div className="flex-1 overflow-y-auto bg-white rounded-[24px] clara-soft p-5">
+              <div className="flex-1 min-h-0">
                 <PermissionAuditPanel token={token} onClose={() => setActiveSection('sites')} inline />
               </div>
             </div>
@@ -918,7 +918,7 @@ export default function NetworkDashboard() {
           {activeSection === 'user-access' && (
             <div className="flex flex-col h-full gap-4">
               <PageHeader className="!mb-0 flex-shrink-0" title="User Access" subtitle="Debug and manage user access across all sites" />
-              <div className="flex-1 overflow-y-auto bg-white rounded-[24px] clara-soft p-5">
+              <div className="flex-1 min-h-0">
                 <UserAccessSection token={token} API={API} openUserAccessPanel={openUserAccessPanel} userAccessPanel={userAccessPanel} mainSites={mainSites} roleIcons={roleIcons} roleLabels={roleLabels} />
               </div>
             </div>
@@ -938,7 +938,7 @@ export default function NetworkDashboard() {
                         <CheckCircle className="w-3.5 h-3.5" /> 2FA Active
                       </span>
                 )} />
-              <div className="flex-1 overflow-y-auto bg-white rounded-[24px] clara-soft p-5">
+              <div className="flex-1 min-h-0">
                 <Card className="bg-white border-zinc-200 max-w-lg">
                   <CardContent className="p-6">
                     <TwoFactorSetup user={user} onUpdate={refreshUser} />

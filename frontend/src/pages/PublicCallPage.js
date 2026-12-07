@@ -199,7 +199,7 @@ export default function PublicCallPage() {
   if (error) {
     return (
       <div className="min-h-screen bg-[#F0F0F2] flex items-center justify-center">
-        <div className="bg-white/80 backdrop-blur rounded-2xl border border-zinc-200 p-8 max-w-md text-center">
+        <div className="clara-card p-8 max-w-md text-center">
           <XCircle className="w-12 h-12 text-[#7380b6] mx-auto mb-4" />
           <h1 className="text-xl font-bold mb-2">Cannot Join Call</h1>
           <p className="text-sm text-zinc-400">{error}</p>
@@ -211,7 +211,7 @@ export default function PublicCallPage() {
   if (callState === 'ended') {
     return (
       <div className="min-h-screen bg-[#F0F0F2] flex items-center justify-center">
-        <div className="bg-white/80 backdrop-blur rounded-2xl border border-zinc-200 p-8 max-w-md text-center">
+        <div className="clara-card p-8 max-w-md text-center">
           <CheckCircle className="w-12 h-12 text-green-400 mx-auto mb-4" />
           <h1 className="text-xl font-bold mb-2">Call Ended</h1>
           <p className="text-sm text-zinc-400">Duration: {formatDuration(duration)}</p>
@@ -225,7 +225,7 @@ export default function PublicCallPage() {
   if (callState === 'preview') {
     return (
       <div className="min-h-screen bg-[#F0F0F2] flex items-center justify-center" data-testid="public-call-page">
-        <div className="bg-white/80 backdrop-blur rounded-2xl border border-zinc-200 p-8 max-w-md w-full mx-4">
+        <div className="clara-card p-8 max-w-md w-full mx-4">
           <div className="text-center mb-6">
             <div className="w-16 h-16 rounded-full bg-green-500/10 flex items-center justify-center mx-auto mb-4">
               <Phone className="w-8 h-8 text-green-400" />
@@ -273,7 +273,7 @@ export default function PublicCallPage() {
   return (
     <div className="min-h-screen bg-[#F0F0F2] flex items-center justify-center" data-testid="public-call-active">
       <audio ref={remoteAudioRef} autoPlay style={{ display: 'none' }} />
-      <div className="bg-white/80 backdrop-blur rounded-2xl border border-zinc-200 p-8 max-w-md w-full mx-4 text-center">
+      <div className="clara-card p-8 max-w-md w-full mx-4 text-center">
         <div className={`w-20 h-20 rounded-full flex items-center justify-center mx-auto mb-4 ${
           callState === 'active' ? 'bg-green-500/10' : 'bg-amber-500/10'
         }`}>
