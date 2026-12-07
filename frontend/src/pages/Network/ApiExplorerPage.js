@@ -309,7 +309,7 @@ const ApiExplorerPage = () => {
   }
 
   return (
-    <div className="h-screen flex flex-col overflow-hidden bg-[#F0F0F2]" style={{ height: '100dvh' }} data-testid="api-explorer-page">
+    <div className="h-screen flex flex-col overflow-hidden bg-[#F0F0F2] lg:pl-[104px]" style={{ height: '100dvh' }} data-testid="api-explorer-page">
       <NetworkHeader activePage="explorer" />
 
       {/* Canvas area */}

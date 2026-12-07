@@ -63,7 +63,7 @@ import {
 } from '../../components/ui/tooltip';
 import { WorkspaceCanvas } from '../../components/workspace/WorkspaceCanvas';
 import { CanvasPanel } from '../../components/workspace/CanvasPanel';
-import ServerRackView from '../../components/workspace/ServerRackView';
+import SitesOverview from '../../components/workspace/SitesOverview';
 import CreateMainSiteWizard from '../../components/workspace/CreateMainSiteWizard';
 import EditMainSiteWizard from '../../components/workspace/EditMainSiteWizard';
 import EnvironmentManager from './EnvironmentManager';
@@ -386,7 +386,7 @@ export default function NetworkDashboard() {
   const [adminManagerOpen, setAdminManagerOpen] = useState(false);
   const [notifSettingsOpen, setNotifSettingsOpen] = useState(false);
   const [viewMode, setViewMode] = useState('grid'); // 'grid' or 'list'
-  const [activeSection, setActiveSection] = useState('sites'); // sidebar active section
+  const [activeSection, setActiveSection] = useState(() => new URLSearchParams(window.location.search).get('section') || 'sites'); // sidebar active section
   const [sidebarOpen, setSidebarOpen] = useState(false); // mobile sidebar
   const [expandedGroups, setExpandedGroups] = useState(['overview', 'management']);
   const [environments, setEnvironments] = useState([]);
@@ -793,7 +793,7 @@ export default function NetworkDashboard() {
 
   return (
     <TooltipProvider delayDuration={0}>
-    <div className="h-screen flex flex-col overflow-hidden bg-[#F0F0F2]" style={{ height: '100dvh' }}>
+    <div className="h-screen flex flex-col overflow-hidden bg-[#F0F0F2] lg:pl-[104px]" style={{ height: '100dvh' }}>
 
         <MaintenanceBanner />
 
@@ -827,7 +827,7 @@ export default function NetworkDashboard() {
                   </div>
                 </div>
               )}
-              <ServerRackView
+              <SitesOverview
                 sites={filteredSites}
                 onCreateSite={openCreateWizard}
                 onEditSite={openEditDialog}
@@ -835,6 +835,7 @@ export default function NetworkDashboard() {
                 environments={environments}
                 selectedEnvId={selectedEnvId}
                 user={user}
+                topOffset={!user?.totp_enabled}
               />
             </>
           ) : (

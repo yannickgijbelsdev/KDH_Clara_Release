@@ -24,7 +24,8 @@ import {
   ScrollText, ClipboardCheck, Trash2, Users, ChevronDown, ChevronRight, ChevronLeft,
   UserCog, ArrowLeftRight, FileCheck, Radio, Headphones, Wand2, Play,
   ArrowLeft, Send, Palette, Network, Activity, Shield, Phone, Monitor,
-  KeyRound, FileCode, Video, Ban, Lock, Check, Search, Image, Loader2, Sparkles, Terminal, Plug, Zap, DoorOpen, HelpCircle, CornerDownLeft
+  KeyRound, FileCode, Video, Ban, Lock, Check, Search, Image, Loader2, Sparkles, Terminal, Plug, Zap, DoorOpen, HelpCircle, CornerDownLeft,
+  Moon, Sun
 } from 'lucide-react';
 import { Button } from './ui/button';
 import RadioplayerIcon from './icons/RadioplayerIcon';
@@ -52,6 +53,10 @@ import { useBranding } from '../context/BrandingContext';
 import { WorkspaceCanvas } from './workspace/WorkspaceCanvas';
 import { CanvasPanel } from './workspace/CanvasPanel';
 import { LayoutDashboard, Disc3 } from 'lucide-react';
+import FloatingRail from './shell/FloatingRail';
+import RailSwitcher from './shell/RailSwitcher';
+import ProfileDock from './shell/ProfileDock';
+import { useTheme } from '../lib/theme';
 
 const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
 
@@ -306,6 +311,7 @@ const MainSiteDashboardContent = () => {
   const [searchActiveIdx, setSearchActiveIdx] = useState(0);
   const cliTriggerRef = useRef(null);
   const pillNavRef = useRef(null);
+  const [theme, setTheme] = useTheme();
   const flatNavItemsRef = useRef([]);
   const [visibleNavCount, setVisibleNavCount] = useState(4);
   const searchInputRef = useCallback(node => { if (node) node.focus(); }, []);
@@ -1149,6 +1155,11 @@ const MainSiteDashboardContent = () => {
 
   const isClone = !!mainSite?.cloned_from;
 
+  const currentNavLabel = (() => {
+    const match = flatNavItems.find(item => location.pathname === item.to || location.pathname.startsWith(item.to + '/'));
+    return match ? match.label : '';
+  })();
+
   // Check if we're on the dashboard home (for floating panel layout)
   const isDashboardHome = !isInSiteContext && (
     location.pathname === `/${mainSiteSlug}` ||
@@ -1200,7 +1211,7 @@ const MainSiteDashboardContent = () => {
     <DevToolsProvider enabled={isClone}>
     <TooltipProvider delayDuration={0}>
       {/* Outer shell: banners + workspace */}
-      <div className="h-screen flex flex-col overflow-hidden bg-[#F5F6F8]" style={{ height: '100dvh' }}>
+      <div className="h-screen flex flex-col overflow-hidden bg-[#F5F6F8] lg:pl-[104px]" style={{ height: '100dvh' }}>
         {/* Maintenance/announcement banners (active broadcasts) */}
         <MaintenanceBanner mainSiteId={mainSite?.id || ''} />
         {/* Banners */}
@@ -1231,25 +1242,25 @@ const MainSiteDashboardContent = () => {
         )}
 
         {/* ─── Horizontal Top Navigation (Clara Campaigns layout) ─── */}
-        <nav className="h-16 flex-shrink-0 sticky top-0 z-50 bg-[#F5F6F8]" data-testid="workspace-topbar">
+        <nav className="h-20 flex-shrink-0 sticky top-0 z-50 clara-topbar" data-testid="workspace-topbar">
          <div className="max-w-[1400px] mx-auto px-6 h-full flex items-center gap-3">
           <button onClick={() => setSidebarOpen(!sidebarOpen)} data-testid="mobile-menu-btn" className="lg:hidden w-9 h-9 flex items-center justify-center rounded-xl text-slate-500 hover:text-slate-900 hover:bg-slate-100 transition-colors">
             <Menu className="w-5 h-5" />
           </button>
-          {/* Logo lockup — periwinkle chevron + divider + "Clara" wordmark */}
+          {/* Logo lockup */}
           <div className="flex items-center shrink-0">
             <button
               onClick={() => navigate(`/${mainSiteSlug}`)}
-              className="hover:opacity-80 transition-opacity flex items-center justify-center -mr-1"
+              className="flex items-center gap-3 hover:opacity-80 transition-opacity"
               data-testid="logo-pill"
               aria-label="Clara"
             >
-              <img src="/clara-chevron.png" alt="Clara" className="h-11 w-auto object-contain" />
+              <img src="/clara-mark.png" alt="" className="h-7 w-auto object-contain" />
+              <span className="h-6 w-px bg-zinc-200" />
+              <span className="font-display font-bold text-zinc-900 text-[20px] leading-none whitespace-nowrap tracking-tight">
+                Clara
+              </span>
             </button>
-            <div className="h-7 w-px bg-zinc-200 mr-3" />
-            <span className="font-display font-bold text-zinc-900 text-[20px] leading-none whitespace-nowrap tracking-tight">
-              Clara
-            </span>
             {mainSite?.clara_enterprise && (
               <span
                 className="font-display font-light text-zinc-400 text-[12px] leading-none whitespace-nowrap tracking-tight ml-1.5"
@@ -1257,6 +1268,12 @@ const MainSiteDashboardContent = () => {
                 title="Clara Enterprise"
               >
                 Enterprise
+              </span>
+            )}
+            {currentNavLabel && (
+              <span className="hidden sm:flex items-center gap-3 ml-3 min-w-0">
+                <span className="h-1 w-1 rounded-full bg-zinc-300" />
+                <span className="truncate text-[15px] font-medium text-zinc-500">{currentNavLabel}</span>
               </span>
             )}
           </div>
@@ -1287,143 +1304,15 @@ const MainSiteDashboardContent = () => {
               <Terminal className="w-3.5 h-3.5 text-zinc-500" />
             </button>
           )}
-          {/* Main Site Switcher Dropdown — always visible so user can switch to another site they have access to */}
-          {myMainSites.length >= 1 && (
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <button className="h-9 flex items-center gap-2 px-2.5 rounded-full border border-slate-200 bg-white hover:bg-slate-50 text-sm font-medium text-slate-800 transition-colors flex-shrink-0 max-w-[220px]" data-testid="main-site-switcher">
-                  {mainSite?.logo_url ? (
-                    <img
-                      src={resolveLogoUrl(mainSite.logo_url)}
-                      alt=""
-                      className="w-4 h-4 rounded object-contain shrink-0"
-                      onError={(e) => { e.currentTarget.style.display = 'none'; }}
-                    />
-                  ) : (
-                    <Globe className="w-4 h-4 text-slate-400 shrink-0" />
-                  )}
-                  <span className="truncate hidden sm:inline">{displayName || mainSite?.name}</span>
-                  <ChevronDown className="w-4 h-4 text-slate-400" />
-                </button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="start" className="w-64 bg-white border border-slate-200 shadow-lg rounded-2xl">
-                {(() => {
-                  const envGroups = {};
-                  myMainSites.forEach(site => {
-                    const envId = site.environment_id || 'default';
-                    if (!envGroups[envId]) envGroups[envId] = { name: site.environment_name || 'Production', color: site.environment_color, sites: [] };
-                    envGroups[envId].sites.push(site);
-                  });
-                  const currentEnvId = mainSite?.environment_id;
-                  const sortedEnvIds = Object.keys(envGroups).sort((a, b) => {
-                    if (a === currentEnvId) return -1;
-                    if (b === currentEnvId) return 1;
-                    return (envGroups[a].name || '').localeCompare(envGroups[b].name || '');
-                  });
-                  return sortedEnvIds.map(envId => (
-                    <div key={envId}>
-                      <div className="px-2 py-1.5 text-[10px] font-semibold uppercase tracking-wider flex items-center gap-1.5" style={{ color: envGroups[envId].color || '#71717a' }}>
-                        <span className="w-1.5 h-1.5 rounded-full flex-shrink-0" style={{ backgroundColor: envGroups[envId].color || '#7380b6' }} />
-                        {envGroups[envId].name}
-                      </div>
-                      {envGroups[envId].sites.map(site => (
-                        <DropdownMenuItem
-                          key={site.id}
-                          onClick={() => navigate(`/${site.slug}`)}
-                          className={`cursor-pointer ${site.slug === mainSiteSlug ? 'bg-[#7380b6]/10 text-[#5f6ca3] font-medium' : 'text-zinc-600 focus:text-zinc-900 focus:bg-black/5'}`}
-                          data-testid={`switch-site-${site.slug}`}
-                        >
-                          {site.logo_url ? (
-                            <img
-                              src={resolveLogoUrl(site.logo_url)}
-                              alt=""
-                              className="w-6 h-6 rounded object-contain mr-2 flex-shrink-0"
-                              onError={(e) => { e.currentTarget.style.display = 'none'; }}
-                            />
-                          ) : (
-                            <Globe className="w-4 h-4 mr-2 flex-shrink-0" />
-                          )}
-                          <span className="truncate">{site.name}</span>
-                          {site.slug === mainSiteSlug && <Check className="w-3.5 h-3.5 ml-auto text-[#7380b6] flex-shrink-0" />}
-                        </DropdownMenuItem>
-                      ))}
-                    </div>
-                  ));
-                })()}
-              </DropdownMenuContent>
-            </DropdownMenu>
-          )}
-          <div ref={pillNavRef} className="hidden lg:flex items-center gap-0.5 ml-3 flex-1 min-w-0" data-testid="pill-nav">
-            <LayoutGroup>
-            {[{ label: 'Dashboard', to: `/${mainSiteSlug}` }, ...flatNavItems.slice(0, visibleNavCount).map(i => ({ label: i.label, to: i.to }))].map(tab => {
-              const isTabActive = !isLicenseBlocked && (tab.to === `/${mainSiteSlug}` ? isDashboardHome : (location.pathname === tab.to || location.pathname.startsWith(tab.to + '/')));
-              const pathSegment = tab.to.split('/').pop();
-              const pillBadge = getBadgeCount(pathSegment);
-              return isLicenseBlocked ? (
-                <span key={tab.to}
-                  className="relative px-5 py-2.5 rounded-[20px] text-sm font-medium text-zinc-300 cursor-not-allowed select-none whitespace-nowrap flex-shrink-0"
-                  data-testid={`pill-disabled-${tab.label.toLowerCase().replace(/\s+/g, '-')}`}
-                >
-                  {tab.label}
-                </span>
-              ) : (
-                <NavLink key={tab.to} to={tab.to} end={tab.to === `/${mainSiteSlug}`}
-                  className={`relative px-3.5 py-2 rounded-full text-sm font-medium transition-colors flex items-center gap-1.5 z-[1] whitespace-nowrap flex-shrink-0 ${isTabActive ? 'text-white' : 'text-slate-500'}`}
-                  data-testid={`pill-${tab.label.toLowerCase().replace(/\s+/g, '-')}`}
-                >
-                  {isTabActive && (
-                    <motion.div
-                      layoutId="pill-active"
-                      className="absolute inset-0 bg-slate-900 rounded-full shadow-lg shadow-slate-900/25"
-                      style={{ zIndex: -1 }}
-                      transition={{ type: 'spring', stiffness: 400, damping: 34 }}
-                    />
-                  )}
-                  {tab.label}
-                  {pillBadge > 0 && (
-                    <span className={`inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 text-[11px] font-semibold rounded-full transition-colors duration-200 ${
-                      isTabActive ? 'bg-white/20 text-white' : 'bg-zinc-900/10 text-zinc-600'
-                    }`} data-testid={`pill-badge-${pathSegment}`}>
-                      {pillBadge > 99 ? '99+' : pillBadge}
-                    </span>
-                  )}
-                </NavLink>
-              );
-            })}
-            {!isLicenseBlocked && flatNavItems.length > visibleNavCount && (
-              <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                  <button className="px-4 py-2 rounded-full text-sm font-medium text-zinc-500 transition-colors flex items-center whitespace-nowrap flex-shrink-0">More<ChevronDown className="w-3.5 h-3.5 ml-1 inline" /></button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent align="center" className="bg-white border border-slate-200 shadow-lg rounded-2xl">
-                  {flatNavItems.slice(visibleNavCount).map(item => {
-                    const Icon = item.icon;
-                    const dropBadge = getBadgeCount(item.to.split('/').pop());
-                    return (
-                      <DropdownMenuItem key={item.to} onClick={() => navigate(item.to)} className="text-zinc-600 focus:text-zinc-900 focus:bg-black/5 cursor-pointer">
-                        <Icon className="w-4 h-4 mr-2" />
-                        <span className="flex-1">{item.label}</span>
-                        {dropBadge > 0 && (
-                          <span className="ml-2 inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 text-[11px] font-semibold rounded-full bg-zinc-900/10 text-zinc-600">
-                            {dropBadge > 99 ? '99+' : dropBadge}
-                          </span>
-                        )}
-                      </DropdownMenuItem>
-                    );
-                  })}
-                </DropdownMenuContent>
-              </DropdownMenu>
-            )}
-            </LayoutGroup>
-          </div>
           {/* Search - Icon button that opens a centered popup */}
-          <div className="flex-shrink-0 ml-auto lg:ml-0">
+          <div className="flex-shrink-0 ml-auto">
             <button
               onClick={() => { if (!isLicenseBlocked) setSearchExpanded(true); }}
-              className={`w-9 h-9 flex items-center justify-center transition-all ${isLicenseBlocked ? 'opacity-30 cursor-not-allowed' : ''}`}
+              className={`w-12 h-12 rounded-full bg-white clara-soft flex items-center justify-center transition-all ${isLicenseBlocked ? 'opacity-30 cursor-not-allowed' : 'hover:scale-105'}`}
               data-testid="search-icon-btn"
+              aria-label="Search"
             >
-              <Search className="w-4 h-4 text-zinc-500" />
+              <Search className="w-[18px] h-[18px] text-zinc-500" />
             </button>
           </div>
 
@@ -1548,69 +1437,139 @@ const MainSiteDashboardContent = () => {
               </>
             );
           })()}
-          <div className="flex items-center gap-2 flex-shrink-0">
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <button className="flex items-center gap-1.5 hover:bg-slate-50 rounded-full pl-0.5 pr-2 py-0.5 transition-colors relative" data-testid="user-menu-trigger">
-                  <div className="relative">
-                    {getAvatarUrl(user) ? (
-                      <img src={getAvatarUrl(user)} alt={user?.name} className="w-9 h-9 rounded-full object-cover" />
-                    ) : (
-                      <div className="w-9 h-9 rounded-full bg-gradient-to-br from-[#7380b6] to-[#5f6ca3] flex items-center justify-center text-white font-semibold text-sm">
-                        {user?.name?.charAt(0).toUpperCase()}
-                      </div>
-                    )}
-                    {chatUnreadCount > 0 && (
-                      <span
-                        data-testid="avatar-chat-unread-badge"
-                        className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-[#7380b6] text-white text-[10px] font-semibold flex items-center justify-center ring-2 ring-white shadow-sm"
-                        title={`${chatUnreadCount} unread chat message${chatUnreadCount > 1 ? 's' : ''}`}
-                      >
-                        {chatUnreadCount > 9 ? '9+' : chatUnreadCount}
-                      </span>
-                    )}
-                  </div>
-                  <ChevronDown className="w-4 h-4 text-zinc-400" />
-                </button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" className="w-56 bg-white border border-slate-200 shadow-lg rounded-2xl">
-                <div className="px-3 py-2 flex items-center gap-3">
-                  {getAvatarUrl(user) ? (
-                    <img src={getAvatarUrl(user)} alt={user?.name} className="w-10 h-10 rounded-xl object-cover" />
-                  ) : (
-                    <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-[#7380b6] to-[#5f6ca3] flex items-center justify-center text-white font-semibold">
-                      {user?.name?.charAt(0).toUpperCase()}
-                    </div>
-                  )}
-                  <div>
-                    <p className="text-sm font-medium text-zinc-800">{user?.name}</p>
-                    <p className="text-xs text-zinc-400">{user?.email}</p>
-                  </div>
-                </div>
-                <DropdownMenuSeparator className="bg-black/[0.06]" />
-                {user?.is_network_admin && (
-                  <>
-                    <DropdownMenuItem onClick={() => navigate('/network')} className="text-zinc-600 focus:text-zinc-900 focus:bg-black/5 cursor-pointer">
-                      <Network className="w-4 h-4 mr-2" />
-                      Network Management
-                    </DropdownMenuItem>
-                    <DropdownMenuSeparator className="bg-black/[0.06]" />
-                  </>
-                )}
-                <DropdownMenuItem onClick={() => navigate(`/${mainSiteSlug}/settings`)} className="text-zinc-600 focus:text-zinc-900 focus:bg-black/5">
-                  <UserCog className="w-4 h-4 mr-2" />
-                  Personal Settings
-                </DropdownMenuItem>
-                <DropdownMenuSeparator className="bg-black/[0.06]" />
-                <DropdownMenuItem onClick={handleLogout} className="text-[#7380b6] focus:text-[#5f6ca3] focus:bg-[#7380b6]/10">
-                  <LogOut className="w-4 h-4 mr-2" />
-                  Sign out
-                </DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
-          </div>
          </div>
         </nav>
+
+
+        {/* Floating side navigation */}
+        <FloatingRail
+          layoutId="site-rail-active"
+          top={
+            <RailSwitcher logoUrl={resolveLogoUrl(mainSite?.logo_url)} label={displayName || mainSite?.name} testId="main-site-switcher">
+              {user?.is_network_admin && (
+                <>
+                  <DropdownMenuItem onClick={() => navigate('/network')} className="cursor-pointer rounded-2xl px-3 py-2.5 text-zinc-600 focus:text-zinc-900 focus:bg-zinc-100">
+                    <span className="w-8 h-8 mr-2.5 rounded-xl bg-zinc-100 flex items-center justify-center shrink-0">
+                      <img src="/clara-mark.png" alt="" className="h-4 w-auto object-contain" />
+                    </span>
+                    <span className="flex flex-col min-w-0">
+                      <span className="text-sm font-semibold text-zinc-900">Clara</span>
+                      <span className="text-xs text-zinc-400">Network overview</span>
+                    </span>
+                  </DropdownMenuItem>
+                  <DropdownMenuSeparator className="bg-zinc-100" />
+                </>
+              )}
+              {(() => {
+                const envGroups = {};
+                myMainSites.forEach(site => {
+                  const envId = site.environment_id || 'default';
+                  if (!envGroups[envId]) envGroups[envId] = { name: site.environment_name || 'Production', color: site.environment_color, sites: [] };
+                  envGroups[envId].sites.push(site);
+                });
+                const currentEnvId = mainSite?.environment_id;
+                const sortedEnvIds = Object.keys(envGroups).sort((a, b) => {
+                  if (a === currentEnvId) return -1;
+                  if (b === currentEnvId) return 1;
+                  return (envGroups[a].name || '').localeCompare(envGroups[b].name || '');
+                });
+                return sortedEnvIds.map(envId => (
+                  <div key={envId}>
+                    <div className="px-3 pt-2.5 pb-1 text-[10px] font-semibold uppercase tracking-wider flex items-center gap-1.5 text-zinc-400">
+                      <span className="w-1.5 h-1.5 rounded-full flex-shrink-0" style={{ backgroundColor: envGroups[envId].color || '#7380b6' }} />
+                      {envGroups[envId].name}
+                    </div>
+                    {envGroups[envId].sites.map(site => (
+                      <DropdownMenuItem
+                        key={site.id}
+                        onClick={() => navigate(`/${site.slug}`)}
+                        className={`cursor-pointer rounded-2xl px-3 py-2 ${site.slug === mainSiteSlug ? 'bg-zinc-100 text-zinc-900 font-medium' : 'text-zinc-600 focus:text-zinc-900 focus:bg-zinc-100'}`}
+                        data-testid={`switch-site-${site.slug}`}
+                      >
+                        <span className="w-8 h-8 mr-2.5 rounded-xl bg-white border border-zinc-100 flex items-center justify-center overflow-hidden shrink-0 clara-logo-tile">
+                          {site.logo_url ? (
+                            <img
+                              src={resolveLogoUrl(site.logo_url)}
+                              alt=""
+                              className="w-6 h-6 object-contain"
+                              onError={(e) => { e.currentTarget.style.display = 'none'; }}
+                            />
+                          ) : (
+                            <Globe className="w-4 h-4 text-zinc-400" />
+                          )}
+                        </span>
+                        <span className="truncate">{site.name}</span>
+                        {site.slug === mainSiteSlug && <Check className="w-3.5 h-3.5 ml-auto text-[#7380b6] flex-shrink-0" />}
+                      </DropdownMenuItem>
+                    ))}
+                  </div>
+                ));
+              })()}
+            </RailSwitcher>
+          }
+          groups={[
+            [{
+              key: 'dashboard',
+              label: 'Dashboard',
+              icon: LayoutDashboard,
+              to: `/${mainSiteSlug}`,
+              end: true,
+              active: !isLicenseBlocked && isDashboardHome,
+              disabled: isLicenseBlocked,
+              testId: 'pill-dashboard',
+            }],
+            ...navGroups.map(group => (group.items || []).map(item => {
+              const segment = item.to.split('/').pop();
+              return {
+                key: item.to,
+                label: item.label,
+                icon: item.icon,
+                to: item.to,
+                active: !isLicenseBlocked && (location.pathname === item.to || location.pathname.startsWith(item.to + '/')),
+                badge: getBadgeCount(segment),
+                disabled: isLicenseBlocked,
+                testId: `pill-${item.label.toLowerCase().replace(/\s+/g, '-')}`,
+              };
+            })),
+          ]}
+        />
+
+        {/* Profile */}
+        <ProfileDock user={user} badge={chatUnreadCount}>
+          <div className="px-3 py-2.5 flex items-center gap-3">
+            {getAvatarUrl(user) ? (
+              <img src={getAvatarUrl(user)} alt={user?.name} className="w-10 h-10 rounded-full object-cover" />
+            ) : (
+              <div className="w-10 h-10 rounded-full bg-slate-900 flex items-center justify-center text-white font-semibold">
+                {user?.name?.charAt(0).toUpperCase()}
+              </div>
+            )}
+            <div className="min-w-0">
+              <p className="text-sm font-medium text-zinc-900 truncate">{user?.name}</p>
+              <p className="text-xs text-zinc-400 truncate">{user?.email}</p>
+            </div>
+          </div>
+          <DropdownMenuSeparator className="bg-zinc-100" />
+          {user?.is_network_admin && (
+            <DropdownMenuItem onClick={() => navigate('/network')} className="cursor-pointer rounded-xl text-zinc-600 focus:text-zinc-900 focus:bg-zinc-100">
+              <Network className="w-4 h-4 mr-2" />
+              Network Management
+            </DropdownMenuItem>
+          )}
+          <DropdownMenuItem onClick={() => navigate(`/${mainSiteSlug}/settings`)} className="cursor-pointer rounded-xl text-zinc-600 focus:text-zinc-900 focus:bg-zinc-100">
+            <UserCog className="w-4 h-4 mr-2" />
+            Personal Settings
+          </DropdownMenuItem>
+          <DropdownMenuItem onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')} className="cursor-pointer rounded-xl text-zinc-600 focus:text-zinc-900 focus:bg-zinc-100" data-testid="theme-toggle">
+            {theme === 'dark' ? <Sun className="w-4 h-4 mr-2" /> : <Moon className="w-4 h-4 mr-2" />}
+            {theme === 'dark' ? 'Light mode' : 'Dark mode'}
+          </DropdownMenuItem>
+          <DropdownMenuSeparator className="bg-zinc-100" />
+          <DropdownMenuItem onClick={handleLogout} className="cursor-pointer rounded-xl text-[#7380b6] focus:text-[#5f6ca3] focus:bg-[#7380b6]/10">
+            <LogOut className="w-4 h-4 mr-2" />
+            Sign out
+          </DropdownMenuItem>
+        </ProfileDock>
 
         {/* Mobile Sidebar Overlay */}
         {sidebarOpen && (

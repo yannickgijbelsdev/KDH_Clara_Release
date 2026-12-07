@@ -593,7 +593,7 @@ export default function BackupManagementPage() {
   }
 
   return (
-    <div className="h-screen flex flex-col overflow-hidden bg-[#F0F0F2]" style={{ height: '100dvh' }} data-testid="backup-management-page">
+    <div className="h-screen flex flex-col overflow-hidden bg-[#F0F0F2] lg:pl-[104px]" style={{ height: '100dvh' }} data-testid="backup-management-page">
       <NetworkHeader activePage="backups" />
 
       {/* Canvas area */}

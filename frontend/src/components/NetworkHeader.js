@@ -1,7 +1,6 @@
 /* eslint-disable */
 import { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { motion } from 'framer-motion';
 import { useAuth } from '../context/AuthContext';
 import { Button } from './ui/button';
 import usePageTitle from '../hooks/usePageTitle';
@@ -9,6 +8,7 @@ import {
   Globe, Crown, Network, Shield, Bell, Paintbrush,
   Server, ChevronDown, LogOut, ShieldAlert, UserCog,
   HardDrive, Code, Menu, X, LifeBuoy, Upload, Key, HelpCircle, ChevronLeft,
+  Check, Moon, Sun,
 } from 'lucide-react';
 import {
   DropdownMenu,
@@ -22,6 +22,10 @@ import {
 } from './ui/tooltip';
 import { getAvatarUrl } from '../utils/avatar';
 import { useBranding } from '../context/BrandingContext';
+import FloatingRail from './shell/FloatingRail';
+import RailSwitcher from './shell/RailSwitcher';
+import ProfileDock from './shell/ProfileDock';
+import { useTheme } from '../lib/theme';
 
 const API = process.env.REACT_APP_BACKEND_URL;
 
@@ -60,6 +64,7 @@ export default function NetworkHeader({
   const [internalEnvId, setInternalEnvId] = useState(null);
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [supportCount, setSupportCount] = useState(0);
+  const [theme, setTheme] = useTheme();
 
   const isSystemAdmin = user?.is_system_admin === true;
   const brandLogoUrl = branding.logo_type === 'image' && branding.logo_url
@@ -132,7 +137,7 @@ export default function NetworkHeader({
     if (onSectionChange) {
       onSectionChange(item.id);
     } else {
-      navigate('/network');
+      navigate(item.id === 'sites' ? '/network' : `/network?section=${item.id}`);
     }
   };
 
@@ -146,205 +151,111 @@ export default function NetworkHeader({
     return false;
   };
 
+  const currentEnv = environments.find(e => e.id === selectedEnvId);
+  const currentLabel = [...NAV_ITEMS, ...OVERFLOW_ITEMS, ...LINK_ITEMS].find(isActive);
+  const currentLabelText = currentLabel ? (currentLabel.longLabel || currentLabel.label) : '';
+
   return (
     <TooltipProvider delayDuration={0}>
-      {/* ─── Top Navigation Bar (Clara Campaigns layout) ─── */}
-      <nav
-        className="h-16 flex-shrink-0 sticky top-0 z-50 bg-[#F5F6F8]"
-        data-testid="workspace-topbar"
-      >
-       <div className="max-w-[1400px] mx-auto px-6 h-full flex items-center gap-3">
-        {/* Mobile menu button */}
-        <button
-          onClick={() => setSidebarOpen(!sidebarOpen)}
-          data-testid="mobile-menu-btn"
-          className="lg:hidden w-9 h-9 flex items-center justify-center rounded-xl text-slate-500 hover:text-slate-900 hover:bg-slate-100 transition-colors"
-        >
-          <Menu className="w-5 h-5" />
-        </button>
+      {/* Floating side navigation */}
+      <FloatingRail
+        layoutId="network-rail-active"
+        top={
+          <RailSwitcher label={currentEnv?.name || 'Clara'} testId="env-switcher">
+            <div className="px-3 pt-2 pb-1.5 text-[11px] font-semibold uppercase tracking-wider text-zinc-400">Environment</div>
+            {environments.length === 0 && (
+              <div className="px-3 py-2 text-sm text-zinc-400">No environments</div>
+            )}
+            {environments.map(env => (
+              <DropdownMenuItem
+                key={env.id}
+                onClick={() => setSelectedEnvId(env.id)}
+                className={`cursor-pointer rounded-2xl px-3 py-2.5 ${selectedEnvId === env.id ? 'bg-zinc-100 text-zinc-900 font-medium' : 'text-zinc-600 focus:text-zinc-900 focus:bg-zinc-100'}`}
+              >
+                <span className="w-2.5 h-2.5 rounded-full mr-2.5 shrink-0" style={{ backgroundColor: env.color || '#3b82f6' }} />
+                <span className="truncate">{env.name}</span>
+                <span className="ml-auto pl-2 text-xs text-zinc-400">{env.site_count || 0}</span>
+                {selectedEnvId === env.id && <Check className="w-3.5 h-3.5 ml-2 text-[#7380b6]" />}
+              </DropdownMenuItem>
+            ))}
+          </RailSwitcher>
+        }
+        groups={[
+          NAV_ITEMS.map(item => ({ key: item.id, label: item.longLabel || item.label, icon: item.icon, active: isActive(item), badge: item.badge, onClick: () => handleNavClick(item), testId: `pill-${item.id}` })),
+          OVERFLOW_ITEMS.filter(i => ['support-tickets', 'notifications', 'branding', 'vdc-deploy'].includes(i.id)).map(item => ({ key: item.id, label: item.label, icon: item.icon, active: isActive(item), badge: item.badge, onClick: () => handleNavClick(item), testId: `pill-${item.id}` })),
+          OVERFLOW_ITEMS.filter(i => ['audit', 'user-access', 'security'].includes(i.id)).map(item => ({ key: item.id, label: item.label, icon: item.icon, active: isActive(item), onClick: () => handleNavClick(item), testId: `pill-${item.id}` })),
+          LINK_ITEMS.map(item => ({ key: item.id, label: item.label, icon: item.icon, active: isActive(item), onClick: () => navigate(item.path), testId: `pill-${item.id}` })),
+        ]}
+      />
 
-        {/* Logo lockup — periwinkle chevron + divider + "Clara" wordmark */}
-        <div className="flex items-center shrink-0">
+      {/* Top bar */}
+      <nav className="h-20 flex-shrink-0 sticky top-0 z-50 clara-topbar" data-testid="workspace-topbar">
+        <div className="max-w-[1400px] mx-auto px-6 h-full flex items-center gap-3">
+          <button
+            onClick={() => setSidebarOpen(!sidebarOpen)}
+            data-testid="mobile-menu-btn"
+            className="lg:hidden w-9 h-9 flex items-center justify-center rounded-xl text-zinc-500 hover:text-zinc-900 hover:bg-zinc-100 transition-colors"
+          >
+            <Menu className="w-5 h-5" />
+          </button>
+
           <Link
             to="/network"
-            className="hover:opacity-80 transition-opacity flex items-center justify-center -mr-1"
+            className="flex items-center gap-3 shrink-0 hover:opacity-80 transition-opacity"
             data-testid="logo-pill"
             aria-label="Clara"
           >
-            <img src="/clara-chevron.png" alt="Clara" className="h-11 w-auto object-contain" />
+            <img src="/clara-mark.png" alt="" className="h-7 w-auto object-contain" />
+            <span className="h-6 w-px bg-zinc-200" />
+            <span className="font-display font-bold text-zinc-900 text-[20px] leading-none tracking-tight" data-testid="enterprise-global-label">
+              Clara
+            </span>
           </Link>
-          <div className="h-7 w-px bg-zinc-200 mr-3" />
-          <span className="font-display font-bold text-zinc-900 text-[20px] leading-none whitespace-nowrap tracking-tight" data-testid="enterprise-global-label">
-            Clara
-          </span>
+
+          {currentLabelText && (
+            <span className="hidden sm:flex items-center gap-3 min-w-0">
+              <span className="h-1 w-1 rounded-full bg-zinc-300" />
+              <span className="truncate text-[15px] font-medium text-zinc-500">{currentLabelText}</span>
+            </span>
+          )}
+
+          {currentEnv && (
+            <span className="hidden md:inline-flex ml-auto items-center gap-2 h-9 px-3.5 rounded-full bg-white text-sm font-medium text-zinc-600 clara-soft">
+              <span className="w-2 h-2 rounded-full" style={{ backgroundColor: currentEnv.color || '#3b82f6' }} />
+              {currentEnv.name}
+            </span>
+          )}
         </div>
-
-        {/* Environment switcher — workspace pill style */}
-        {environments.length > 0 && (
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <Button
-                variant="outline"
-                size="sm"
-                className="h-9 gap-2 px-2.5 border-slate-200 bg-white text-slate-800 rounded-full hover:bg-slate-50 max-w-[220px]"
-                data-testid="env-switcher"
-              >
-                <Server className="w-4 h-4 text-slate-400 shrink-0" />
-                <span className="truncate text-sm font-medium">
-                  {environments.find(e => e.id === selectedEnvId)?.name || 'Environment'}
-                </span>
-                <ChevronDown className="w-4 h-4 text-slate-400" />
-              </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent
-              align="start"
-              className="bg-white border-slate-200 shadow-[0_8px_40px_rgba(15,23,42,0.1)] rounded-2xl"
-            >
-              {environments.map(env => (
-                <DropdownMenuItem
-                  key={env.id}
-                  onClick={() => setSelectedEnvId(env.id)}
-                  className={`cursor-pointer ${selectedEnvId === env.id ? 'bg-[#7380b6]/10 text-[#7380b6]' : 'text-slate-600 focus:text-slate-900 focus:bg-slate-50'}`}
-                >
-                  <div className="w-2.5 h-2.5 rounded-full mr-2" style={{ backgroundColor: env.color || '#3b82f6' }} />
-                  {env.name}
-                  <span className="ml-auto text-xs text-slate-500">{env.site_count || 0}</span>
-                </DropdownMenuItem>
-              ))}
-            </DropdownMenuContent>
-          </DropdownMenu>
-        )}
-
-        {/* Pill Tabs — LEFT aligned (Clara Campaigns pattern) */}
-        <div
-          className="hidden lg:flex items-center gap-0.5 ml-3 flex-1 min-w-0"
-          data-testid="pill-nav"
-        >
-          {NAV_ITEMS.slice(0, 5).map(tab => {
-            const active = isActive(tab);
-            return (
-              <button
-                key={tab.id}
-                onClick={() => handleNavClick(tab)}
-                className={`relative px-3.5 py-2 rounded-full text-sm font-medium transition-colors z-[1] whitespace-nowrap flex-shrink-0 ${active ? 'text-white' : 'text-slate-500'}`}
-                data-testid={`pill-${tab.id}`}
-              >
-                {active && (
-                  <motion.div
-                    layoutId="network-pill-active"
-                    className="absolute inset-0 bg-slate-900 rounded-full shadow-lg shadow-slate-900/25"
-                    transition={{ type: 'spring', stiffness: 400, damping: 30 }}
-                    style={{ zIndex: -1 }}
-                  />
-                )}
-                {tab.longLabel ? (
-                  <>
-                    <span className="2xl:hidden">{tab.label}</span>
-                    <span className="hidden 2xl:inline">{tab.longLabel}</span>
-                  </>
-                ) : tab.label}
-                {tab.badge > 0 && (
-                  <span className="ml-1.5 min-w-[18px] h-[18px] inline-flex items-center justify-center text-[10px] font-bold bg-[#7380b6]/100 text-white rounded-full px-1">{tab.badge}</span>
-                )}
-              </button>
-            );
-          })}
-
-          {/* More dropdown */}
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <button className="relative px-4 py-2 rounded-full text-sm font-medium text-zinc-500 transition-colors">
-                More<ChevronDown className="w-3.5 h-3.5 ml-1 inline" />
-                {supportCount > 0 && (
-                  <span className="absolute -top-0.5 -right-0.5 min-w-[16px] h-[16px] flex items-center justify-center text-[9px] font-bold bg-[#7380b6]/100 text-white rounded-full px-0.5">{supportCount}</span>
-                )}
-              </button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent
-              align="center"
-              className="bg-white border border-slate-200 shadow-lg rounded-2xl"
-            >
-              {/* Overflow nav items */}
-              {OVERFLOW_ITEMS.map(item => {
-                const Icon = item.icon;
-                const active = isActive(item);
-                return (
-                  <DropdownMenuItem
-                    key={item.id}
-                    onClick={() => handleNavClick(item)}
-                    className={`cursor-pointer ${active ? 'bg-[#7380b6]/10 text-[#5f6ca3]' : 'text-zinc-600 focus:text-zinc-900 focus:bg-black/5'}`}
-                  >
-                    <Icon className="w-4 h-4 mr-2" />{item.label}
-                    {item.badge > 0 && (
-                      <span className="ml-auto min-w-[18px] h-[18px] inline-flex items-center justify-center text-[10px] font-bold bg-[#7380b6]/100 text-white rounded-full px-1">{item.badge}</span>
-                    )}
-                  </DropdownMenuItem>
-                );
-              })}
-              <DropdownMenuSeparator className="bg-black/[0.06]" />
-              {/* Page links */}
-              {LINK_ITEMS.map(item => {
-                const Icon = item.icon;
-                const active = isActive(item);
-                return (
-                  <DropdownMenuItem
-                    key={item.id}
-                    onClick={() => navigate(item.path)}
-                    className={`cursor-pointer ${active ? 'bg-[#7380b6]/10 text-[#5f6ca3]' : 'text-zinc-600 focus:text-zinc-900 focus:bg-black/5'}`}
-                  >
-                    <Icon className="w-4 h-4 mr-2" />{item.label}
-                  </DropdownMenuItem>
-                );
-              })}
-            </DropdownMenuContent>
-          </DropdownMenu>
-        </div>
-
-        {/* User menu */}
-        <div className="flex items-center gap-2 flex-shrink-0 ml-auto lg:ml-0">
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <button
-                className="flex items-center gap-1.5 hover:bg-slate-50 rounded-full pl-0.5 pr-2 py-0.5 transition-colors"
-                data-testid="user-menu-trigger"
-              >
-                {getAvatarUrl(user) ? (
-                  <img src={getAvatarUrl(user)} alt={user?.name} className="w-9 h-9 rounded-full object-cover" />
-                ) : (
-                  <div className="w-9 h-9 rounded-full bg-gradient-to-br from-[#7380b6] to-[#5f6ca3] flex items-center justify-center text-white font-semibold text-sm">
-                    {user?.name?.charAt(0).toUpperCase()}
-                  </div>
-                )}
-                <ChevronDown className="w-4 h-4 text-zinc-400" />
-              </button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="w-56 bg-white border border-slate-200 shadow-lg rounded-2xl">
-              <div className="px-3 py-2 flex items-center gap-3">
-                {getAvatarUrl(user) ? (
-                  <img src={getAvatarUrl(user)} alt={user?.name} className="w-10 h-10 rounded-xl object-cover" />
-                ) : (
-                  <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-[#7380b6] to-[#5f6ca3] flex items-center justify-center text-white font-semibold">
-                    {user?.name?.charAt(0).toUpperCase()}
-                  </div>
-                )}
-                <div>
-                  <p className="text-sm font-medium text-zinc-800">{user?.name}</p>
-                  <p className="text-xs text-zinc-400">{user?.email}</p>
-                </div>
-              </div>
-              <DropdownMenuSeparator className="bg-slate-100" />
-              <DropdownMenuItem
-                onClick={handleLogout}
-                className="text-[#7380b6] focus:text-[#5f6ca3] focus:bg-[#7380b6]/10"
-              >
-                <LogOut className="w-4 h-4 mr-2" />
-                Sign out
-              </DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
-        </div>
-       </div>
       </nav>
+
+      {/* Profile */}
+      <ProfileDock user={user} badge={supportCount}>
+        <div className="px-3 py-2.5 flex items-center gap-3">
+          {getAvatarUrl(user) ? (
+            <img src={getAvatarUrl(user)} alt={user?.name} className="w-10 h-10 rounded-full object-cover" />
+          ) : (
+            <div className="w-10 h-10 rounded-full bg-slate-900 flex items-center justify-center text-white font-semibold">
+              {user?.name?.charAt(0).toUpperCase()}
+            </div>
+          )}
+          <div className="min-w-0">
+            <p className="text-sm font-medium text-zinc-900 truncate">{user?.name}</p>
+            <p className="text-xs text-zinc-400 truncate">{user?.email}</p>
+          </div>
+        </div>
+        <DropdownMenuSeparator className="bg-zinc-100" />
+        <DropdownMenuItem onClick={() => handleNavClick({ id: 'security' })} className="cursor-pointer rounded-xl text-zinc-600 focus:text-zinc-900 focus:bg-zinc-100">
+          <Shield className="w-4 h-4 mr-2" />Account security
+        </DropdownMenuItem>
+        <DropdownMenuItem onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')} className="cursor-pointer rounded-xl text-zinc-600 focus:text-zinc-900 focus:bg-zinc-100" data-testid="theme-toggle">
+          {theme === 'dark' ? <Sun className="w-4 h-4 mr-2" /> : <Moon className="w-4 h-4 mr-2" />}
+          {theme === 'dark' ? 'Light mode' : 'Dark mode'}
+        </DropdownMenuItem>
+        <DropdownMenuSeparator className="bg-zinc-100" />
+        <DropdownMenuItem onClick={handleLogout} className="cursor-pointer rounded-xl text-[#7380b6] focus:text-[#5f6ca3] focus:bg-[#7380b6]/10">
+          <LogOut className="w-4 h-4 mr-2" />Sign out
+        </DropdownMenuItem>
+      </ProfileDock>
 
       {/* Mobile Sidebar Overlay */}
       {sidebarOpen && (
