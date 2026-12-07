@@ -489,7 +489,7 @@ const DashboardLayout = () => {
                       defaultOpen={true}
                     >
                       <CollapsibleTrigger className="w-full">
-                        <div className="flex items-center justify-between px-3 py-2 rounded-lg transition-colors text-[#7380b6]0">
+                        <div className="flex items-center justify-between px-3 py-2 rounded-lg transition-colors text-[#7380b6]">
                           <div className="flex items-center gap-2">
                             {currentSite.logo_url ? (
                               <img 
@@ -524,7 +524,7 @@ const DashboardLayout = () => {
                                 data-testid={`site-nav-${item.tab}`}
                                 className={`w-full flex items-center gap-2 px-3 py-2 rounded-lg text-sm transition-all duration-200 text-left ${
                                   isActive
-                                    ? 'bg-[#7380b6]/20 text-[#7380b6]0'
+                                    ? 'bg-[#7380b6]/20 text-[#7380b6]'
                                     : 'text-zinc-400 hover:text-zinc-700 hover:bg-white/5'
                                 }`}
                               >
@@ -557,7 +557,7 @@ const DashboardLayout = () => {
                       onOpenChange={() => toggleGroup(group.id)}
                     >
                       <CollapsibleTrigger className="w-full">
-                        <div className={`flex items-center justify-between px-3 py-2 rounded-lg transition-colors ${groupActive ? 'text-[#7380b6]0' : 'text-zinc-400 hover:text-zinc-700 hover:bg-white/5'}`}>
+                        <div className={`flex items-center justify-between px-3 py-2 rounded-lg transition-colors ${groupActive ? 'text-[#7380b6]' : 'text-zinc-400 hover:text-zinc-700 hover:bg-white/5'}`}>
                           <div className="flex items-center gap-2">
                             <GroupIcon className="w-4 h-4" />
                             <span className="text-sm font-medium">{group.label}</span>
@@ -584,7 +584,7 @@ const DashboardLayout = () => {
                                 data-testid={`nav-${item.to.slice(1)}-link`}
                                 className={`flex items-center gap-2 px-3 py-2 rounded-lg text-sm transition-all duration-200 ${
                                   isActive
-                                    ? 'bg-[#7380b6]/20 text-[#7380b6]0'
+                                    ? 'bg-[#7380b6]/20 text-[#7380b6]'
                                     : 'text-zinc-400 hover:text-zinc-700 hover:bg-white/5'
                                 }`}
                               >
@@ -946,7 +946,7 @@ const DashboardLayout = () => {
               <Button
                 variant="ghost"
                 onClick={handleLogout}
-                className="w-full justify-start gap-2 text-[#7380b6] hover:text-[#7380b6]0 hover:bg-[#7380b6]/10 mt-2"
+                className="w-full justify-start gap-2 text-[#7380b6] hover:text-[#7380b6] hover:bg-[#7380b6]/10 mt-2"
               >
                 <LogOut className="w-4 h-4" />
                 Sign out

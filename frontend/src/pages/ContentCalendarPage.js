@@ -549,7 +549,7 @@ const ContentCalendarPage = () => {
                         <div className="flex-1 min-w-0">
                           <div className="flex items-start justify-between mb-1">
                             <div className="flex items-center gap-1.5">
-                              <h4 className="text-white font-medium group-hover:text-[#7380b6] transition-colors line-clamp-1 text-sm">
+                              <h4 className="text-zinc-900 font-medium group-hover:text-[#7380b6] transition-colors line-clamp-1 text-sm">
                                 {entry.title}
                               </h4>
                               {stationBadge(entry.station, stations)}
@@ -560,7 +560,7 @@ const ContentCalendarPage = () => {
                             {entry.status === 'published' ? (
                               <CheckCircle className="w-3 h-3 text-green-400" />
                             ) : (
-                              <Timer className="w-3 h-3 text-[#7380b6]0" />
+                              <Timer className="w-3 h-3 text-[#7380b6]" />
                             )}
                             <span>{entry.time}</span>
                             <span className="mx-1 text-zinc-700">|</span>

@@ -26,7 +26,7 @@ const HealthFailureCard = ({ diagnosis, fix, attempts }) => {
       className="mt-2 rounded-lg border border-[#7380b6]/30 bg-[#7380b6]/10 overflow-hidden"
       data-testid="health-failure-card"
     >
-      <div className="flex items-center gap-2 px-3 py-2 border-b border-[#7380b6]/30 bg-[#7380b6]/15/60">
+      <div className="flex items-center gap-2 px-3 py-2 border-b border-[#7380b6]/30 bg-[#7380b6]/9">
         <Wrench className="w-4 h-4 text-[#7380b6]" />
         <p className="text-[11px] uppercase tracking-wide font-bold text-[#5f6ca3]">Health check failed — action required</p>
       </div>
@@ -43,7 +43,7 @@ const HealthFailureCard = ({ diagnosis, fix, attempts }) => {
         )}
         {fix && (
           <div className="rounded-md bg-white border border-[#7380b6]/30 overflow-hidden">
-            <div className="flex items-center justify-between px-2.5 py-1.5 bg-[#7380b6]/10/80 border-b border-[#7380b6]/30">
+            <div className="flex items-center justify-between px-2.5 py-1.5 bg-[#7380b6]/8 border-b border-[#7380b6]/30">
               <p className="text-[10px] font-bold text-[#4a5583] uppercase tracking-wide">Required fix for external project</p>
               <Button size="sm" variant="ghost" onClick={copyFix} className="h-6 px-2 gap-1 text-[#5f6ca3] hover:bg-[#7380b6]/15" data-testid="copy-fix-btn">
                 <Copy className="w-3 h-3" /> Copy

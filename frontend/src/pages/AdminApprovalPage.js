@@ -53,7 +53,7 @@ const typeIcons = {
 const approvalStatusConfig = {
   pending: { icon: Clock, color: 'text-zinc-600', bgColor: 'bg-zinc-100', label: 'Pending Review' },
   approved: { icon: CheckCircle, color: 'text-green-500', bgColor: 'bg-green-500/10', label: 'Approved' },
-  rejected: { icon: XCircle, color: 'text-[#7380b6]0', bgColor: 'bg-[#7380b6]/100/10', label: 'Rejected' },
+  rejected: { icon: XCircle, color: 'text-[#7380b6]', bgColor: 'bg-[#7380b6]/10', label: 'Rejected' },
 };
 
 // Helper to get featured image URL (S3 or local)
@@ -321,7 +321,7 @@ const AdminApprovalPage = () => {
               onClick={() => setStatusFilter('rejected')}
               className="text-zinc-600 focus:text-zinc-900 focus:bg-zinc-100"
             >
-              <XCircle className="w-4 h-4 mr-2 text-[#7380b6]0" />
+              <XCircle className="w-4 h-4 mr-2 text-[#7380b6]" />
               Rejected
             </DropdownMenuItem>
           </DropdownMenuContent>
@@ -404,7 +404,7 @@ const AdminApprovalPage = () => {
 
                       <div className="flex flex-wrap items-center gap-3 text-xs text-zinc-500">
                         {item.category && (
-                          <span className="flex items-center gap-1 text-[#7380b6]0">
+                          <span className="flex items-center gap-1 text-[#7380b6]">
                             <Folder className="w-3 h-3" />
                             {item.category.name}
                           </span>
@@ -520,7 +520,7 @@ const AdminApprovalPage = () => {
               )}
               {approvalAction === 'rejected' && (
                 <>
-                  <XCircle className="w-5 h-5 text-[#7380b6]0" />
+                  <XCircle className="w-5 h-5 text-[#7380b6]" />
                   Reject Content
                 </>
               )}
@@ -546,7 +546,7 @@ const AdminApprovalPage = () => {
             )}
 
             {approvalAction === 'rejected' && (
-              <div className="p-3 bg-[#7380b6]/100/10 border border-[#7380b6]/30 rounded-lg">
+              <div className="p-3 bg-[#7380b6]/10 border border-[#7380b6]/30 rounded-lg">
                 <p className="text-sm text-[#7380b6]">
                   This content will be rejected. The editor will see your notes and can make corrections.
                 </p>

@@ -283,7 +283,7 @@ export default function NotificationSettings({ open, onClose, inline = false, ma
                           <span className="text-sm font-medium text-zinc-900 block">{p.name}</span>
                           <span className="text-xs text-zinc-500">{p.host}:{p.port}</span>
                         </div>
-                        {smtpForm.provider === p.id && <Check className="w-4 h-4 text-[#7380b6]0 ml-auto" />}
+                        {smtpForm.provider === p.id && <Check className="w-4 h-4 text-[#7380b6] ml-auto" />}
                       </button>
                     ))}
                   </div>
@@ -424,8 +424,8 @@ export default function NotificationSettings({ open, onClose, inline = false, ma
                       }`}
                       data-testid={`system-alert-mode-${m.id}`}
                     >
-                      <m.icon className={`w-4 h-4 mb-1 ${systemAlert.mode === m.id ? 'text-[#7380b6]0' : 'text-zinc-500'}`} />
-                      <p className={`text-xs font-medium ${systemAlert.mode === m.id ? 'text-[#7380b6]0' : 'text-white'}`}>{m.label}</p>
+                      <m.icon className={`w-4 h-4 mb-1 ${systemAlert.mode === m.id ? 'text-[#7380b6]' : 'text-zinc-500'}`} />
+                      <p className={`text-xs font-medium ${systemAlert.mode === m.id ? 'text-[#7380b6]' : 'text-white'}`}>{m.label}</p>
                       <p className="text-[10px] text-zinc-500">{m.desc}</p>
                     </button>
                   ))}
@@ -470,7 +470,7 @@ export default function NotificationSettings({ open, onClose, inline = false, ma
                         <span className="text-sm font-medium text-zinc-900 block">Global (all sites)</span>
                         <span className="text-xs text-zinc-500">Default fallback settings</span>
                       </div>
-                      {!selectedSiteId && <Check className="w-4 h-4 text-[#7380b6]0 ml-auto" />}
+                      {!selectedSiteId && <Check className="w-4 h-4 text-[#7380b6] ml-auto" />}
                     </button>
                     {mainSites.map(site => (
                       <button
@@ -486,7 +486,7 @@ export default function NotificationSettings({ open, onClose, inline = false, ma
                           <span className="text-sm font-medium text-zinc-900 block">{site.name}</span>
                           <span className="text-xs text-zinc-500">/{site.slug}</span>
                         </div>
-                        {selectedSiteId === site.id && <Check className="w-4 h-4 text-[#7380b6]0 ml-auto" />}
+                        {selectedSiteId === site.id && <Check className="w-4 h-4 text-[#7380b6] ml-auto" />}
                       </button>
                     ))}
                   </div>
@@ -581,7 +581,7 @@ export default function NotificationSettings({ open, onClose, inline = false, ma
                                   return (
                                     <div key={cat.id} className="flex items-center justify-between p-2.5 rounded-lg hover:bg-zinc-50">
                                       <div className="flex items-center gap-2.5">
-                                        <Icon className={`w-4 h-4 ${active ? 'text-[#7380b6]0' : 'text-zinc-400'}`} />
+                                        <Icon className={`w-4 h-4 ${active ? 'text-[#7380b6]' : 'text-zinc-400'}`} />
                                         <div>
                                           <span className="text-sm text-zinc-700">{cat.name}</span>
                                           <p className="text-xs text-zinc-400">{cat.description}</p>
@@ -703,7 +703,7 @@ export default function NotificationSettings({ open, onClose, inline = false, ma
       <DialogContent className="bg-white border-zinc-200 max-w-3xl max-h-[90vh] overflow-y-auto" data-testid="notification-settings">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2 text-xl">
-            <Bell className="w-5 h-5 text-[#7380b6]0" />
+            <Bell className="w-5 h-5 text-[#7380b6]" />
             Email Notifications
           </DialogTitle>
         </DialogHeader>

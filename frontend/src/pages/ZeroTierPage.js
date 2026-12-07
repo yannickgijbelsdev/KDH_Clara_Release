@@ -465,11 +465,11 @@ const ZeroTierPage = () => {
                 </div>
               </div>
               <div className="relative bg-white border border-zinc-200 rounded-xl p-5 overflow-hidden">
-                <div className="absolute inset-y-0 left-0 w-1 bg-[#7380b6]/100" />
-                <div className="flex items-center gap-2 text-[#7380b6]0 text-xs mb-3 font-medium uppercase tracking-wide">
+                <div className="absolute inset-y-0 left-0 w-1 bg-[#7380b6]" />
+                <div className="flex items-center gap-2 text-[#7380b6] text-xs mb-3 font-medium uppercase tracking-wide">
                   <WifiOff className="w-3.5 h-3.5" /> Offline
                 </div>
-                <p className="text-[#7380b6]0 font-semibold text-3xl tabular-nums leading-none">{members?.offline || 0}</p>
+                <p className="text-[#7380b6] font-semibold text-3xl tabular-nums leading-none">{members?.offline || 0}</p>
               </div>
             </div>
           )}
@@ -632,7 +632,7 @@ const ZeroTierPage = () => {
                           <Button
                             size="sm"
                             variant="ghost"
-                            className="h-7 px-2.5 text-xs text-emerald-600 hover:text-[#7380b6]0 hover:bg-[#7380b6]/10 border border-emerald-200 hover:border-[#7380b6]/30 bg-emerald-50/50"
+                            className="h-7 px-2.5 text-xs text-emerald-600 hover:text-[#7380b6] hover:bg-[#7380b6]/10 border border-emerald-200 hover:border-[#7380b6]/30 bg-emerald-50/50"
                             onClick={() => handleAuthorize(member.id, false)}
                             data-testid={`zt-deauth-inline-${member.id}`}
                           >
@@ -764,7 +764,7 @@ const ZeroTierPage = () => {
                           <Button
                             size="sm"
                             variant="ghost"
-                            className="text-[#7380b6] hover:bg-[#7380b6]/100/10 hover:text-[#7380b6]"
+                            className="text-[#7380b6] hover:bg-[#7380b6]/10 hover:text-[#7380b6]"
                             onClick={(e) => { e.stopPropagation(); setDeleteConfirm(member); }}
                             data-testid={`zt-delete-btn-${member.id}`}
                           >
@@ -833,7 +833,7 @@ const ZeroTierPage = () => {
                 <Button
                   variant="ghost"
                   size="sm"
-                  className="text-[#7380b6] hover:bg-[#7380b6]/100/10"
+                  className="text-[#7380b6] hover:bg-[#7380b6]/10"
                   onClick={async () => {
                     setAlertRecipients([]);
                     await axios.put(`${API}/zerotier/${mainSite.id}/member/${alertDialogMember.id}/alert`, { enabled: false, recipients: [] });

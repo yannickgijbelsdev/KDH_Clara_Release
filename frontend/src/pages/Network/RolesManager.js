@@ -6,6 +6,7 @@ import {
   X, Plus, Trash2, Save, Loader2, Shield, CheckSquare, Square,
   ChevronDown, ChevronRight, Edit, UserCog, Minus, Check, AlertTriangle
 } from 'lucide-react';
+import { confirmAction, promptText } from '../../lib/dialogs';
 
 const API = process.env.REACT_APP_BACKEND_URL;
 const ACTIONS = ['view', 'create', 'edit', 'delete'];
@@ -53,9 +54,9 @@ export default function RolesManager({ mainSiteId, mainSiteName, token, onClose 
 
   useEffect(() => { fetchData(); }, [fetchData]);
 
-  const selectRole = (role) => {
+  const selectRole = async (role) => {
     if (hasChanges) {
-      if (!confirm('You have unsaved changes. Discard them?')) return;
+      if (!await confirmAction('You have unsaved changes. Discard them?')) return;
     }
     setActiveRoleId(role.id);
     setEditedPermissions(JSON.parse(JSON.stringify(role.permissions || {})));
@@ -172,7 +173,7 @@ export default function RolesManager({ mainSiteId, mainSiteName, token, onClose 
   const deleteRole = async (roleId) => {
     const role = roles.find(r => r.id === roleId);
     if (role?.is_system) return;
-    if (!confirm(`Delete role "${role?.name}"? This cannot be undone.`)) return;
+    if (!await confirmAction(`Delete role "${role?.name}"? This cannot be undone.`)) return;
     try {
       const res = await fetch(`${API}/api/roles/${mainSiteId}/${roleId}`, {
         method: 'DELETE', headers,

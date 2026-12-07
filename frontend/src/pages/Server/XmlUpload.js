@@ -110,7 +110,7 @@ export default function XmlUpload() {
         <div className={`rounded-xl border p-6 ${
           result.success
             ? 'border-emerald-500/20 bg-emerald-500/5'
-            : 'border-[#7380b6]/20 bg-[#7380b6]/100/5'
+            : 'border-[#7380b6]/20 bg-[#7380b6]/5'
         }`} data-testid="upload-result">
           <div className="flex items-start gap-3">
             {result.success ? (

@@ -30,6 +30,7 @@ import { Label } from '../components/ui/label';
 import { Textarea } from '../components/ui/textarea';
 import { uploadLargeVideo, isVideo } from '../utils/videoUpload';
 import { VideoUploadProgress } from './VideoUploadProgress';
+import { confirmAction, promptText } from '../lib/dialogs';
 
 const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
 const WS_BASE = process.env.REACT_APP_BACKEND_URL?.replace(/^https/, 'wss').replace(/^http/, 'ws');
@@ -224,7 +225,7 @@ const LiveblogPanel = ({ contentId, mainSiteId, token, canEdit, ended = false, e
   };
 
   const removeEntry = async (entry) => {
-    if (!window.confirm(`Delete this entry "${entry.title || 'untitled'}"?`)) return;
+    if (!await confirmAction(`Delete this entry "${entry.title || 'untitled'}"?`)) return;
     try {
       await axios.delete(`${API}/content/${contentId}/liveblog/entries/${entry.id}`, { headers });
       setEntries((prev) => prev.filter((x) => x.id !== entry.id));
@@ -441,8 +442,8 @@ const EntryEditor = ({ draft, setDraft, onSave, onCancel, contentId, headers, sa
       toast.error(e.message);
     } finally { setUploadingVid(false); setVidProgress(null); }
   };
-  const addEmbed = () => {
-    const code = window.prompt('Paste a YouTube/Vimeo URL or <iframe> snippet:');
+  const addEmbed = async () => {
+    const code = await promptText({ title: 'Embed a video', placeholder: 'YouTube or Vimeo URL, or an <iframe> snippet', confirmLabel: 'Embed' });
     if (!code?.trim()) return;
     addVideo({ ...emptyVideo, embed_code: code.trim() });
   };

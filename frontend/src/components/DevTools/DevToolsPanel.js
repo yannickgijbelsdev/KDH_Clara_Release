@@ -71,8 +71,8 @@ export default function DevToolsPanel() {
           <div className="flex items-center justify-between px-3 py-2 border-b border-zinc-200 bg-white/60 rounded-t-2xl">
             <div className="flex items-center gap-2">
               <Activity className="w-3.5 h-3.5 text-[#7380b6]" />
-              <span className="text-xs font-bold text-[#7380b6]0">DevTools</span>
-              <span className="text-[10px] bg-[#7380b6]/20 text-[#7380b6]0 px-1.5 py-0.5 rounded-full">CLONE</span>
+              <span className="text-xs font-bold text-[#7380b6]">DevTools</span>
+              <span className="text-[10px] bg-[#7380b6]/20 text-[#7380b6] px-1.5 py-0.5 rounded-full">CLONE</span>
             </div>
             <div className="flex items-center gap-1">
               <button
@@ -117,7 +117,7 @@ export default function DevToolsPanel() {
                 onClick={() => setPanelTab(tab.id)}
                 className={`flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium transition-all border-b-2 ${
                   panelTab === tab.id
-                    ? 'border-[#7380b6] text-[#7380b6]0'
+                    ? 'border-[#7380b6] text-[#7380b6]'
                     : 'border-transparent text-zinc-500 hover:text-zinc-600'
                 }`}
                 data-testid={`devtools-tab-${tab.id}`}

@@ -485,7 +485,7 @@ export default function ServerRackView({ sites, onCreateSite, onEditSite, onDele
                               )}
                               {onDeleteSite && (
                                 <button onClick={(e) => { e.preventDefault(); e.stopPropagation(); onDeleteSite(site.id, site.name); }} className="w-7 h-7 rounded-lg flex items-center justify-center hover:bg-[#7380b6]/10 transition-colors" data-testid={`delete-site-${site.slug}`}>
-                                  <Trash2 className="w-3.5 h-3.5 text-zinc-400 hover:text-[#7380b6]0" />
+                                  <Trash2 className="w-3.5 h-3.5 text-zinc-400 hover:text-[#7380b6]" />
                                 </button>
                               )}
                             </div>

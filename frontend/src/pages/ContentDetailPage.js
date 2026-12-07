@@ -83,6 +83,7 @@ import { claraToast } from '../utils/claraToast';
 import { useClaraAssistant } from '../context/ClaraAssistantContext';
 import ClaraErrorButton from '../components/ClaraErrorButton';
 import { getAvatarUrl } from '../utils/avatar';
+import { confirmAction, promptText } from '../lib/dialogs';
 
 const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
 
@@ -106,7 +107,7 @@ const syncStatusConfig = {
   not_synced: { icon: Clock, color: 'text-zinc-500', bgColor: 'bg-zinc-200', label: 'Not synced' },
   synced: { icon: CheckCircle, color: 'text-green-500', bgColor: 'bg-green-500/10', label: 'Synced' },
   scheduled: { icon: Calendar, color: 'text-[#7380b6]', bgColor: 'bg-[#7380b6]/10', label: 'Scheduled' },
-  failed: { icon: AlertCircle, color: 'text-[#7380b6]0', bgColor: 'bg-[#7380b6]/100/10', label: 'Failed' },
+  failed: { icon: AlertCircle, color: 'text-[#7380b6]', bgColor: 'bg-[#7380b6]/10', label: 'Failed' },
 };
 
 const ContentDetailPage = () => {
@@ -201,7 +202,7 @@ const ContentDetailPage = () => {
 
   const unpublishViaClara = useCallback(async () => {
     if (!contentId) return;
-    if (!window.confirm('Unpublish this article from Clara News? It will disappear from the public News API immediately.')) return;
+    if (!await confirmAction('Unpublish this article from Clara News? It will disappear from the public News API immediately.')) return;
     setClaraPublishBusy(true);
     try {
       await axios.post(`${API}/content/${contentId}/unpublish-clara`, null);
@@ -623,7 +624,7 @@ const ContentDetailPage = () => {
   // Delete the article-level featured image (the per-WordPress-site ones
   // have their own remove button on the WP cards below).
   const removeArticleFeaturedImage = async () => {
-    if (!window.confirm('Remove the featured image?')) return;
+    if (!await confirmAction('Remove the featured image?')) return;
     try {
       await axios.delete(`${API}/content/${contentId}/featured-image`);
       toast.success('Featured image removed');
@@ -1125,7 +1126,7 @@ const ContentDetailPage = () => {
 
       {/* Rejection Notice */}
       {isRejected && content.approval_notes && (
-        <div className="mb-6 p-4 bg-[#7380b6]/100/10 border border-[#7380b6]/30 rounded-xl">
+        <div className="mb-6 p-4 bg-[#7380b6]/10 border border-[#7380b6]/30 rounded-xl">
           <div className="flex items-start gap-3">
             <AlertCircle className="w-5 h-5 text-[#7380b6] flex-shrink-0 mt-0.5" />
             <div>
@@ -1157,7 +1158,7 @@ const ContentDetailPage = () => {
                     : ps.sync_status === 'scheduled'
                     ? 'bg-[#7380b6]/10 border-[#7380b6]/30'
                     : ps.sync_status === 'failed'
-                    ? 'bg-[#7380b6]/100/10 border-[#7380b6]/30'
+                    ? 'bg-[#7380b6]/10 border-[#7380b6]/30'
                     : 'bg-zinc-100/70 border-zinc-300'
                 }`}
               >
@@ -1181,7 +1182,7 @@ const ContentDetailPage = () => {
                       <p className="text-sm text-zinc-400">
                         {ps.wp_post_type} / {ps.wp_status}
                         {ps.wp_scheduled_date && (
-                          <span className="ml-2 text-[#7380b6]0">
+                          <span className="ml-2 text-[#7380b6]">
                             • Scheduled: {format(parseISO(ps.wp_scheduled_date), 'MMM d, yyyy HH:mm')}
                           </span>
                         )}
@@ -1389,7 +1390,7 @@ const ContentDetailPage = () => {
                       className="text-zinc-600 focus:text-zinc-900 focus:bg-zinc-100"
                     >
                       <div className="flex items-center gap-2">
-                        <Folder className="w-4 h-4 text-[#7380b6]0" />
+                        <Folder className="w-4 h-4 text-[#7380b6]" />
                         <span>{cat.name}</span>
                       </div>
                     </SelectItem>
@@ -1437,7 +1438,7 @@ const ContentDetailPage = () => {
                       type="button"
                       onClick={removeArticleFeaturedImage}
                       data-testid="remove-featured-image-btn"
-                      className="text-xs font-medium text-[#7380b6]0 hover:text-[#7380b6] underline decoration-[#7380b6] hover:decoration-[#7380b6]"
+                      className="text-xs font-medium text-[#7380b6] hover:text-[#7380b6] underline decoration-[#7380b6] hover:decoration-[#7380b6]"
                     >
                       Remove
                     </button>
@@ -1619,7 +1620,7 @@ const ContentDetailPage = () => {
             <div className="flex-1 overflow-y-auto min-h-0">
               {loadingAuditLogs ? (
                 <div className="p-10 text-center">
-                  <Loader2 className="w-6 h-6 animate-spin text-[#7380b6]0 mx-auto" />
+                  <Loader2 className="w-6 h-6 animate-spin text-[#7380b6] mx-auto" />
                   <p className="text-zinc-500 mt-3 text-sm">Loading history...</p>
                 </div>
               ) : auditLogs.length === 0 ? (
@@ -1879,7 +1880,7 @@ const ContentDetailPage = () => {
                                             </Button>
                                             <Button type="button" variant="outline" size="sm"
                                               onClick={() => handleRemoveImage(site.id)}
-                                              className="border-zinc-200 text-[#7380b6]0 hover:bg-[#7380b6]/10 text-xs h-7 rounded-lg">Remove</Button>
+                                              className="border-zinc-200 text-[#7380b6] hover:bg-[#7380b6]/10 text-xs h-7 rounded-lg">Remove</Button>
                                           </div>
                                           {(image.photo_credit || image.photo_copyright) && (
                                             <p className="text-[11px] text-zinc-400 mt-1.5">
@@ -1973,7 +1974,7 @@ const ContentDetailPage = () => {
                           </motion.div>
                         ) : status === 'failed' ? (
                           <motion.div initial={{ scale: 0 }} animate={{ scale: 1 }}
-                            className="w-10 h-10 bg-[#7380b6]/100 rounded-full flex items-center justify-center">
+                            className="w-10 h-10 bg-[#7380b6] rounded-full flex items-center justify-center">
                             <X className="w-5 h-5 text-white" />
                           </motion.div>
                         ) : status === 'skipped' ? (
@@ -1998,7 +1999,7 @@ const ContentDetailPage = () => {
                 <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}
                   className="mt-6 max-w-md mx-auto bg-[#7380b6]/10 border border-[#7380b6]/30 rounded-xl p-4">
                   <p className="text-sm text-[#7380b6] font-medium mb-1">Error Details</p>
-                  <p className="text-xs text-[#7380b6]0 mb-3">{deployErrorMsg}</p>
+                  <p className="text-xs text-[#7380b6] mb-3">{deployErrorMsg}</p>
                   <button
                     onClick={() => openClara('error', { errorMessage: `WordPress publish failed: ${deployErrorMsg}`, errorContext: 'WordPress publishing' })}
                     className="group relative inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-medium bg-white border border-[#7380b6]/30 text-[#7380b6] hover:bg-[#7380b6]/15 transition-colors"
@@ -2017,7 +2018,7 @@ const ContentDetailPage = () => {
                 <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}
                   className="mt-8 flex justify-center">
                   <Button onClick={() => setPublishDialogOpen(false)}
-                    className={`${deployFailed ? 'bg-[#7380b6]/100 hover:bg-[#7380b6]' : 'bg-[#7380b6] hover:bg-[#5f6ca3]'} !text-white [&_svg]:!text-white px-8 rounded-full`}>
+                    className={`${deployFailed ? 'bg-[#7380b6] hover:bg-[#7380b6]' : 'bg-[#7380b6] hover:bg-[#5f6ca3]'} !text-white [&_svg]:!text-white px-8 rounded-full`}>
                     {deployFailed ? 'Close' : 'Done'}
                   </Button>
                 </motion.div>
@@ -2039,7 +2040,7 @@ const ContentDetailPage = () => {
                 <ul className="list-disc list-inside space-y-1 text-zinc-400">
                   <li>Move the content to Trash</li>
                   {hasPublishedSites && (
-                    <li className="text-[#7380b6]0">Delete the post from all linked WordPress sites</li>
+                    <li className="text-[#7380b6]">Delete the post from all linked WordPress sites</li>
                   )}
                 </ul>
                 <p className="text-zinc-500 text-xs mt-2 pt-2 border-t border-zinc-300">
@@ -2129,7 +2130,7 @@ const ContentDetailPage = () => {
         <DialogContent className="bg-white text-zinc-900 max-w-md" data-testid="end-liveblog-dialog">
           <DialogHeader>
             <DialogTitle className="text-zinc-900 flex items-center gap-2">
-              <span className="w-2 h-2 rounded-full bg-[#7380b6]/100" />
+              <span className="w-2 h-2 rounded-full bg-[#7380b6]" />
               End liveblog
             </DialogTitle>
             <DialogDescription className="text-zinc-500 text-sm">
@@ -2155,7 +2156,7 @@ const ContentDetailPage = () => {
               data-testid="end-liveblog-delete"
               disabled={endingLiveblog}
               onClick={() => endLiveblog(true)}
-              className="w-full text-left border border-[#7380b6]/30 hover:border-[#7380b6] bg-[#7380b6]/10/40 rounded-lg p-3 transition disabled:opacity-50"
+              className="w-full text-left border border-[#7380b6]/30 hover:border-[#7380b6] bg-[#7380b6]/4 rounded-lg p-3 transition disabled:opacity-50"
             >
               <div className="text-sm font-semibold text-[#5f6ca3]">Delete all entries</div>
               <div className="text-xs text-[#7380b6]/80 mt-0.5">

@@ -340,7 +340,7 @@ export default function NotificationBroadcast() {
                       onClick={() => setAudience(a.id)}
                       data-testid={`audience-${a.id}-btn`}
                       className={`w-full text-left px-3 py-2.5 rounded-lg border transition-all ${
-                        active ? 'border-[#7380b6]/100 bg-[#7380b6]/10/50' : 'border-zinc-200 hover:border-zinc-300 bg-white'
+                        active ? 'border-[#7380b6] bg-[#7380b6]/5' : 'border-zinc-200 hover:border-zinc-300 bg-white'
                       }`}
                     >
                       <p className="text-sm font-medium text-zinc-900">{a.label}</p>

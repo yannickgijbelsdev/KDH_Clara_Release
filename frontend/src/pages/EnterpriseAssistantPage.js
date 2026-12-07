@@ -213,7 +213,7 @@ export default function EnterpriseAssistantPage() {
                 onClick={() => loadSession(s.session_id)}>
                 <span className="text-xs text-zinc-600 truncate flex-1">{s.title}</span>
                 <button onClick={(e) => { e.stopPropagation(); deleteSession(s.session_id); }}
-                  className="opacity-0 group-hover:opacity-100 transition-opacity text-zinc-400 hover:text-[#7380b6]0">
+                  className="opacity-0 group-hover:opacity-100 transition-opacity text-zinc-400 hover:text-[#7380b6]">
                   <Trash2 className="w-3 h-3" />
                 </button>
               </div>

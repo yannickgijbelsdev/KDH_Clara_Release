@@ -193,7 +193,7 @@ export default function SitesListPage() {
                         }
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="text-sm text-[#7380b6]0 hover:text-[#7380b6] flex items-center gap-1"
+                        className="text-sm text-[#7380b6] hover:text-[#7380b6] flex items-center gap-1"
                       >
                         {mainSiteSlug ? `/${mainSiteSlug}/${site.slug}` : `/${site.slug}`}
                         <ExternalLink className="h-3 w-3" />
@@ -317,7 +317,7 @@ export default function SitesListPage() {
             </AlertDialogCancel>
             <AlertDialogAction 
               onClick={() => deleteSite(deleteDialog.siteId)}
-              className="bg-[#7380b6]/100 hover:bg-[#7380b6] text-white"
+              className="bg-[#7380b6] hover:bg-[#7380b6] text-white"
             >
               Delete
             </AlertDialogAction>

@@ -502,8 +502,8 @@ export default function EditMainSiteWizard({ open, onClose, site, onUpdated }) {
                     <Upload className="w-4 h-4" /> Upload logo
                     <input type="file" accept="image/*" className="hidden" onChange={(e) => e.target.files?.[0] && handleLogoUpload(e.target.files[0])} />
                   </label>
-                  {logoUrl && <button onClick={() => setLogoUrl('')} className="text-xs text-[#7380b6]0 hover:underline self-start">Remove</button>}
-                  {uploadError && <p className="text-xs text-[#7380b6]0">{uploadError}</p>}
+                  {logoUrl && <button onClick={() => setLogoUrl('')} className="text-xs text-[#7380b6] hover:underline self-start">Remove</button>}
+                  {uploadError && <p className="text-xs text-[#7380b6]">{uploadError}</p>}
                 </div>
               </div>
 
@@ -627,7 +627,7 @@ export default function EditMainSiteWizard({ open, onClose, site, onUpdated }) {
                         <button onClick={() => handleTestRdsWithClara(idx)} disabled={rdsTestLoading === idx || !station.stream_url} className="w-7 h-7 rounded-lg flex items-center justify-center text-violet-400 hover:text-violet-600 hover:bg-violet-50 transition-colors disabled:opacity-30" data-testid={`test-station-${idx}`} title="Test with Clara">
                           {rdsTestLoading === idx ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Zap className="w-3.5 h-3.5" />}
                         </button>
-                        <button onClick={() => removeStation(idx)} className="w-7 h-7 rounded-lg flex items-center justify-center text-zinc-400 hover:text-[#7380b6]0 hover:bg-[#7380b6]/10 transition-colors" data-testid={`edit-remove-station-${idx}`}>
+                        <button onClick={() => removeStation(idx)} className="w-7 h-7 rounded-lg flex items-center justify-center text-zinc-400 hover:text-[#7380b6] hover:bg-[#7380b6]/10 transition-colors" data-testid={`edit-remove-station-${idx}`}>
                           <Trash2 className="w-3.5 h-3.5" />
                         </button>
                       </div>
@@ -636,7 +636,7 @@ export default function EditMainSiteWizard({ open, onClose, site, onUpdated }) {
                     {rdsTestResult && rdsTestResult.idx === idx && rdsTestLoading === null && (
                       <div className={`p-2.5 rounded-lg border text-xs leading-relaxed ${rdsTestResult.status === 'ok' ? 'bg-emerald-50 border-emerald-200 text-emerald-800' : 'bg-[#7380b6]/10 border-[#7380b6]/30 text-[#4a5583]'}`} data-testid={`rds-test-result-${idx}`}>
                         <div className="flex items-start gap-1.5">
-                          {rdsTestResult.status === 'ok' ? <Check className="w-3.5 h-3.5 mt-0.5 text-emerald-600 flex-shrink-0" /> : <X className="w-3.5 h-3.5 mt-0.5 text-[#7380b6]0 flex-shrink-0" />}
+                          {rdsTestResult.status === 'ok' ? <Check className="w-3.5 h-3.5 mt-0.5 text-emerald-600 flex-shrink-0" /> : <X className="w-3.5 h-3.5 mt-0.5 text-[#7380b6] flex-shrink-0" />}
                           <p>{rdsTestResult.diagnosis}</p>
                         </div>
                       </div>
@@ -757,7 +757,7 @@ export default function EditMainSiteWizard({ open, onClose, site, onUpdated }) {
                   {wpTestResult && wpTestLoading === null && (
                     <div className={`mt-2 p-2.5 rounded-lg border text-xs leading-relaxed ${wpTestResult.status === 'ok' ? 'bg-emerald-50 border-emerald-200 text-emerald-800' : 'bg-[#7380b6]/10 border-[#7380b6]/30 text-[#4a5583]'}`} data-testid="wp-form-test-result">
                       <div className="flex items-start gap-1.5">
-                        {wpTestResult.status === 'ok' ? <Check className="w-3.5 h-3.5 mt-0.5 text-emerald-600 flex-shrink-0" /> : <X className="w-3.5 h-3.5 mt-0.5 text-[#7380b6]0 flex-shrink-0" />}
+                        {wpTestResult.status === 'ok' ? <Check className="w-3.5 h-3.5 mt-0.5 text-emerald-600 flex-shrink-0" /> : <X className="w-3.5 h-3.5 mt-0.5 text-[#7380b6] flex-shrink-0" />}
                         <p>{wpTestResult.diagnosis}</p>
                       </div>
                     </div>
@@ -784,7 +784,7 @@ export default function EditMainSiteWizard({ open, onClose, site, onUpdated }) {
                               <button onClick={() => startEditWp(idx)} className="w-7 h-7 rounded-lg flex items-center justify-center text-zinc-400 hover:text-zinc-700 hover:bg-zinc-100 transition-colors" data-testid={`edit-wp-${idx}`}>
                                 <Pencil className="w-3.5 h-3.5" />
                               </button>
-                              <button onClick={() => handleDeleteWpSite(ws.id)} className="w-7 h-7 rounded-lg flex items-center justify-center text-zinc-400 hover:text-[#7380b6]0 hover:bg-[#7380b6]/10 transition-colors" data-testid={`delete-wp-${idx}`}>
+                              <button onClick={() => handleDeleteWpSite(ws.id)} className="w-7 h-7 rounded-lg flex items-center justify-center text-zinc-400 hover:text-[#7380b6] hover:bg-[#7380b6]/10 transition-colors" data-testid={`delete-wp-${idx}`}>
                                 <Trash2 className="w-3.5 h-3.5" />
                               </button>
                             </div>
@@ -792,7 +792,7 @@ export default function EditMainSiteWizard({ open, onClose, site, onUpdated }) {
                           {wpTestResult && wpTestLoading === null && wpTestResult.status && (
                             <div className={`mt-1 p-2.5 rounded-lg border text-xs leading-relaxed ${wpTestResult.status === 'ok' ? 'bg-emerald-50 border-emerald-200 text-emerald-800' : 'bg-[#7380b6]/10 border-[#7380b6]/30 text-[#4a5583]'}`} data-testid={`wp-test-result-${idx}`}>
                               <div className="flex items-start gap-1.5">
-                                {wpTestResult.status === 'ok' ? <Check className="w-3.5 h-3.5 mt-0.5 text-emerald-600 flex-shrink-0" /> : <X className="w-3.5 h-3.5 mt-0.5 text-[#7380b6]0 flex-shrink-0" />}
+                                {wpTestResult.status === 'ok' ? <Check className="w-3.5 h-3.5 mt-0.5 text-emerald-600 flex-shrink-0" /> : <X className="w-3.5 h-3.5 mt-0.5 text-[#7380b6] flex-shrink-0" />}
                                 <p>{wpTestResult.diagnosis}</p>
                               </div>
                             </div>
@@ -969,7 +969,7 @@ export default function EditMainSiteWizard({ open, onClose, site, onUpdated }) {
                           {ROLE_OPTIONS.map(r => <option key={r.value} value={r.value}>{r.label}</option>)}
                         </select>
                         <button onClick={() => handleRemoveUser(u.user_id)} className="w-7 h-7 rounded-lg flex items-center justify-center hover:bg-[#7380b6]/10 transition-colors opacity-0 group-hover:opacity-100" data-testid={`remove-user-${u.user_id}`}>
-                          <Trash2 className="w-3.5 h-3.5 text-zinc-400 hover:text-[#7380b6]0" />
+                          <Trash2 className="w-3.5 h-3.5 text-zinc-400 hover:text-[#7380b6]" />
                         </button>
                       </div>
                     );

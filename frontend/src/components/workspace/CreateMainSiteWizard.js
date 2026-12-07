@@ -414,7 +414,7 @@ const StepStations = ({ stations, onStationsChange }) => {
               </div>
               <button
                 onClick={() => removeStation(idx)}
-                className="w-7 h-7 rounded-lg flex items-center justify-center text-zinc-400 hover:text-[#7380b6]0 hover:bg-[#7380b6]/10 transition-colors"
+                className="w-7 h-7 rounded-lg flex items-center justify-center text-zinc-400 hover:text-[#7380b6] hover:bg-[#7380b6]/10 transition-colors"
                 data-testid={`remove-station-${idx}`}
               >
                 <Trash2 className="w-3.5 h-3.5" />
@@ -521,7 +521,7 @@ const ClaraTestResult = ({ status, diagnosis, loading }) => {
       isOk ? 'bg-emerald-50 border-emerald-200 text-emerald-800' : 'bg-[#7380b6]/10 border-[#7380b6]/30 text-[#4a5583]'
     }`} data-testid="clara-test-result">
       <div className="flex items-start gap-2">
-        {isOk ? <Check className="w-4 h-4 mt-0.5 text-emerald-600 flex-shrink-0" /> : <X className="w-4 h-4 mt-0.5 text-[#7380b6]0 flex-shrink-0" />}
+        {isOk ? <Check className="w-4 h-4 mt-0.5 text-emerald-600 flex-shrink-0" /> : <X className="w-4 h-4 mt-0.5 text-[#7380b6] flex-shrink-0" />}
         <p>{diagnosis}</p>
       </div>
     </div>
@@ -805,7 +805,7 @@ const DeployStep = ({ label, status, delay }) => (
       ) : status === 'failed' ? (
         <motion.div
           initial={{ scale: 0 }} animate={{ scale: 1 }}
-          className="w-10 h-10 bg-[#7380b6]/100 rounded-full flex items-center justify-center"
+          className="w-10 h-10 bg-[#7380b6] rounded-full flex items-center justify-center"
           data-testid="deploy-step-failed-icon"
         >
           <X className="w-5 h-5 text-white" />
@@ -1181,7 +1181,7 @@ const StepImportDataset = ({ token, onDone, onBack }) => {
             {result.status === 'success' ? (
               <CheckCircle2 className="w-5 h-5 text-emerald-500 flex-shrink-0" />
             ) : (
-              <XCircle className="w-5 h-5 text-[#7380b6]0 flex-shrink-0" />
+              <XCircle className="w-5 h-5 text-[#7380b6] flex-shrink-0" />
             )}
             <div className="flex-1 min-w-0">
               <div className="text-sm font-semibold text-zinc-800 truncate">{result.name}</div>

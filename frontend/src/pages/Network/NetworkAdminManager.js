@@ -13,6 +13,7 @@ import {
   ShieldCheck, Loader2, UserPlus, Lock
 } from 'lucide-react';
 import { getAvatarUrl } from '../../utils/avatar';
+import { confirmAction, promptText } from '../../lib/dialogs';
 
 const API = process.env.REACT_APP_BACKEND_URL;
 
@@ -126,7 +127,7 @@ export default function NetworkAdminManager({ open, onClose, inline = false }) {
   };
 
   const handleRemove = async (adminId) => {
-    if (!confirm('Are you sure you want to remove this network admin?')) return;
+    if (!await confirmAction('Are you sure you want to remove this network admin?')) return;
     try {
       const res = await fetch(`${API}/api/users/network-admins/${adminId}`, {
         method: 'DELETE',
@@ -223,7 +224,7 @@ export default function NetworkAdminManager({ open, onClose, inline = false }) {
                     <div className="flex items-center gap-2">
                       <span className="text-sm font-medium text-zinc-900">{admin.name}</span>
                       {admin.is_primary_network_admin && (
-                        <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-[#7380b6]/20 text-[#7380b6]0 border border-[#7380b6]/20">
+                        <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-[#7380b6]/20 text-[#7380b6] border border-[#7380b6]/20">
                           Primary
                         </span>
                       )}
@@ -397,7 +398,7 @@ export default function NetworkAdminManager({ open, onClose, inline = false }) {
       <DialogContent className="bg-white border-zinc-200 max-w-2xl max-h-[85vh] overflow-y-auto" data-testid="network-admin-manager">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2 text-xl">
-            <Crown className="w-5 h-5 text-[#7380b6]0" />
+            <Crown className="w-5 h-5 text-[#7380b6]" />
             Network Admins
           </DialogTitle>
         </DialogHeader>

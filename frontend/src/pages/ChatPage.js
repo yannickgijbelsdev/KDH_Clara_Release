@@ -918,7 +918,7 @@ const ChatPage = () => {
                       variant="ghost" 
                       size="icon"
                       onClick={() => setShowDeleteDialog(true)}
-                      className="text-zinc-400 hover:text-[#7380b6] hover:bg-[#7380b6]/100/10"
+                      className="text-zinc-400 hover:text-[#7380b6] hover:bg-[#7380b6]/10"
                       title="Delete conversation"
                     >
                       <Trash2 className="w-5 h-5" />
@@ -1329,7 +1329,7 @@ const ChatPage = () => {
                             <Button
                               variant="ghost"
                               size="icon"
-                              className="h-8 w-8 text-[#7380b6] hover:text-[#7380b6] hover:bg-[#7380b6]/100/10"
+                              className="h-8 w-8 text-[#7380b6] hover:text-[#7380b6] hover:bg-[#7380b6]/10"
                               onClick={() => handleManageMember('remove', member.id)}
                             >
                               <UserMinus className="w-4 h-4" />
@@ -1378,7 +1378,7 @@ const ChatPage = () => {
         <AlertDialogContent className="bg-white border-zinc-200">
           <AlertDialogHeader>
             <AlertDialogTitle className="text-zinc-900 flex items-center gap-2">
-              <Trash2 className="w-5 h-5 text-[#7380b6]0" />
+              <Trash2 className="w-5 h-5 text-[#7380b6]" />
               {activeThread?.type === 'private' ? 'Delete Conversation' : 'Delete Group'}
             </AlertDialogTitle>
             <AlertDialogDescription className="text-zinc-400">
@@ -1397,7 +1397,7 @@ const ChatPage = () => {
             <Button
               onClick={handleDeleteGroup}
               disabled={deleting}
-              className="bg-[#7380b6]/100 hover:bg-[#7380b6] text-white"
+              className="bg-[#7380b6] hover:bg-[#7380b6] text-white"
             >
               {deleting ? (
                 <>

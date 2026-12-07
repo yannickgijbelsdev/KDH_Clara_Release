@@ -335,7 +335,7 @@ const TriggerDialog = ({ isOpen, onClose, trigger, onSave, stations = [] }) => {
       <DialogContent className="bg-white border-zinc-200 max-w-2xl max-h-[90vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle className="text-zinc-900 flex items-center gap-2">
-            <Volume2 className="w-5 h-5 text-[#7380b6]0" />
+            <Volume2 className="w-5 h-5 text-[#7380b6]" />
             {trigger ? 'Edit Audio Trigger' : 'Create Audio Trigger'}
           </DialogTitle>
         </DialogHeader>
@@ -405,7 +405,7 @@ const TriggerDialog = ({ isOpen, onClose, trigger, onSave, stations = [] }) => {
                   isUploading={uploadingIn}
                 />
               </div>
-              <div className="p-4 bg-[#7380b6]/100/10 border border-[#7380b6]/30 rounded-lg">
+              <div className="p-4 bg-[#7380b6]/10 border border-[#7380b6]/30 rounded-lg">
                 <AudioFileUpload
                   label="OUT Sound (triggers deactivation) - Optional"
                   filename={trigger?.out_sound_filename}
@@ -451,7 +451,7 @@ const TriggerDialog = ({ isOpen, onClose, trigger, onSave, stations = [] }) => {
                 />
               )}
             </div>
-            <div className="space-y-3 p-4 bg-[#7380b6]/100/10 border border-[#7380b6]/30 rounded-lg">
+            <div className="space-y-3 p-4 bg-[#7380b6]/10 border border-[#7380b6]/30 rounded-lg">
               <Label className="text-[#7380b6] font-medium">When OUT sound / timeout:</Label>
               <Select
                 value={formData.out_action_type}
@@ -684,7 +684,7 @@ const AudioTriggersPage = () => {
       <div className="flex items-center justify-between mb-6">
         <div>
           <h1 className="text-2xl font-bold text-zinc-900 flex items-center gap-3">
-            <Volume2 className="w-7 h-7 text-[#7380b6]0" />
+            <Volume2 className="w-7 h-7 text-[#7380b6]" />
             Audio Triggers
           </h1>
           <p className="text-zinc-400 mt-1">
@@ -812,7 +812,7 @@ const AudioTriggersPage = () => {
                       variant="outline"
                       size="sm"
                       onClick={() => handleTest(trigger.id, 'deactivate')}
-                      className="border-[#7380b6] text-[#7380b6] hover:bg-[#7380b6]/100/20"
+                      className="border-[#7380b6] text-[#7380b6] hover:bg-[#7380b6]/20"
                     >
                       <Pause className="w-3.5 h-3.5 mr-1" />
                       Test OUT
@@ -859,7 +859,7 @@ const AudioTriggersPage = () => {
             </AlertDialogCancel>
             <AlertDialogAction 
               onClick={() => handleDelete(deleteDialog.triggerId)}
-              className="bg-[#7380b6]/100 hover:bg-[#7380b6] text-white"
+              className="bg-[#7380b6] hover:bg-[#7380b6] text-white"
             >
               Delete
             </AlertDialogAction>
@@ -900,12 +900,12 @@ const AudioTriggersPage = () => {
                         <td className="px-4 py-2 text-zinc-400">
                           {format(new Date(log.timestamp), 'HH:mm:ss')}
                         </td>
-                        <td className="px-4 py-2 text-white">{log.trigger_name}</td>
+                        <td className="px-4 py-2 text-zinc-900">{log.trigger_name}</td>
                         <td className="px-4 py-2 text-zinc-400">{log.station}</td>
                         <td className="px-4 py-2">
                           <span className={`px-2 py-0.5 rounded text-xs ${
                             log.event === 'in_detected' ? 'bg-green-500/20 text-green-400' :
-                            log.event === 'out_detected' ? 'bg-[#7380b6]/100/20 text-[#7380b6]' :
+                            log.event === 'out_detected' ? 'bg-[#7380b6]/20 text-[#7380b6]' :
                             'bg-yellow-500/20 text-yellow-400'
                           }`}>
                             {log.event}

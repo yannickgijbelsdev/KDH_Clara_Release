@@ -48,7 +48,7 @@ export function ConnectionStatus({ testUrl, headers, autoCheck = true, label, cl
   const bgColor = loading ? 'bg-zinc-50 border-zinc-200' :
     status?.status === 'ok' ? 'bg-emerald-500/5 border-emerald-500/20' :
     status?.status === 'warning' ? 'bg-amber-500/5 border-amber-500/20' :
-    status?.status === 'error' ? 'bg-[#7380b6]/100/5 border-[#7380b6]/20' :
+    status?.status === 'error' ? 'bg-[#7380b6]/5 border-[#7380b6]/20' :
     'bg-zinc-50 border-zinc-200';
 
   const statusColor = status?.status === 'ok' ? 'text-emerald-400' :
@@ -84,7 +84,7 @@ export function ConnectionStatus({ testUrl, headers, autoCheck = true, label, cl
                 </ol>
                 {status.link && (
                   <a href={status.link} target="_blank" rel="noopener noreferrer"
-                    className="mt-2 inline-flex items-center gap-1 text-xs text-[#7380b6]0 hover:text-[#7380b6] transition-colors">
+                    className="mt-2 inline-flex items-center gap-1 text-xs text-[#7380b6] hover:text-[#7380b6] transition-colors">
                     <ExternalLink className="w-3 h-3" />
                     {status.link_label || 'Open link'}
                   </a>

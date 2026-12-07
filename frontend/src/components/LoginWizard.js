@@ -130,7 +130,7 @@ export default function LoginWizard({ open, onClose, siteName, userName, user })
               <div className="relative mb-6">
                 {/* Animated orange glow pulse */}
                 <motion.div
-                  className="absolute inset-0 rounded-full bg-[#7380b6]/100"
+                  className="absolute inset-0 rounded-full bg-[#7380b6]"
                   initial={{ scale: 0, opacity: 0 }}
                   animate={{
                     scale: [0, 1.6, 1.25],

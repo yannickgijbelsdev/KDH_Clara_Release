@@ -13,11 +13,11 @@ const API = process.env.REACT_APP_BACKEND_URL;
 
 const SITE_TYPES = {
   radio:          { icon: Radio,        color: '#7380b6', label: 'Radio' },
-  server:         { icon: HardDrive,    color: '#3b82f6', label: 'Datacenter' },
-  technical:      { icon: Network,      color: '#10b981', label: 'Data connection' },
+  server:         { icon: HardDrive,    color: '#2876f5', label: 'Datacenter' },
+  technical:      { icon: Network,      color: '#0c8d62', label: 'Data connection' },
   task_scheduler: { icon: LayoutGrid,   color: '#8b5cf6', label: 'Tasks' },
-  external_host:  { icon: ExternalLink, color: '#06b6d4', label: 'External host' },
-  wp_security:    { icon: Shield,       color: '#ef4444', label: 'WP Security' },
+  external_host:  { icon: ExternalLink, color: '#04889f', label: 'External host' },
+  wp_security:    { icon: Shield,       color: '#ed2c2c', label: 'WP Security' },
   clara_custom:   { icon: Plug,         color: '#a855f7', label: 'Clara Custom' },
   custom:         { icon: Plug,         color: '#a855f7', label: 'Custom' },
 };

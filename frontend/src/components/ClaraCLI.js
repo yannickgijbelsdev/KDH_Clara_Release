@@ -284,7 +284,7 @@ export default function ClaraCLI({ triggerRef }) {
                     </>
                   ) : accessStatus === 'denied' ? (
                     <>
-                      <h3 className="text-lg font-semibold text-white">Access Denied</h3>
+                      <h3 className="text-lg font-semibold text-zinc-900">Access Denied</h3>
                       <p className="text-sm text-zinc-400">
                         Your CLI access request has been denied. Please contact Clara Support for more information.
                       </p>

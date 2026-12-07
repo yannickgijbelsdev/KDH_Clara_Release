@@ -7,6 +7,7 @@ import { Input } from '../../components/ui/input';
 import { Label } from '../../components/ui/label';
 import { toast } from 'sonner';
 import { Key, Plus, Trash2, Copy, CheckCircle2, Clock, Shield, Eye, EyeOff } from 'lucide-react';
+import { confirmAction, promptText } from '../../lib/dialogs';
 
 const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
 
@@ -48,7 +49,7 @@ export default function ApiKeysPage() {
   };
 
   const handleDelete = async (id) => {
-    if (!window.confirm('Deactivate this API key?')) return;
+    if (!await confirmAction('Deactivate this API key?')) return;
     try {
       await axios.delete(`${API}/xml-imports/api-keys/${id}`);
       toast.success('API key deactivated');
@@ -79,7 +80,7 @@ export default function ApiKeysPage() {
       {newKey && (
         <div className="bg-[#7380b6]/5 border border-[#7380b6]/20 rounded-full p-5" data-testid="new-key-reveal">
           <div className="flex items-start gap-3">
-            <Shield className="w-5 h-5 text-[#7380b6]0 flex-shrink-0 mt-0.5" />
+            <Shield className="w-5 h-5 text-[#7380b6] flex-shrink-0 mt-0.5" />
             <div className="flex-1">
               <p className="text-sm font-medium text-[#7380b6]">New API Key Created</p>
               <p className="text-xs text-zinc-400 mt-1">Copy this key now. It will not be shown again.</p>
@@ -140,11 +141,11 @@ export default function ApiKeysPage() {
           <div className="divide-y divide-zinc-800">
             {keys.map(k => (
               <div key={k.id} className={`flex items-center px-4 py-3 gap-3 ${!k.active ? 'opacity-40' : ''}`} data-testid={`key-${k.id}`}>
-                <Key className={`w-4 h-4 flex-shrink-0 ${k.active ? 'text-[#7380b6]0' : 'text-zinc-600'}`} />
+                <Key className={`w-4 h-4 flex-shrink-0 ${k.active ? 'text-[#7380b6]' : 'text-zinc-600'}`} />
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2">
                     <span className="text-sm text-zinc-700 font-medium">{k.name}</span>
-                    {!k.active && <span className="text-[10px] px-1.5 py-0.5 rounded bg-[#7380b6]/100/10 text-[#7380b6]">Inactive</span>}
+                    {!k.active && <span className="text-[10px] px-1.5 py-0.5 rounded bg-[#7380b6]/10 text-[#7380b6]">Inactive</span>}
                   </div>
                   <div className="flex items-center gap-3 mt-0.5">
                     <span className="text-xs text-zinc-500 font-mono">{k.key_prefix}</span>
@@ -157,7 +158,7 @@ export default function ApiKeysPage() {
                   </div>
                 </div>
                 {k.active && (
-                  <button onClick={() => handleDelete(k.id)} className="p-1.5 rounded hover:bg-[#7380b6]/100/20 text-zinc-500 hover:text-[#7380b6]" title="Deactivate">
+                  <button onClick={() => handleDelete(k.id)} className="p-1.5 rounded hover:bg-[#7380b6]/20 text-zinc-500 hover:text-[#7380b6]" title="Deactivate">
                     <Trash2 className="w-4 h-4" />
                   </button>
                 )}

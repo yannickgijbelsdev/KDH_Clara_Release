@@ -10,6 +10,7 @@ import {
   FileText, Download, Trash2, Eye, ChevronLeft, ChevronRight,
   Upload, Search, Filter, ArrowUpDown, Loader2, CheckCircle2, XCircle, Clock
 } from 'lucide-react';
+import { confirmAction, promptText } from '../../lib/dialogs';
 
 const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
 
@@ -56,7 +57,7 @@ export default function XmlDashboard() {
   useEffect(() => { fetchImports(); }, [fetchImports]);
 
   const handleDelete = async (id) => {
-    if (!window.confirm('Delete this import?')) return;
+    if (!await confirmAction('Delete this import?')) return;
     try {
       await axios.delete(`${API}/xml-imports/${id}`);
       toast.success('Import deleted');
@@ -107,7 +108,7 @@ export default function XmlDashboard() {
               key={s}
               onClick={() => { setStatusFilter(s); setPage(1); }}
               className={`px-3 py-1.5 rounded text-xs font-medium transition-colors ${
-                statusFilter === s ? 'bg-[#7380b6]/20 text-[#7380b6]0 border border-[#7380b6]/30' : 'bg-zinc-100 text-zinc-500 hover:bg-zinc-200 border border-zinc-200'
+                statusFilter === s ? 'bg-[#7380b6]/20 text-[#7380b6] border border-[#7380b6]/30' : 'bg-zinc-100 text-zinc-500 hover:bg-zinc-200 border border-zinc-200'
               }`}
               data-testid={`filter-${s || 'all'}`}
             >
@@ -177,7 +178,7 @@ export default function XmlDashboard() {
                         <button onClick={() => handleDownload(imp.id, imp.file_name)} className="p-1.5 rounded hover:bg-zinc-200 text-zinc-400 hover:text-zinc-700" title="Download">
                           <Download className="w-4 h-4" />
                         </button>
-                        <button onClick={() => handleDelete(imp.id)} className="p-1.5 rounded hover:bg-[#7380b6]/100/20 text-zinc-400 hover:text-[#7380b6]" title="Delete" data-testid={`delete-${imp.id}`}>
+                        <button onClick={() => handleDelete(imp.id)} className="p-1.5 rounded hover:bg-[#7380b6]/20 text-zinc-400 hover:text-[#7380b6]" title="Delete" data-testid={`delete-${imp.id}`}>
                           <Trash2 className="w-4 h-4" />
                         </button>
                       </div>

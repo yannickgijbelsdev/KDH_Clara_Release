@@ -8,6 +8,7 @@ import {
   ArrowLeft, Download, Trash2, FileText, Clock, CheckCircle2, XCircle,
   Code, User, Calendar, Layers, Tag, AlertTriangle, Loader2
 } from 'lucide-react';
+import { confirmAction, promptText } from '../../lib/dialogs';
 
 const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
 
@@ -49,7 +50,7 @@ export default function XmlDetails() {
   };
 
   const handleDelete = async () => {
-    if (!window.confirm('Delete this import and its XML file?')) return;
+    if (!await confirmAction('Delete this import and its XML file?')) return;
     try {
       await axios.delete(`${API}/xml-imports/${importId}`);
       toast.success('Import deleted');
@@ -97,7 +98,7 @@ export default function XmlDetails() {
           <Button variant="outline" size="sm" onClick={() => window.open(`${API}/xml-imports/${importId}/download`, '_blank')} className="border-zinc-300 text-zinc-600">
             <Download className="w-4 h-4 mr-1.5" />Download
           </Button>
-          <Button variant="outline" size="sm" onClick={handleDelete} className="border-[#7380b6]/30 text-[#7380b6] hover:bg-[#7380b6]/100/10" data-testid="delete-import-btn">
+          <Button variant="outline" size="sm" onClick={handleDelete} className="border-[#7380b6]/30 text-[#7380b6] hover:bg-[#7380b6]/10" data-testid="delete-import-btn">
             <Trash2 className="w-4 h-4 mr-1.5" />Delete
           </Button>
         </div>
@@ -111,7 +112,7 @@ export default function XmlDetails() {
 
       {/* Error message */}
       {imp.error_message && (
-        <div className="bg-[#7380b6]/100/5 border border-[#7380b6]/20 rounded-xl p-4 flex items-start gap-3" data-testid="error-message">
+        <div className="bg-[#7380b6]/5 border border-[#7380b6]/20 rounded-xl p-4 flex items-start gap-3" data-testid="error-message">
           <AlertTriangle className="w-5 h-5 text-[#7380b6] flex-shrink-0 mt-0.5" />
           <div>
             <p className="text-sm font-medium text-[#7380b6]">Error</p>

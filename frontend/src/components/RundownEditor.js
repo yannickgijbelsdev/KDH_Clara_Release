@@ -481,7 +481,7 @@ const RundownEditor = ({ showId, canEdit = true, showStartTime = null, presenter
           <div className="w-12 h-12 bg-zinc-100 rounded-full flex items-center justify-center mx-auto mb-3">
             <ListOrdered className="w-6 h-6 text-zinc-500" />
           </div>
-          <h3 className="text-white font-medium mb-1">No items yet</h3>
+          <h3 className="text-zinc-900 font-medium mb-1">No items yet</h3>
           <p className="text-zinc-500 text-sm mb-4">{canEdit ? 'Start building your rundown' : 'No rundown items'}</p>
           {canEdit && (
             <Button
@@ -558,7 +558,7 @@ const RundownEditor = ({ showId, canEdit = true, showStartTime = null, presenter
                     <p className="text-sm text-zinc-700 truncate">{u.name}</p>
                     <p className="text-[10px] text-zinc-500 truncate">{u.email}</p>
                   </div>
-                  {isPresenter && <span className="text-[10px] px-1.5 py-0.5 rounded bg-[#7380b6]/20 text-[#7380b6]0">Presenter</span>}
+                  {isPresenter && <span className="text-[10px] px-1.5 py-0.5 rounded bg-[#7380b6]/20 text-[#7380b6]">Presenter</span>}
                   {isMember && <div className="w-2 h-2 rounded-full bg-violet-500" />}
                 </div>
               );

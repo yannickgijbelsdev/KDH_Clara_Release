@@ -28,14 +28,15 @@ import {
 } from '../../components/ui/dropdown-menu';
 import { getAvatarUrl } from '../../utils/avatar';
 import { getAuthToken } from '../../lib/authToken';
+import { confirmAction, promptText } from '../../lib/dialogs';
 
 const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
 
 const PRIORITY_CONFIG = {
   low: { label: 'Low', color: 'bg-zinc-500/20 text-zinc-400 border-zinc-500/30' },
   medium: { label: 'Medium', color: 'bg-blue-500/20 text-blue-400 border-blue-500/30' },
-  high: { label: 'High', color: 'bg-[#7380b6]/20 text-[#7380b6]0 border-[#7380b6]/30' },
-  urgent: { label: 'Urgent', color: 'bg-[#7380b6]/100/20 text-[#7380b6] border-[#7380b6]/30' },
+  high: { label: 'High', color: 'bg-[#7380b6]/20 text-[#7380b6] border-[#7380b6]/30' },
+  urgent: { label: 'Urgent', color: 'bg-[#7380b6]/20 text-[#7380b6] border-[#7380b6]/30' },
 };
 
 const LABEL_COLORS = [
@@ -626,7 +627,7 @@ function KanbanBoardView({ boardId, onBack, mainSiteId, headers }) {
   };
 
   const handleDeleteColumn = async (columnId) => {
-    if (!window.confirm('Delete this column and all its tasks?')) return;
+    if (!await confirmAction('Delete this column and all its tasks?')) return;
     try {
       await axios.delete(`${API}/task-boards/boards/${boardId}/columns/${columnId}`, { headers });
       setColumns(prev => prev.filter(c => c.id !== columnId));
@@ -764,7 +765,7 @@ function KanbanBoardView({ boardId, onBack, mainSiteId, headers }) {
                         {u.name?.charAt(0).toUpperCase() || '?'}
                       </div>
                       <div className="flex-1 min-w-0">
-                        <p className="text-xs text-white truncate">{u.name}</p>
+                        <p className="text-xs text-zinc-900 truncate">{u.name}</p>
                         <p className="text-[10px] text-zinc-500 truncate">{u.email}</p>
                       </div>
                       {isMember && <div className="w-2 h-2 rounded-full bg-[#7380b6]" />}
@@ -898,7 +899,7 @@ export default function TaskBoardsPage() {
   };
 
   const handleDeleteBoard = async (id) => {
-    if (!window.confirm('Delete this board and all its tasks?')) return;
+    if (!await confirmAction('Delete this board and all its tasks?')) return;
     try {
       await axios.delete(`${API}/task-boards/boards/${id}`, { headers });
       setBoards(prev => prev.filter(b => b.id !== id));

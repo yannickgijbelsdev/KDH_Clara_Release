@@ -47,17 +47,17 @@ function timeAgo(iso) {
 const SITE_TYPE_CONFIG = {
   radio:          { icon: Radio,        color: '#7380b6', label: 'Radio',       bg: '/images/env_radio.jpg' },
   server:         { icon: HardDrive,    color: '#3b82f6', label: 'Datacenter',  bg: '/images/env_server.jpg' },
-  technical:      { icon: Network,      color: '#10b981', label: 'Data Conn.',  bg: '/images/env_technical.jpg' },
+  technical:      { icon: Network,      color: '#0c8d62', label: 'Data Conn.',  bg: '/images/env_technical.jpg' },
   task_scheduler: { icon: LayoutGrid,   color: '#8b5cf6', label: 'Tasks',       bg: '/images/env_task_scheduler.jpg' },
-  external_host:  { icon: ExternalLink, color: '#06b6d4', label: 'Ext. Host',   bg: '/images/env_external_host.jpg' },
+  external_host:  { icon: ExternalLink, color: '#04889f', label: 'Ext. Host',   bg: '/images/env_external_host.jpg' },
   wp_security:    { icon: Shield,       color: '#ef4444', label: 'WP Security', bg: '/images/env_wp_security.jpg' },
-  clara_custom:   { icon: Plug,         color: '#7c1ac8', label: 'Clara Custom', bg: '/images/env_technical.jpg' },
-  custom:         { icon: Plug,         color: '#7c1ac8', label: 'Custom',      bg: '/images/env_technical.jpg' },
+  clara_custom:   { icon: Plug,         color: '#a853e9', label: 'Clara Custom', bg: '/images/env_technical.jpg' },
+  custom:         { icon: Plug,         color: '#a853e9', label: 'Custom',      bg: '/images/env_technical.jpg' },
 };
 
 const STATUS_CONFIG = {
   completed: { icon: CheckCircle, color: 'text-emerald-600', bg: 'bg-emerald-50', label: 'Completed' },
-  failed: { icon: XCircle, color: 'text-[#7380b6]0', bg: 'bg-[#7380b6]/10', label: 'Failed' },
+  failed: { icon: XCircle, color: 'text-[#7380b6]', bg: 'bg-[#7380b6]/10', label: 'Failed' },
   in_progress: { icon: Loader2, color: 'text-amber-500', bg: 'bg-amber-50', label: 'In Progress', spin: true },
 };
 
@@ -265,7 +265,7 @@ const BackupDetailPanel = ({
                   <button
                     onClick={() => onRemoveClone(clone.id)}
                     disabled={deletingClone === clone.id}
-                    className="w-6 h-6 rounded-md flex items-center justify-center hover:bg-[#7380b6]/15 text-zinc-400 hover:text-[#7380b6]0 transition-colors"
+                    className="w-6 h-6 rounded-md flex items-center justify-center hover:bg-[#7380b6]/15 text-zinc-400 hover:text-[#7380b6] transition-colors"
                     data-testid={`panel-delete-clone-${clone.id}`}
                   >
                     {deletingClone === clone.id ? <Loader2 className="w-3 h-3 animate-spin" /> : <Trash2 className="w-3 h-3" />}
@@ -332,7 +332,7 @@ const BackupDetailPanel = ({
                       )}
                       <button
                         onClick={() => onDeleteBackup(backup.id)}
-                        className="w-7 h-7 rounded-lg flex items-center justify-center hover:bg-[#7380b6]/10 text-zinc-300 hover:text-[#7380b6]0 transition-colors"
+                        className="w-7 h-7 rounded-lg flex items-center justify-center hover:bg-[#7380b6]/10 text-zinc-300 hover:text-[#7380b6] transition-colors"
                         title="Delete"
                         data-testid={`delete-backup-${backup.id}`}
                       >

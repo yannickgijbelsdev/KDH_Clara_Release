@@ -11,7 +11,7 @@ import { getAuthToken } from '../lib/authToken';
 const API = process.env.REACT_APP_BACKEND_URL;
 
 const SEVERITY_CONFIG = {
-  critical: { icon: ShieldOff, color: 'text-[#7380b6]0', bg: 'bg-[#7380b6]/10', border: 'border-[#7380b6]/30', badge: 'bg-[#7380b6]/100' },
+  critical: { icon: ShieldOff, color: 'text-[#7380b6]', bg: 'bg-[#7380b6]/10', border: 'border-[#7380b6]/30', badge: 'bg-[#7380b6]' },
   warning: { icon: AlertTriangle, color: 'text-amber-500', bg: 'bg-amber-50', border: 'border-amber-200', badge: 'bg-amber-500' },
   info: { icon: Info, color: 'text-blue-500', bg: 'bg-blue-50', border: 'border-blue-200', badge: 'bg-blue-500' },
 };
@@ -135,7 +135,7 @@ export default function ClaraRackScan() {
           <div className="flex-1 overflow-y-auto px-6 py-4 min-h-0">
             {scanning ? (
               <div className="flex flex-col items-center py-12 gap-4">
-                <Loader2 className="w-8 h-8 text-[#7380b6]0 animate-spin" />
+                <Loader2 className="w-8 h-8 text-[#7380b6] animate-spin" />
                 <div className="text-center">
                   <p className="text-sm text-zinc-600 font-medium">Scanning racks and sites...</p>
                   <p className="text-xs text-zinc-400 mt-1">Checking firewalls, configurations, and security</p>
@@ -147,7 +147,7 @@ export default function ClaraRackScan() {
                 <div className="flex gap-2 mb-4">
                   {result?.summary?.critical > 0 && (
                     <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#7380b6]/10 border border-[#7380b6]/30">
-                      <span className="w-2 h-2 rounded-full bg-[#7380b6]/100" />
+                      <span className="w-2 h-2 rounded-full bg-[#7380b6]" />
                       <span className="text-[11px] font-semibold text-[#7380b6]">{result.summary.critical} Critical</span>
                     </div>
                   )}

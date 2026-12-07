@@ -96,7 +96,7 @@ export const WorkspaceSidebar = ({
                   className={cn(
                     'w-11 h-11 flex items-center justify-center rounded-2xl transition-all duration-200 relative',
                     isActive
-                      ? 'bg-[#7380b6]/15 text-[#7380b6]0 shadow-[0_0_20px_rgba(221,12,81,0.15)]'
+                      ? 'bg-[#7380b6]/15 text-[#7380b6] shadow-[0_0_20px_rgba(221,12,81,0.15)]'
                       : 'text-zinc-500 hover:text-white hover:bg-white/[0.06]'
                   )}
                 >
@@ -107,7 +107,7 @@ export const WorkspaceSidebar = ({
                     </span>
                   )}
                   {isActive && (
-                    <span className="absolute left-0 top-1/2 -translate-y-1/2 -translate-x-[3px] w-[3px] h-5 rounded-r-full bg-[#7380b6]/100" />
+                    <span className="absolute left-0 top-1/2 -translate-y-1/2 -translate-x-[3px] w-[3px] h-5 rounded-r-full bg-[#7380b6]" />
                   )}
                 </NavLink>
               </TooltipTrigger>

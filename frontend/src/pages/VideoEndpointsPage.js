@@ -32,6 +32,7 @@ import {
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../components/ui/select';
 import { Switch } from '../components/ui/switch';
 import usePageTitle from '../hooks/usePageTitle';
+import { confirmAction, promptText } from '../lib/dialogs';
 
 const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
 
@@ -141,7 +142,7 @@ export default function VideoEndpointsPage() {
   };
 
   const remove = async (item) => {
-    if (!window.confirm(`Delete "${item.name}"? This cannot be undone.`)) return;
+    if (!await confirmAction(`Delete "${item.name}"? This cannot be undone.`)) return;
     try {
       await axios.delete(`${API}/videos/${item.id}`, { headers });
       toast.success('Deleted');

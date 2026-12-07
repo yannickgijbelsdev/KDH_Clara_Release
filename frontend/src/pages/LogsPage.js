@@ -68,7 +68,7 @@ const actionIcons = {
 const categoryColors = {
   auth: 'bg-blue-500/20 text-blue-400',
   user: 'bg-violet-500/20 text-violet-400',
-  show: 'bg-[#7380b6]/20 text-[#7380b6]0',
+  show: 'bg-[#7380b6]/20 text-[#7380b6]',
   rundown: 'bg-amber-500/20 text-amber-400',
   content: 'bg-green-500/20 text-green-400',
   media: 'bg-cyan-500/20 text-cyan-400',
@@ -273,7 +273,7 @@ const LogsPage = () => {
         <td className="px-4 py-3">
           <div className="flex items-center gap-3">
             <div className="p-2 bg-zinc-50 rounded-lg">
-              <ActionIcon className="w-4 h-4 text-[#7380b6]0" />
+              <ActionIcon className="w-4 h-4 text-[#7380b6]" />
             </div>
             <div>
               <p className="text-zinc-700 font-medium">{log.action}</p>

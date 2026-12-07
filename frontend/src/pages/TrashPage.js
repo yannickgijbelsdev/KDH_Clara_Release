@@ -239,8 +239,8 @@ const TrashPage = () => {
 
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-2 mb-1">
-                        <h3 className="text-white font-semibold truncate">{item.title}</h3>
-                        <span className="px-2 py-0.5 rounded-full text-xs font-medium bg-[#7380b6]/100/20 text-[#7380b6]">
+                        <h3 className="text-zinc-900 font-semibold truncate">{item.title}</h3>
+                        <span className="px-2 py-0.5 rounded-full text-xs font-medium bg-[#7380b6]/20 text-[#7380b6]">
                           Deleted
                         </span>
                       </div>
@@ -253,7 +253,7 @@ const TrashPage = () => {
 
                       <div className="flex flex-wrap items-center gap-3 text-xs text-zinc-500">
                         {item.category && (
-                          <span className="flex items-center gap-1 text-[#7380b6]0/70">
+                          <span className="flex items-center gap-1 text-[#7380b6]/70">
                             <Folder className="w-3 h-3" />
                             {item.category.name}
                           </span>
@@ -314,7 +314,7 @@ const TrashPage = () => {
                       variant="outline"
                       size="sm"
                       onClick={() => setPermanentDeleteItem(item)}
-                      className="bg-transparent border-[#7380b6]/50 text-[#7380b6] hover:bg-[#7380b6]/100/10 gap-1"
+                      className="bg-transparent border-[#7380b6]/50 text-[#7380b6] hover:bg-[#7380b6]/10 gap-1"
                     >
                       <XCircle className="w-4 h-4" />
                       Delete Forever
@@ -332,14 +332,14 @@ const TrashPage = () => {
         <AlertDialogContent className="bg-white border-zinc-200">
           <AlertDialogHeader>
             <AlertDialogTitle className="text-zinc-900 flex items-center gap-2">
-              <AlertTriangle className="w-5 h-5 text-[#7380b6]0" />
+              <AlertTriangle className="w-5 h-5 text-[#7380b6]" />
               Permanently Delete Content
             </AlertDialogTitle>
             <AlertDialogDescription className="text-zinc-400">
               <p className="mb-3">
                 Are you sure you want to permanently delete &quot;{permanentDeleteItem?.title}&quot;?
               </p>
-              <div className="p-3 bg-[#7380b6]/100/10 border border-[#7380b6]/30 rounded-lg">
+              <div className="p-3 bg-[#7380b6]/10 border border-[#7380b6]/30 rounded-lg">
                 <p className="text-sm text-[#7380b6]">
                   <strong>Warning:</strong> This action cannot be undone. The content will be permanently removed from the database.
                 </p>

@@ -29,6 +29,7 @@ import {
   Repeat, Info,
 } from 'lucide-react';
 import { useMainSite } from '../context/MainSiteContext';
+import { confirmAction, promptText } from '../lib/dialogs';
 
 const API = process.env.REACT_APP_BACKEND_URL + '/api';
 
@@ -131,10 +132,15 @@ export default function RoomBookingsPage() {
       } else {
         // Preserve series propagation when editing a recurring booking
         if (isSeries(bookingDraft) || bookingDraft.parent_booking_id) {
-          payload.update_series = window.confirm(
-            'This booking is part of a series. Apply the changes to the entire series? '
-            + 'Choose "Cancel" to only update this occurrence.',
-          );
+          const choice = await confirmAction({
+            title: 'This booking is part of a series',
+            description: 'Apply the changes to every booking in the series, or only to this one?',
+            confirmLabel: 'Whole series',
+            cancelLabel: 'Only this one',
+            tone: 'default',
+          });
+          if (choice === null) { setSaving(false); return; }
+          payload.update_series = choice;
         }
         await axios.put(`${API}/bookings/${bookingDraft.id}`, payload, { headers });
       }
@@ -152,10 +158,15 @@ export default function RoomBookingsPage() {
     const partOfSeries = isSeries(b) || b.parent_booking_id;
     let deleteSeries = false;
     if (partOfSeries) {
-      deleteSeries = window.confirm(
-        `"${b.title}" is part of a series. OK = delete the whole series, Cancel = delete only this occurrence.`,
-      );
-    } else if (!window.confirm(`Delete booking "${b.title}"?`)) {
+      deleteSeries = await confirmAction({
+        title: `Delete "${b.title}"?`,
+        description: 'This booking is part of a series.',
+        confirmLabel: 'Whole series',
+        cancelLabel: 'Only this one',
+        tone: 'danger',
+      });
+      if (deleteSeries === null) return;
+    } else if (!await confirmAction(`Delete booking "${b.title}"?`)) {
       return;
     }
     try {
@@ -190,7 +201,7 @@ export default function RoomBookingsPage() {
   };
 
   const removeRoom = async (r) => {
-    if (!window.confirm(`Delete room "${r.name}"?`)) return;
+    if (!await confirmAction(`Delete room "${r.name}"?`)) return;
     try {
       await axios.delete(`${API}/bookings/rooms/${r.id}`, { headers });
       toast.success('Room deleted');
@@ -233,7 +244,7 @@ export default function RoomBookingsPage() {
         <div>
           <div className="flex justify-between mb-4">
             <p className="text-sm text-zinc-500">Book a room. Radio shows using the same room and time block the booking automatically.</p>
-            <Button onClick={openNewBooking} className="bg-[#7380b6]/100 text-white hover:bg-[#7380b6]" data-testid="new-booking-btn">
+            <Button onClick={openNewBooking} className="bg-[#7380b6] text-white hover:bg-[#7380b6]" data-testid="new-booking-btn">
               <Plus className="w-4 h-4 mr-1" /> New booking
             </Button>
           </div>
@@ -280,7 +291,7 @@ export default function RoomBookingsPage() {
                           <Pencil className="w-3.5 h-3.5" />
                         </Button>
                         <Button size="sm" variant="ghost" onClick={() => removeBooking(b)} data-testid={`delete-booking-${b.id}`}>
-                          <Trash2 className="w-3.5 h-3.5 text-[#7380b6]0" />
+                          <Trash2 className="w-3.5 h-3.5 text-[#7380b6]" />
                         </Button>
                       </div>
                     )}
@@ -322,7 +333,7 @@ export default function RoomBookingsPage() {
                         <Pencil className="w-3 h-3 mr-1" /> Edit
                       </Button>
                       <Button size="sm" variant="outline" onClick={() => removeRoom(r)} data-testid={`delete-room-${r.id}`}>
-                        <Trash2 className="w-3 h-3 mr-1 text-[#7380b6]0" /> Delete
+                        <Trash2 className="w-3 h-3 mr-1 text-[#7380b6]" /> Delete
                       </Button>
                     </div>
                   )}
@@ -466,7 +477,7 @@ export default function RoomBookingsPage() {
           )}
           <DialogFooter>
             <Button variant="ghost" onClick={() => setBookingDraft(null)}><X className="w-4 h-4 mr-1" /> Cancel</Button>
-            <Button onClick={saveBooking} disabled={saving} className="bg-[#7380b6]/100 text-white hover:bg-[#7380b6]" data-testid="booking-save-btn">
+            <Button onClick={saveBooking} disabled={saving} className="bg-[#7380b6] text-white hover:bg-[#7380b6]" data-testid="booking-save-btn">
               {saving ? 'Saving…' : 'Save'}
             </Button>
           </DialogFooter>

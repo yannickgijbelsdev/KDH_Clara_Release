@@ -628,7 +628,7 @@ const RDSSchedulerPage = () => {
           <Button
             variant="outline"
             onClick={handleDeleteClick}
-            className="border-[#7380b6]/50 text-[#7380b6] hover:bg-[#7380b6]/100/10"
+            className="border-[#7380b6]/50 text-[#7380b6] hover:bg-[#7380b6]/10"
           >
             <Trash2 className="w-4 h-4 mr-2" />
             Delete
@@ -651,7 +651,7 @@ const RDSSchedulerPage = () => {
             </AlertDialogCancel>
             <AlertDialogAction 
               onClick={handleDeleteConfirm}
-              className="bg-[#7380b6]/100 hover:bg-[#7380b6] text-white"
+              className="bg-[#7380b6] hover:bg-[#7380b6] text-white"
             >
               Delete
             </AlertDialogAction>

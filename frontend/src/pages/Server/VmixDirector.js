@@ -34,7 +34,7 @@ function StepIndicator({ steps, current }) {
         <div key={i} className="flex items-center gap-1">
           <div className={`flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium transition-all ${
             i < current ? 'bg-emerald-500/20 text-emerald-400' :
-            i === current ? 'bg-[#7380b6]/20 text-[#7380b6]0 ring-1 ring-[#7380b6]/40' :
+            i === current ? 'bg-[#7380b6]/20 text-[#7380b6] ring-1 ring-[#7380b6]/40' :
             'bg-zinc-100 text-zinc-500'
           }`}>
             {i < current ? <Check className="w-3 h-3" /> : <span className="w-3 text-center">{i + 1}</span>}
@@ -384,10 +384,10 @@ export default function VmixDirector() {
         <div className="flex items-center justify-between p-4">
           <div className="flex items-center gap-3">
             <div className={`w-8 h-8 rounded-full flex items-center justify-center ${xmlServers.length > 0 ? 'bg-emerald-500/20' : setupStep === 0 ? 'bg-[#7380b6]/20' : 'bg-zinc-100'}`}>
-              {xmlServers.length > 0 ? <CheckCircle className="w-4 h-4 text-emerald-400" /> : <Monitor className="w-4 h-4 text-[#7380b6]0" />}
+              {xmlServers.length > 0 ? <CheckCircle className="w-4 h-4 text-emerald-400" /> : <Monitor className="w-4 h-4 text-[#7380b6]" />}
             </div>
             <div>
-              <h3 className="text-white font-medium text-sm">XML Server Connection</h3>
+              <h3 className="text-zinc-900 font-medium text-sm">XML Server Connection</h3>
               <p className="text-xs text-zinc-500">{xmlServers.length > 0 ? `${xmlServers.length} XML server(s) available for Now Playing data` : 'No XML servers found. Configure one in the XML Dashboard first.'}</p>
             </div>
           </div>
@@ -402,7 +402,7 @@ export default function VmixDirector() {
         {setupStep === 0 && xmlServers.length === 0 && (
           <div className="px-4 pb-4 border-t border-zinc-200 pt-3">
             <div className="flex items-start gap-2 p-3 bg-[#7380b6]/5 rounded-full border border-[#7380b6]/10">
-              <Settings className="w-4 h-4 text-[#7380b6]0 mt-0.5 flex-shrink-0" />
+              <Settings className="w-4 h-4 text-[#7380b6] mt-0.5 flex-shrink-0" />
               <div className="text-xs text-zinc-400">
                 <p className="text-[#7380b6] font-medium mb-1">How to connect XML servers</p>
                 <p>XML servers provide now-playing metadata for your overlay elements. Go to the <strong>Network Management</strong> dashboard and create a <strong>Virtual Datacenter</strong> (server) site. Once created, the XML server will appear here automatically and feed data to your vMix overlays.</p>
@@ -422,7 +422,7 @@ export default function VmixDirector() {
               </h2>
               <div className="flex items-center gap-2">
                 <button onClick={() => setShowGrid(g => !g)}
-                  className={`flex items-center gap-1 px-2 py-1 rounded text-[10px] transition-colors ${showGrid ? 'bg-[#7380b6]/20 text-[#7380b6]0 border border-[#7380b6]/30' : 'bg-zinc-100 text-zinc-500 border border-zinc-300'}`}
+                  className={`flex items-center gap-1 px-2 py-1 rounded text-[10px] transition-colors ${showGrid ? 'bg-[#7380b6]/20 text-[#7380b6] border border-[#7380b6]/30' : 'bg-zinc-100 text-zinc-500 border border-zinc-300'}`}
                   data-testid="vmix-grid-toggle">
                   <Grid className="w-3 h-3" /> Grid
                 </button>
@@ -524,7 +524,7 @@ export default function VmixDirector() {
                       <Copy className="w-3 h-3 mr-1" /> Copy URL
                     </Button>
                     <a href={`${PRODUCTION_URL}/api/vmix/overlay/${mainSite?.id}/${urlType}`} target="_blank" rel="noreferrer">
-                      <ExternalLink className="w-3.5 h-3.5 text-zinc-500 hover:text-white" />
+                      <ExternalLink className="w-3.5 h-3.5 text-zinc-500 hover:text-zinc-900" />
                     </a>
                   </div>
                 );

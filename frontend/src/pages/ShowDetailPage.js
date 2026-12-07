@@ -77,6 +77,7 @@ import { usePermissions } from '../context/PermissionsContext';
 import RundownEditor from '../components/RundownEditor';
 import { cn } from '../lib/utils';
 import { getAvatarUrl } from '../utils/avatar';
+import { promptText } from '../lib/dialogs';
 
 const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
 const WS_BASE_URL = process.env.REACT_APP_BACKEND_URL?.replace('https://', 'wss://').replace('http://', 'ws://');
@@ -460,7 +461,7 @@ const ShowDetailPage = () => {
         toast.success('Share link copied to clipboard', { description: url });
       } catch (_) {
         // Clipboard blocked (http origin, iframe, etc.) — fall back to a prompt.
-        window.prompt('Copy this public rundown link:', url);
+        await promptText({ title: 'Public rundown link', description: 'Copy it from the field below.', defaultValue: url, readOnly: true, confirmLabel: 'Done', cancelLabel: false });
       }
     } catch (err) {
       toast.error(err.response?.data?.detail || 'Failed to create share link');
@@ -979,7 +980,7 @@ const ShowDetailPage = () => {
         <div className="bg-white border border-zinc-200 rounded-xl p-6 mb-8">
           <div className="flex items-center justify-between mb-4">
             <div className="flex items-center gap-2">
-              <Settings className="w-5 h-5 text-[#7380b6]0" />
+              <Settings className="w-5 h-5 text-[#7380b6]" />
               <h2 className="text-lg font-semibold text-zinc-900">Show Settings</h2>
             </div>
           </div>
@@ -1033,7 +1034,7 @@ const ShowDetailPage = () => {
                     variant="outline"
                     size="sm"
                     onClick={() => setStopRecurrenceDialogOpen(true)}
-                    className="gap-2 bg-transparent border-zinc-300 text-[#7380b6] hover:bg-[#7380b6]/10 hover:text-[#7380b6]0 hover:border-[#7380b6]/50"
+                    className="gap-2 bg-transparent border-zinc-300 text-[#7380b6] hover:bg-[#7380b6]/10 hover:text-[#7380b6] hover:border-[#7380b6]/50"
                   >
                     <CalendarOff className="w-4 h-4" />
                     Stop Recurring
@@ -1182,7 +1183,7 @@ const ShowDetailPage = () => {
                 >
                   <div className="flex items-center gap-3">
                     {expandedFolders.has(folder.id) ? (
-                      <FolderOpen className="w-5 h-5 text-[#7380b6]0" />
+                      <FolderOpen className="w-5 h-5 text-[#7380b6]" />
                     ) : (
                       <Folder className="w-5 h-5 text-zinc-400" />
                     )}
@@ -1344,7 +1345,7 @@ const ShowDetailPage = () => {
         <AlertDialogContent className="bg-white border-zinc-200">
           <AlertDialogHeader>
             <AlertDialogTitle className="text-zinc-900 flex items-center gap-2">
-              <CalendarOff className="w-5 h-5 text-[#7380b6]0" />
+              <CalendarOff className="w-5 h-5 text-[#7380b6]" />
               Stop Recurring Show
             </AlertDialogTitle>
             <AlertDialogDescription className="text-zinc-400">
@@ -1646,7 +1647,7 @@ const VideoEndpointInline = ({ show, setShow, isEditor }) => {
               checked={hasVideo}
               disabled={!isEditor}
               onChange={(e) => toggle(e.target.checked)}
-              className="w-4 h-4 rounded border-zinc-300 text-[#7380b6]0 focus:ring-[#7380b6]"
+              className="w-4 h-4 rounded border-zinc-300 text-[#7380b6] focus:ring-[#7380b6]"
               data-testid="send-to-video-endpoint-checkbox"
             />
             <span className="text-sm font-medium text-zinc-800">Send to Video Endpoint</span>

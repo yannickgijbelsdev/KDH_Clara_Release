@@ -40,6 +40,7 @@ import {
 import CreateContentDialog from '../components/CreateContentDialog';
 import { defaultAvatar } from '../utils/avatar';
 import ShareToSocialDialog from '../components/social/ShareToSocialDialog';
+import { confirmAction, promptText } from '../lib/dialogs';
 
 const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
 
@@ -162,20 +163,27 @@ const ContentLibraryPage = () => {
   // Admin-only: nuke every published News API article on this site.
   // Optionally also deletes the WordPress posts in the same call.
   const unpublishAllNews = async () => {
-    const confirm1 = window.confirm(
+    const confirm1 = await confirmAction(
       'Delete ALL articles for this main site?\n\n' +
       'Every article (draft, ready and published) will be moved to Trash and ' +
       'the public News API will go empty. Recoverable from the admin Trash view.'
     );
     if (!confirm1) return;
-    const alsoWp = window.confirm(
-      'Also DELETE the matching WordPress posts? (Moves them to the WP Trash.)\n\n' +
-      'Click "OK" to also wipe WordPress, "Cancel" to keep WordPress intact and only clear the local library.'
-    );
-    const confirm2 = window.prompt(
-      'Type DELETE to confirm.\n\nThis empties /api/news/* AND the Content Library' +
-      (alsoWp ? ' AND the connected WordPress site(s).' : '.')
-    );
+    const alsoWp = await confirmAction({
+      title: 'Also delete the matching WordPress posts?',
+      description: 'They move to the WordPress Trash. Choose "Keep WordPress" to only clear the Content Library.',
+      confirmLabel: 'Delete in WordPress too',
+      cancelLabel: 'Keep WordPress',
+      tone: 'danger',
+    });
+    if (alsoWp === null) return;
+    const confirm2 = await promptText({
+      title: 'Type DELETE to confirm',
+      description: 'This empties /api/news/* and the Content Library' + (alsoWp ? ', and the connected WordPress site(s).' : '.'),
+      match: 'DELETE',
+      confirmLabel: 'Delete everything',
+      tone: 'danger',
+    });
     if (confirm2 !== 'DELETE') return;
     try {
       const r = await axios.post(
@@ -216,7 +224,7 @@ const ContentLibraryPage = () => {
 
   const bulkDelete = async () => {
     if (selectedIds.size === 0) return;
-    const ok = window.confirm(
+    const ok = await confirmAction(
       `Delete ${selectedIds.size} article${selectedIds.size === 1 ? '' : 's'}?\n\n` +
       'They will be moved to the Trash (soft delete) and disappear from the News API immediately.'
     );
@@ -368,7 +376,7 @@ const ContentLibraryPage = () => {
   // list and immediately filters by the new category so the user sees what
   // they just created.
   const createCategoryInline = async () => {
-    const name = window.prompt('New category name')?.trim();
+    const name = (await promptText({ title: 'New category', placeholder: 'Category name', confirmLabel: 'Create' }))?.trim();
     if (!name) return;
     try {
       const r = await axios.post(`${API}/content/categories`, { name });
@@ -382,7 +390,7 @@ const ContentLibraryPage = () => {
   };
 
   const deleteCategoryInline = async (cat) => {
-    if (!window.confirm(`Delete category "${cat.name}"?\n\nArticles in this category will be kept but un-categorised.`)) return;
+    if (!await confirmAction(`Delete category "${cat.name}"?\n\nArticles in this category will be kept but un-categorised.`)) return;
     try {
       await axios.delete(`${API}/content/categories/${cat.id}`);
       setCategories((cur) => cur.filter((c) => c.id !== cat.id));
@@ -616,7 +624,7 @@ const ContentLibraryPage = () => {
                       type="button"
                       data-testid={`delete-category-${cat.slug}`}
                       onClick={(e) => { e.stopPropagation(); deleteCategoryInline(cat); }}
-                      className="ml-3 w-5 h-5 rounded text-zinc-400 hover:text-[#7380b6]0 hover:bg-[#7380b6]/10 flex items-center justify-center"
+                      className="ml-3 w-5 h-5 rounded text-zinc-400 hover:text-[#7380b6] hover:bg-[#7380b6]/10 flex items-center justify-center"
                       aria-label={`Delete category ${cat.name}`}
                     >
                       <Trash2 className="w-3 h-3" />
@@ -702,7 +710,7 @@ const ContentLibraryPage = () => {
                 disabled={bulkPublishing}
                 onClick={bulkDelete}
                 data-testid="bulk-delete-btn"
-                className="text-[#7380b6] border border-[#7380b6]/40/40 hover:bg-[#7380b6]/100/20 gap-1.5"
+                className="text-[#7380b6] border border-[#7380b6]/16 hover:bg-[#7380b6]/20 gap-1.5"
                 title="Soft-delete the selected articles"
               >
                 <Trash2 className="w-3.5 h-3.5" />
@@ -786,7 +794,7 @@ const ContentLibraryPage = () => {
                 data-testid={`content-item-${index}`}
                 onClick={() => navigate(buildPath(`/content/${item.id}`))}
                 className={`bg-white border rounded-xl p-5 cursor-pointer hover:bg-white/70 hover:border-white/80 transition-all duration-200 group ${
-                  selectedIds.has(item.id) ? 'border-[#7380b6]/40 ring-2 ring-[#7380b6]/40/60' : 'border-zinc-200'
+                  selectedIds.has(item.id) ? 'border-[#7380b6]/40 ring-2 ring-[#7380b6]/24' : 'border-zinc-200'
                 }`}
               >
                 <div className="flex items-start justify-between">
@@ -837,7 +845,7 @@ const ContentLibraryPage = () => {
                             title="This article is a live liveblog"
                             className="inline-flex items-center gap-1 text-[10px] uppercase tracking-wider px-2 py-0.5 rounded-full bg-[#7380b6]/15 text-[#5f6ca3] border border-[#7380b6]/30 font-bold"
                           >
-                            <span className="w-1.5 h-1.5 rounded-full bg-[#7380b6]/100 animate-pulse" />
+                            <span className="w-1.5 h-1.5 rounded-full bg-[#7380b6] animate-pulse" />
                             LIVE
                             {item.liveblog_entry_count > 0 && (
                               <span className="font-normal opacity-70">· {item.liveblog_entry_count}</span>

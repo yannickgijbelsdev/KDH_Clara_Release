@@ -60,7 +60,7 @@ export default function CLISaveWizard({ open, onClose }) {
               : 'bg-[#7380b6]/15 border border-[#7380b6]/30'
           }`}>
             <Icon className={`w-8 h-8 transition-all duration-500 ${
-              completed ? 'text-emerald-400' : 'text-[#7380b6]0'
+              completed ? 'text-emerald-400' : 'text-[#7380b6]'
             } ${!completed ? 'animate-pulse' : ''}`} />
           </div>
 

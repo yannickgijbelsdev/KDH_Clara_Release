@@ -3,15 +3,19 @@ import { useEffect, useState } from 'react';
 import axios from 'axios';
 import { useAuth } from '../context/AuthContext';
 import { motion, AnimatePresence } from 'framer-motion';
-import { AlertTriangle, Wrench, Info, CheckCircle2, X } from 'lucide-react';
+import { CheckCircle } from '@phosphor-icons/react/dist/csr/CheckCircle';
+import { Info } from '@phosphor-icons/react/dist/csr/Info';
+import { Warning } from '@phosphor-icons/react/dist/csr/Warning';
+import { Wrench } from '@phosphor-icons/react/dist/csr/Wrench';
+import { X } from '@phosphor-icons/react/dist/csr/X';
 
 const API = process.env.REACT_APP_BACKEND_URL;
 
 const SEVERITY_STYLES = {
-  info:        { bg: 'from-sky-500 to-blue-600',     icon: Info },
-  success:     { bg: 'from-emerald-500 to-green-600', icon: CheckCircle2 },
-  warning:     { bg: 'from-amber-500 to-[#5f6ca3]',  icon: AlertTriangle },
-  maintenance: { bg: 'from-[#7380b6]/0 to-500 to-[#5f6ca3]',      icon: Wrench },
+  info:        { tone: 'info', icon: Info },
+  success:     { tone: 'success', icon: CheckCircle },
+  warning:     { tone: 'warning', icon: Warning },
+  maintenance: { tone: 'info', icon: Wrench },
 };
 
 /**
@@ -57,40 +61,43 @@ export default function MaintenanceBanner({ mainSiteId = '' }) {
   if (visible.length === 0) return null;
 
   return (
-    <div className="sticky top-0 z-[60] flex flex-col" data-testid="maintenance-banner-stack">
+    <div
+      className="fixed top-[84px] left-1/2 -translate-x-1/2 z-[70] flex flex-col items-center gap-2 w-[calc(100vw-32px)] max-w-[640px] pointer-events-none"
+      data-testid="maintenance-banner-stack"
+    >
       <AnimatePresence>
         {visible.map((b) => {
           const cfg = SEVERITY_STYLES[b.severity] || SEVERITY_STYLES.info;
           const Icon = cfg.icon;
+          const body = (b.body || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 200);
           return (
             <motion.div
               key={b.id}
-              initial={{ y: -40, opacity: 0 }}
-              animate={{ y: 0, opacity: 1 }}
-              exit={{ y: -40, opacity: 0 }}
-              transition={{ duration: 0.25 }}
-              className={`bg-gradient-to-r ${cfg.bg} text-white shadow-lg`}
-              data-testid={`maintenance-banner-${b.severity}`}
+              layout
+              initial={{ y: -16, opacity: 0, scale: 0.98 }}
+              animate={{ y: 0, opacity: 1, scale: 1 }}
+              exit={{ y: -16, opacity: 0, scale: 0.98 }}
+              transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
+              className="clara-toast pointer-events-auto relative !w-full"
+              role="status"
+              data-testid={`banner-${b.id}`}
             >
-              <div className="max-w-[1600px] mx-auto px-4 py-2.5 flex items-center justify-between gap-4">
-                <div className="flex items-center gap-3 min-w-0">
-                  <Icon className="w-4 h-4 flex-shrink-0" strokeWidth={2.5} />
-                  <div className="flex flex-wrap items-center gap-x-3 min-w-0">
-                    <span className="text-sm font-bold truncate">{b.title}</span>
-                    <span className="text-xs text-white/90 truncate hidden md:inline" dangerouslySetInnerHTML={{
-                      __html: (b.body || '').replace(/<[^>]+>/g, ' ').slice(0, 180),
-                    }} />
-                  </div>
-                </div>
-                <button
-                  onClick={() => handleDismiss(b.id)}
-                  className="flex-shrink-0 p-1 rounded hover:bg-white/15 transition-colors"
-                  aria-label="Dismiss"
-                  data-testid={`banner-dismiss-${b.id}`}
-                >
-                  <X className="w-4 h-4" />
-                </button>
+              <span className={`clara-toast-icon clara-toast-icon--${cfg.tone} shrink-0`}>
+                <Icon size={18} />
+              </span>
+              <div className="clara-toast-content">
+                <span className="clara-toast-title">{b.title}</span>
+                {body && <span className="clara-toast-desc">{body}</span>}
               </div>
+              <button
+                type="button"
+                onClick={() => handleDismiss(b.id)}
+                className="self-center shrink-0 w-8 h-8 rounded-full flex items-center justify-center text-zinc-400 hover:text-zinc-900 hover:bg-zinc-100 transition-colors"
+                aria-label="Dismiss"
+                data-testid={`banner-dismiss-${b.id}`}
+              >
+                <X size={14} />
+              </button>
             </motion.div>
           );
         })}

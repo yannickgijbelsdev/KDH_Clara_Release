@@ -91,7 +91,7 @@ const ImageResizeDialog = ({ file, open, onClose, onResized }) => {
                   {result ? (
                     <CheckCircle className="w-4 h-4 text-emerald-400" />
                   ) : (
-                    <Loader2 className="w-4 h-4 animate-spin text-[#7380b6]0" />
+                    <Loader2 className="w-4 h-4 animate-spin text-[#7380b6]" />
                   )}
                   {result ? 'Done!' : 'Resizing...'}
                 </span>
@@ -115,7 +115,7 @@ const ImageResizeDialog = ({ file, open, onClose, onResized }) => {
 
           {/* Error */}
           {error && (
-            <div className="flex items-center gap-2 text-[#7380b6] text-sm bg-[#7380b6]/100/10 rounded-lg p-3" data-testid="resize-error">
+            <div className="flex items-center gap-2 text-[#7380b6] text-sm bg-[#7380b6]/10 rounded-lg p-3" data-testid="resize-error">
               <XCircle className="w-4 h-4 shrink-0" />
               {error}
             </div>

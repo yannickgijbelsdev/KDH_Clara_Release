@@ -242,7 +242,7 @@ const OutputDialog = ({ isOpen, onClose, onSave, output, station }) => {
           {/* Preview URL */}
           <div className="bg-white/80 backdrop-blur rounded-lg p-3">
             <Label className="text-zinc-500 text-xs">API URL for MagicRDS:</Label>
-            <code className="text-[#7380b6]0 text-sm block mt-1">
+            <code className="text-[#7380b6] text-sm block mt-1">
               https://clara.koodh.com/api/rds-builder/output/{station}/{slug || 'slug'}.txt
             </code>
           </div>
@@ -349,7 +349,7 @@ const OutputCard = ({ output, station, onEdit, onDelete, onRefresh }) => {
       {/* Current output preview */}
       <div className="bg-white/80 backdrop-blur rounded-lg p-3 mb-3">
         <span className="text-zinc-500 text-xs block mb-1">Current output:</span>
-        <span className="text-[#7380b6]0 font-medium">
+        <span className="text-[#7380b6] font-medium">
           {output.current_text || <span className="text-zinc-600 italic">No output</span>}
         </span>
       </div>
@@ -390,7 +390,7 @@ const OutputCard = ({ output, station, onEdit, onDelete, onRefresh }) => {
             </AlertDialogCancel>
             <AlertDialogAction 
               onClick={handleDelete}
-              className="bg-[#7380b6]/100 hover:bg-[#7380b6] text-white"
+              className="bg-[#7380b6] hover:bg-[#7380b6] text-white"
             >
               Delete
             </AlertDialogAction>
@@ -412,7 +412,7 @@ const RDSOutputManager = ({ station, stationName, color }) => {
     orange: {
       border: 'border-[#7380b6]/30',
       bg: 'bg-[#7380b6]/10',
-      text: 'text-[#7380b6]0',
+      text: 'text-[#7380b6]',
       button: 'bg-[#7380b6] hover:bg-[#5f6ca3]'
     },
     violet: {

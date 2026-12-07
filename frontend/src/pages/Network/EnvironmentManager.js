@@ -175,7 +175,7 @@ export default function EnvironmentManager() {
       <div className="flex items-center justify-between">
         <div>
           {isSystemAdmin && (
-            <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded text-xs bg-[#7380b6]/100/15 text-[#7380b6] border border-[#7380b6]/25 mb-2">
+            <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded text-xs bg-[#7380b6]/15 text-[#7380b6] border border-[#7380b6]/25 mb-2">
               <Crown className="w-3 h-3" /> System Administrator
             </span>
           )}
@@ -236,7 +236,7 @@ export default function EnvironmentManager() {
 
                   {/* S3 status */}
                   <div className="absolute bottom-3 right-3">
-                    <div className={`flex items-center gap-1 px-2 py-0.5 rounded-full text-[9px] font-medium ${env.s3_enabled !== false ? 'bg-emerald-50 text-emerald-600 border border-emerald-200' : 'bg-[#7380b6]/10 text-[#7380b6]0 border border-[#7380b6]/30'}`}>
+                    <div className={`flex items-center gap-1 px-2 py-0.5 rounded-full text-[9px] font-medium ${env.s3_enabled !== false ? 'bg-emerald-50 text-emerald-600 border border-emerald-200' : 'bg-[#7380b6]/10 text-[#7380b6] border border-[#7380b6]/30'}`}>
                       {env.s3_enabled !== false ? <Cloud className="w-2.5 h-2.5" /> : <CloudOff className="w-2.5 h-2.5" />}
                       {env.s3_enabled !== false ? 'Cloud' : 'No Cloud'}
                     </div>
@@ -343,7 +343,7 @@ export default function EnvironmentManager() {
           </div>
           <DialogFooter className="flex !justify-between">
             {editingEnv && !editingEnv.is_default ? (
-              <Button variant="ghost" className="text-[#7380b6]0 hover:text-[#7380b6] hover:bg-[#7380b6]/10 gap-1.5" onClick={() => { setEnvDialog(false); setDeleteDialog({ open: true, id: editingEnv.id, name: editingEnv.name }); }} data-testid="env-delete-btn">
+              <Button variant="ghost" className="text-[#7380b6] hover:text-[#7380b6] hover:bg-[#7380b6]/10 gap-1.5" onClick={() => { setEnvDialog(false); setDeleteDialog({ open: true, id: editingEnv.id, name: editingEnv.name }); }} data-testid="env-delete-btn">
                 <Trash2 className="w-4 h-4" /> Delete
               </Button>
             ) : <div />}

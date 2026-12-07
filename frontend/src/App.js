@@ -8,6 +8,7 @@ import { Toaster } from './components/ui/sonner';
 import ClaraScanWidget from './components/ClaraScanWidget';
 import ClaraIntro from './components/shell/ClaraIntro';
 import ThemeSync from './components/shell/ThemeSync';
+import DialogHost from './components/shell/DialogHost';
 import ClaraGuideOverlay from './components/ClaraGuideOverlay';
 import { TopLoaderProvider } from './components/TopLoader';
 import SessionWarningModal from './components/SessionWarningModal';
@@ -362,7 +363,8 @@ function App() {
               <SessionWarningModal />
               <ClaraGuideOverlay />
               <ClaraHealthScanWrapper />
-              <Toaster position="bottom-right" richColors />
+              <Toaster />
+              <DialogHost />
               <ClaraIntro />
               <ThemeSync />
             </CallProvider>

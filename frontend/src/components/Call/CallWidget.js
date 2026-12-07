@@ -90,7 +90,7 @@ export default function CallWidget() {
             <button
               onClick={toggleMute}
               className={`w-12 h-12 rounded-full flex items-center justify-center transition-all ${
-                isMuted ? 'bg-[#7380b6]/100/20 text-[#7380b6] hover:bg-[#7380b6]/100/30' : 'bg-zinc-100 text-zinc-600 hover:bg-zinc-200'
+                isMuted ? 'bg-[#7380b6]/20 text-[#7380b6] hover:bg-[#7380b6]/30' : 'bg-zinc-100 text-zinc-600 hover:bg-zinc-200'
               }`}
               data-testid="call-mute-btn"
               title={isMuted ? 'Unmute' : 'Mute'}

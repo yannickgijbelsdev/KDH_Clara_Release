@@ -128,7 +128,7 @@ const TroubleshootButton = ({ station }) => {
                 <ul className="space-y-2">
                   {result.checks.map((c, i) => {
                     const icon = c.ok === true ? <CheckCircle className="w-4 h-4 text-emerald-500 mt-0.5" />
-                      : c.ok === false ? <AlertCircle className="w-4 h-4 text-[#7380b6]0 mt-0.5" />
+                      : c.ok === false ? <AlertCircle className="w-4 h-4 text-[#7380b6] mt-0.5" />
                       : <Clock className="w-4 h-4 text-zinc-400 mt-0.5" />;
                     return (
                       <li key={i} className="flex items-start gap-3 rounded-lg border border-zinc-200 px-3 py-2 bg-zinc-50">
@@ -676,7 +676,7 @@ const RDSMonitorPage = () => {
           </div>
         )}
         {fetchErrors > 3 && (
-          <div className="flex items-center gap-2 px-3 py-2 rounded-lg bg-[#7380b6]/100/10 border border-[#7380b6]/30 text-[#7380b6] text-sm">
+          <div className="flex items-center gap-2 px-3 py-2 rounded-lg bg-[#7380b6]/10 border border-[#7380b6]/30 text-[#7380b6] text-sm">
             <AlertTriangle className="w-4 h-4 flex-shrink-0" />
             <span>Connection issues — {fetchErrors} failed attempts</span>
           </div>

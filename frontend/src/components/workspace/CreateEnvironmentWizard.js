@@ -39,7 +39,7 @@ const DeployStep = ({ label, status, delay }) => (
       ) : status === 'failed' ? (
         <motion.div
           initial={{ scale: 0 }} animate={{ scale: 1 }}
-          className="w-10 h-10 bg-[#7380b6]/100 rounded-full flex items-center justify-center"
+          className="w-10 h-10 bg-[#7380b6] rounded-full flex items-center justify-center"
           data-testid="deploy-step-failed-icon"
         >
           <X className="w-5 h-5 text-white" />

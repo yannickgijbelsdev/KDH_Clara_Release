@@ -276,7 +276,7 @@ export default function LicenseManager() {
             onClick={() => setActiveTab(tab.id)}
             className={`flex items-center gap-2 px-4 py-2 text-sm font-medium rounded-t-lg transition-colors ${
               activeTab === tab.id
-                ? 'bg-white text-white border-b-2 border-[#7380b6]'
+                ? 'bg-white text-zinc-900 border-b-2 border-[#7380b6]'
                 : 'text-zinc-400 hover:text-zinc-700'
             }`}
           >
@@ -295,10 +295,10 @@ export default function LicenseManager() {
           {/* Stats as isometric image cards */}
           <div className="flex flex-wrap justify-center gap-4 sm:gap-6">
             {[
-              { label: 'TOTAL SITES', value: overview.length, icon: Globe, color: '#3b82f6', img: '/images/env_license.jpg' },
-              { label: 'LICENSED', value: assignedSites.length, icon: Check, color: '#22c55e', img: '/images/env_license.jpg' },
-              { label: 'NO LICENSE', value: unassignedSites.filter(s => !s.is_demo).length, icon: AlertTriangle, color: '#ef4444', img: '/images/env_license.jpg' },
-              { label: 'DEMO', value: overview.filter(s => s.is_demo).length, icon: Globe, color: '#7c1ac8', img: '/images/env_license.jpg' },
+              { label: 'TOTAL SITES', value: overview.length, icon: Globe, color: '#2876f5', img: '/images/env_license.jpg' },
+              { label: 'LICENSED', value: assignedSites.length, icon: Check, color: '#199044', img: '/images/env_license.jpg' },
+              { label: 'NO LICENSE', value: unassignedSites.filter(s => !s.is_demo).length, icon: AlertTriangle, color: '#ed2c2c', img: '/images/env_license.jpg' },
+              { label: 'DEMO', value: overview.filter(s => s.is_demo).length, icon: Globe, color: '#a853e9', img: '/images/env_license.jpg' },
               { label: 'LIFETIME', value: assignedSites.filter(s => s.is_lifetime).length, icon: Infinity, color: '#a855f7', img: '/images/env_license.jpg' },
             ].map((stat, i) => (
               <motion.div
@@ -336,7 +336,7 @@ export default function LicenseManager() {
             <div>
               <div className="flex items-center gap-2 mb-3 px-1">
                 <AlertTriangle className="w-4 h-4 text-[#7380b6]" />
-                <span className="text-sm font-medium text-[#7380b6]0">Sites Without License ({unassignedSites.length})</span>
+                <span className="text-sm font-medium text-[#7380b6]">Sites Without License ({unassignedSites.length})</span>
               </div>
               <div className="flex flex-wrap justify-center gap-4 sm:gap-6">
                 {unassignedSites.map((site, i) => {
@@ -354,8 +354,8 @@ export default function LicenseManager() {
                         <img src={siteImg} alt="" className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" style={{ WebkitMaskImage: 'radial-gradient(ellipse 60% 65% at center 55%, black 50%, transparent 100%)', maskImage: 'radial-gradient(ellipse 60% 65% at center 55%, black 50%, transparent 100%)' }} />
                         <div className="absolute top-3 left-3 bg-white/90 backdrop-blur-lg rounded-lg px-2.5 py-1 border border-black/[0.06] shadow-sm">
                           <div className="flex items-center gap-1.5">
-                            <AlertTriangle className="w-3 h-3 text-[#7380b6]0" />
-                            <span className="text-[10px] font-bold tracking-wider text-[#7380b6]0">
+                            <AlertTriangle className="w-3 h-3 text-[#7380b6]" />
+                            <span className="text-[10px] font-bold tracking-wider text-[#7380b6]">
                               {(SITE_TYPE_LABELS[site.site_type] || site.site_type).toUpperCase()}
                             </span>
                           </div>
@@ -536,7 +536,7 @@ export default function LicenseManager() {
                             <Button
                               size="sm"
                               variant="outline"
-                              className="flex-1 h-7 text-[10px] border-[#7380b6]/40 text-[#7380b6]0 hover:bg-[#7380b6]/10 rounded-lg"
+                              className="flex-1 h-7 text-[10px] border-[#7380b6]/40 text-[#7380b6] hover:bg-[#7380b6]/10 rounded-lg"
                               onClick={() => handleRequestAction(req.id, 'denied')}
                               data-testid={`deny-request-${req.id}`}
                             >

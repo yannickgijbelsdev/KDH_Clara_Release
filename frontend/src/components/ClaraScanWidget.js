@@ -880,7 +880,7 @@ export default function ClaraScanWidget({ token, isAdmin, userPreferences }) {
 
         {/* Input form when Clara needs credentials */}
         {autoFixNeedsInput && currentIssue && fields && (
-          <div id="clara-autofix-action-panel" className="px-5 py-4 border-t border-[#7380b6]/20 bg-[#7380b6]/10/50">
+          <div id="clara-autofix-action-panel" className="px-5 py-4 border-t border-[#7380b6]/20 bg-[#7380b6]/5">
             <div className="flex items-center gap-2 mb-3">
               <Sparkles size={14} className="text-[#7380b6]" />
               <p className="text-xs font-semibold text-zinc-700">
@@ -895,7 +895,7 @@ export default function ClaraScanWidget({ token, isAdmin, userPreferences }) {
                   placeholder={f.placeholder}
                   value={autoFixInput[f.key] || ''}
                   onChange={e => setAutoFixInput(prev => ({ ...prev, [f.key]: e.target.value }))}
-                  className="w-full text-xs px-3 py-2 rounded-lg border border-zinc-200 bg-white focus:border-[#7380b6]/100 focus:ring-1 focus:ring-[#7380b6] outline-none"
+                  className="w-full text-xs px-3 py-2 rounded-lg border border-zinc-200 bg-white focus:border-[#7380b6] focus:ring-1 focus:ring-[#7380b6] outline-none"
                   data-testid={`autofix-input-${f.key}`}
                 />
               ))}
@@ -917,7 +917,7 @@ export default function ClaraScanWidget({ token, isAdmin, userPreferences }) {
 
         {/* Confirmation prompt (e.g. 2FA) */}
         {autoFixNeedsConfirm && currentIssue && (
-          <div id="clara-autofix-action-panel" className="px-5 py-4 border-t border-[#7380b6]/20 bg-[#7380b6]/10/50">
+          <div id="clara-autofix-action-panel" className="px-5 py-4 border-t border-[#7380b6]/20 bg-[#7380b6]/5">
             <div className="flex items-center gap-2 mb-2">
               <Shield size={14} className="text-[#7380b6]" />
               <p className="text-xs font-semibold text-zinc-700">

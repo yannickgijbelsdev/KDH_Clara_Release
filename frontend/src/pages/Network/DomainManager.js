@@ -93,10 +93,10 @@ const ROUTE_TYPE_LABELS = { auth: 'Authentication', network: 'Management', firew
 const ROUTE_TYPE_COLORS = {
   auth: 'bg-amber-500/20 text-amber-400 border-amber-500/30',
   network: 'bg-blue-500/20 text-blue-400 border-blue-500/30',
-  firewall: 'bg-[#7380b6]/100/20 text-[#7380b6] border-[#7380b6]/30',
+  firewall: 'bg-[#7380b6]/20 text-[#7380b6] border-[#7380b6]/30',
   app: 'bg-emerald-500/20 text-emerald-400 border-emerald-500/30',
 };
-const SITE_TYPE_COLORS = { radio: 'bg-[#7380b6]/20 text-[#7380b6]0', technical: 'bg-emerald-500/20 text-emerald-400', server: 'bg-blue-500/20 text-blue-400', task_scheduler: 'bg-violet-500/20 text-violet-400', external_host: 'bg-cyan-500/20 text-cyan-400' };
+const SITE_TYPE_COLORS = { radio: 'bg-[#7380b6]/20 text-[#7380b6]', technical: 'bg-emerald-500/20 text-emerald-400', server: 'bg-blue-500/20 text-blue-400', task_scheduler: 'bg-violet-500/20 text-violet-400', external_host: 'bg-cyan-500/20 text-cyan-400' };
 const SITE_TYPE_LABELS = { radio: 'Radio', technical: 'Data Connection', server: 'Virtual Datacenter', task_scheduler: 'Tasks', external_host: 'External Host' };
 const SITE_TYPE_IMAGES = { radio: '/images/env_domain.jpg', technical: '/images/env_domain.jpg', server: '/images/env_domain.jpg', task_scheduler: '/images/env_domain.jpg', external_host: '/images/env_domain.jpg', wp_security: '/images/env_domain.jpg' };
 const CYCLING_IMAGES = ['/images/env_domain.jpg'];
@@ -117,7 +117,7 @@ function StepIndicator({ steps, current }) {
         <div key={i} className="flex items-center gap-1">
           <div className={`flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium transition-all ${
             i < current ? 'bg-emerald-500/20 text-emerald-400' :
-            i === current ? 'bg-[#7380b6]/20 text-[#7380b6]0 ring-1 ring-[#7380b6]/40' :
+            i === current ? 'bg-[#7380b6]/20 text-[#7380b6] ring-1 ring-[#7380b6]/40' :
             'bg-zinc-100 text-zinc-500'
           }`}>
             {i < current ? <Check className="w-3 h-3" /> : <span className="w-3 text-center">{i + 1}</span>}
@@ -438,7 +438,7 @@ export default function DomainManager() {
         ].map(tab => (
           <button key={tab.id} data-testid={`domain-tab-${tab.id}`} onClick={() => setActiveTab(tab.id)}
             className={`flex items-center gap-2 px-4 py-2 text-sm font-medium rounded-t-lg transition-colors ${
-              activeTab === tab.id ? 'bg-white text-white border-b-2 border-[#7380b6]' : 'text-zinc-500 hover:text-zinc-700'}`}>
+              activeTab === tab.id ? 'bg-white text-zinc-900 border-b-2 border-[#7380b6]' : 'text-zinc-500 hover:text-zinc-700'}`}>
             <tab.icon className="w-4 h-4" />{tab.label}
           </button>
         ))}
@@ -449,7 +449,7 @@ export default function DomainManager() {
         <div className="space-y-6">
           <div className="flex flex-wrap justify-center gap-4 sm:gap-6">
             {[
-              { label: 'CONFIGURED', value: overview.configured_domains, extra: `/ ${overview.total_sites}`, icon: Link2, color: '#10b981', img: '/images/env_domain.jpg' },
+              { label: 'CONFIGURED', value: overview.configured_domains, extra: `/ ${overview.total_sites}`, icon: Link2, color: '#0c8d62', img: '/images/env_domain.jpg' },
               { label: 'KOODH.COM', value: overview.koodh_domains, icon: Globe, color: '#3b82f6', img: '/images/env_domain.jpg' },
               { label: 'CUSTOM', value: overview.custom_domains, icon: ExternalLink, color: '#a855f7', img: '/images/env_domain.jpg' },
               { label: 'VERIFIED', value: overview.verified, icon: CheckCircle, color: '#22c55e', img: '/images/env_domain.jpg' },
@@ -617,7 +617,7 @@ export default function DomainManager() {
                                 {verifying === config.main_site_id ? <Loader2 className="w-3 h-3 animate-spin" /> : <RefreshCw className="w-3 h-3" />}
                               </Button>
                             )}
-                            <Button size="sm" variant="ghost" onClick={() => setDeleteDialog({ open: true, type: 'domain', id: config.main_site_id, name: config.site_name })} className="h-6 text-[10px] text-[#7380b6] hover:text-[#7380b6]0 rounded-lg">
+                            <Button size="sm" variant="ghost" onClick={() => setDeleteDialog({ open: true, type: 'domain', id: config.main_site_id, name: config.site_name })} className="h-6 text-[10px] text-[#7380b6] hover:text-[#7380b6] rounded-lg">
                               <Trash2 className="w-3 h-3" />
                             </Button>
                           </div>
@@ -726,7 +726,7 @@ export default function DomainManager() {
 
           {/* Warning: Cloudflare not configured */}
           {!cfConfig?.configured && routes.length > 0 && (
-            <div className="rounded-lg border border-[#7380b6]/30 bg-[#7380b6]/100/5 p-3" data-testid="cf-not-configured-warning">
+            <div className="rounded-lg border border-[#7380b6]/30 bg-[#7380b6]/5 p-3" data-testid="cf-not-configured-warning">
               <div className="flex items-start gap-2">
                 <XCircle className="w-4 h-4 text-[#7380b6] mt-0.5 flex-shrink-0" />
                 <div>
@@ -795,7 +795,7 @@ export default function DomainManager() {
                         <Edit className="w-3 h-3 mr-0.5" /> Edit
                       </Button>
                       {!route.is_system && (
-                        <Button size="sm" variant="ghost" onClick={() => setDeleteDialog({ open: true, type: 'route', id: route.id, name: `${route.subdomain}.${baseDomain}` })} className="h-6 text-[10px] text-[#7380b6] hover:text-[#7380b6]0 rounded-lg" data-testid={`delete-route-${route.subdomain}`}>
+                        <Button size="sm" variant="ghost" onClick={() => setDeleteDialog({ open: true, type: 'route', id: route.id, name: `${route.subdomain}.${baseDomain}` })} className="h-6 text-[10px] text-[#7380b6] hover:text-[#7380b6] rounded-lg" data-testid={`delete-route-${route.subdomain}`}>
                           <Trash2 className="w-3 h-3" />
                         </Button>
                       )}
@@ -858,7 +858,7 @@ export default function DomainManager() {
                   {cfConfig?.api_token_set && setupStep !== 0 && <span className="text-[10px] text-zinc-600 ml-1">(click to edit)</span>}
                 </div>
                 <a href="https://dash.cloudflare.com/profile/api-tokens" target="_blank" rel="noopener noreferrer"
-                  className="text-xs text-[#7380b6]0 hover:text-[#7380b6] flex items-center gap-1" data-testid="cf-token-link"
+                  className="text-xs text-[#7380b6] hover:text-[#7380b6] flex items-center gap-1" data-testid="cf-token-link"
                   onClick={e => e.stopPropagation()}>
                   Open Cloudflare <ExternalLink className="w-3 h-3" />
                 </a>
@@ -866,11 +866,11 @@ export default function DomainManager() {
               {(setupStep === 0 || editStep === 0) && (
                 <div className="space-y-3">
                   <div className="rounded-md bg-zinc-100 border border-zinc-200/50 p-3 space-y-2">
-                    <p className="text-[10px] uppercase tracking-wider text-[#7380b6]0 font-semibold">How to create your Cloudflare API Token:</p>
+                    <p className="text-[10px] uppercase tracking-wider text-[#7380b6] font-semibold">How to create your Cloudflare API Token:</p>
                     <ol className="space-y-1.5 list-none">
                       <li className="flex items-start gap-2 text-xs text-zinc-600">
                         <span className="flex-shrink-0 w-4 h-4 rounded-full bg-zinc-200 text-zinc-400 flex items-center justify-center text-[10px] font-bold mt-0.5">1</span>
-                        <span>Go to <a href="https://dash.cloudflare.com/profile/api-tokens" target="_blank" rel="noopener noreferrer" className="text-[#7380b6]0 hover:underline">dash.cloudflare.com/profile/api-tokens</a></span>
+                        <span>Go to <a href="https://dash.cloudflare.com/profile/api-tokens" target="_blank" rel="noopener noreferrer" className="text-[#7380b6] hover:underline">dash.cloudflare.com/profile/api-tokens</a></span>
                       </li>
                       <li className="flex items-start gap-2 text-xs text-zinc-600">
                         <span className="flex-shrink-0 w-4 h-4 rounded-full bg-zinc-200 text-zinc-400 flex items-center justify-center text-[10px] font-bold mt-0.5">2</span>
@@ -925,7 +925,7 @@ export default function DomainManager() {
                   {cfConfig?.zone_id && setupStep !== 1 && <span className="text-[10px] text-zinc-600 ml-1">(click to edit)</span>}
                 </div>
                 <a href={cfZoneUrl} target="_blank" rel="noopener noreferrer"
-                  className="text-xs text-[#7380b6]0 hover:text-[#7380b6] flex items-center gap-1" data-testid="cf-zone-link"
+                  className="text-xs text-[#7380b6] hover:text-[#7380b6] flex items-center gap-1" data-testid="cf-zone-link"
                   onClick={e => e.stopPropagation()}>
                   Open Zone <ExternalLink className="w-3 h-3" />
                 </a>
@@ -933,11 +933,11 @@ export default function DomainManager() {
               {(setupStep === 1 || editStep === 1) && (
                 <div className="space-y-3">
                   <div className="rounded-md bg-zinc-100 border border-zinc-200/50 p-3 space-y-2">
-                    <p className="text-[10px] uppercase tracking-wider text-[#7380b6]0 font-semibold">How to find your Zone ID:</p>
+                    <p className="text-[10px] uppercase tracking-wider text-[#7380b6] font-semibold">How to find your Zone ID:</p>
                     <ol className="space-y-1.5 list-none">
                       <li className="flex items-start gap-2 text-xs text-zinc-600">
                         <span className="flex-shrink-0 w-4 h-4 rounded-full bg-zinc-200 text-zinc-400 flex items-center justify-center text-[10px] font-bold mt-0.5">1</span>
-                        <span>Go to <a href="https://dash.cloudflare.com" target="_blank" rel="noopener noreferrer" className="text-[#7380b6]0 hover:underline">dash.cloudflare.com</a></span>
+                        <span>Go to <a href="https://dash.cloudflare.com" target="_blank" rel="noopener noreferrer" className="text-[#7380b6] hover:underline">dash.cloudflare.com</a></span>
                       </li>
                       <li className="flex items-start gap-2 text-xs text-zinc-600">
                         <span className="flex-shrink-0 w-4 h-4 rounded-full bg-zinc-200 text-zinc-400 flex items-center justify-center text-[10px] font-bold mt-0.5">2</span>
@@ -1016,7 +1016,7 @@ export default function DomainManager() {
                           </ol>
                           {cfVerifyResult.link && (
                             <a href={cfVerifyResult.link} target="_blank" rel="noopener noreferrer"
-                              className="mt-2 inline-flex items-center gap-1 text-xs text-[#7380b6]0 hover:text-[#7380b6] transition-colors">
+                              className="mt-2 inline-flex items-center gap-1 text-xs text-[#7380b6] hover:text-[#7380b6] transition-colors">
                               <ExternalLink className="w-3 h-3" />
                               {cfVerifyResult.link_label || 'Open link'}
                             </a>
@@ -1042,7 +1042,7 @@ export default function DomainManager() {
                   <span className="text-sm font-medium text-zinc-700">Sync DNS Records</span>
                 </div>
                 <a href={cfDnsUrl} target="_blank" rel="noopener noreferrer"
-                  className="text-xs text-[#7380b6]0 hover:text-[#7380b6] flex items-center gap-1" data-testid="cf-dns-link">
+                  className="text-xs text-[#7380b6] hover:text-[#7380b6] flex items-center gap-1" data-testid="cf-dns-link">
                   View in Cloudflare <ExternalLink className="w-3 h-3" />
                 </a>
               </div>
@@ -1081,7 +1081,7 @@ export default function DomainManager() {
                         <span className="text-sm font-mono text-zinc-700">{record.name}</span>
                         <ArrowRight className="w-3 h-3 text-zinc-600" />
                         <span className="text-xs text-zinc-400 font-mono truncate max-w-[200px]">{record.content}</span>
-                        {record.proxied && <span className="px-1.5 py-0.5 rounded text-[10px] bg-[#7380b6]/15 text-[#7380b6]0">Proxied</span>}
+                        {record.proxied && <span className="px-1.5 py-0.5 rounded text-[10px] bg-[#7380b6]/15 text-[#7380b6]">Proxied</span>}
                       </div>
                       <button onClick={() => deleteCfRecord(record.id, record.name)} className="opacity-0 group-hover:opacity-100 transition-opacity text-[#7380b6] hover:text-[#7380b6] p-1" data-testid={`delete-cf-record-${record.id}`}>
                         <Trash2 className="w-3.5 h-3.5" />
@@ -1102,21 +1102,21 @@ export default function DomainManager() {
                     {workerResult?.status === 'ok' ? <Check className="w-3 h-3" /> : '5'}
                   </div>
                   <span className="text-sm font-medium text-zinc-700">Cloudflare Worker</span>
-                  <span className="text-[10px] px-2 py-0.5 rounded bg-[#7380b6]/10 text-[#7380b6]0 border border-[#7380b6]/20">Required for subdomains</span>
+                  <span className="text-[10px] px-2 py-0.5 rounded bg-[#7380b6]/10 text-[#7380b6] border border-[#7380b6]/20">Required for subdomains</span>
                 </div>
                 {workerResult?.status === 'ok' && <span className="text-xs text-emerald-400 flex items-center gap-1"><CheckCircle className="w-3 h-3" /> Worker active</span>}
               </div>
               {(setupStep >= 2 || editStep === 4) && (
                 <div className="space-y-4">
                   <div className="rounded-md bg-zinc-100 border border-zinc-200/50 p-3">
-                    <p className="text-[10px] uppercase tracking-wider text-[#7380b6]0 font-semibold mb-2">What is this?</p>
+                    <p className="text-[10px] uppercase tracking-wider text-[#7380b6] font-semibold mb-2">What is this?</p>
                     <p className="text-xs text-zinc-400">The Cloudflare Worker makes subdomains like <code className="text-[10px] bg-zinc-200 px-1 py-0.5 rounded">login.{baseDomain}</code> work by proxying them to Clara. Without it, subdomains just show an error page.</p>
                   </div>
                   <div className="rounded-md bg-zinc-100 border border-zinc-200/50 p-3 space-y-2">
-                    <p className="text-[10px] uppercase tracking-wider text-[#7380b6]0 font-semibold">How to deploy:</p>
+                    <p className="text-[10px] uppercase tracking-wider text-[#7380b6] font-semibold">How to deploy:</p>
                     <ol className="space-y-1.5 list-none">
                       {[
-                        <>Go to <a href="https://dash.cloudflare.com" target="_blank" rel="noopener noreferrer" className="text-[#7380b6]0 hover:underline">dash.cloudflare.com</a> → <strong className="text-zinc-100">Workers & Pages</strong></>,
+                        <>Go to <a href="https://dash.cloudflare.com" target="_blank" rel="noopener noreferrer" className="text-[#7380b6] hover:underline">dash.cloudflare.com</a> → <strong className="text-zinc-100">Workers & Pages</strong></>,
                         <>Click <strong className="text-zinc-100">"Create"</strong> → <strong className="text-zinc-100">"Create Worker"</strong> → name: <code className="text-[10px] bg-zinc-200 px-1 py-0.5 rounded">clara-subdomain-router</code></>,
                         <>Click <strong className="text-zinc-100">"Deploy"</strong> → then <strong className="text-zinc-100">"Edit code"</strong></>,
                         <>Delete all placeholder code → <strong className="text-zinc-100">paste the script below</strong></>,
@@ -1358,7 +1358,7 @@ export default function DomainManager() {
                   <code className="text-xs text-amber-400 font-mono">_clara-verify.{domainForm.custom_domain} &rarr; verify.{baseDomain}</code>
                 </div>
               </div>
-              <a href={cfDnsUrl} target="_blank" rel="noopener noreferrer" className="flex items-center justify-center gap-2 w-full py-2 px-4 rounded-full bg-[#7380b6]/15 border border-[#5f6ca3]/30 text-[#7380b6]0 text-sm hover:bg-[#7380b6]/25 transition-colors">
+              <a href={cfDnsUrl} target="_blank" rel="noopener noreferrer" className="flex items-center justify-center gap-2 w-full py-2 px-4 rounded-full bg-[#7380b6]/15 border border-[#5f6ca3]/30 text-[#7380b6] text-sm hover:bg-[#7380b6]/25 transition-colors">
                 <ExternalLink className="w-4 h-4" /> Add records in Cloudflare
               </a>
               <div className="flex gap-2">
@@ -1382,7 +1382,7 @@ export default function DomainManager() {
                 <div className="space-y-2" data-testid="verify-result-details">
                   {/* Verification CNAME */}
                   <div className={`rounded-lg border p-2.5 flex items-start gap-2 ${verifyResult.verified ? 'bg-emerald-50 border-emerald-200' : 'bg-[#7380b6]/10 border-[#7380b6]/30'}`}>
-                    {verifyResult.verified ? <CheckCircle className="w-4 h-4 text-emerald-500 flex-shrink-0 mt-0.5" /> : <XCircle className="w-4 h-4 text-[#7380b6]0 flex-shrink-0 mt-0.5" />}
+                    {verifyResult.verified ? <CheckCircle className="w-4 h-4 text-emerald-500 flex-shrink-0 mt-0.5" /> : <XCircle className="w-4 h-4 text-[#7380b6] flex-shrink-0 mt-0.5" />}
                     <div className="text-[11px] leading-relaxed">
                       <div className="font-semibold text-zinc-700">Verification CNAME</div>
                       <p className="text-zinc-600">{verifyResult.verified ? `Verified: _clara-verify → ${verifyResult.expected_target}` : (verifyResult.error || 'CNAME not found or does not match')}</p>
@@ -1398,7 +1398,7 @@ export default function DomainManager() {
                   </div>
                   {/* Worker routing */}
                   <div className={`rounded-lg border p-2.5 flex items-start gap-2 ${verifyResult.worker_status === 'ok' ? 'bg-emerald-50 border-emerald-200' : verifyResult.worker_status === 'missing' ? 'bg-[#7380b6]/10 border-[#7380b6]/30' : 'bg-zinc-50 border-zinc-200'}`}>
-                    {verifyResult.worker_status === 'ok' ? <CheckCircle className="w-4 h-4 text-emerald-500 flex-shrink-0 mt-0.5" /> : verifyResult.worker_status === 'missing' ? <XCircle className="w-4 h-4 text-[#7380b6]0 flex-shrink-0 mt-0.5" /> : <Clock className="w-4 h-4 text-zinc-400 flex-shrink-0 mt-0.5" />}
+                    {verifyResult.worker_status === 'ok' ? <CheckCircle className="w-4 h-4 text-emerald-500 flex-shrink-0 mt-0.5" /> : verifyResult.worker_status === 'missing' ? <XCircle className="w-4 h-4 text-[#7380b6] flex-shrink-0 mt-0.5" /> : <Clock className="w-4 h-4 text-zinc-400 flex-shrink-0 mt-0.5" />}
                     <div className="text-[11px] leading-relaxed">
                       <div className="font-semibold text-zinc-700">Cloudflare Worker &amp; HTTP</div>
                       <p className="text-zinc-600">
@@ -1469,13 +1469,13 @@ export default function DomainManager() {
         <DialogContent className="bg-white border-zinc-200 max-w-lg">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
-              <RefreshCw className={`w-5 h-5 text-[#7380b6]0 ${cfSyncing ? 'animate-spin' : ''}`} />Cloudflare DNS Sync
+              <RefreshCw className={`w-5 h-5 text-[#7380b6] ${cfSyncing ? 'animate-spin' : ''}`} />Cloudflare DNS Sync
             </DialogTitle>
           </DialogHeader>
           <div className="space-y-4">
             {cfSyncing && (
               <div className="flex flex-col items-center justify-center py-8">
-                <Loader2 className="w-8 h-8 animate-spin text-[#7380b6]0 mb-3" />
+                <Loader2 className="w-8 h-8 animate-spin text-[#7380b6] mb-3" />
                 <p className="text-sm text-zinc-400">Syncing DNS records with Cloudflare...</p>
               </div>
             )}

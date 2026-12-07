@@ -178,7 +178,7 @@ export default function DashboardHome() {
     sites:             { label: 'Sites',          icon: Layers,     to: 'sites',          color: 'text-blue-500 bg-blue-50' },
     wordpress:         { label: 'WordPress',      icon: Server,     to: 'wordpress',      color: 'text-blue-500 bg-blue-50' },
     xml_imports:       { label: 'XML Imports',    icon: Server,     to: 'xml-imports',    color: 'text-blue-500 bg-blue-50' },
-    wp_security_dashboard: { label: 'Security',   icon: Shield,     to: 'wp-security',    color: 'text-[#7380b6]0 bg-[#7380b6]/10' },
+    wp_security_dashboard: { label: 'Security',   icon: Shield,     to: 'wp-security',    color: 'text-[#7380b6] bg-[#7380b6]/10' },
     rds:               { label: 'RDS',            icon: Radio,      to: 'rds',            color: 'text-[#7380b6] bg-[#7380b6]/10' },
     activity_logs:     { label: 'Activity Logs',  icon: FileText,   to: 'logs',           color: 'text-zinc-500 bg-zinc-100' },
   };

@@ -516,7 +516,7 @@ const TeamSettingsPage = () => {
   if (adminCheckDone && !isMainSiteAdmin) {
     return (
       <div className="flex flex-col items-center justify-center py-24 text-center" data-testid="no-access-message">
-        <div className="w-16 h-16 rounded-full bg-[#7380b6]/100/10 flex items-center justify-center mb-6">
+        <div className="w-16 h-16 rounded-full bg-[#7380b6]/10 flex items-center justify-center mb-6">
           <ShieldAlert className="w-8 h-8 text-[#7380b6]" />
         </div>
         <h2 className="text-xl font-bold text-zinc-900 mb-2">No access</h2>
@@ -1071,7 +1071,7 @@ const TeamSettingsPage = () => {
             </AlertDialogCancel>
             <AlertDialogAction
               onClick={handleRemoveUser}
-              className="bg-[#7380b6]/100 hover:bg-[#7380b6] text-white rounded-full"
+              className="bg-[#7380b6] hover:bg-[#7380b6] text-white rounded-full"
             >
               Remove
             </AlertDialogAction>

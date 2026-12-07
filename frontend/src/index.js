@@ -3,6 +3,7 @@ import React from "react";
 import ReactDOM from "react-dom/client";
 import "@/index.css";
 import "@/styles/theme-dark.css";
+import "@/styles/notifications.css";
 import App from "@/App";
 import { startThemeClock } from "@/lib/theme";
 

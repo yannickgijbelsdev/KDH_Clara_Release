@@ -102,7 +102,7 @@ export default function HelpButton() {
           data-testid="help-button"
         >
           <div className="flex items-center gap-2 bg-white hover:bg-zinc-50 border border-zinc-200 hover:border-zinc-300 rounded-full pl-3 pr-4 py-2 shadow-xl transition-all">
-            <HelpCircle className="w-4 h-4 text-[#7380b6]0" />
+            <HelpCircle className="w-4 h-4 text-[#7380b6]" />
             <span className="text-xs text-zinc-600 font-medium">Help</span>
           </div>
         </button>
@@ -119,7 +119,7 @@ export default function HelpButton() {
             {/* Header */}
             <div className="flex items-center justify-between px-5 py-3 border-b border-zinc-200">
               <div className="flex items-center gap-2">
-                <AlertCircle className="w-4 h-4 text-[#7380b6]0" />
+                <AlertCircle className="w-4 h-4 text-[#7380b6]" />
                 <span className="text-sm font-semibold">Report an Issue</span>
               </div>
               <button onClick={() => setOpen(false)} className="text-zinc-500 hover:text-zinc-900">
@@ -191,7 +191,7 @@ export default function HelpButton() {
                   {(getJourney() || []).slice(-6).map((step, i, arr) => (
                     <div key={i} className="flex items-center gap-1 flex-shrink-0">
                       <span className={`text-[10px] px-1.5 py-0.5 rounded ${
-                        i === arr.length - 1 ? 'bg-[#7380b6]/20 text-[#7380b6]0' : 'bg-zinc-100 text-zinc-500'
+                        i === arr.length - 1 ? 'bg-[#7380b6]/20 text-[#7380b6]' : 'bg-zinc-100 text-zinc-500'
                       }`}>
                         {step.name}
                       </span>

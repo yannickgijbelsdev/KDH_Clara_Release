@@ -138,7 +138,7 @@ const SortableRundownItem = ({ item, index, timestamp, onEdit, onDelete, canEdit
       {/* Timestamp */}
       {timestamp && (
         <span 
-          className="font-mono text-sm text-[#7380b6]0 w-14 text-center mt-1 shrink-0"
+          className="font-mono text-sm text-[#7380b6] w-14 text-center mt-1 shrink-0"
           data-testid={`timestamp-${index}`}
           title="Scheduled start time"
         >
@@ -163,7 +163,7 @@ const SortableRundownItem = ({ item, index, timestamp, onEdit, onDelete, canEdit
             {typeLabels[item.type]}
           </span>
         </div>
-        <h4 className={`text-white font-medium break-words ${isBeingEdited ? 'text-amber-100' : ''}`}>{displayTitle}</h4>
+        <h4 className={`text-zinc-900 font-medium break-words ${isBeingEdited ? 'text-amber-700' : ''}`}>{displayTitle}</h4>
         {displayNotes && (
           <p className={`text-sm break-words whitespace-pre-wrap mt-1 ${isBeingEdited ? 'text-amber-200/70' : 'text-zinc-600'}`}>{displayNotes}</p>
         )}
@@ -211,7 +211,7 @@ const SortableRundownItem = ({ item, index, timestamp, onEdit, onDelete, canEdit
             size="icon"
             data-testid={`delete-item-${index}`}
             onClick={onDelete}
-            className="h-8 w-8 text-zinc-400 hover:text-[#7380b6]0 hover:bg-[#7380b6]/100/10"
+            className="h-8 w-8 text-zinc-400 hover:text-[#7380b6] hover:bg-[#7380b6]/10"
           >
             <Trash2 className="w-4 h-4" />
           </Button>

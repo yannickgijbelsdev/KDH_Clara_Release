@@ -448,7 +448,7 @@ const ShowManagementPage = () => {
                             <span className="truncate max-w-[300px]">{title.description}</span>
                           )}
                           {title.default_start_time && title.default_end_time && (
-                            <span className="flex items-center gap-1 text-[#7380b6]0">
+                            <span className="flex items-center gap-1 text-[#7380b6]">
                               <Clock className="w-3.5 h-3.5" />
                               {title.default_start_time} - {title.default_end_time}
                             </span>
@@ -514,7 +514,7 @@ const ShowManagementPage = () => {
                           setSelectedTitle(title);
                           setDeleteTitleDialogOpen(true);
                         }}
-                        className="text-zinc-400 hover:text-[#7380b6]0 hover:bg-[#7380b6]/100/10"
+                        className="text-zinc-400 hover:text-[#7380b6] hover:bg-[#7380b6]/10"
                       >
                         <Trash2 className="w-4 h-4" />
                       </Button>
@@ -589,7 +589,7 @@ const ShowManagementPage = () => {
                           setSelectedStudio(studio);
                           setDeleteStudioDialogOpen(true);
                         }}
-                        className="text-zinc-400 hover:text-[#7380b6]0 hover:bg-[#7380b6]/100/10"
+                        className="text-zinc-400 hover:text-[#7380b6] hover:bg-[#7380b6]/10"
                       >
                         <Trash2 className="w-4 h-4" />
                       </Button>

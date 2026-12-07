@@ -27,7 +27,7 @@ import {
 const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
 
 const SEVERITY_STYLE = {
-  high:   { ring: 'ring-red-200',    bg: 'bg-[#7380b6]/10/70',    text: 'text-[#7380b6]',    label: 'High'   },
+  high:   { ring: 'ring-red-200',    bg: 'bg-[#7380b6]/7',    text: 'text-[#7380b6]',    label: 'High'   },
   medium: { ring: 'ring-amber-200',  bg: 'bg-amber-50/70',  text: 'text-amber-600',  label: 'Medium' },
   low:    { ring: 'ring-zinc-200',   bg: 'bg-zinc-50/70',   text: 'text-zinc-600',   label: 'Low'    },
 };

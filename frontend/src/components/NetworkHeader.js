@@ -26,6 +26,7 @@ import FloatingRail from './shell/FloatingRail';
 import RailSwitcher from './shell/RailSwitcher';
 import ProfileDock from './shell/ProfileDock';
 import { useThemeMode } from './shell/ThemeSync';
+import { MI } from '../lib/menuIcons';
 import { nextChange, formatTime } from '../lib/theme';
 
 const API = process.env.REACT_APP_BACKEND_URL;
@@ -94,26 +95,26 @@ export default function NetworkHeader({
   const setSelectedEnvId = onEnvChange || setInternalEnvId;
 
   const NAV_ITEMS = [
-    { id: 'sites', icon: Globe, label: 'Sites', longLabel: 'Sites Overview' },
-    ...(isSystemAdmin ? [{ id: 'admins', icon: Crown, label: 'Admins', longLabel: 'Network Admins' }] : []),
-    { id: 'environments', icon: Server, label: 'Environments' },
-    ...(isSystemAdmin ? [{ id: 'domains', icon: Globe, label: 'Domains', longLabel: 'Domain Manager' }] : []),
-    ...(isSystemAdmin ? [{ id: 'licenses', icon: Shield, label: 'Licenses', longLabel: 'License Manager' }] : []),
+    { id: 'sites', icon: MI.sites, label: 'Sites', longLabel: 'Sites Overview' },
+    ...(isSystemAdmin ? [{ id: 'admins', icon: MI.admins, label: 'Admins', longLabel: 'Network Admins' }] : []),
+    { id: 'environments', icon: MI.environments, label: 'Environments' },
+    ...(isSystemAdmin ? [{ id: 'domains', icon: MI.domains, label: 'Domains', longLabel: 'Domain Manager' }] : []),
+    ...(isSystemAdmin ? [{ id: 'licenses', icon: MI.licenses, label: 'Licenses', longLabel: 'License Manager' }] : []),
   ];
 
   const OVERFLOW_ITEMS = [
-    { id: 'support-tickets', icon: LifeBuoy, label: 'Support', badge: supportCount },
-    ...(isSystemAdmin ? [{ id: 'notifications', icon: Bell, label: 'Notifications' }] : []),
-    ...(isSystemAdmin ? [{ id: 'branding', icon: Paintbrush, label: 'Branding' }] : []),
-    ...(isSystemAdmin ? [{ id: 'audit', icon: ShieldAlert, label: 'Permission Audit' }] : []),
-    ...(isSystemAdmin ? [{ id: 'user-access', icon: UserCog, label: 'User Access' }] : []),
-    { id: 'security', icon: Shield, label: 'Account Security' },
+    { id: 'support-tickets', icon: MI.support, label: 'Support', badge: supportCount },
+    ...(isSystemAdmin ? [{ id: 'notifications', icon: MI.notifications, label: 'Notifications' }] : []),
+    ...(isSystemAdmin ? [{ id: 'branding', icon: MI.branding, label: 'Branding' }] : []),
+    ...(isSystemAdmin ? [{ id: 'audit', icon: MI.audit, label: 'Permission Audit' }] : []),
+    ...(isSystemAdmin ? [{ id: 'user-access', icon: MI.userAccess, label: 'User Access' }] : []),
+    { id: 'security', icon: MI.security, label: 'Account Security' },
   ];
 
   const LINK_ITEMS = [
-    { id: 'backups', icon: HardDrive, label: 'Backups', path: '/backups' },
-    { id: 'explorer', icon: Code, label: 'API Explorer', path: '/explorer' },
-    ...(isSystemAdmin ? [{ id: 'discovery-tokens', icon: Key, label: 'Discovery Tokens', path: '/discovery-tokens' }] : []),
+    { id: 'backups', icon: MI.backups, label: 'Backups', path: '/backups' },
+    { id: 'explorer', icon: MI.explorer, label: 'API Explorer', path: '/explorer' },
+    ...(isSystemAdmin ? [{ id: 'discovery-tokens', icon: MI.tokens, label: 'Discovery Tokens', path: '/discovery-tokens' }] : []),
   ];
 
   // Only fetch environments internally if not provided externally
@@ -245,16 +246,16 @@ export default function NetworkHeader({
         </div>
         <DropdownMenuSeparator className="bg-zinc-100" />
         <DropdownMenuItem onClick={() => handleNavClick({ id: 'security' })} className="cursor-pointer rounded-xl text-zinc-600 focus:text-zinc-900 focus:bg-zinc-100">
-          <Shield className="w-4 h-4 mr-2" />Account security
+          <MI.security className="w-4 h-4 mr-2" />Account security
         </DropdownMenuItem>
         <DropdownMenuItem onSelect={(e) => { e.preventDefault(); cycleTheme(); }} className="cursor-pointer rounded-xl text-zinc-600 focus:text-zinc-900 focus:bg-zinc-100" data-testid="theme-toggle">
-            {themeMode === 'auto' ? <SunMoon className="w-4 h-4 mr-2" /> : themeMode === 'light' ? <Sun className="w-4 h-4 mr-2" /> : <Moon className="w-4 h-4 mr-2" />}
+            {themeMode === 'auto' ? <MI.auto className="w-4 h-4 mr-2" /> : themeMode === 'light' ? <MI.light className="w-4 h-4 mr-2" /> : <MI.dark className="w-4 h-4 mr-2" />}
             <span className="flex-1">Theme</span>
             <span className="text-xs text-zinc-400 ml-3">{themeMode === 'auto' ? `Auto · ${theme === 'light' ? 'dark' : 'light'} at ${formatTime(nextChange())}` : themeLabel}</span>
           </DropdownMenuItem>
         <DropdownMenuSeparator className="bg-zinc-100" />
         <DropdownMenuItem onClick={handleLogout} className="cursor-pointer rounded-xl text-[#7380b6] focus:text-[#5f6ca3] focus:bg-[#7380b6]/10">
-          <LogOut className="w-4 h-4 mr-2" />Sign out
+          <MI.signOut className="w-4 h-4 mr-2" />Sign out
         </DropdownMenuItem>
       </ProfileDock>
 
@@ -326,7 +327,7 @@ export default function NetworkHeader({
           </div>
           <div className="pt-4 border-t border-black/[0.06] mt-4">
             <Button variant="ghost" onClick={handleLogout} className="w-full justify-start gap-2 text-[#7380b6] hover:text-[#5f6ca3] hover:bg-[#7380b6]/10">
-              <LogOut className="w-4 h-4" />Sign out
+              <MI.signOut className="w-4 h-4" />Sign out
             </Button>
           </div>
         </div>

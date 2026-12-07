@@ -15,6 +15,7 @@ import RichTextEditor from './RichTextEditor';
 import WizardStepIndicator from './workspace/WizardStepIndicator';
 import { useClaraAssistant } from '../context/ClaraAssistantContext';
 import { useAuth } from '../context/AuthContext';
+import { confirmAction, promptText } from '../lib/dialogs';
 
 const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
 
@@ -93,7 +94,7 @@ const CreateContentDialog = ({ open, onOpenChange, onContentCreated }) => {
   // Inline category creation — keeps the wizard open and immediately selects
   // the new category so the user doesn't lose flow.
   const createCategoryInline = async () => {
-    const name = window.prompt('New category name')?.trim();
+    const name = (await promptText({ title: 'New category', placeholder: 'Category name', confirmLabel: 'Create' }))?.trim();
     if (!name) return;
     try {
       const r = await axios.post(`${API}/content/categories`, { name });
@@ -109,7 +110,7 @@ const CreateContentDialog = ({ open, onOpenChange, onContentCreated }) => {
   // Admin-only inline category deletion. Articles in the category keep
   // existing — they just lose their category reference.
   const deleteCategoryInline = async (cat) => {
-    if (!window.confirm(`Delete category "${cat.name}"?\n\nArticles in this category will be kept but un-categorised.`)) return;
+    if (!await confirmAction(`Delete category "${cat.name}"?\n\nArticles in this category will be kept but un-categorised.`)) return;
     try {
       await axios.delete(`${API}/content/categories/${cat.id}`);
       setCategories((cur) => cur.filter((c) => c.id !== cat.id));
@@ -286,7 +287,7 @@ const CreateContentDialog = ({ open, onOpenChange, onContentCreated }) => {
                                   type="button"
                                   data-testid={`delete-category-inline-${cat.slug}`}
                                   onClick={() => deleteCategoryInline(cat)}
-                                  className="flex-shrink-0 w-7 h-7 rounded-md text-zinc-300 hover:text-[#7380b6]0 hover:bg-[#7380b6]/10 flex items-center justify-center"
+                                  className="flex-shrink-0 w-7 h-7 rounded-md text-zinc-300 hover:text-[#7380b6] hover:bg-[#7380b6]/10 flex items-center justify-center"
                                   title={`Delete "${cat.name}"`}
                                   aria-label={`Delete category ${cat.name}`}
                                 >
@@ -341,7 +342,7 @@ const CreateContentDialog = ({ open, onOpenChange, onContentCreated }) => {
                             );
                             openClara('seo');
                           }}
-                          className="p-6 rounded-2xl border-2 border-[#7380b6]/30 hover:border-[#7380b6]/100 bg-[#7380b6]/10/50 text-left transition-all group"
+                          className="p-6 rounded-2xl border-2 border-[#7380b6]/30 hover:border-[#7380b6] bg-[#7380b6]/5 text-left transition-all group"
                           data-testid="writing-method-clara"
                         >
                           <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-[#7380b6] to-amber-500 flex items-center justify-center mb-4">

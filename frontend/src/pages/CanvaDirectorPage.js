@@ -327,7 +327,7 @@ const CanvaDirectorPage = () => {
               {config.configured ? <CheckCircle className="w-4 h-4 text-emerald-400" /> : <Settings className="w-4 h-4 text-[#7d2ae8]" />}
             </div>
             <div>
-              <h3 className="text-white font-medium text-sm">API Credentials</h3>
+              <h3 className="text-zinc-900 font-medium text-sm">API Credentials</h3>
               <p className="text-xs text-zinc-500">{config.configured ? 'Canva API configured' : 'Enter your Client ID and Secret from canva.com/developers'}{config.configured && setupStep !== 0 && editStep !== 0 ? ' — click to edit' : ''}</p>
             </div>
           </div>
@@ -372,7 +372,7 @@ const CanvaDirectorPage = () => {
               {(config.configured && config.redirect_uri) ? <CheckCircle className="w-4 h-4 text-emerald-400" /> : <Link2 className="w-4 h-4 text-[#7d2ae8]" />}
             </div>
             <div>
-              <h3 className="text-white font-medium text-sm">Redirect URI & Linked Sites</h3>
+              <h3 className="text-zinc-900 font-medium text-sm">Redirect URI & Linked Sites</h3>
               <p className="text-xs text-zinc-500">{config.redirect_uri ? `Callback: ${config.redirect_uri}` : 'Set the OAuth callback URL and link main sites'}{config.redirect_uri && setupStep !== 1 && editStep !== 1 ? ' — click to edit' : ''}</p>
             </div>
           </div>
@@ -421,7 +421,7 @@ const CanvaDirectorPage = () => {
               {authStatus.connected ? <CheckCircle className="w-4 h-4 text-emerald-400" /> : <Palette className="w-4 h-4 text-[#7d2ae8]" />}
             </div>
             <div>
-              <h3 className="text-white font-medium text-sm">Connect Account</h3>
+              <h3 className="text-zinc-900 font-medium text-sm">Connect Account</h3>
               <p className="text-xs text-zinc-500">{authStatus.connected ? 'Canva account connected' : 'Authorize Clara to access your Canva designs'}</p>
             </div>
           </div>
@@ -452,7 +452,7 @@ const CanvaDirectorPage = () => {
               {setupStep === 3 ? <Palette className="w-4 h-4 text-[#7d2ae8]" /> : <Image className="w-4 h-4 text-zinc-500" />}
             </div>
             <div>
-              <h3 className="text-white font-medium text-sm">Start Designing</h3>
+              <h3 className="text-zinc-900 font-medium text-sm">Start Designing</h3>
               <p className="text-xs text-zinc-500">{designs.length > 0 ? `${designs.length} designs found` : 'Browse, create and export your Canva designs'}</p>
             </div>
           </div>
@@ -479,7 +479,7 @@ const CanvaDirectorPage = () => {
 
                 {createOpen && (
                   <div className="bg-zinc-100/70 border border-zinc-300 rounded-xl p-4">
-                    <h3 className="text-white font-medium text-sm mb-3">Create New Design</h3>
+                    <h3 className="text-zinc-900 font-medium text-sm mb-3">Create New Design</h3>
                     <div className="grid grid-cols-1 md:grid-cols-3 gap-3 mb-3">
                       <div>
                         <label className="text-xs text-zinc-400 mb-1 block">Title</label>

@@ -9,6 +9,7 @@ import { Input } from '../components/ui/input';
 import { NetworkMark } from '../components/social/SocialPreview';
 import { useAuth } from '../context/AuthContext';
 import MainSiteContext from '../context/MainSiteContext';
+import { confirmAction, promptText } from '../lib/dialogs';
 
 const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
 
@@ -171,7 +172,7 @@ export default function SocialChannelsPage() {
   };
 
   const removeAccount = async (account) => {
-    if (!window.confirm(`Disconnect ${account.name}? Scheduled posts for this channel are cancelled.`)) return;
+    if (!await confirmAction(`Disconnect ${account.name}? Scheduled posts for this channel are cancelled.`)) return;
     try {
       await axios.delete(`${API}/social/accounts/${account.id}`);
       load();

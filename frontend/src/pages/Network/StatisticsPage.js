@@ -32,7 +32,7 @@ const PIE_COLORS = ['#22c55e', '#7c1ac8', '#ef4444', '#3b82f6', '#8b5cf6', '#ec4
 const CustomTooltip = ({ active, payload, label }) => {
   if (!active || !payload?.length) return null;
   return (
-    <div className="bg-zinc-900 border border-zinc-300 rounded-lg px-3 py-2 shadow-xl">
+    <div className="bg-white border border-zinc-200 rounded-lg px-3 py-2 shadow-xl">
       <p className="text-xs text-zinc-400 mb-1">{label}</p>
       {payload.map((entry, i) => (
         <p key={i} className="text-sm" style={{ color: entry.color }}>
@@ -387,7 +387,7 @@ export default function StatisticsPage() {
                           <span className={`inline-flex items-center justify-center w-6 h-6 rounded-full text-xs font-bold ${
                             i === 0 ? 'bg-amber-500/20 text-amber-400' :
                             i === 1 ? 'bg-zinc-400/20 text-zinc-600' :
-                            'bg-[#7380b6]/20 text-[#7380b6]0'
+                            'bg-[#7380b6]/20 text-[#7380b6]'
                           }`}>{i + 1}</span>
                         ) : (
                           <span className="text-zinc-600 text-xs pl-1.5">{i + 1}</span>

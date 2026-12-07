@@ -103,7 +103,7 @@ export default function MigrationTool() {
     <>
       <Card className="bg-white border-zinc-200">
         <CardHeader>
-          <CardTitle className="flex items-center gap-2 text-white">
+          <CardTitle className="flex items-center gap-2 text-zinc-900">
             <Database className="w-5 h-5 text-[#7380b6]" />
             Database Migration
           </CardTitle>
@@ -140,18 +140,18 @@ export default function MigrationTool() {
             <div className="space-y-4">
               {/* Current Status */}
               <div className="bg-zinc-50 rounded-lg p-4">
-                <h3 className="text-white font-medium mb-3">Current Status</h3>
+                <h3 className="text-zinc-900 font-medium mb-3">Current Status</h3>
                 
                 <div className="grid grid-cols-3 gap-4 text-center mb-4">
-                  <div className="bg-zinc-900 rounded p-3">
+                  <div className="bg-zinc-50 rounded p-3">
                     <div className="text-2xl font-bold text-zinc-900">{status.total_documents}</div>
                     <div className="text-xs text-zinc-400">Total Documents</div>
                   </div>
-                  <div className="bg-zinc-900 rounded p-3">
+                  <div className="bg-zinc-50 rounded p-3">
                     <div className="text-2xl font-bold text-green-500">{status.already_migrated}</div>
                     <div className="text-xs text-zinc-400">Already Migrated</div>
                   </div>
-                  <div className="bg-zinc-900 rounded p-3">
+                  <div className="bg-zinc-50 rounded p-3">
                     <div className="text-2xl font-bold text-[#7380b6]">{status.needs_migration}</div>
                     <div className="text-xs text-zinc-400">Needs Migration</div>
                   </div>
@@ -173,7 +173,7 @@ export default function MigrationTool() {
               {/* Collections to migrate */}
               {Object.keys(status.collections || {}).length > 0 && (
                 <div className="bg-zinc-50 rounded-lg p-4">
-                  <h3 className="text-white font-medium mb-3">Collections</h3>
+                  <h3 className="text-zinc-900 font-medium mb-3">Collections</h3>
                   <div className="space-y-2 max-h-48 overflow-y-auto">
                     {Object.entries(status.collections).map(([name, data]) => (
                       <div key={name} className="flex items-center justify-between text-sm">
@@ -190,7 +190,7 @@ export default function MigrationTool() {
               {/* Migration Settings */}
               {needsMigration && (
                 <div className="bg-zinc-50 rounded-lg p-4">
-                  <h3 className="text-white font-medium mb-3">Migration Settings</h3>
+                  <h3 className="text-zinc-900 font-medium mb-3">Migration Settings</h3>
                   
                   {/* Auto-detected info banner */}
                   {detectedInfo && detectedInfo.detected_from && (
@@ -208,7 +208,7 @@ export default function MigrationTool() {
                       <Input
                         value={formData.main_site_name}
                         onChange={(e) => setFormData({ ...formData, main_site_name: e.target.value })}
-                        className="bg-zinc-900 border-zinc-300"
+                        className="bg-white border-zinc-300"
                         placeholder="My Organization"
                       />
                       {detectedInfo?.suggested_name && formData.main_site_name !== detectedInfo.suggested_name && (
@@ -231,7 +231,7 @@ export default function MigrationTool() {
                             ...formData, 
                             main_site_slug: e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, '') 
                           })}
-                          className="bg-zinc-900 border-zinc-300"
+                          className="bg-white border-zinc-300"
                           placeholder="my-organization"
                         />
                       </div>
@@ -265,14 +265,14 @@ export default function MigrationTool() {
           {/* Migration Result */}
           {migrationResult && (
             <div className="space-y-4">
-              <div className={`rounded-lg p-4 ${migrationResult.success ? 'bg-green-500/10 border border-green-500/30' : 'bg-[#7380b6]/100/10 border border-[#7380b6]/30'}`}>
+              <div className={`rounded-lg p-4 ${migrationResult.success ? 'bg-green-500/10 border border-green-500/30' : 'bg-[#7380b6]/10 border border-[#7380b6]/30'}`}>
                 <div className="flex items-center gap-2 mb-2">
                   {migrationResult.success ? (
                     <CheckCircle className="w-5 h-5 text-green-500" />
                   ) : (
-                    <XCircle className="w-5 h-5 text-[#7380b6]0" />
+                    <XCircle className="w-5 h-5 text-[#7380b6]" />
                   )}
-                  <span className={`font-medium ${migrationResult.success ? 'text-green-500' : 'text-[#7380b6]0'}`}>
+                  <span className={`font-medium ${migrationResult.success ? 'text-green-500' : 'text-[#7380b6]'}`}>
                     {migrationResult.message}
                   </span>
                 </div>
@@ -286,7 +286,7 @@ export default function MigrationTool() {
 
               {migrationResult.success && (
                 <div className="bg-zinc-50 rounded-lg p-4">
-                  <h3 className="text-white font-medium mb-3">Results</h3>
+                  <h3 className="text-zinc-900 font-medium mb-3">Results</h3>
                   
                   <div className="space-y-2 text-sm">
                     <div className="flex justify-between">
@@ -322,8 +322,8 @@ export default function MigrationTool() {
               )}
 
               {migrationResult.errors?.length > 0 && (
-                <div className="bg-[#7380b6]/100/10 rounded-lg p-4">
-                  <h3 className="text-[#7380b6]0 font-medium mb-2">Errors</h3>
+                <div className="bg-[#7380b6]/10 rounded-lg p-4">
+                  <h3 className="text-[#7380b6] font-medium mb-2">Errors</h3>
                   <ul className="text-sm text-zinc-400 space-y-1">
                     {migrationResult.errors.map((error, i) => (
                       <li key={i}>• {error}</li>

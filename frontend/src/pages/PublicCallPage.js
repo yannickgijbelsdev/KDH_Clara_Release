@@ -308,7 +308,7 @@ export default function PublicCallPage() {
           <button
             onClick={toggleMute}
             className={`w-14 h-14 rounded-full flex items-center justify-center transition-all ${
-              isMuted ? 'bg-[#7380b6]/100/20 text-[#7380b6]' : 'bg-zinc-100 text-zinc-600 hover:bg-zinc-200'
+              isMuted ? 'bg-[#7380b6]/20 text-[#7380b6]' : 'bg-zinc-100 text-zinc-600 hover:bg-zinc-200'
             }`}
             data-testid="caller-mute-btn"
           >

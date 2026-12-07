@@ -286,7 +286,7 @@ const PlaylistItem = ({ track, index, isActive, isNext, onLoadToDeck, onRemove }
             {[1, 2, 3].map(i => (
               <motion.div
                 key={i}
-                className="w-[2px] bg-[#7380b6]/100 rounded-full"
+                className="w-[2px] bg-[#7380b6] rounded-full"
                 animate={{ height: [4, 12, 4] }}
                 transition={{ duration: 0.5, repeat: Infinity, delay: i * 0.15 }}
               />
@@ -324,7 +324,7 @@ const PlaylistItem = ({ track, index, isActive, isNext, onLoadToDeck, onRemove }
           size="sm"
           variant="ghost"
           onClick={(e) => { e.stopPropagation(); onRemove(); }}
-          className="h-6 w-6 p-0 text-zinc-600 hover:text-[#7380b6] hover:bg-[#7380b6]/100/10"
+          className="h-6 w-6 p-0 text-zinc-600 hover:text-[#7380b6] hover:bg-[#7380b6]/10"
         >
           <Trash2 className="w-3 h-3" />
         </Button>
@@ -358,7 +358,7 @@ const LibraryTrack = ({ track, onAddToPlaylist }) => {
         <div className="text-xs text-zinc-500 truncate">{track.artist}</div>
       </div>
       <div className="text-xs text-zinc-600 font-mono">{fmt(track.duration)}</div>
-      <Plus className="w-4 h-4 text-zinc-600 opacity-0 group-hover:opacity-100 group-hover:text-[#7380b6]0 transition-all" />
+      <Plus className="w-4 h-4 text-zinc-600 opacity-0 group-hover:opacity-100 group-hover:text-[#7380b6] transition-all" />
     </div>
   );
 };
@@ -413,7 +413,7 @@ const CuePointEditor = ({ track, onSave }) => {
                 { key: 'intro', label: 'Intro', color: 'text-cyan-400' },
                 { key: 'outro', label: 'Outro', color: 'text-[#7380b6]' },
                 { key: 'fadeIn', label: 'Fade In', color: 'text-lime-400' },
-                { key: 'fadeOut', label: 'Fade Out', color: 'text-[#7380b6]0' },
+                { key: 'fadeOut', label: 'Fade Out', color: 'text-[#7380b6]' },
               ].map(({ key, label, color }) => (
                 <div key={key} className="flex items-center gap-2">
                   <span className={`text-[10px] w-14 ${color}`}>{label}</span>
@@ -601,7 +601,7 @@ export default function RadioAutomationPage() {
             onClick={() => setAutoMix(!autoMix)}
             className={`flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-medium transition-all border ${
               autoMix
-                ? 'bg-[#7380b6]/20 border-[#7380b6]/30 text-[#7380b6]0'
+                ? 'bg-[#7380b6]/20 border-[#7380b6]/30 text-[#7380b6]'
                 : 'bg-white/[0.04] border-white/[0.06] text-zinc-500'
             }`}
             data-testid="auto-mix-toggle"
@@ -671,7 +671,7 @@ export default function RadioAutomationPage() {
             <div className="h-full bg-[#12122a] rounded-2xl border border-white/[0.06] flex flex-col">
               <div className="flex items-center justify-between px-4 py-2.5 border-b border-white/[0.06]">
                 <div className="flex items-center gap-2">
-                  <ListMusic className="w-4 h-4 text-[#7380b6]0" />
+                  <ListMusic className="w-4 h-4 text-[#7380b6]" />
                   <span className="text-sm font-semibold text-zinc-200">Playlist</span>
                   <span className="text-xs text-zinc-600 ml-1">{playlist.length} tracks</span>
                 </div>
@@ -711,7 +711,7 @@ export default function RadioAutomationPage() {
         <div className="w-[340px] border-l border-white/[0.06] flex flex-col bg-[#0f0f24]" data-testid="track-library-panel">
           <div className="p-3 border-b border-white/[0.06]">
             <div className="flex items-center gap-2 mb-2">
-              <Disc3 className="w-4 h-4 text-[#7380b6]0" />
+              <Disc3 className="w-4 h-4 text-[#7380b6]" />
               <span className="text-sm font-semibold text-zinc-200">Track Library</span>
               <span className="text-xs text-zinc-600 ml-auto">{filteredLibrary.length}</span>
             </div>
@@ -748,7 +748,7 @@ export default function RadioAutomationPage() {
           {/* Upload button */}
           <div className="p-3 border-t border-white/[0.06]">
             <Button
-              className="w-full h-9 bg-[#7380b6]/10 hover:bg-[#7380b6]/20 text-[#7380b6]0 border border-[#7380b6]/20 gap-2 text-xs"
+              className="w-full h-9 bg-[#7380b6]/10 hover:bg-[#7380b6]/20 text-[#7380b6] border border-[#7380b6]/20 gap-2 text-xs"
               data-testid="upload-tracks-btn"
             >
               <Upload className="w-3.5 h-3.5" />

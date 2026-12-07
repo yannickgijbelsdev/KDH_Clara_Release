@@ -12,7 +12,7 @@ const ACTION_COLORS = {
   view: 'bg-blue-500/10 text-blue-400',
   create: 'bg-green-500/10 text-green-400',
   edit: 'bg-amber-500/10 text-amber-400',
-  delete: 'bg-[#7380b6]/100/10 text-[#7380b6]',
+  delete: 'bg-[#7380b6]/10 text-[#7380b6]',
 };
 
 function timeAgo(isoString) {
@@ -125,7 +125,7 @@ export default function PermissionAuditPanel({ token, onClose, inline = false })
                 value={stats?.top_blocked_features?.[0]?.feature || '-'}
                 sub={stats?.top_blocked_features?.[0] ? `${stats.top_blocked_features[0].action} (${stats.top_blocked_features[0].count}x)` : ''}
                 icon={AlertTriangle}
-                color="text-[#7380b6]0"
+                color="text-[#7380b6]"
               />
             </div>
 

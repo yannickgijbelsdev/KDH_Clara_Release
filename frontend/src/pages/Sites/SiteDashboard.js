@@ -383,7 +383,7 @@ export default function SiteDashboard() {
               href={publicUrl} 
               target="_blank" 
               rel="noopener noreferrer"
-              className="text-sm text-[#7380b6]0 hover:text-[#7380b6] flex items-center gap-1"
+              className="text-sm text-[#7380b6] hover:text-[#7380b6] flex items-center gap-1"
             >
               {publicUrl}
               <ExternalLink className="h-3 w-3" />
@@ -532,7 +532,7 @@ export default function SiteDashboard() {
           {/* Header Image Section */}
           <div className="bg-white/60 rounded-xl p-6">
             <div className="flex items-center gap-3 mb-4">
-              <ImageIcon className="h-5 w-5 text-[#7380b6]0" />
+              <ImageIcon className="h-5 w-5 text-[#7380b6]" />
               <div>
                 <h2 className="text-lg font-semibold text-zinc-900">Header Image</h2>
                 <p className="text-sm text-zinc-400">Displayed above the audio player (if no video)</p>
@@ -576,7 +576,7 @@ export default function SiteDashboard() {
           <div className="bg-white/60 rounded-xl p-6">
             <div className="flex items-center justify-between mb-4">
               <div className="flex items-center gap-3">
-                <Music className="h-5 w-5 text-[#7380b6]0" />
+                <Music className="h-5 w-5 text-[#7380b6]" />
                 <h2 className="text-lg font-semibold text-zinc-900">Audio Player</h2>
               </div>
               <Switch
@@ -678,7 +678,7 @@ export default function SiteDashboard() {
           <div className="bg-white/60 rounded-xl p-6">
             <div className="flex items-center justify-between mb-4">
               <div className="flex items-center gap-3">
-                <Video className="h-5 w-5 text-[#7380b6]0" />
+                <Video className="h-5 w-5 text-[#7380b6]" />
                 <h2 className="text-lg font-semibold text-zinc-900">Video Player</h2>
               </div>
               <Switch
@@ -743,7 +743,7 @@ export default function SiteDashboard() {
           <div className="bg-white/60 rounded-xl p-6">
             <div className="flex items-center justify-between mb-4">
               <div className="flex items-center gap-3">
-                <MessageSquare className="h-5 w-5 text-[#7380b6]0" />
+                <MessageSquare className="h-5 w-5 text-[#7380b6]" />
                 <h2 className="text-lg font-semibold text-zinc-900">Contact Form</h2>
               </div>
               <Switch
@@ -801,7 +801,7 @@ export default function SiteDashboard() {
                           size="sm"
                           onClick={() => removeFormField(field.id)}
                           disabled={['name', 'phone', 'message'].includes(field.id)}
-                          className="text-[#7380b6] hover:text-[#7380b6] hover:bg-[#7380b6]/100/10"
+                          className="text-[#7380b6] hover:text-[#7380b6] hover:bg-[#7380b6]/10"
                         >
                           <X className="h-4 w-4" />
                         </Button>
@@ -886,7 +886,7 @@ export default function SiteDashboard() {
         <div className="space-y-6">
           <div className="bg-white/60 rounded-xl p-6">
             <div className="flex items-center gap-3 mb-6">
-              <Palette className="h-5 w-5 text-[#7380b6]0" />
+              <Palette className="h-5 w-5 text-[#7380b6]" />
               <h2 className="text-lg font-semibold text-zinc-900">Page Styling</h2>
             </div>
 
@@ -1079,7 +1079,7 @@ export default function SiteDashboard() {
                                 rel="noopener noreferrer"
                                 className="flex items-center gap-2 px-3 py-2 bg-zinc-700/50 rounded-lg hover:bg-zinc-200 transition text-sm"
                               >
-                                {isAudio && <FileAudio className="h-4 w-4 text-[#7380b6]0" />}
+                                {isAudio && <FileAudio className="h-4 w-4 text-[#7380b6]" />}
                                 {isVideo && <FileVideo className="h-4 w-4 text-blue-400" />}
                                 {!isAudio && !isVideo && <FileImage className="h-4 w-4 text-green-400" />}
                                 <span className="text-zinc-600 max-w-32 truncate">{filename}</span>

@@ -137,7 +137,7 @@ function DebugContent({ data }) {
       </div>
 
       {/* Today's Shows */}
-      <Section id="shows" title="Shows Today" icon={Tv} color="text-[#7380b6]0" count={data.todays_shows?.length || 0}>
+      <Section id="shows" title="Shows Today" icon={Tv} color="text-[#7380b6]" count={data.todays_shows?.length || 0}>
         {data.todays_shows?.length > 0 ? (
           <div className="space-y-1">
             {data.todays_shows.map((show, i) => (
@@ -176,7 +176,7 @@ function DebugContent({ data }) {
         {data.rds_cache_logs?.length > 0 ? (
           <div className="space-y-1 max-h-48 overflow-y-auto">
             {data.rds_cache_logs.map((log, i) => (
-              <div key={i} className={`text-xs p-2 rounded ${log.status === 'success' ? 'bg-emerald-500/10' : log.status === 'no_show' ? 'bg-zinc-100/50' : 'bg-[#7380b6]/100/10'}`}>
+              <div key={i} className={`text-xs p-2 rounded ${log.status === 'success' ? 'bg-emerald-500/10' : log.status === 'no_show' ? 'bg-zinc-100/50' : 'bg-[#7380b6]/10'}`}>
                 <div className="flex justify-between">
                   <span className={`font-medium ${log.status === 'success' ? 'text-emerald-400' : log.status === 'no_show' ? 'text-amber-400' : 'text-[#7380b6]'}`}>
                     {log.status}
@@ -336,7 +336,7 @@ function UserAccessSection({ token, API }) {
                           <span className="text-zinc-700 font-medium min-w-[150px]">{access.user_name}</span>
                           <span className="text-zinc-500 min-w-[200px]">{access.user_email}</span>
                           <span className={`text-xs px-2 py-0.5 rounded ${
-                            access.site_role === 'admin' ? 'bg-[#7380b6]/20 text-[#7380b6]0' :
+                            access.site_role === 'admin' ? 'bg-[#7380b6]/20 text-[#7380b6]' :
                             access.site_role === 'news_admin' ? 'bg-emerald-500/20 text-emerald-400' :
                             access.site_role === 'editor' ? 'bg-violet-500/20 text-violet-400' :
                             'bg-zinc-200 text-zinc-400'
@@ -480,10 +480,10 @@ export default function NetworkDashboard() {
     { type: 'wp_security', name: 'WP Security', icon: Shield, color: 'red', desc: 'WordPress firewall, WAF & brute force protection',
       features: ['wp_security_dashboard', 'wp_waf_rules', 'wp_ip_blocklist', 'wp_login_protection', 'team_settings', 'firewall', 'activity_logs'] },
   ];
-  const PACKAGE_COLORS = { orange: 'bg-[#7380b6]/20 border-[#7380b6]/50 text-[#7380b6]0', violet: 'bg-violet-500/20 border-violet-500/50 text-violet-400', blue: 'bg-blue-500/20 border-blue-500/50 text-blue-400', emerald: 'bg-emerald-500/20 border-emerald-500/50 text-emerald-400', cyan: 'bg-cyan-500/20 border-cyan-500/50 text-cyan-400', red: 'bg-[#7380b6]/100/20 border-[#7380b6]/50 text-[#7380b6]' };
-  const PACKAGE_ICON_COLORS = { orange: 'text-[#7380b6]0', violet: 'text-violet-400', blue: 'text-blue-400', emerald: 'text-emerald-400', cyan: 'text-cyan-400', red: 'text-[#7380b6]' };
+  const PACKAGE_COLORS = { orange: 'bg-[#7380b6]/20 border-[#7380b6]/50 text-[#7380b6]', violet: 'bg-violet-500/20 border-violet-500/50 text-violet-400', blue: 'bg-blue-500/20 border-blue-500/50 text-blue-400', emerald: 'bg-emerald-500/20 border-emerald-500/50 text-emerald-400', cyan: 'bg-cyan-500/20 border-cyan-500/50 text-cyan-400', red: 'bg-[#7380b6]/20 border-[#7380b6]/50 text-[#7380b6]' };
+  const PACKAGE_ICON_COLORS = { orange: 'text-[#7380b6]', violet: 'text-violet-400', blue: 'text-blue-400', emerald: 'text-emerald-400', cyan: 'text-cyan-400', red: 'text-[#7380b6]' };
   const SITE_TYPE_LABELS = { radio: 'Radio', task_scheduler: 'Tasks', server: 'Virtual Datacenter', technical: 'Data Connection', external_host: 'External Host', wp_security: 'WP Security', clara_custom: 'Clara Custom', custom: 'Custom' };
-  const SITE_TYPE_BADGE = { radio: 'bg-[#7380b6]/10 text-[#7380b6]0 border-[#7380b6]/20', task_scheduler: 'bg-violet-500/10 text-violet-400 border-violet-500/20', server: 'bg-blue-500/10 text-blue-400 border-blue-500/20', technical: 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20', external_host: 'bg-cyan-500/10 text-cyan-400 border-cyan-500/20', wp_security: 'bg-[#7380b6]/100/10 text-[#7380b6] border-[#7380b6]/20' };
+  const SITE_TYPE_BADGE = { radio: 'bg-[#7380b6]/10 text-[#7380b6] border-[#7380b6]/20', task_scheduler: 'bg-violet-500/10 text-violet-400 border-violet-500/20', server: 'bg-blue-500/10 text-blue-400 border-blue-500/20', technical: 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20', external_host: 'bg-cyan-500/10 text-cyan-400 border-cyan-500/20', wp_security: 'bg-[#7380b6]/10 text-[#7380b6] border-[#7380b6]/20' };
 
   const autoSlug = (name) => name.toLowerCase().replace(/[^a-z0-9\s-]/g, '').replace(/\s+/g, '-').replace(/-+/g, '-').slice(0, 50);
   const slugExists = (slug) => mainSites.some(s => s.slug === slug);
@@ -1142,7 +1142,7 @@ export default function NetworkDashboard() {
                   <div key={i} className="flex items-center gap-1">
                     <div className={`flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium transition-all ${
                       i < createStep ? 'bg-emerald-500/20 text-emerald-400' :
-                      i === createStep ? 'bg-[#7380b6]/20 text-[#7380b6]0 ring-1 ring-[#7380b6]/40' :
+                      i === createStep ? 'bg-[#7380b6]/20 text-[#7380b6] ring-1 ring-[#7380b6]/40' :
                       'bg-zinc-100 text-zinc-500'
                     }`}>
                       {i < createStep ? <Check className="w-3 h-3" /> : <span className="w-3 text-center">{i + 1}</span>}
@@ -1278,7 +1278,7 @@ export default function NetworkDashboard() {
             </AlertDialogCancel>
             <AlertDialogAction 
               onClick={() => handleDeleteSite(deleteDialog.siteId)}
-              className="bg-[#7380b6]/100 hover:bg-[#7380b6] text-white"
+              className="bg-[#7380b6] hover:bg-[#7380b6] text-white"
             >
               Delete
             </AlertDialogAction>
@@ -1306,12 +1306,12 @@ export default function NetworkDashboard() {
               {/* Overall Status */}
               <div className={`flex items-center gap-3 p-4 rounded-lg ${
                 healthCheck.result.overall_status === 'ok' ? 'bg-emerald-500/10' :
-                healthCheck.result.overall_status === 'error' ? 'bg-[#7380b6]/100/10' : 'bg-amber-500/10'
+                healthCheck.result.overall_status === 'error' ? 'bg-[#7380b6]/10' : 'bg-amber-500/10'
               }`}>
                 {healthCheck.result.overall_status === 'ok' ? (
                   <CheckCircle className="w-6 h-6 text-emerald-500" />
                 ) : healthCheck.result.overall_status === 'error' ? (
-                  <X className="w-6 h-6 text-[#7380b6]0" />
+                  <X className="w-6 h-6 text-[#7380b6]" />
                 ) : (
                   <AlertTriangle className="w-6 h-6 text-amber-500" />
                 )}
@@ -1331,7 +1331,7 @@ export default function NetworkDashboard() {
                     {check.status === 'ok' ? (
                       <CheckCircle className="w-4 h-4 text-emerald-500 flex-shrink-0" />
                     ) : check.status === 'error' ? (
-                      <X className="w-4 h-4 text-[#7380b6]0 flex-shrink-0" />
+                      <X className="w-4 h-4 text-[#7380b6] flex-shrink-0" />
                     ) : check.status === 'warning' ? (
                       <AlertTriangle className="w-4 h-4 text-amber-500 flex-shrink-0" />
                     ) : (

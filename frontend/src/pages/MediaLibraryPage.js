@@ -76,6 +76,7 @@ import {
 import { Switch } from '../components/ui/switch';
 import { cn } from '../lib/utils';
 import { usePermissions } from '../context/PermissionsContext';
+import { confirmAction, promptText } from '../lib/dialogs';
 
 const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
 
@@ -322,7 +323,7 @@ const MediaLibraryPage = () => {
       toast.error(`Can't delete "${asset.title}"`, { description: blockedMessage(asset.used_in) });
       return;
     }
-    if (!confirm(`Delete "${asset.title}"? This will remove it from all attached shows.`)) {
+    if (!await confirmAction(`Delete "${asset.title}"? This will remove it from all attached shows.`)) {
       return;
     }
 
@@ -1137,7 +1138,7 @@ const MediaLibraryPage = () => {
                   activeAsset.mime_type?.startsWith('image/') ? 'bg-green-500/20' :
                   'bg-blue-500/20'
                 )}>
-                  <File className="w-5 h-5 text-[#7380b6]0" />
+                  <File className="w-5 h-5 text-[#7380b6]" />
                 </div>
                 <span className="text-sm text-zinc-700 font-medium truncate max-w-[200px]">
                   {activeAsset.title}
@@ -1167,7 +1168,7 @@ const MediaLibraryPage = () => {
           />
           {newFolderParent && (
             <p className="text-sm text-zinc-400">
-              Creating inside: <span className="text-[#7380b6]0">{folders.find(f => f.id === newFolderParent)?.name}</span>
+              Creating inside: <span className="text-[#7380b6]">{folders.find(f => f.id === newFolderParent)?.name}</span>
             </p>
           )}
           <DialogFooter>
@@ -1225,7 +1226,7 @@ const MediaLibraryPage = () => {
         <DialogContent className="bg-white border-zinc-200 sm:max-w-md">
           <DialogHeader>
             <DialogTitle className="text-zinc-900 flex items-center gap-2">
-              <Trash2 className="w-5 h-5 text-[#7380b6]0" />
+              <Trash2 className="w-5 h-5 text-[#7380b6]" />
               Delete Folder
             </DialogTitle>
           </DialogHeader>
@@ -1679,7 +1680,7 @@ const MediaLibraryPage = () => {
                       variant="ghost"
                       onClick={handleRevokeShareLink}
                       disabled={shareLoading}
-                      className="text-[#7380b6]0 hover:text-[#7380b6] hover:bg-[#7380b6]/100/10"
+                      className="text-[#7380b6] hover:text-[#7380b6] hover:bg-[#7380b6]/10"
                     >
                       <X className="w-4 h-4 mr-2" />
                       Revoke Share Link
@@ -1778,7 +1779,7 @@ const DroppableAllFiles = ({ isSelected, assetCount, onSelect }) => {
       ref={setNodeRef}
       className={cn(
         "flex items-center gap-2 px-2 py-1.5 rounded-lg cursor-pointer transition-colors mb-1",
-        isSelected ? "bg-[#7380b6]/20 text-[#7380b6]0" : "hover:bg-white/5 text-zinc-400",
+        isSelected ? "bg-[#7380b6]/20 text-[#7380b6]" : "hover:bg-white/5 text-zinc-400",
         isOver && "bg-[#7380b6]/30 ring-2 ring-[#7380b6]/50"
       )}
       onClick={onSelect}
@@ -1815,7 +1816,7 @@ const DroppableFolderItem = ({
       <div
         className={cn(
           "flex items-center gap-2 px-2 py-1.5 rounded-lg cursor-pointer transition-colors group",
-          isSelected ? "bg-[#7380b6]/20 text-[#7380b6]0" : "hover:bg-white/5 text-zinc-400",
+          isSelected ? "bg-[#7380b6]/20 text-[#7380b6]" : "hover:bg-white/5 text-zinc-400",
           isOver && "bg-[#7380b6]/30 ring-2 ring-[#7380b6]/50",
           depth > 0 && "ml-4"
         )}

@@ -257,7 +257,7 @@ const WordPressSettingsPage = () => {
   if (!hasAccess) {
     return (
       <div className="flex flex-col items-center justify-center py-24 text-center" data-testid="no-access-message">
-        <div className="w-16 h-16 rounded-full bg-[#7380b6]/100/10 flex items-center justify-center mb-6">
+        <div className="w-16 h-16 rounded-full bg-[#7380b6]/10 flex items-center justify-center mb-6">
           <ShieldAlert className="w-8 h-8 text-[#7380b6]" />
         </div>
         <h2 className="text-xl font-bold text-zinc-900 mb-2">No access</h2>
@@ -427,7 +427,7 @@ const WordPressSettingsPage = () => {
                       size="sm"
                       data-testid={`delete-site-${site.id}`}
                       onClick={() => confirmDelete(site.id)}
-                      className="bg-transparent border-zinc-300 text-[#7380b6]0 hover:bg-[#7380b6]/100/10"
+                      className="bg-transparent border-zinc-300 text-[#7380b6] hover:bg-[#7380b6]/10"
                     >
                       <Trash2 className="w-4 h-4" />
                     </Button>
@@ -439,12 +439,12 @@ const WordPressSettingsPage = () => {
                   <div className={`flex items-center gap-3 p-3 rounded-lg mt-4 ${
                     testResult.success 
                       ? 'bg-green-500/10 border border-green-500/30' 
-                      : 'bg-[#7380b6]/100/10 border border-[#7380b6]/100/30'
+                      : 'bg-[#7380b6]/10 border border-[#7380b6]/30'
                   }`}>
                     {testResult.success ? (
                       <CheckCircle className="w-4 h-4 text-green-500" />
                     ) : (
-                      <AlertCircle className="w-4 h-4 text-[#7380b6]0" />
+                      <AlertCircle className="w-4 h-4 text-[#7380b6]" />
                     )}
                     <span className={`text-sm ${testResult.success ? 'text-green-400' : 'text-[#7380b6]'}`}>
                       {testResult.message}

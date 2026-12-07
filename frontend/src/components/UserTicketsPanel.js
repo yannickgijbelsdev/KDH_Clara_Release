@@ -19,7 +19,7 @@ function getAttachmentUrl(att, token) {
 }
 
 const STATUS_CONFIG = {
-  open: { label: 'Open', textColor: 'text-[#7380b6]', bgColor: 'bg-[#7380b6]/10', color: 'bg-[#7380b6]/100' },
+  open: { label: 'Open', textColor: 'text-[#7380b6]', bgColor: 'bg-[#7380b6]/10', color: 'bg-[#7380b6]' },
   searching: { label: 'Searching', textColor: 'text-amber-600', bgColor: 'bg-amber-50', color: 'bg-amber-500' },
   solved: { label: 'Solved', textColor: 'text-green-600', bgColor: 'bg-green-50', color: 'bg-green-500' },
   closed: { label: 'Closed', textColor: 'text-zinc-500', bgColor: 'bg-zinc-100', color: 'bg-zinc-400' },
@@ -239,7 +239,7 @@ export default function UserTicketsPanel({ open, onClose }) {
                         <div className="max-w-[80%]">
                           {!isOwn && (
                             <p className="text-[10px] text-zinc-400 mb-0.5 ml-1">
-                              Clara Support <Shield className="w-2.5 h-2.5 inline text-[#7380b6]0" />
+                              Clara Support <Shield className="w-2.5 h-2.5 inline text-[#7380b6]" />
                             </p>
                           )}
                           <div className={`px-3 py-2 rounded-2xl text-[13px] leading-relaxed ${isOwn ? 'bg-zinc-900 text-white rounded-br-md' : 'bg-zinc-100 text-zinc-800 rounded-bl-md'}`}>
@@ -293,7 +293,7 @@ export default function UserTicketsPanel({ open, onClose }) {
                             <Monitor className="w-4 h-4 text-zinc-400" />
                           </div>
                         )}
-                        <button onClick={() => setPendingAttachments(prev => prev.filter((_, idx) => idx !== i))} className="absolute -top-1 -right-1 w-4 h-4 bg-[#7380b6]/100 text-white rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100">
+                        <button onClick={() => setPendingAttachments(prev => prev.filter((_, idx) => idx !== i))} className="absolute -top-1 -right-1 w-4 h-4 bg-[#7380b6] text-white rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100">
                           <X className="w-2.5 h-2.5" />
                         </button>
                       </div>
@@ -317,7 +317,7 @@ export default function UserTicketsPanel({ open, onClose }) {
                       <div className="flex items-center gap-1">
                         <button onClick={() => fileInputRef.current?.click()} className="text-zinc-300 hover:text-zinc-500 transition-colors"><Image className="w-4 h-4" /></button>
                         {recording ? (
-                          <button onClick={() => mediaRecorder?.stop()} className="text-[#7380b6]0 animate-pulse"><Circle className="w-4 h-4 fill-current" /></button>
+                          <button onClick={() => mediaRecorder?.stop()} className="text-[#7380b6] animate-pulse"><Circle className="w-4 h-4 fill-current" /></button>
                         ) : (
                           <button onClick={handleStartRecording} className="text-zinc-300 hover:text-zinc-500 transition-colors"><Monitor className="w-4 h-4" /></button>
                         )}

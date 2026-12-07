@@ -57,6 +57,7 @@ import FloatingRail from './shell/FloatingRail';
 import RailSwitcher from './shell/RailSwitcher';
 import ProfileDock from './shell/ProfileDock';
 import { useThemeMode } from './shell/ThemeSync';
+import { MI } from '../lib/menuIcons';
 import { nextChange, formatTime } from '../lib/theme';
 
 const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
@@ -139,35 +140,35 @@ const roleLabels = {
 
 // Feature to navigation mapping
 const FEATURE_NAV_ITEMS = {
-  shows: { to: 'shows', icon: LayoutList, label: 'Shows' },
-  calendar: { to: 'calendar', icon: Calendar, label: 'Calendar' },
-  show_management: { to: 'show-management', icon: Sliders, label: 'Show Management', adminOnly: true },
-  content_library: { to: 'content', icon: FileText, label: 'Content Library' },
-  media_library: { to: 'media', icon: File, label: 'Media Library' },
-  content_approval: { to: 'approvals', icon: ClipboardCheck, label: 'Content Approval', approverOnly: true },
-  social_channels: { to: 'social', icon: Share2, label: 'Social Channels', adminOnly: true },
-  trash: { to: 'trash', icon: Trash2, label: 'Trash', adminOnly: true },
-  team_chat: { to: 'chat', icon: MessageSquare, label: 'Team Chat' },
-  rds: { to: 'rds', icon: Radio, label: 'RDS', adminOnly: true },
-  stream_monitor: { to: 'streams', icon: Headphones, label: 'Stream Monitor', adminOnly: true },
-  sites: { to: 'sites', icon: Globe, label: 'Sites', adminOnly: true, hasSitesList: true },
-  team_settings: { to: 'team', icon: Users, label: 'Team Settings', adminOnly: true },
-  wordpress: { to: 'wordpress', icon: Globe, label: 'WordPress', adminOnly: true },
-  activity_logs: { to: 'logs', icon: ScrollText, label: 'Activity Logs', adminOnly: true },
-  call_studio: { to: 'call-studio', icon: Phone, label: 'Call Studio' },
-  zerotier: { to: 'zerotier', icon: Monitor, label: 'ZeroTier', adminOnly: true },
+  shows: { to: 'shows', icon: MI.shows, label: 'Shows' },
+  calendar: { to: 'calendar', icon: MI.calendar, label: 'Calendar' },
+  show_management: { to: 'show-management', icon: MI.showManagement, label: 'Show Management', adminOnly: true },
+  content_library: { to: 'content', icon: MI.content, label: 'Content Library' },
+  media_library: { to: 'media', icon: MI.media, label: 'Media Library' },
+  content_approval: { to: 'approvals', icon: MI.approval, label: 'Content Approval', approverOnly: true },
+  social_channels: { to: 'social', icon: MI.social, label: 'Social Channels', adminOnly: true },
+  trash: { to: 'trash', icon: MI.trash, label: 'Trash', adminOnly: true },
+  team_chat: { to: 'chat', icon: MI.chat, label: 'Team Chat' },
+  rds: { to: 'rds', icon: MI.rds, label: 'RDS', adminOnly: true },
+  stream_monitor: { to: 'streams', icon: MI.streams, label: 'Stream Monitor', adminOnly: true },
+  sites: { to: 'sites', icon: MI.sites, label: 'Sites', adminOnly: true, hasSitesList: true },
+  team_settings: { to: 'team', icon: MI.team, label: 'Team Settings', adminOnly: true },
+  wordpress: { to: 'wordpress', icon: MI.wordpress, label: 'WordPress', adminOnly: true },
+  activity_logs: { to: 'logs', icon: MI.logs, label: 'Activity Logs', adminOnly: true },
+  call_studio: { to: 'call-studio', icon: MI.calls, label: 'Call Studio' },
+  zerotier: { to: 'zerotier', icon: MI.zerotier, label: 'ZeroTier', adminOnly: true },
   radioplayer: { to: 'radioplayer', icon: RadioplayerIcon, label: 'Radioplayer', adminOnly: true },
-  xml_imports: { to: 'xml-imports', icon: FileCode, label: 'XML Imports' },
-  server_api_keys: { to: 'api-keys', icon: KeyRound, label: 'API Keys', adminOnly: true },
-  vmix_director: { to: 'vmix-director', icon: Video, label: 'vMix Director' },
-  canva_director: { to: 'canva', icon: Palette, label: 'Canva Director' },
-  task_boards: { to: 'task-boards', icon: LayoutList, label: 'Task Boards' },
-  enterprise_assistant: { to: 'enterprise-assistant', icon: Sparkles, label: 'Enterprise Assistant' },
-  radio_automation: { to: 'radio-automation', icon: Disc3, label: 'Radio Automation', adminOnly: true },
-  api_endpoints: { to: 'api-endpoints', icon: Zap, label: 'API Endpoints', adminOnly: true },
-  video_endpoints: { to: 'video-endpoints', icon: Video, label: 'Video Endpoints' },
-  room_bookings: { to: 'room-bookings', icon: DoorOpen, label: 'Room Bookings' },
-  clara_flows: { to: 'clara-flows', icon: Sparkles, label: 'Clara Flows', adminOnly: true },
+  xml_imports: { to: 'xml-imports', icon: MI.xml, label: 'XML Imports' },
+  server_api_keys: { to: 'api-keys', icon: MI.apiKeys, label: 'API Keys', adminOnly: true },
+  vmix_director: { to: 'vmix-director', icon: MI.vmix, label: 'vMix Director' },
+  canva_director: { to: 'canva', icon: MI.canva, label: 'Canva Director' },
+  task_boards: { to: 'task-boards', icon: MI.tasks, label: 'Task Boards' },
+  enterprise_assistant: { to: 'enterprise-assistant', icon: MI.assistant, label: 'Enterprise Assistant' },
+  radio_automation: { to: 'radio-automation', icon: MI.automation, label: 'Radio Automation', adminOnly: true },
+  api_endpoints: { to: 'api-endpoints', icon: MI.apiEndpoints, label: 'API Endpoints', adminOnly: true },
+  video_endpoints: { to: 'video-endpoints', icon: MI.video, label: 'Video Endpoints' },
+  room_bookings: { to: 'room-bookings', icon: MI.rooms, label: 'Room Bookings' },
+  clara_flows: { to: 'clara-flows', icon: MI.flows, label: 'Clara Flows', adminOnly: true },
 };
 
 // Navigation groups with feature mapping
@@ -175,49 +176,49 @@ const NAV_GROUPS = [
   {
     id: 'shows',
     label: 'Shows',
-    icon: LayoutList,
+    icon: MI.shows,
     features: ['shows', 'calendar', 'show_management', 'room_bookings']
   },
   {
     id: 'content',
     label: 'Content',
-    icon: FileText,
+    icon: MI.content,
     features: ['content_library', 'media_library', 'content_approval', 'social_channels', 'trash']
   },
   {
     id: 'communication',
     label: 'Communication',
-    icon: MessageSquare,
+    icon: MI.chat,
     features: ['team_chat']
   },
   {
     id: 'streaming',
     label: 'Streaming & RDS',
-    icon: Radio,
+    icon: MI.rds,
     features: ['rds', 'stream_monitor', 'call_studio']
   },
   {
     id: 'sites',
     label: 'Sites',
-    icon: Globe,
+    icon: MI.sites,
     features: ['sites']
   },
   {
     id: 'admin',
     label: 'Administration',
-    icon: Settings,
+    icon: MI.settings,
     features: ['team_settings', 'wordpress', 'activity_logs', 'zerotier', 'api_endpoints', 'clara_flows']
   },
   {
     id: 'server',
     label: 'Virtual Datacenter',
-    icon: Monitor,
+    icon: MI.servers,
     features: ['xml_imports', 'server_api_keys', 'vmix_director', 'canva_director', 'radioplayer', 'radio_automation']
   },
   {
     id: 'tasks',
     label: 'Tasks',
-    icon: LayoutList,
+    icon: MI.tasks,
     features: ['task_boards']
   },
 ];
@@ -226,14 +227,14 @@ const NAV_GROUPS = [
 const getSiteNavGroup = (currentSite) => ({
   id: 'site',
   label: currentSite?.name || 'Site',
-  icon: Globe,
+  icon: MI.sites,
   items: [
-    { to: '#general', icon: Settings, label: 'General', tab: 'general' },
-    { to: '#media', icon: Play, label: 'Media', tab: 'media' },
-    { to: '#form', icon: MessageSquare, label: 'Form', tab: 'form' },
-    { to: '#styling', icon: Palette, label: 'Styling', tab: 'styling' },
-    { to: '#submissions', icon: Send, label: 'Submissions', tab: 'submissions' },
-    { to: '#users', icon: Users, label: 'Users', tab: 'users' },
+    { to: '#general', icon: MI.settings, label: 'General', tab: 'general' },
+    { to: '#media', icon: MI.video, label: 'Media', tab: 'media' },
+    { to: '#form', icon: MI.chat, label: 'Form', tab: 'form' },
+    { to: '#styling', icon: MI.branding, label: 'Styling', tab: 'styling' },
+    { to: '#submissions', icon: MI.social, label: 'Submissions', tab: 'submissions' },
+    { to: '#users', icon: MI.team, label: 'Users', tab: 'users' },
   ]
 });
 
@@ -661,11 +662,11 @@ const MainSiteDashboardContent = () => {
   };
   const SITE_TYPE_COLOR_MAP = {
     radio: 'bg-[#7380b6]/15 text-[#7380b6] border-[#7380b6]/25',
-    server: 'bg-[#7380b6]/100/15 text-[#7380b6] border-[#7380b6]/25',
+    server: 'bg-[#7380b6]/15 text-[#7380b6] border-[#7380b6]/25',
     technical: 'bg-emerald-500/15 text-emerald-500 border-emerald-500/25',
     task_scheduler: 'bg-violet-500/15 text-violet-500 border-violet-500/25',
     external_host: 'bg-cyan-500/15 text-cyan-500 border-cyan-500/25',
-    wp_security: 'bg-[#7380b6]/100/15 text-[#7380b6]0 border-[#7380b6]/25',
+    wp_security: 'bg-[#7380b6]/15 text-[#7380b6] border-[#7380b6]/25',
     code_studio: 'bg-purple-500/15 text-purple-500 border-purple-500/25',
     clara_custom: 'bg-fuchsia-500/15 text-fuchsia-500 border-fuchsia-500/25',
     custom: 'bg-fuchsia-500/15 text-fuchsia-500 border-fuchsia-500/25',
@@ -697,7 +698,7 @@ const MainSiteDashboardContent = () => {
       return [{
         id: 'technical',
         label: 'Data Connection',
-        icon: Monitor,
+        icon: MI.zerotier,
         items
       }];
     }
@@ -724,14 +725,14 @@ const MainSiteDashboardContent = () => {
       const groups = [{
         id: 'tasks',
         label: 'Tasks',
-        icon: LayoutList,
+        icon: MI.tasks,
         items: coreItems
       }];
       if (adminItems.length > 0) {
         groups.push({
           id: 'admin',
           label: 'Administration',
-          icon: Settings,
+          icon: MI.settings,
           items: adminItems
         });
       }
@@ -784,7 +785,7 @@ const MainSiteDashboardContent = () => {
         groups.push({
           id: 'enterprise',
           label: 'Enterprise',
-          icon: Sparkles,
+          icon: MI.assistant,
           items: [{ ...eaItem, to: `/${mainSiteSlug}/${eaItem.to}`, featureId: 'enterprise_assistant' }],
         });
       }
@@ -806,7 +807,7 @@ const MainSiteDashboardContent = () => {
           groups.push({
             id: 'admin',
             label: 'Administration',
-            icon: Settings,
+            icon: MI.settings,
             items: [navEntry],
           });
         }
@@ -827,7 +828,7 @@ const MainSiteDashboardContent = () => {
         groups.push({
           id: 'video',
           label: 'Video',
-          icon: Video,
+          icon: MI.video,
           items: [videoEntry],
         });
       } else if (!existing.items.some((it) => it.featureId === 'video_endpoints')) {
@@ -1240,7 +1241,7 @@ const MainSiteDashboardContent = () => {
                 <span>Viewing as <strong>{user?.name}</strong> ({user?.email})</span>
               </div>
               <Button size="sm" variant="ghost" onClick={handleExitImpersonation} className="text-white hover:bg-[#7380b6] gap-2">
-                <LogOut className="w-4 h-4" />
+                <MI.signOut className="w-4 h-4" />
                 Return to {impersonating.name}
               </Button>
             </div>
@@ -1318,7 +1319,7 @@ const MainSiteDashboardContent = () => {
               data-testid="search-icon-btn"
               aria-label="Search"
             >
-              <Search className="w-[18px] h-[18px] text-zinc-500" />
+              <MI.search className="w-[18px] h-[18px] text-zinc-500" />
             </button>
           </div>
 
@@ -1327,9 +1328,9 @@ const MainSiteDashboardContent = () => {
             const closeSearch = () => { setSearchExpanded(false); setSearchOpen(false); setSearchQuery(''); setSearchActiveIdx(0); };
             // Group results by type and build a flat list that mirrors the rendering order
             const typeMeta = {
-              content: { label: 'Content', icon: FileText, route: (r) => `/${mainSiteSlug}/content/${r.id}` },
-              show:    { label: 'Shows',   icon: Radio,    route: () => `/${mainSiteSlug}/shows` },
-              media:   { label: 'Media',   icon: Image,    route: () => `/${mainSiteSlug}/media` },
+              content: { label: 'Content', icon: MI.content, route: (r) => `/${mainSiteSlug}/content/${r.id}` },
+              show:    { label: 'Shows',   icon: MI.shows,    route: () => `/${mainSiteSlug}/shows` },
+              media:   { label: 'Media',   icon: MI.media,    route: () => `/${mainSiteSlug}/media` },
             };
             const groups = {};
             searchResults.forEach((r) => { const t = r.type || 'content'; (groups[t] ||= []).push(r); });
@@ -1385,7 +1386,7 @@ const MainSiteDashboardContent = () => {
                           <div className="px-5 py-10 text-center text-sm text-zinc-400">No results found</div>
                         )}
                         {groupOrder.map((t) => {
-                          const meta = typeMeta[t] || { label: t, icon: FileText };
+                          const meta = typeMeta[t] || { label: t, icon: MI.content };
                           const Icon = meta.icon;
                           return (
                             <div key={t} className="py-2">
@@ -1517,7 +1518,7 @@ const MainSiteDashboardContent = () => {
             [{
               key: 'dashboard',
               label: 'Dashboard',
-              icon: LayoutDashboard,
+              icon: MI.dashboard,
               to: `/${mainSiteSlug}`,
               end: true,
               active: !isLicenseBlocked && isDashboardHome,
@@ -1558,22 +1559,22 @@ const MainSiteDashboardContent = () => {
           <DropdownMenuSeparator className="bg-zinc-100" />
           {user?.is_network_admin && (
             <DropdownMenuItem onClick={() => navigate('/network')} className="cursor-pointer rounded-xl text-zinc-600 focus:text-zinc-900 focus:bg-zinc-100">
-              <Network className="w-4 h-4 mr-2" />
+              <MI.network className="w-4 h-4 mr-2" />
               Network Management
             </DropdownMenuItem>
           )}
           <DropdownMenuItem onClick={() => navigate(`/${mainSiteSlug}/settings`)} className="cursor-pointer rounded-xl text-zinc-600 focus:text-zinc-900 focus:bg-zinc-100">
-            <UserCog className="w-4 h-4 mr-2" />
+            <MI.profile className="w-4 h-4 mr-2" />
             Personal Settings
           </DropdownMenuItem>
           <DropdownMenuItem onSelect={(e) => { e.preventDefault(); cycleTheme(); }} className="cursor-pointer rounded-xl text-zinc-600 focus:text-zinc-900 focus:bg-zinc-100" data-testid="theme-toggle">
-            {themeMode === 'auto' ? <SunMoon className="w-4 h-4 mr-2" /> : themeMode === 'light' ? <Sun className="w-4 h-4 mr-2" /> : <Moon className="w-4 h-4 mr-2" />}
+            {themeMode === 'auto' ? <MI.auto className="w-4 h-4 mr-2" /> : themeMode === 'light' ? <MI.light className="w-4 h-4 mr-2" /> : <MI.dark className="w-4 h-4 mr-2" />}
             <span className="flex-1">Theme</span>
             <span className="text-xs text-zinc-400 ml-3">{themeMode === 'auto' ? `Auto · ${theme === 'light' ? 'dark' : 'light'} at ${formatTime(nextChange())}` : themeLabel}</span>
           </DropdownMenuItem>
           <DropdownMenuSeparator className="bg-zinc-100" />
           <DropdownMenuItem onClick={handleLogout} className="cursor-pointer rounded-xl text-[#7380b6] focus:text-[#5f6ca3] focus:bg-[#7380b6]/10">
-            <LogOut className="w-4 h-4 mr-2" />
+            <MI.signOut className="w-4 h-4 mr-2" />
             Sign out
           </DropdownMenuItem>
         </ProfileDock>
@@ -1616,7 +1617,7 @@ const MainSiteDashboardContent = () => {
             </div>
             <div className="pt-4 border-t border-black/[0.06] mt-4">
               <Button variant="ghost" onClick={handleLogout} className="w-full justify-start gap-2 text-[#7380b6] hover:text-[#5f6ca3] hover:bg-[#7380b6]/10">
-                <LogOut className="w-4 h-4" />Sign out
+                <MI.signOut className="w-4 h-4" />Sign out
               </Button>
             </div>
           </div>

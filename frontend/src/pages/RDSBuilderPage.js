@@ -50,7 +50,7 @@ const ScheduledTextsManager = ({ station, stationName, color, navTo }) => {
     orange: {
       border: 'border-[#7380b6]/30',
       bg: 'bg-[#7380b6]/10',
-      text: 'text-[#7380b6]0',
+      text: 'text-[#7380b6]',
     },
     violet: {
       border: 'border-violet-500/30',
@@ -359,7 +359,7 @@ const SequenceItem = ({ item, index, onUpdate, onDelete, onMoveUp, onMoveDown, i
           variant="ghost"
           size="sm"
           onClick={onDelete}
-          className="text-[#7380b6] hover:text-[#7380b6] hover:bg-[#7380b6]/100/10"
+          className="text-[#7380b6] hover:text-[#7380b6] hover:bg-[#7380b6]/10"
         >
           <Trash2 className="w-4 h-4" />
         </Button>
@@ -380,7 +380,7 @@ const StationBuilder = ({ station, stationName, color }) => {
     orange: {
       border: 'border-[#7380b6]/30',
       bg: 'bg-[#7380b6]/10',
-      text: 'text-[#7380b6]0',
+      text: 'text-[#7380b6]',
       button: 'bg-[#7380b6] hover:bg-[#5f6ca3]'
     },
     violet: {
@@ -688,7 +688,7 @@ const RDSBuilderPage = () => {
               onClick={() => setActiveTab('outputs')}
               className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
                 activeTab === 'outputs'
-                  ? 'bg-[#7380b6]/20 text-[#7380b6]0 border border-[#7380b6]/30'
+                  ? 'bg-[#7380b6]/20 text-[#7380b6] border border-[#7380b6]/30'
                   : 'bg-zinc-100 text-zinc-500 border border-zinc-200 hover:text-zinc-900'
               }`}
             >
@@ -698,7 +698,7 @@ const RDSBuilderPage = () => {
               onClick={() => setActiveTab('legacy')}
               className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
                 activeTab === 'legacy'
-                  ? 'bg-[#7380b6]/20 text-[#7380b6]0 border border-[#7380b6]/30'
+                  ? 'bg-[#7380b6]/20 text-[#7380b6] border border-[#7380b6]/30'
                   : 'bg-zinc-100 text-zinc-500 border border-zinc-200 hover:text-zinc-900'
               }`}
             >

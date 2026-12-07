@@ -24,7 +24,7 @@ const PRIORITY_CONFIG = {
   low: { label: 'Low', color: 'text-zinc-400', bg: 'bg-zinc-500/10' },
   normal: { label: 'Normal', color: 'text-blue-400', bg: 'bg-blue-500/10' },
   high: { label: 'High', color: 'text-amber-400', bg: 'bg-amber-500/10' },
-  urgent: { label: 'Urgent', color: 'text-[#7380b6]', bg: 'bg-[#7380b6]/100/10' },
+  urgent: { label: 'Urgent', color: 'text-[#7380b6]', bg: 'bg-[#7380b6]/10' },
 };
 
 export default function TicketsPage() {
@@ -267,7 +267,7 @@ function TicketDetail({ ticketId }) {
           {/* Original Description */}
           <div className="bg-white/80 backdrop-blur rounded-xl border border-zinc-200 p-5">
             <div className="flex items-center gap-3 mb-3">
-              <div className="w-9 h-9 rounded-full bg-[#7380b6]/20 flex items-center justify-center text-[#7380b6]0 text-sm font-bold">
+              <div className="w-9 h-9 rounded-full bg-[#7380b6]/20 flex items-center justify-center text-[#7380b6] text-sm font-bold">
                 {ticket.creator_name?.charAt(0)?.toUpperCase() || '?'}
               </div>
               <div>
@@ -392,7 +392,7 @@ function VisualJourney({ steps, errorPage }) {
           const progress = steps.length > 1 ? i / (steps.length - 1) : 0;
           let dotColor, dotBg;
           if (isLast) {
-            dotColor = 'bg-[#7380b6]/100'; dotBg = 'bg-[#7380b6]/100/20';
+            dotColor = 'bg-[#7380b6]'; dotBg = 'bg-[#7380b6]/20';
           } else if (progress < 0.33) {
             dotColor = 'bg-green-500'; dotBg = 'bg-green-500/10';
           } else if (progress < 0.66) {
@@ -409,14 +409,14 @@ function VisualJourney({ steps, errorPage }) {
 
               <div className={`flex-1 rounded-lg p-3 border transition-all ${
                 isLast
-                  ? 'bg-[#7380b6]/100/5 border-[#7380b6]/20'
+                  ? 'bg-[#7380b6]/5 border-[#7380b6]/20'
                   : 'bg-zinc-100/70 border-zinc-200 hover:border-zinc-300'
               }`}>
                 <div className="flex items-center justify-between">
                   <span className={`text-sm font-medium ${isLast ? 'text-[#7380b6]' : 'text-zinc-200'}`}>
                     {step.name}
                     {isLast && (
-                      <span className="ml-2 text-xs bg-[#7380b6]/100/20 text-[#7380b6] px-2 py-0.5 rounded-full">
+                      <span className="ml-2 text-xs bg-[#7380b6]/20 text-[#7380b6] px-2 py-0.5 rounded-full">
                         Issue reported here
                       </span>
                     )}

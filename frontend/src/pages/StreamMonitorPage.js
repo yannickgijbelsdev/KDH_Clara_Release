@@ -274,7 +274,7 @@ const StreamPlayer = ({ stream }) => {
     orange: {
       border: 'border-[#7380b6]/30',
       bg: 'bg-[#7380b6]/10',
-      text: 'text-[#7380b6]0',
+      text: 'text-[#7380b6]',
       button: 'bg-[#7380b6] hover:bg-[#5f6ca3]'
     },
     violet: {
@@ -304,7 +304,7 @@ const StreamPlayer = ({ stream }) => {
             <Radio className={`w-5 h-5 ${colors.text}`} />
           </div>
           <div>
-            <h3 className="text-white font-semibold">{stream.name}</h3>
+            <h3 className="text-zinc-900 font-semibold">{stream.name}</h3>
             <div className="flex items-center gap-2 text-xs">
               {isPlaying ? (
                 <>

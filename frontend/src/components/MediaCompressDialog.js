@@ -138,7 +138,7 @@ const MediaCompressDialog = ({ file, open, onClose, onCompressed, onSkip }) => {
                   {result ? (
                     <CheckCircle className="w-4 h-4 text-emerald-400" />
                   ) : (
-                    <Loader2 className="w-4 h-4 animate-spin text-[#7380b6]0" />
+                    <Loader2 className="w-4 h-4 animate-spin text-[#7380b6]" />
                   )}
                   {result
                     ? 'Done!'
@@ -166,7 +166,7 @@ const MediaCompressDialog = ({ file, open, onClose, onCompressed, onSkip }) => {
 
           {/* Error */}
           {error && (
-            <div className="flex items-center gap-2 text-[#7380b6] text-sm bg-[#7380b6]/100/10 rounded-lg p-3" data-testid="compress-error">
+            <div className="flex items-center gap-2 text-[#7380b6] text-sm bg-[#7380b6]/10 rounded-lg p-3" data-testid="compress-error">
               <XCircle className="w-4 h-4 shrink-0" />
               {error}
             </div>

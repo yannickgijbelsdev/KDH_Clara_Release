@@ -47,6 +47,7 @@ import { Label } from '../components/ui/label';
 import { Textarea } from '../components/ui/textarea';
 import { Switch } from '../components/ui/switch';
 import { Card } from '../components/ui/card';
+import { confirmAction, promptText } from '../lib/dialogs';
 
 const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
 
@@ -70,7 +71,7 @@ function statusPill(status) {
   if (!status) return null;
   const map = {
     success: 'bg-emerald-500/15 text-emerald-600 border-emerald-500/30',
-    error: 'bg-[#7380b6]/100/15 text-[#7380b6] border-[#7380b6]/30',
+    error: 'bg-[#7380b6]/15 text-[#7380b6] border-[#7380b6]/30',
     skipped: 'bg-zinc-200 text-zinc-600 border-zinc-300',
     pending: 'bg-amber-500/15 text-amber-600 border-amber-500/30',
   };
@@ -321,7 +322,7 @@ const FlowEditor = ({ flow, catalog, onChange, onDelete }) => {
   };
 
   const handleDelete = async () => {
-    if (!window.confirm(`Delete flow "${flow.name}"? This also removes its run history.`)) return;
+    if (!await confirmAction(`Delete flow "${flow.name}"? This also removes its run history.`)) return;
     try {
       await axios.delete(`${API}/clara-flows/${flow.id}`);
       toast.success('Flow deleted');
@@ -408,7 +409,7 @@ const FlowEditor = ({ flow, catalog, onChange, onDelete }) => {
             {saving ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Save className="w-4 h-4 mr-2" />}
             Save
           </Button>
-          <Button onClick={handleDelete} variant="ghost" className="text-[#7380b6]0 hover:text-[#5f6ca3] hover:bg-[#7380b6]/10" data-testid="delete-flow-btn">
+          <Button onClick={handleDelete} variant="ghost" className="text-[#7380b6] hover:text-[#5f6ca3] hover:bg-[#7380b6]/10" data-testid="delete-flow-btn">
             <Trash2 className="w-4 h-4" />
           </Button>
         </div>
@@ -576,7 +577,7 @@ const StepCard = ({ step, index, catalog, onChange, onConfigChange, onRemove }) 
             onCheckedChange={(v) => onChange({ enabled: v })}
             data-testid={`step-enabled-${index}`}
           />
-          <Button variant="ghost" size="sm" className="text-[#7380b6]0 hover:text-[#5f6ca3] hover:bg-[#7380b6]/10 h-7 w-7 p-0" onClick={onRemove} data-testid={`step-remove-${index}`}>
+          <Button variant="ghost" size="sm" className="text-[#7380b6] hover:text-[#5f6ca3] hover:bg-[#7380b6]/10 h-7 w-7 p-0" onClick={onRemove} data-testid={`step-remove-${index}`}>
             <Trash2 className="w-3.5 h-3.5" />
           </Button>
         </div>
@@ -745,7 +746,7 @@ const RunRow = ({ run }) => {
         {run.status === 'success' ? (
           <Check className="w-4 h-4 text-emerald-500" />
         ) : (
-          <X className="w-4 h-4 text-[#7380b6]0" />
+          <X className="w-4 h-4 text-[#7380b6]" />
         )}
         <span className="text-sm text-zinc-700 flex-1">{dt}</span>
         <span className="text-xs text-zinc-500">{run.duration_ms}ms</span>
@@ -757,7 +758,7 @@ const RunRow = ({ run }) => {
           {(run.steps || []).map((s) => (
             <div key={s.id || s.label} className="flex items-start gap-2 text-xs">
               {s.status === 'success' && <Check className="w-3 h-3 mt-0.5 text-emerald-500" />}
-              {s.status === 'error' && <X className="w-3 h-3 mt-0.5 text-[#7380b6]0" />}
+              {s.status === 'error' && <X className="w-3 h-3 mt-0.5 text-[#7380b6]" />}
               {s.status === 'skipped' && <span className="w-3 h-3 mt-0.5 inline-block rounded-full bg-zinc-300" />}
               <span className="font-medium text-zinc-700">{s.label}</span>
               <span className="text-zinc-500">· {s.type}</span>
