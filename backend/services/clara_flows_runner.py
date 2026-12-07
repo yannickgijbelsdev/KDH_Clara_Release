@@ -33,6 +33,7 @@ import httpx
 
 from database import db
 from services.email_service import send_email_with_config
+from services.graph_mail import get_mail_config, mail_ready
 
 logger = logging.getLogger(__name__)
 
@@ -79,7 +80,7 @@ def render_template(value: Any, ctx: Dict[str, Any]) -> Any:
 # ─── Step handlers ─────────────────────────────────────────────────────────
 
 async def _step_email(cfg: Dict[str, Any]) -> Dict[str, Any]:
-    smtp = await db.notification_config.find_one({"type": "smtp"}, {"_id": 0})
+    smtp = await get_mail_config()
     if not smtp:
         raise RuntimeError("No SMTP config — set one up in Notifications first.")
     to = (cfg.get("to") or "").strip()

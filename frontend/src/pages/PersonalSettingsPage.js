@@ -11,6 +11,8 @@ import MainSiteContext from '../context/MainSiteContext';
 import { getAvatarUrl } from '../utils/avatar';
 import TwoFactorSetup from '../components/TwoFactorSetup';
 import AppearanceSettings from '../components/settings/AppearanceSettings';
+import EmailNotifications from '../components/settings/EmailNotifications';
+import AiConnectors from '../components/settings/AiConnectors';
 
 const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
 
@@ -345,8 +347,16 @@ const PersonalSettingsPage = () => {
               />
             </label>
           </motion.section>
+
+          <motion.div {...rise(3)}>
+            <EmailNotifications className={panel} canSetupDelivery={!!user?.is_system_admin} />
+          </motion.div>
         </div>
       </div>
+
+      <motion.div {...rise(4)}>
+        <AiConnectors className={panel} />
+      </motion.div>
     </div>
   );
 };

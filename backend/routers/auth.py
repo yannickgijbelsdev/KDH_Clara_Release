@@ -33,6 +33,7 @@ from services.two_factor import (
 )
 
 from services.permissions import get_user_permissions
+from services.graph_mail import get_mail_config, mail_ready
 
 
 async def check_user_requires_2fa(user: dict) -> bool:
@@ -1001,8 +1002,8 @@ async def email_backup_codes(
     if not data.codes:
         raise HTTPException(status_code=400, detail="No backup codes provided")
 
-    smtp_config = await db.notification_config.find_one({"type": "smtp"}, {"_id": 0})
-    if not smtp_config or not smtp_config.get("password"):
+    smtp_config = await get_mail_config()
+    if not smtp_config or not mail_ready(smtp_config):
         raise HTTPException(status_code=503, detail="Email service is not configured")
 
     branding = await _get_branding_info()

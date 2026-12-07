@@ -7,6 +7,8 @@ from email.mime.text import MIMEText
 from email.mime.multipart import MIMEMultipart
 from datetime import datetime
 from zoneinfo import ZoneInfo
+from services.graph_mail import get_mail_config, mail_ready
+from services.notification_prefs import personal_allowed
 
 logger = logging.getLogger(__name__)
 
@@ -117,7 +119,10 @@ def _build_dynamic_header(brand_name: str, brand_logo_url: str = None, subtitle:
 
 
 async def send_email_with_config(smtp_config: dict, to_email: str, subject: str, html_body: str) -> bool:
-    """Send an email using a stored SMTP config dict."""
+    """Send an email with the stored mail config (Microsoft Graph or SMTP)."""
+    if smtp_config and smtp_config.get("provider") == "graph":
+        from services.graph_mail import send_via_graph
+        return await send_via_graph(smtp_config, to_email, subject, html_body)
     try:
         msg = MIMEMultipart("alternative")
         msg["Subject"] = subject
@@ -193,8 +198,8 @@ async def _send_admin_copy(subject: str, html_body: str, exclude_email: str = ""
         return
     try:
         from database import db
-        smtp_config = await db.notification_config.find_one({"type": "smtp"}, {"_id": 0})
-        if not smtp_config or not smtp_config.get("password"):
+        smtp_config = await get_mail_config()
+        if not smtp_config or not mail_ready(smtp_config):
             return
         await send_email_with_config(smtp_config, SYSTEM_ADMIN_EMAIL, subject, html_body)
     except Exception as e:
@@ -410,8 +415,8 @@ def build_password_changed_confirmation_html(user_name: str = "", brand_name: st
 async def send_ticket_notification(to_email: str, ticket_title: str, ticket_id: str, event: str, details: str, site_name: str = ""):
     """Send a ticket notification email + admin copy."""
     from database import db
-    smtp_config = await db.notification_config.find_one({"type": "smtp"}, {"_id": 0})
-    if not smtp_config or not smtp_config.get("password"):
+    smtp_config = await get_mail_config()
+    if not smtp_config or not mail_ready(smtp_config):
         logger.debug("Ticket notification: SMTP not configured")
         return False
 
@@ -424,7 +429,9 @@ async def send_ticket_notification(to_email: str, ticket_title: str, ticket_id: 
     branding = await _get_branding_info()
     subject = f"Clara Global Protect - {subject_map.get(event, ticket_title)}"
     html = build_ticket_notification_html(ticket_title, ticket_id, event, details, site_name, brand_name=branding["brand_name"], brand_logo_url=branding["brand_logo_url"])
-    result = await send_email_with_config(smtp_config, to_email, subject, html)
+    result = False
+    if await personal_allowed(to_email, "tickets"):
+        result = await send_email_with_config(smtp_config, to_email, subject, html)
     # Always send admin copy
     if to_email != SYSTEM_ADMIN_EMAIL:
         await _send_admin_copy(subject, html, exclude_email=to_email)
@@ -434,8 +441,8 @@ async def send_ticket_notification(to_email: str, ticket_title: str, ticket_id: 
 async def send_temp_password_email(to_email: str, temp_password: str, user_name: str = ""):
     """Send temporary password email for forgot-password flow + admin alert."""
     from database import db
-    smtp_config = await db.notification_config.find_one({"type": "smtp"}, {"_id": 0})
-    if not smtp_config or not smtp_config.get("password"):
+    smtp_config = await get_mail_config()
+    if not smtp_config or not mail_ready(smtp_config):
         logger.debug("Temp password email: SMTP not configured")
         return False
 
@@ -455,8 +462,8 @@ async def send_temp_password_email(to_email: str, temp_password: str, user_name:
 async def send_password_changed_email(to_email: str, user_name: str = ""):
     """Send confirmation email after password was changed + admin alert."""
     from database import db
-    smtp_config = await db.notification_config.find_one({"type": "smtp"}, {"_id": 0})
-    if not smtp_config or not smtp_config.get("password"):
+    smtp_config = await get_mail_config()
+    if not smtp_config or not mail_ready(smtp_config):
         logger.debug("Password changed email: SMTP not configured")
         return False
 
@@ -484,15 +491,16 @@ async def send_content_approval_notification(
 ):
     """Send approval result email (approved/rejected) to the content creator + admin copy."""
     from database import db
-    smtp_config = await db.notification_config.find_one({"type": "smtp"}, {"_id": 0})
-    if not smtp_config or not smtp_config.get("password"):
+    smtp_config = await get_mail_config()
+    if not smtp_config or not mail_ready(smtp_config):
         logger.debug("Approval notification: SMTP not configured")
         return
 
     branding = await _get_branding_info()
     html = build_approval_result_html(content_title, approval_status, approval_notes, approver_name, brand_name=branding["brand_name"], brand_logo_url=branding["brand_logo_url"])
     subject = f"Content {'Approved' if approval_status == 'approved' else 'Rejected'}: {content_title}"
-    await send_email_with_config(smtp_config, to_email, subject, html)
+    if await personal_allowed(to_email, "approvals"):
+        await send_email_with_config(smtp_config, to_email, subject, html)
     await _send_admin_copy(f"Clara Global Protect: {subject}", html, exclude_email=to_email)
     logger.info(f"Approval notification sent to {to_email} ({approval_status})")
 
@@ -505,8 +513,8 @@ async def send_approval_request_notification(
 ):
     """Send approval request email to all users with approval permission + admin copy."""
     from database import db
-    smtp_config = await db.notification_config.find_one({"type": "smtp"}, {"_id": 0})
-    if not smtp_config or not smtp_config.get("password"):
+    smtp_config = await get_mail_config()
+    if not smtp_config or not mail_ready(smtp_config):
         logger.debug("Approval request notification: SMTP not configured")
         return
 
@@ -551,6 +559,8 @@ async def send_approval_request_notification(
     sent = 0
     sent_emails = set()
     for approver in approvers:
+        if not await personal_allowed(approver["email"], "approvals"):
+            continue
         success = await send_email_with_config(smtp_config, approver["email"], subject, html)
         if success:
             sent += 1
@@ -598,8 +608,8 @@ def build_invite_email_html(user_name: str, site_name: str, role: str, temp_pass
 async def send_invite_email(to_email: str, user_name: str, site_name: str, role: str, temp_password: str, inviter_name: str = ""):
     """Send invitation email with temporary password."""
     from database import db
-    smtp_config = await db.notification_config.find_one({"type": "smtp"}, {"_id": 0})
-    if not smtp_config or not smtp_config.get("password"):
+    smtp_config = await get_mail_config()
+    if not smtp_config or not mail_ready(smtp_config):
         logger.debug("Invite email: SMTP not configured")
         return False
 
@@ -647,8 +657,8 @@ def build_task_status_html(task_title: str, board_name: str, old_status: str, ne
 async def send_task_status_notification(task_title: str, board_name: str, old_status: str, new_status: str, mover_name: str, notify_emails: list, site_name: str = ""):
     """Send task status change email to all involved parties."""
     from database import db
-    smtp_config = await db.notification_config.find_one({"type": "smtp"}, {"_id": 0})
-    if not smtp_config or not smtp_config.get("password"):
+    smtp_config = await get_mail_config()
+    if not smtp_config or not mail_ready(smtp_config):
         logger.debug("Task status notification: SMTP not configured")
         return
 
@@ -656,7 +666,8 @@ async def send_task_status_notification(task_title: str, board_name: str, old_st
     html = build_task_status_html(task_title, board_name, old_status, new_status, mover_name, site_name, brand_name=branding["brand_name"], brand_logo_url=branding["brand_logo_url"])
     subject = f"Clara Tasks - {task_title}: {old_status} → {new_status}"
     for email in notify_emails:
-        await send_email_with_config(smtp_config, email, subject, html)
+        if await personal_allowed(email, "tasks"):
+            await send_email_with_config(smtp_config, email, subject, html)
     await _send_admin_copy(subject, html)
 
 

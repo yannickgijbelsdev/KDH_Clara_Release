@@ -66,6 +66,7 @@ from routers.task_boards import task_boards_router
 from routers.branding import branding_router
 from routers.radioplayer import radioplayer_router
 from routers.social import social_router
+from routers.mcp import mcp_router
 from routers.cli import cli_router
 from routers.canva import canva_router
 from routers.domains import domains_router
@@ -158,6 +159,7 @@ api_router.include_router(task_boards_router)
 api_router.include_router(branding_router)
 api_router.include_router(radioplayer_router)
 api_router.include_router(social_router)
+api_router.include_router(mcp_router)
 api_router.include_router(licenses_router)
 api_router.include_router(environments_router)
 api_router.include_router(cli_router)
@@ -1206,6 +1208,7 @@ async def startup_db_client():
     await db.social_accounts.create_index([("main_site_id", 1), ("network", 1), ("remote_id", 1)])
     await db.social_posts.create_index([("status", 1), ("scheduled_at", 1)])
     await db.social_posts.create_index([("content_id", 1), ("created_at", -1)])
+    await db.mcp_tokens.create_index("token_hash", unique=True)
     await db.geo_exceptions.create_index([("user_id", 1), ("active", 1), ("ends_at", 1)])
     await db.audit_logs.create_index([("timestamp", -1), ("category", 1)])
     await db.security_logs.create_index([("main_site_id", 1), ("timestamp", -1)])

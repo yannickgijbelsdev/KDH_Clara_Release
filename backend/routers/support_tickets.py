@@ -9,6 +9,7 @@ from typing import Optional, List
 from database import db
 from services.auth import get_current_user
 from services.object_storage import upload_file as s3_upload_file, get_object as s3_get_object
+from services.graph_mail import get_mail_config, mail_ready
 
 logger = logging.getLogger(__name__)
 
@@ -40,8 +41,8 @@ async def _send_ticket_email(ticket_id: str, subject: str, body_html: str, recip
     """Send email notification to all relevant parties."""
     try:
         from services.email_service import send_email_with_config
-        smtp_config = await db.notification_config.find_one({"type": "smtp"}, {"_id": 0})
-        if not smtp_config or not smtp_config.get("password"):
+        smtp_config = await get_mail_config()
+        if not smtp_config or not mail_ready(smtp_config):
             return
         for email in recipients:
             if email:

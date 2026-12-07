@@ -9,6 +9,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '../../components/ui/ca
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '../../components/ui/dialog';
 import { Switch } from '../../components/ui/switch';
 import { toast } from 'sonner';
+import MicrosoftMailCard from '../../components/settings/MicrosoftMailCard';
 import {
   Mail, Shield, Flame, FileText, Tv, Users, Globe, Server,
   ChevronDown, Loader2, Check, Send, AlertCircle, Bell, BellRing,
@@ -232,7 +233,7 @@ export default function NotificationSettings({ open, onClose, inline = false, ma
       {/* Tabs */}
       <div className="flex gap-1 bg-zinc-100/70 rounded-lg p-1 mb-4">
         {[
-          { id: 'smtp', label: 'SMTP Config', icon: Mail },
+          { id: 'smtp', label: 'Email delivery', icon: Mail },
           { id: 'alert', label: 'System Alert', icon: AlertCircle },
           { id: 'roles', label: 'Role Notifications', icon: Users },
           { id: 'history', label: 'History', icon: History },
@@ -252,6 +253,12 @@ export default function NotificationSettings({ open, onClose, inline = false, ma
         {/* SMTP Config Tab */}
         {tab === 'smtp' && (
           <div className="space-y-4">
+            <MicrosoftMailCard onChange={fetchAll} />
+            <div className="flex items-center gap-3 pt-2">
+              <span className="h-px flex-1 bg-zinc-200" />
+              <span className="text-xs text-zinc-400">or send through an SMTP server</span>
+              <span className="h-px flex-1 bg-zinc-200" />
+            </div>
             {/* Provider Selector */}
             <div className="space-y-2">
               <Label>Email Provider</Label>

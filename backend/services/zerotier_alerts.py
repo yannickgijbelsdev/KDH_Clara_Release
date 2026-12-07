@@ -5,6 +5,7 @@ import asyncio
 import logging
 import httpx
 from datetime import datetime, timezone, timedelta
+from services.graph_mail import get_mail_config, mail_ready
 
 logger = logging.getLogger(__name__)
 
@@ -60,7 +61,7 @@ async def _check_alerts(db):
     if not configs:
         return
 
-    smtp_config = await db.notification_config.find_one({"type": "smtp"}, {"_id": 0})
+    smtp_config = await get_mail_config()
     branding = await _get_branding_info()
 
     for config in configs:
@@ -163,7 +164,7 @@ async def _check_alerts(db):
                     if offline_duration >= OFFLINE_ALERT_DELAY_SECONDS:
                         # 5+ minutes offline — send alert
                         recipients = alert.get("recipients", [])
-                        if recipients and smtp_config and smtp_config.get("password"):
+                        if recipients and mail_ready(smtp_config):
                             minutes_offline = int(offline_duration / 60)
                             details = (
                                 f"Client '{member_name}' ({member_id}) on {site_name} has been "
@@ -205,7 +206,7 @@ async def _check_alerts(db):
                 if offline_since or last_status == "offline":
                     # Send recovery notification
                     recipients = alert.get("recipients", [])
-                    if recipients and smtp_config and smtp_config.get("password"):
+                    if recipients and mail_ready(smtp_config):
                         offline_duration_str = ""
                         if offline_since:
                             offline_start = datetime.fromisoformat(offline_since)
@@ -261,8 +262,8 @@ async def _send_daily_summary(db, main_site_id=None):
     If main_site_id is provided, only send for that specific site."""
     from services.email_service import send_email_with_config, _get_branding_info, _build_dynamic_header
 
-    smtp_config = await db.notification_config.find_one({"type": "smtp"}, {"_id": 0})
-    if not smtp_config or not smtp_config.get("password"):
+    smtp_config = await get_mail_config()
+    if not smtp_config or not mail_ready(smtp_config):
         logger.info("ZeroTier daily summary: no SMTP config, skipping")
         return
 

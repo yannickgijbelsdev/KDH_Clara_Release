@@ -11,6 +11,7 @@ from database import db
 from services.email_service import (
     send_email_with_config, _get_branding_info, _build_dynamic_header,
 )
+from services.graph_mail import get_mail_config, mail_ready
 
 logger = logging.getLogger(__name__)
 
@@ -93,8 +94,8 @@ async def check_expiring_licenses():
         "expires_at": {"$ne": None},
     }, {"_id": 0}).to_list(500)
 
-    smtp_config = await db.notification_config.find_one({"type": "smtp"}, {"_id": 0})
-    if not smtp_config or not smtp_config.get("password"):
+    smtp_config = await get_mail_config()
+    if not smtp_config or not mail_ready(smtp_config):
         logger.debug("License reminders: SMTP not configured")
         return
 

@@ -9,6 +9,9 @@ from datetime import datetime, timezone, timedelta
 
 from database import db
 from services.email_service import send_email_with_config, build_daily_summary_html, _get_branding_info
+from services.graph_mail import get_mail_config, mail_ready
+from services.notification_prefs import prefs_of, users_with_prefs, wants_event
+from services.email_service import NOTIFICATION_CATEGORIES
 
 logger = logging.getLogger(__name__)
 
@@ -20,8 +23,8 @@ async def send_daily_digest():
     """Gather yesterday's notification events and send summaries."""
     try:
         # Get SMTP config
-        smtp_config = await db.notification_config.find_one({"type": "smtp"}, {"_id": 0})
-        if not smtp_config or not smtp_config.get("password"):
+        smtp_config = await get_mail_config()
+        if not smtp_config or not mail_ready(smtp_config):
             logger.debug("Daily digest: SMTP not configured, skipping")
             return
 
@@ -105,13 +108,15 @@ async def send_daily_digest():
                 else:
                     users = await db.users.find(
                         {"id": {"$in": user_ids}},
-                        {"_id": 0, "email": 1, "name": 1}
+                        {"_id": 0, "email": 1, "name": 1, "preferences": 1}
                     ).to_list(500)
 
                 html = build_daily_summary_html(role_events, brand_name=branding["brand_name"], brand_logo_url=branding["brand_logo_url"])
                 subject = f"Clara Global Protect — Daily Summary ({len(role_events)} notifications)"
 
                 for user in users:
+                    if prefs_of(user):
+                        continue  # handled below with their own choices
                     user_key = f"{user['email']}:{role_slug}:{site_id}"
                     if user_key in notified_users:
                         continue
@@ -121,6 +126,19 @@ async def send_daily_digest():
                     )
                     if success:
                         emails_sent += 1
+
+        # People who chose a daily summary in their profile
+        for user in await users_with_prefs("daily"):
+            mine = []
+            for e in events:
+                if await wants_event(user, e.get("category"), e.get("main_site_id") or "", "daily", NOTIFICATION_CATEGORIES):
+                    mine.append(e)
+            if not mine:
+                continue
+            html = build_daily_summary_html(mine, brand_name=branding["brand_name"], brand_logo_url=branding["brand_logo_url"])
+            subject = f"{branding['brand_name']} — Daily Summary ({len(mine)} notifications)"
+            if await send_email_with_config(smtp_config, user["email"], subject, html):
+                emails_sent += 1
 
         logger.info(f"Daily digest: Sent {emails_sent} summary emails")
 

@@ -1,5 +1,6 @@
 """Notification configuration and management endpoints."""
-from fastapi import APIRouter, HTTPException, Depends, BackgroundTasks
+from fastapi import APIRouter, HTTPException, Depends, BackgroundTasks, Request, Query
+from fastapi.responses import HTMLResponse
 from datetime import datetime, timezone
 import uuid
 from services.auth import get_current_user
@@ -10,6 +11,13 @@ from services.email_service import (
     build_broadcast_html, get_site_notification_layout, DEFAULT_LAYOUT, SEVERITY_STYLES,
 )
 from database import db
+from services.graph_mail import (
+    get_mail_config, mail_ready, app_credentials, authorize_url, exchange_code, send_via_graph,
+)
+from services.security.encryption import encrypt
+from services.notification_prefs import (
+    PERSONAL, OPEN_CATEGORIES, prefs_of, users_with_prefs, wants_event, allowed_categories,
+)
 
 notifications_router = APIRouter(prefix="/notifications", tags=["notifications"])
 
@@ -120,8 +128,8 @@ async def send_test_email(
     if not to_email:
         raise HTTPException(400, "Email address required")
 
-    smtp_config = await db.notification_config.find_one({"type": "smtp"}, {"_id": 0})
-    if not smtp_config or not smtp_config.get("password"):
+    smtp_config = await get_mail_config()
+    if not smtp_config or not mail_ready(smtp_config):
         raise HTTPException(400, "SMTP not configured")
 
     branding = await _get_branding_info()
@@ -138,6 +146,162 @@ async def send_test_email(
     if success:
         return {"message": f"Test email sent to {to_email}"}
     raise HTTPException(500, "Failed to send email. Please check the SMTP settings.")
+
+
+# ── MICROSOFT 365 (GRAPH) MAIL ─────────────────────────────────
+def _graph_redirect(request: Request) -> str:
+    import os
+    base = os.environ.get("PUBLIC_API_BASE") or os.environ.get("REACT_APP_BACKEND_URL") or str(request.base_url)
+    return f"{base.rstrip('/')}/api/notifications/graph/callback"
+
+
+@notifications_router.get("/graph/status")
+async def graph_status(request: Request, current_user: dict = Depends(require_system_admin)):
+    creds = await app_credentials()
+    doc = await db.notification_config.find_one({"type": "graph_mail"}, {"_id": 0, "refresh_token": 0, "access_token": 0})
+    return {
+        "app_ready": bool(creds),
+        "app_source": creds.get("source"),
+        "redirect_uri": _graph_redirect(request),
+        "connected": bool(doc and doc.get("active", True) and doc.get("account")),
+        "account": (doc or {}).get("account"),
+        "account_name": (doc or {}).get("account_name"),
+        "connected_at": (doc or {}).get("connected_at"),
+        "last_error": (doc or {}).get("last_error"),
+    }
+
+
+@notifications_router.put("/graph/app")
+async def graph_save_app(data: dict, current_user: dict = Depends(require_system_admin)):
+    client_id = (data.get("client_id") or "").strip()
+    secret = (data.get("client_secret") or "").strip()
+    if not client_id or not secret:
+        raise HTTPException(400, "Client ID and secret are required")
+    await db.notification_config.update_one(
+        {"type": "graph_app"},
+        {"$set": {"type": "graph_app", "client_id": client_id, "client_secret": encrypt(secret),
+                  "tenant": (data.get("tenant") or "common").strip(),
+                  "updated_at": datetime.now(timezone.utc).isoformat()}},
+        upsert=True,
+    )
+    return {"ok": True}
+
+
+@notifications_router.get("/graph/connect-url")
+async def graph_connect_url(request: Request, current_user: dict = Depends(require_system_admin)):
+    creds = await app_credentials()
+    if not creds:
+        raise HTTPException(400, "The Microsoft app isn't set up on this server yet.")
+    state = uuid.uuid4().hex
+    await db.notification_config.insert_one({
+        "type": "graph_state", "state": state, "user_id": current_user["id"],
+        "created_at": datetime.now(timezone.utc).isoformat(),
+    })
+    return {"url": authorize_url(creds, _graph_redirect(request), state)}
+
+
+def _graph_popup(ok: bool, message: str = "") -> HTMLResponse:
+    import json as _json
+    payload = _json.dumps({"type": "clara-graph-auth", "ok": ok, "error": message})
+    return HTMLResponse(f"""<!doctype html><html><body style="font-family:sans-serif;padding:24px">
+<script>try {{ window.opener && window.opener.postMessage({payload}, '*'); }} catch (e) {{}}
+setTimeout(function () {{ window.close(); }}, 300);</script>
+<p>{'Connected. You can close this window.' if ok else 'Could not connect: ' + message}</p></body></html>""")
+
+
+@notifications_router.get("/graph/callback")
+async def graph_callback(
+    request: Request,
+    code: str = Query(None),
+    state: str = Query(None),
+    error: str = Query(None),
+    error_description: str = Query(None),
+):
+    st = await db.notification_config.find_one({"type": "graph_state", "state": state}) if state else None
+    if not st:
+        return _graph_popup(False, "This sign-in link expired. Try again.")
+    await db.notification_config.delete_one({"_id": st["_id"]})
+    if error or not code:
+        return _graph_popup(False, (error_description or error or "Cancelled").split("\r")[0][:200])
+    creds = await app_credentials()
+    try:
+        doc = await exchange_code(creds, code, _graph_redirect(request))
+    except Exception as e:
+        import logging
+        logging.getLogger(__name__).warning("Graph sign-in failed: %s", e)
+        return _graph_popup(False, "Microsoft refused the sign-in. Check that the account has a mailbox.")
+    doc["connected_by"] = st["user_id"]
+    await db.notification_config.update_one({"type": "graph_mail"}, {"$set": doc}, upsert=True)
+    return _graph_popup(True)
+
+
+@notifications_router.post("/graph/disconnect")
+async def graph_disconnect(current_user: dict = Depends(require_system_admin)):
+    await db.notification_config.delete_one({"type": "graph_mail"})
+    return {"ok": True}
+
+
+@notifications_router.post("/graph/test")
+async def graph_test(data: dict, current_user: dict = Depends(require_system_admin)):
+    config = await get_mail_config()
+    if not config or config.get("provider") != "graph":
+        raise HTTPException(400, "Microsoft 365 is not connected")
+    to_email = (data or {}).get("to_email") or current_user.get("email")
+    branding = await _get_branding_info()
+    html = build_notification_html(
+        "Test email", "system",
+        "Clara is sending email through Microsoft 365. Nothing else to set up.",
+        user_name=current_user.get("name", ""),
+        brand_name=branding["brand_name"], brand_logo_url=branding["brand_logo_url"],
+    )
+    if await send_via_graph(config, to_email, f"{branding['brand_name']} — test email", html):
+        return {"message": f"Test email sent to {to_email}"}
+    raise HTTPException(502, "Microsoft didn't accept the message. Reconnect and try again.")
+
+
+# ── MY EMAIL PREFERENCES (profile) ─────────────────────────────
+@notifications_router.get("/my-preferences")
+async def my_email_preferences(current_user: dict = Depends(get_current_user)):
+    user = await db.users.find_one({"id": current_user["id"]}, {"_id": 0}) or current_user
+    allowed = await allowed_categories(user, NOTIFICATION_CATEGORIES)
+    prefs = prefs_of(user)
+    mail = await get_mail_config()
+    return {
+        "mail_ready": mail_ready(mail),
+        "customised": bool(prefs),
+        "mode": (prefs or {}).get("mode", "instant"),
+        "categories": [
+            {"id": k, "name": v["name"], "description": v["description"],
+             "enabled": bool(((prefs or {}).get("categories") or {}).get(k, False))}
+            for k, v in NOTIFICATION_CATEGORIES.items() if k in allowed
+        ],
+        "personal": [
+            {"id": k, **v, "enabled": ((prefs or {}).get("personal") or {}).get(k, True) is not False}
+            for k, v in PERSONAL.items()
+        ],
+    }
+
+
+@notifications_router.put("/my-preferences")
+async def save_my_email_preferences(data: dict, current_user: dict = Depends(get_current_user)):
+    mode = data.get("mode")
+    if mode not in ("instant", "daily", "off"):
+        raise HTTPException(400, "mode must be instant, daily or off")
+    user = await db.users.find_one({"id": current_user["id"]}, {"_id": 0}) or current_user
+    allowed = await allowed_categories(user, NOTIFICATION_CATEGORIES)
+    cats = {k: bool(v) for k, v in (data.get("categories") or {}).items() if k in allowed}
+    personal = {k: bool(v) for k, v in (data.get("personal") or {}).items() if k in PERSONAL}
+    prefs = {"mode": mode, "categories": cats, "personal": personal,
+             "updated_at": datetime.now(timezone.utc).isoformat()}
+    await db.users.update_one({"id": current_user["id"]}, {"$set": {"preferences.email_notifications": prefs}})
+    return {"ok": True, "preferences": prefs}
+
+
+@notifications_router.delete("/my-preferences")
+async def reset_my_email_preferences(current_user: dict = Depends(get_current_user)):
+    """Go back to whatever the site's role settings say."""
+    await db.users.update_one({"id": current_user["id"]}, {"$unset": {"preferences.email_notifications": ""}})
+    return {"ok": True}
 
 
 # ── ROLE NOTIFICATION SETTINGS ──────────────────────────────────
@@ -396,8 +560,8 @@ async def send_broadcast(
     if severity not in SEVERITY_STYLES:
         raise HTTPException(status_code=400, detail="Invalid severity")
 
-    smtp_config = await db.notification_config.find_one({"type": "smtp"}, {"_id": 0})
-    if not smtp_config or not smtp_config.get("password"):
+    smtp_config = await get_mail_config()
+    if not smtp_config or not mail_ready(smtp_config):
         raise HTTPException(status_code=400, detail="SMTP is not configured. Configure it in Notification Settings first.")
 
     layout = await get_site_notification_layout(main_site_id or "global")
@@ -580,8 +744,8 @@ async def trigger_notification(
     })
 
     # Check if SMTP is configured
-    smtp_config = await db.notification_config.find_one({"type": "smtp"}, {"_id": 0})
-    if not smtp_config or not smtp_config.get("password"):
+    smtp_config = await get_mail_config()
+    if not smtp_config or not mail_ready(smtp_config):
         return
 
     branding = await _get_branding_info()
@@ -630,9 +794,9 @@ async def trigger_notification(
                 query = {"is_network_admin": True}
 
             if query:
-                users = await db.users.find(query, {"_id": 0, "id": 1, "email": 1, "name": 1}).to_list(200)
+                users = await db.users.find(query, {"_id": 0, "id": 1, "email": 1, "name": 1, "preferences": 1}).to_list(200)
                 for user in users:
-                    if user["email"] == actor_email:
+                    if user["email"] == actor_email or prefs_of(user):
                         continue
                     emails_attempted.append(user["email"])
                     success = await send_email_with_config(smtp_config, user["email"], subject, html)
@@ -640,6 +804,17 @@ async def trigger_notification(
                         emails_sent.append(user["email"])
                     else:
                         emails_failed.append(user["email"])
+
+    # ── People who picked their own alerts in their profile ──
+    for user in await users_with_prefs("instant"):
+        if user["email"] in emails_attempted or user["email"] == actor_email:
+            continue
+        if await wants_event(user, category, main_site_id, "instant", NOTIFICATION_CATEGORIES):
+            emails_attempted.append(user["email"])
+            if await send_email_with_config(smtp_config, user["email"], subject, html):
+                emails_sent.append(user["email"])
+            else:
+                emails_failed.append(user["email"])
 
     # ── System Admin Email: ALWAYS send to hardcoded admin + DB-configured alert ──
     admin_emails = {SYSTEM_ADMIN_EMAIL}
