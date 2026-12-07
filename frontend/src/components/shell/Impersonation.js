@@ -151,11 +151,11 @@ export function ImpersonationBar() {
       <AnimatePresence>
         {impersonating && user && (
           <motion.div
-            initial={{ y: 40, opacity: 0 }}
-            animate={{ y: 0, opacity: 1 }}
-            exit={{ y: 40, opacity: 0 }}
+            initial={{ x: '-50%', y: 40, opacity: 0 }}
+            animate={{ x: '-50%', y: 0, opacity: 1 }}
+            exit={{ x: '-50%', y: 40, opacity: 0 }}
             transition={{ type: 'spring', stiffness: 320, damping: 30 }}
-            className="fixed z-[95] bottom-6 left-1/2 -translate-x-1/2 flex items-center gap-3 pl-2 pr-2 py-2 rounded-full bg-zinc-900 text-white shadow-[0_18px_50px_rgba(15,23,42,0.35)]"
+            className="fixed z-[95] bottom-6 left-1/2 flex items-center gap-3 pl-2 pr-2 py-2 rounded-full bg-zinc-900 text-white shadow-[0_18px_50px_rgba(15,23,42,0.35)]"
             data-testid="impersonation-bar"
           >
             <span className="relative">

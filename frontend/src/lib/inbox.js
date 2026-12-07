@@ -28,6 +28,7 @@ export function InboxProvider({ children }) {
   const [away, setAway] = useState(null);
   const [live, setLive] = useState(false);
   const [panelOpen, setPanelOpen] = useState(false);
+  const [status, setStatusState] = useState('online');
   const listeners = useRef(new Set());
   const userId = user?.id;
 
@@ -64,6 +65,7 @@ export function InboxProvider({ children }) {
         try { msg = JSON.parse(ev.data); } catch { return; }
         if (msg.type === 'hello') {
           setUnread(msg.unread || 0);
+          if (msg.status) setStatusState(msg.status);
           if (msg.away?.count) setAway(msg.away);
         } else if (msg.type === 'notification' && msg.item) {
           setUnread((n) => n + (msg.item.read ? 0 : 1));
@@ -94,20 +96,44 @@ export function InboxProvider({ children }) {
     return () => clearInterval(t);
   }, [userId, live, refreshCount]);
 
+  const fetchAway = useCallback(async () => {
+    try {
+      const { data } = await axios.get(`${API}/inbox/away`);
+      if (data.bundle?.count) setAway(data.bundle);
+    } catch { /* not important */ }
+  }, []);
+
+  // Online again after away or do-not-disturb: show what piled up.
+  const setStatus = useCallback(async (next) => {
+    const prev = status;
+    setStatusState(next);
+    try {
+      await axios.put(`${API}/inbox/status`, { status: next });
+      if (next === 'online' && prev !== 'online') fetchAway();
+    } catch {
+      setStatusState(prev);
+    }
+  }, [status, fetchAway]);
+
+  useEffect(() => {
+    if (!userId) return;
+    axios.get(`${API}/inbox/status`).then(({ data }) => setStatusState(data.status || 'online')).catch(() => {});
+  }, [userId]);
+
   const dismissAway = useCallback(async () => {
     setAway(null);
     try { await axios.post(`${API}/inbox/away/seen`); } catch { /* not important */ }
   }, []);
 
   const value = useMemo(() => ({
-    unread, setUnread, refreshCount, subscribe, away, dismissAway, live, panelOpen, setPanelOpen,
-  }), [unread, refreshCount, subscribe, away, dismissAway, live, panelOpen]);
+    unread, setUnread, refreshCount, subscribe, away, dismissAway, live, panelOpen, setPanelOpen, status, setStatus,
+  }), [unread, refreshCount, subscribe, away, dismissAway, live, panelOpen, status, setStatus]);
 
   return createElement(InboxContext.Provider, { value }, children);
 }
 
 export function useInbox() {
-  return useContext(InboxContext) || { unread: 0, setUnread: () => {}, refreshCount: () => {}, subscribe: () => () => {}, away: null, dismissAway: () => {}, live: false, panelOpen: false, setPanelOpen: () => {} };
+  return useContext(InboxContext) || { unread: 0, setUnread: () => {}, refreshCount: () => {}, subscribe: () => () => {}, away: null, dismissAway: () => {}, live: false, panelOpen: false, setPanelOpen: () => {}, status: 'online', setStatus: () => {} };
 }
 
 export const inboxApi = {
@@ -122,6 +148,12 @@ export const inboxApi = {
   snooze: (id, minutes) => axios.post(`${API}/inbox/reminders/${id}/snooze`, { minutes }).then((r) => r.data),
   removeReminder: (id) => axios.delete(`${API}/inbox/reminders/${id}`).then((r) => r.data),
 };
+
+export const STATUS_OPTIONS = [
+  { id: 'online', label: 'Online', hint: 'All notifications, right away', dot: 'bg-emerald-500' },
+  { id: 'away', label: 'Away', hint: 'Bundled, with one notice', dot: 'bg-amber-500' },
+  { id: 'dnd', label: 'Do not disturb', hint: 'Bundled, no notice or sound', dot: 'bg-rose-500' },
+];
 
 export function timeAgo(iso) {
   if (!iso) return '';

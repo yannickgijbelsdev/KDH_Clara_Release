@@ -11,6 +11,7 @@ import { MI } from '../../lib/menuIcons';
 import { KIND_LABELS, dayLabel, inboxApi, timeAgo, useInbox } from '../../lib/inbox';
 import { confirmAction } from '../../lib/dialogs';
 import { useAuth } from '../../context/AuthContext';
+import { playChime } from '../../lib/chime';
 
 const KIND = {
   approval: { icon: ClipboardCheck, tint: 'bg-violet-100 text-violet-700' },
@@ -438,9 +439,28 @@ export function NotificationBell({ className = '' }) {
 export function InboxLayer() {
   const { user } = useAuth();
   const navigate = useNavigate();
-  const { subscribe, panelOpen, setPanelOpen, away, dismissAway, setUnread } = useInbox();
+  const { subscribe, panelOpen, setPanelOpen, away, dismissAway, setUnread, status } = useInbox();
   const panelRef = useRef(false);
   panelRef.current = panelOpen;
+  const statusRef = useRef(status);
+  statusRef.current = status;
+  const held = useRef([]);
+  const holdTimer = useRef(null);
+
+  // Away: collect for a short while, then one notice for the lot.
+  const flushHeld = useCallback(() => {
+    const list = held.current;
+    held.current = [];
+    if (!list.length || statusRef.current !== 'away') return;
+    playChime({ soft: true });
+    toast(`${list.length} new notification${list.length === 1 ? '' : 's'}`, {
+      description: list.slice(0, 3).map((n) => n.title).join(' · '),
+      icon: <Inbox className="w-4 h-4 text-amber-600" />,
+      duration: 8000,
+      action: { label: 'Open inbox', onClick: () => setPanelOpen(true) },
+    });
+  }, [setPanelOpen]);
+  useEffect(() => () => clearTimeout(holdTimer.current), []);
 
   useEffect(() => {
     if (!panelOpen) return undefined;
@@ -456,6 +476,14 @@ export function InboxLayer() {
 
   // Live: a toast when the tab is visible, a desktop alert when it isn't.
   useEffect(() => subscribe((n) => {
+    if (statusRef.current === 'dnd') return;
+    if (statusRef.current === 'away') {
+      held.current.push(n);
+      clearTimeout(holdTimer.current);
+      holdTimer.current = setTimeout(flushHeld, held.current.length >= 5 ? 500 : 20000);
+      return;
+    }
+    playChime();
     if (panelRef.current) return;
     const openIt = () => {
       if (n.link) navigate(n.link);
@@ -477,7 +505,7 @@ export function InboxLayer() {
         alert.onclick = () => { window.focus(); openIt(); alert.close(); };
       } catch { /* some browsers only allow this from a service worker */ }
     }
-  }), [subscribe, navigate, setUnread]);
+  }), [subscribe, navigate, setUnread, flushHeld]);
 
   if (!user) return null;
 

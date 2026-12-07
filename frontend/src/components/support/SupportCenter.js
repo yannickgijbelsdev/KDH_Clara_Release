@@ -516,10 +516,10 @@ export function SupportLayer() {
       <AnimatePresence>
         {recorder.state === 'recording' && (
           <motion.div
-            initial={{ y: 30, opacity: 0 }}
-            animate={{ y: 0, opacity: 1 }}
-            exit={{ y: 30, opacity: 0 }}
-            className="fixed z-[170] bottom-6 left-1/2 -translate-x-1/2 flex items-center gap-3 pl-4 pr-2 py-2 rounded-full bg-zinc-900 text-white shadow-2xl"
+            initial={{ x: '-50%', y: 30, opacity: 0 }}
+            animate={{ x: '-50%', y: 0, opacity: 1 }}
+            exit={{ x: '-50%', y: 30, opacity: 0 }}
+            className="fixed z-[170] bottom-6 left-1/2 flex items-center gap-3 pl-4 pr-2 py-2 rounded-full bg-zinc-900 text-white shadow-2xl"
             data-testid="recording-bar"
             data-trail-ignore
           >

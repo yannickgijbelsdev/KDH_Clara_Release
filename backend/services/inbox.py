@@ -31,6 +31,9 @@ KINDS = {
 
 ONLINE_GRACE = timedelta(seconds=75)
 
+# online: everything arrives live · away: bundled, with one notice · dnd: bundled, silent
+STATUSES = ("online", "away", "dnd")
+
 
 def _now() -> datetime:
     return datetime.now(timezone.utc)
@@ -56,6 +59,24 @@ async def is_online(user_id: str) -> bool:
     return bool(doc and doc.get("online_until", "") > iso())
 
 
+async def get_status(user_id: str) -> str:
+    doc = await db.user_presence.find_one({"user_id": user_id}, {"_id": 0, "status": 1})
+    status = (doc or {}).get("status")
+    return status if status in STATUSES else "online"
+
+
+async def set_status(user_id: str, status: str):
+    await db.user_presence.update_one({"user_id": user_id}, {"$set": {"user_id": user_id, "status": status}}, upsert=True)
+
+
+async def receives_live(user_id: str) -> bool:
+    """Connected and set to online; otherwise the notification waits in the bundle."""
+    doc = await db.user_presence.find_one({"user_id": user_id}, {"_id": 0, "online_until": 1, "status": 1})
+    if not doc or doc.get("online_until", "") <= iso():
+        return False
+    return (doc.get("status") or "online") == "online"
+
+
 async def notify(
     user_ids: Iterable[str],
     kind: str,
@@ -79,7 +100,7 @@ async def notify(
     now = iso()
     docs = []
     for uid in ids:
-        online = await is_online(uid)
+        online = await receives_live(uid)
         docs.append({
             "id": str(uuid.uuid4()),
             "user_id": uid,

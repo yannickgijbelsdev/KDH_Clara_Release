@@ -40,6 +40,21 @@ async def list_notifications(
     }
 
 
+class StatusBody(BaseModel):
+    status: str = Field(..., pattern="^(online|away|dnd)$")
+
+
+@inbox_router.get("/status")
+async def my_status(current_user: dict = Depends(get_current_user)):
+    return {"status": await inbox.get_status(current_user["id"])}
+
+
+@inbox_router.put("/status")
+async def change_status(body: StatusBody, current_user: dict = Depends(get_current_user)):
+    await inbox.set_status(current_user["id"], body.status)
+    return {"status": body.status}
+
+
 @inbox_router.get("/summary")
 async def summary(current_user: dict = Depends(get_current_user)):
     pipeline = [{"$match": {"user_id": current_user["id"], "read": False}},

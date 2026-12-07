@@ -1,4 +1,6 @@
 /* eslint-disable */
+import axios from 'axios';
+import { KoodhMark } from '../../components/support/SupportQueue';
 import { useState, useEffect } from 'react';
 import { useAuth } from '../../context/AuthContext';
 import { Button } from '../../components/ui/button';
@@ -38,6 +40,18 @@ export default function NetworkAdminManager({ open, onClose, inline = false }) {
   const [readOnly, setReadOnly] = useState(false);
   const [saving, setSaving] = useState(false);
   const [tempPassword, setTempPassword] = useState(null);
+
+  const toggleStaff = async (admin) => {
+    const enabled = !admin.is_support_staff;
+    setAdmins((cur) => cur.map((a) => (a.id === admin.id ? { ...a, is_support_staff: enabled } : a)));
+    try {
+      await axios.put(`${API}/api/support-staff/members/${admin.id}`, { enabled });
+      toast.success(enabled ? `${admin.name} is now Koodh Support Staff` : `${admin.name} left Koodh Support Staff`);
+    } catch (e) {
+      setAdmins((cur) => cur.map((a) => (a.id === admin.id ? { ...a, is_support_staff: !enabled } : a)));
+      toast.error(e.response?.data?.detail || 'Could not change this');
+    }
+  };
 
   const isPrimary = user?.is_primary_network_admin;
   const isNetworkAdmin = user?.is_network_admin || user?.role === 'admin';
@@ -237,6 +251,19 @@ export default function NetworkAdminManager({ open, onClose, inline = false }) {
                     <p className="text-xs text-zinc-500">{admin.email}</p>
                   </div>
                 </div>
+                <div className="flex items-center gap-2">
+                {(isPrimary || isNetworkAdmin) && (
+                  <button
+                    type="button"
+                    onClick={() => toggleStaff(admin)}
+                    className={`h-8 pl-1.5 pr-3 rounded-full text-xs font-medium inline-flex items-center gap-1.5 transition-colors ${admin.is_support_staff ? 'bg-[#004cb4]/10 text-[#004cb4]' : 'bg-zinc-100 text-zinc-500 hover:bg-zinc-200'}`}
+                    title={admin.is_support_staff ? 'Remove from Koodh Support Staff' : 'Make Koodh Support Staff'}
+                    data-testid={`support-staff-${admin.id}`}
+                  >
+                    <span className="w-5 h-5 rounded-full bg-white flex items-center justify-center"><KoodhMark className="w-3.5 h-3.5" /></span>
+                    {admin.is_support_staff ? 'Koodh Support Staff' : 'Not support staff'}
+                  </button>
+                )}
                 {(isPrimary || isNetworkAdmin) && !admin.is_primary_network_admin && admin.id !== user?.id && (
                   <div className="flex gap-1">
                     <Button variant="ghost" size="icon" onClick={() => openEditPermissions(admin)} data-testid={`edit-admin-${admin.id}`}>
@@ -247,6 +274,7 @@ export default function NetworkAdminManager({ open, onClose, inline = false }) {
                     </Button>
                   </div>
                 )}
+                </div>
               </CardContent>
             </Card>
           ))}

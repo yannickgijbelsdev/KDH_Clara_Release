@@ -698,6 +698,7 @@ async def get_me(current_user: dict = Depends(get_current_user)):
         "force_password_change": current_user.get('force_password_change', False),
         "is_blocked": current_user.get('is_blocked', False),
         "force_2fa": force_2fa,
+        "is_support_staff": bool(current_user.get("is_support_staff")),
     }
 
 

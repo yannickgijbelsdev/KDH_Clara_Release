@@ -240,6 +240,7 @@ export const AuthProvider = ({ children }) => {
 
   const startSession = (data, userData) => {
     lastActivityRef.current = Date.now();
+    try { sessionStorage.setItem('clara-fresh-login', '1'); } catch (e) { /* storage unavailable */ }
     applyToken(data.token, data.expires_at);
     applySessionExpiry(data.session_expires_at);
     setUser(userData);

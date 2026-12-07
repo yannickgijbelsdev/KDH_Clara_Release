@@ -12,6 +12,7 @@ from services.auth import get_current_user
 from services.object_storage import upload_file as s3_upload_file, get_object as s3_get_object
 from services.graph_mail import get_mail_config, mail_ready
 from services.inbox import notify_later
+from services.support_queue import queue_staff
 
 logger = logging.getLogger(__name__)
 
@@ -63,12 +64,8 @@ async def _get_ticket_recipients(ticket: dict) -> List[str]:
         recipients.add(ticket["user_email"])
     # Support email
     recipients.add("support.clara@koodh.com")
-    # Network admins
-    admins = await db.users.find(
-        {"is_network_admin": True},
-        {"_id": 0, "email": 1}
-    ).to_list(50)
-    for a in admins:
+    # Support staff signed in to the queue (all network admins while no staff is set)
+    for a in await queue_staff("email"):
         if a.get("email"):
             recipients.add(a["email"])
     return list(recipients)
@@ -153,7 +150,7 @@ async def create_ticket(body: CreateTicketBody, request: Request, current_user: 
     }
     await db.support_tickets.insert_one(ticket)
 
-    admins = await db.users.find({"$or": [{"is_network_admin": True}, {"is_system_admin": True}]}, {"_id": 0, "id": 1}).to_list(100)
+    admins = await queue_staff("in_app")
     notify_later([a["id"] for a in admins], "ticket", f"New support ticket: {body.subject}", body.description[:200],
                  link=f"/network?section=support-tickets&ticket={ticket_id}", actor=current_user)
 
@@ -319,7 +316,7 @@ async def add_message(ticket_id: str, body: AddMessageBody, current_user: dict =
         notify_later([ticket.get("user_id")], "ticket", f"Reply on “{ticket['subject']}”", body.text[:200],
                      link=f"/support/{ticket_id}", actor=current_user)
     else:
-        admins = await db.users.find({"$or": [{"is_network_admin": True}, {"is_system_admin": True}]}, {"_id": 0, "id": 1}).to_list(100)
+        admins = await queue_staff("in_app")
         notify_later([a["id"] for a in admins], "ticket", f"{current_user.get('name', 'A user')} replied on “{ticket['subject']}”",
                      body.text[:200], link=f"/network?section=support-tickets&ticket={ticket_id}", actor=current_user)
 

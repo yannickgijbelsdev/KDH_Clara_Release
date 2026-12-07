@@ -46,6 +46,8 @@ async def create_session(request: Request, user: dict, team_id: str, auth_method
         "auth_method": auth_method,
     }
     await db.sessions.insert_one({**doc})
+    # Signing in always puts you back on "online".
+    await db.user_presence.update_one({"user_id": user["id"]}, {"$set": {"user_id": user["id"], "status": "online"}}, upsert=True)
     return doc
 
 
