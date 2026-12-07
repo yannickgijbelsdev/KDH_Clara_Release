@@ -20,6 +20,7 @@ export default function CallButtons({ thread, userId, siteMembers = [], small = 
   // Who is reachable right now; refreshed every 30 seconds.
   const [status, setStatus] = useState({});
   const [since, setSince] = useState({});
+  const [callable, setCallable] = useState({});
   useEffect(() => {
     if (!key) return undefined;
     let alive = true;
@@ -27,6 +28,7 @@ export default function CallButtons({ thread, userId, siteMembers = [], small = 
       if (!alive) return;
       setStatus(r.status);
       setSince(r.since);
+      setCallable(r.callable || {});
     });
     load();
     const id = setInterval(load, 30000);
@@ -34,7 +36,7 @@ export default function CallButtons({ thread, userId, siteMembers = [], small = 
   }, [key]);
 
   if (!thread || !startCall || !mainSiteId || !targets.length) return null;
-  const online = targets.filter((id) => status[id] === 'online');
+  const online = targets.filter((id) => callable[id]);
   const known = Object.keys(status).length > 0;
   const reachable = !known || online.length > 0;
   const solo = targets.length === 1 ? (thread.members || []).find((m) => m.id === targets[0]) : null;
@@ -52,11 +54,11 @@ export default function CallButtons({ thread, userId, siteMembers = [], small = 
     <span className="flex items-center gap-0.5">
       {solo && known && (
         <span
-          className={`mr-1 hidden sm:inline-flex items-center gap-1.5 h-6 px-2 rounded-full text-[11px] font-medium ${{ online: 'bg-emerald-50 text-emerald-700', away: 'bg-amber-50 text-amber-700', dnd: 'bg-rose-50 text-rose-700' }[status[targets[0]]] || 'bg-zinc-100 text-zinc-500'}`}
+          className={`mr-1 hidden sm:inline-flex items-center gap-1.5 h-6 px-2 rounded-full text-[11px] font-medium ${{ online: 'bg-emerald-50 text-emerald-700', focus: 'bg-violet-50 text-violet-700', away: 'bg-amber-50 text-amber-700', dnd: 'bg-rose-50 text-rose-700' }[status[targets[0]]] || 'bg-zinc-100 text-zinc-500'}`}
           data-testid="chat-call-status"
         >
-          <span className={`w-1.5 h-1.5 rounded-full ${{ online: 'bg-emerald-500', away: 'bg-amber-500', dnd: 'bg-rose-500' }[status[targets[0]]] || 'bg-zinc-400'}`} />
-          {{ online: 'Online', away: 'Away', dnd: 'Do not disturb' }[status[targets[0]]] || 'Offline'}
+          <span className={`w-1.5 h-1.5 rounded-full ${{ online: 'bg-emerald-500', focus: 'bg-violet-500', away: 'bg-amber-500', dnd: 'bg-rose-500' }[status[targets[0]]] || 'bg-zinc-400'}`} />
+          {{ online: 'Online', focus: 'Focus', away: 'Away', dnd: 'Do not disturb' }[status[targets[0]]] || 'Offline'}
           {status[targets[0]] !== 'online' && since[targets[0]] && (
             <span className="font-normal opacity-75">· {sinceLabel(since[targets[0]])}</span>
           )}

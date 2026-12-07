@@ -595,3 +595,21 @@ h1, h2, h3, h4, h5, h6 {
   .sky-bird { display: none; }
   .sky-star { opacity: 0.5; }
 }
+
+/* ── Focus mode ── */
+.focus-aura { transform-origin: 28px 30px; opacity: 0.12; animation: focus-aura 5s ease-in-out infinite; }
+.focus-aura-2 { opacity: 0.18; animation-delay: -2.5s; }
+.focus-body { transform-origin: 28px 40px; animation: focus-breathe 5s ease-in-out infinite; }
+@keyframes focus-aura { 0%, 100% { transform: scale(0.85); opacity: 0.08; } 50% { transform: scale(1.12); opacity: 0.22; } }
+@keyframes focus-breathe { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.04) translateY(-0.5px); } }
+.focus-mote {
+  position: absolute; border-radius: 9999px; background: rgba(139, 92, 246, 0.35);
+  filter: blur(0.5px); animation: focus-mote 9s ease-in-out infinite;
+}
+.theme-dark .focus-mote { background: rgba(196, 181, 253, 0.45); }
+@keyframes focus-mote {
+  0% { transform: translateY(14px) scale(0.6); opacity: 0; }
+  30% { opacity: 1; }
+  100% { transform: translateY(-46px) scale(1); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) { .focus-aura, .focus-body, .focus-mote { animation: none; } }

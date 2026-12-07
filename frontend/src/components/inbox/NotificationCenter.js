@@ -477,6 +477,8 @@ export function InboxLayer() {
   // Live: a toast when the tab is visible, a desktop alert when it isn't.
   useEffect(() => subscribe((n) => {
     if (statusRef.current === 'dnd') return;
+    // Focus: only what the server let through (important, chosen kinds or people).
+    if (statusRef.current === 'focus' && n.while_away) return;
     if (statusRef.current === 'away') {
       held.current.push(n);
       clearTimeout(holdTimer.current);

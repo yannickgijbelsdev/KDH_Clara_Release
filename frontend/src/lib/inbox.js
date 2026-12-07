@@ -30,6 +30,8 @@ export function InboxProvider({ children }) {
   const [live, setLive] = useState(false);
   const [panelOpen, setPanelOpen] = useState(false);
   const [status, setStatusState] = useState('online');
+  const [focus, setFocus] = useState(null);
+  const [focusSetupOpen, setFocusSetupOpen] = useState(false);
   const listeners = useRef(new Set());
   const userId = user?.id;
 
@@ -104,22 +106,36 @@ export function InboxProvider({ children }) {
     } catch { /* not important */ }
   }, []);
 
-  // Online again after away or do-not-disturb: show what piled up.
-  const setStatus = useCallback(async (next) => {
+  // Online again after away, focus or do-not-disturb: show what piled up.
+  // Focus takes its settings along: { allow_people, allow_kinds, focus_minutes }.
+  const setStatus = useCallback(async (next, focusSettings) => {
     const prev = status;
     setStatusState(next);
     try {
-      await axios.put(`${API}/inbox/status`, { status: next });
+      const { data } = await axios.put(`${API}/inbox/status`, { status: next, ...(focusSettings || {}) });
+      setFocus(data.focus || null);
       if (next === 'online' && prev !== 'online') fetchAway();
     } catch {
       setStatusState(prev);
     }
   }, [status, fetchAway]);
 
-  useEffect(() => {
+  const loadStatus = useCallback(() => {
     if (!userId) return;
-    axios.get(`${API}/inbox/status`).then(({ data }) => setStatusState(data.status || 'online')).catch(() => {});
+    axios.get(`${API}/inbox/status`).then(({ data }) => {
+      setStatusState(data.status || 'online');
+      setFocus(data.focus || null);
+    }).catch(() => {});
   }, [userId]);
+  useEffect(() => { loadStatus(); }, [loadStatus]);
+
+  // A timed focus session ends by itself; pick that up when it's due.
+  useEffect(() => {
+    if (status !== 'focus' || !focus?.until) return undefined;
+    const wait = new Date(focus.until).getTime() - Date.now() + 1500;
+    const id = setTimeout(loadStatus, Math.max(1000, Math.min(wait, 6 * 3600 * 1000)));
+    return () => clearTimeout(id);
+  }, [status, focus?.until, loadStatus]);
 
   const dismissAway = useCallback(async () => {
     setAway(null);
@@ -128,13 +144,14 @@ export function InboxProvider({ children }) {
 
   const value = useMemo(() => ({
     unread, setUnread, refreshCount, subscribe, away, dismissAway, live, panelOpen, setPanelOpen, status, setStatus,
-  }), [unread, refreshCount, subscribe, away, dismissAway, live, panelOpen, status, setStatus]);
+    focus, focusSetupOpen, setFocusSetupOpen,
+  }), [unread, refreshCount, subscribe, away, dismissAway, live, panelOpen, status, setStatus, focus, focusSetupOpen]);
 
   return createElement(InboxContext.Provider, { value }, children);
 }
 
 export function useInbox() {
-  return useContext(InboxContext) || { unread: 0, setUnread: () => {}, refreshCount: () => {}, subscribe: () => () => {}, away: null, dismissAway: () => {}, live: false, panelOpen: false, setPanelOpen: () => {}, status: 'online', setStatus: () => {} };
+  return useContext(InboxContext) || { unread: 0, setUnread: () => {}, refreshCount: () => {}, subscribe: () => () => {}, away: null, dismissAway: () => {}, live: false, panelOpen: false, setPanelOpen: () => {}, status: 'online', setStatus: () => {}, focus: null, focusSetupOpen: false, setFocusSetupOpen: () => {} };
 }
 
 export const inboxApi = {
@@ -153,6 +170,7 @@ export const inboxApi = {
 export const STATUS_OPTIONS = [
   { id: 'online', label: 'Online', hint: 'All notifications, right away', dot: 'bg-emerald-500' },
   { id: 'away', label: 'Away', hint: 'Bundled, with one notice', dot: 'bg-amber-500' },
+  { id: 'focus', label: 'Focus', hint: 'Only what matters, and calls you allow', dot: 'bg-violet-500' },
   { id: 'dnd', label: 'Do not disturb', hint: 'Bundled, no notice or sound', dot: 'bg-rose-500' },
 ];
 

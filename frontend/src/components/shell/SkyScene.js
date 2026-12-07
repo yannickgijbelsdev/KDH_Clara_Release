@@ -141,3 +141,34 @@ export function SkyAmbience({ now, className = '' }) {
     </div>
   );
 }
+
+/** A small figure sitting cross-legged, breathing slowly. Shown in focus mode. */
+export function FocusIcon({ className = '' }) {
+  return (
+    <span className={`inline-flex w-12 h-12 sm:w-14 sm:h-14 items-center justify-center align-middle mr-2 -mt-2 ${className}`} title="Focus mode" data-testid="sky-focus">
+      <svg viewBox="0 0 56 56" className="w-full h-full overflow-visible" aria-hidden="true">
+        <circle cx="28" cy="30" r="20" className="focus-aura" fill="#8b5cf6" />
+        <circle cx="28" cy="30" r="14" className="focus-aura focus-aura-2" fill="#8b5cf6" />
+        <g className="focus-body" fill="none" stroke="#7c3aed" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round">
+          <circle cx="28" cy="15" r="4.2" fill="#a78bfa" stroke="none" />
+          <path d="M28 20.5 L28 32" />
+          <path d="M28 23.5 Q21 27 17.5 33.5 Q22 35 26 34" />
+          <path d="M28 23.5 Q35 27 38.5 33.5 Q34 35 30 34" />
+          <path d="M14 40 Q20 34.5 28 38 Q36 34.5 42 40 Q35 43 28 41 Q21 43 14 40 Z" fill="#c4b5fd" stroke="#7c3aed" />
+        </g>
+      </svg>
+    </span>
+  );
+}
+
+/** Soft particles drifting up behind the header while focusing. */
+export function FocusAmbience({ className = '' }) {
+  const dots = [[8, 70, 0], [18, 40, -2], [29, 85, -5], [41, 55, -1], [53, 75, -6], [64, 45, -3], [75, 80, -7], [86, 50, -4], [94, 72, -8]];
+  return (
+    <div className={`pointer-events-none absolute inset-0 overflow-hidden ${className}`} aria-hidden="true" data-testid="sky-ambience-focus">
+      {dots.map(([left, top, delay], i) => (
+        <span key={i} className="focus-mote" style={{ left: `${left}%`, top: `${top}%`, animationDelay: `${delay}s`, width: i % 3 ? 5 : 8, height: i % 3 ? 5 : 8 }} />
+      ))}
+    </div>
+  );
+}

@@ -12,11 +12,12 @@ const FALLBACK_ICE = [{ urls: ['stun:stun.l.google.com:19302'] }];
 const TeamCallContext = createContext(null);
 
 export const STATUS_TEXT = {
+  focus: 'is focusing',
   dnd: 'is on Do not disturb',
   away: 'is away',
   offline: 'is not online',
 };
-const STATUS_SHORT = { dnd: 'Do not disturb', away: 'away', offline: 'offline' };
+const STATUS_SHORT = { focus: 'focusing', dnd: 'Do not disturb', away: 'away', offline: 'offline' };
 
 /** "since 14:20", "since yesterday 18:05" or "since Mon 7 Dec". */
 export function sinceLabel(iso) {
@@ -41,9 +42,11 @@ function explainUnavailable(people = [], { during = false, nobody = false } = {}
     const p = people[0];
     const since = sinceLabel(p.since);
     toast.message(`${p.name || 'Your colleague'} ${STATUS_TEXT[p.status] || 'is not available'}${since ? ` ${since}` : ''}`, {
-      description: nobody || during
-        ? 'Calls only ring for colleagues who are Online. They will see that you tried to call.'
-        : 'They were not rung. They will see that you tried to call.',
+      description: p.status === 'focus'
+        ? 'During focus only the people they chose can call. They will see that you tried to call.'
+        : nobody || during
+          ? 'Calls only ring for colleagues who are Online. They will see that you tried to call.'
+          : 'They were not rung. They will see that you tried to call.',
       duration: 7000,
     });
     return;
@@ -55,12 +58,12 @@ function explainUnavailable(people = [], { during = false, nobody = false } = {}
 }
 
 export async function fetchAvailability(userIds, { withSince = false } = {}) {
-  if (!userIds?.length) return withSince ? { status: {}, since: {} } : {};
+  if (!userIds?.length) return withSince ? { status: {}, since: {}, callable: {} } : {};
   try {
     const { data } = await axios.get(`${API}/team-calls/availability`, { params: { user_ids: userIds.join(',') } });
-    return withSince ? { status: data?.status || {}, since: data?.since || {} } : (data?.status || {});
+    return withSince ? { status: data?.status || {}, since: data?.since || {}, callable: data?.callable || {} } : (data?.callable || {});
   } catch {
-    return withSince ? { status: {}, since: {} } : {};
+    return withSince ? { status: {}, since: {}, callable: {} } : {};
   }
 }
 
@@ -376,9 +379,9 @@ export function TeamCallProvider({ children }) {
     if (callRef.current) { toast.message('You are already in a call'); return; }
     if (!ws.current || ws.current.readyState !== 1) { toast.error('Calling is not connected yet, try again in a moment.'); return; }
     // Ask first, so nobody gets a microphone prompt for a call that can't ring.
-    const status = await fetchAvailability(userIds);
-    const known = Object.keys(status).length;
-    if (known && !userIds.some((id) => status[id] === 'online')) {
+    const callable = await fetchAvailability(userIds);
+    const known = Object.keys(callable).length;
+    if (known && !userIds.some((id) => callable[id])) {
       send({ type: 'start', main_site_id: mainSiteId, user_ids: userIds, video, thread_id: threadId });
       return;
     }

@@ -6,7 +6,7 @@ import {
   AlarmClock, ArrowRight, Bell, CalendarDays, CheckCircle2, ChevronRight, ClipboardCheck, CornerUpLeft, FileText, Mic,
   MessageCircle, Moon, Plus, Radio, Sun, Sunset, Wifi,
 } from 'lucide-react';
-import { SkyIcon, SkyAmbience } from '../components/shell/SkyScene';
+import { SkyIcon, SkyAmbience, FocusIcon, FocusAmbience } from '../components/shell/SkyScene';
 import { useMainSite } from '../context/MainSiteContext';
 import { useAuth } from '../context/AuthContext';
 import { inboxApi, timeAgo, useInbox } from '../lib/inbox';
@@ -234,7 +234,8 @@ function Devices({ members, onOpen, i }) {
 export default function DashboardHome() {
   const { mainSite, mainSiteSlug } = useMainSite();
   const { user } = useAuth();
-  const { unread, setPanelOpen } = useInbox();
+  const { unread, setPanelOpen, status: myStatus, focus, setStatus: setMyStatus, setFocusSetupOpen } = useInbox();
+  const focusing = myStatus === 'focus';
   const navigate = useNavigate();
   const [now, setNow] = useState(new Date());
   const [summary, setSummary] = useState(null);
@@ -315,12 +316,30 @@ export default function DashboardHome() {
     <div className="absolute inset-0 z-10 overflow-y-auto" data-testid="dashboard-home">
       <div className="max-w-[1080px] mx-auto px-4 sm:px-6 pt-8 pb-32 flex flex-col gap-8">
         <motion.header {...rise(0)} className="relative flex flex-wrap items-end gap-5 px-1">
-          <SkyAmbience now={now} className="-inset-x-6 -top-6 -bottom-2" />
+          {focusing
+            ? <FocusAmbience className="-inset-x-6 -top-6 -bottom-2" />
+            : <SkyAmbience now={now} className="-inset-x-6 -top-6 -bottom-2" />}
           <div className="relative min-w-0">
             <p className="text-[13px] font-medium text-zinc-500">
               {mainSite?.name}{SITE_LABELS[siteType] ? ` · ${SITE_LABELS[siteType]}` : ''}
             </p>
-            <h1 className="mt-1 text-[34px] sm:text-[40px] leading-tight font-bold tracking-tight text-zinc-900"><SkyIcon now={now} />{greeting}{firstName ? `, ${firstName}` : ''}</h1>
+            {focusing ? (
+              <h1 className="mt-1 text-[34px] sm:text-[40px] leading-tight font-bold tracking-tight text-zinc-900" data-testid="focus-greeting">
+                <FocusIcon />Keep focusing{firstName ? `, ${firstName}` : ''}
+              </h1>
+            ) : (
+              <h1 className="mt-1 text-[34px] sm:text-[40px] leading-tight font-bold tracking-tight text-zinc-900"><SkyIcon now={now} />{greeting}{firstName ? `, ${firstName}` : ''}</h1>
+            )}
+            {focusing && (
+              <div className="mt-2 flex flex-wrap items-center gap-2" data-testid="focus-bar">
+                <span className="inline-flex items-center gap-1.5 h-7 px-3 rounded-full bg-violet-50 text-violet-700 text-[12px] font-medium">
+                  <span className="relative w-1.5 h-1.5 rounded-full bg-violet-500"><span className="absolute inset-0 rounded-full bg-violet-500 clara-ping" /></span>
+                  Focus mode{focus?.since ? ` since ${hhmm(new Date(focus.since))}` : ''}{focus?.until ? ` · until ${hhmm(new Date(focus.until))}` : ''}
+                </span>
+                <button type="button" onClick={() => setFocusSetupOpen(true)} className="h-7 px-3 rounded-full text-[12px] font-medium text-zinc-600 hover:bg-zinc-100">Change</button>
+                <button type="button" onClick={() => setMyStatus('online')} className="h-7 px-3 rounded-full text-[12px] font-medium bg-violet-500 hover:bg-violet-600 text-white" data-testid="focus-off">Turn off focus</button>
+              </div>
+            )}
             <p className="mt-1 text-[15px] text-zinc-500" data-testid="dashboard-clock">
               {now.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })} · {hhmm(now)}
               {reminder && (

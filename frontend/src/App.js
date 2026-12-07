@@ -13,6 +13,7 @@ import { ImpersonationBar } from './components/shell/Impersonation';
 import { InboxProvider } from './lib/inbox';
 import { TeamCallProvider } from './lib/teamCalls';
 import TeamCallLayer from './components/calls/TeamCallLayer';
+import FocusSetup from './components/shell/FocusSetup';
 import { InboxLayer } from './components/inbox/NotificationCenter';
 import { SupportLayer, SupportRoute } from './components/support/SupportCenter';
 import Announcements from './components/shell/Announcements';
@@ -357,6 +358,7 @@ function App() {
               <ClaraIntro />
               <ThemeSync />
               <InboxLayer />
+              <FocusSetup />
               <SupportLayer />
               <Announcements />
               <TeamCallLayer />

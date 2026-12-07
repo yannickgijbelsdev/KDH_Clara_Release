@@ -33,7 +33,16 @@ KINDS = {
 ONLINE_GRACE = timedelta(seconds=75)
 
 # online: everything arrives live · away: bundled, with one notice · dnd: bundled, silent
-STATUSES = ("online", "away", "dnd")
+# focus: only what matters arrives live (important items, chosen kinds, chosen people)
+STATUSES = ("online", "away", "dnd", "focus")
+
+# Always let these through in focus mode.
+IMPORTANT_SEVERITIES = ("warning", "error")
+
+
+def _focus_expired(doc: dict) -> bool:
+    until = ((doc or {}).get("focus") or {}).get("until")
+    return bool(until) and until <= iso()
 
 
 def _now() -> datetime:
@@ -61,9 +70,44 @@ async def is_online(user_id: str) -> bool:
 
 
 async def get_status(user_id: str) -> str:
-    doc = await db.user_presence.find_one({"user_id": user_id}, {"_id": 0, "status": 1})
+    doc = await db.user_presence.find_one({"user_id": user_id}, {"_id": 0, "status": 1, "focus": 1})
     status = (doc or {}).get("status")
+    if status == "focus" and _focus_expired(doc):
+        await set_status(user_id, "online")
+        return "online"
     return status if status in STATUSES else "online"
+
+
+async def get_focus(user_id: str) -> dict:
+    """Focus settings: who may reach you and which kinds still come through."""
+    doc = await db.user_presence.find_one({"user_id": user_id}, {"_id": 0, "focus": 1, "status_since": 1}) or {}
+    focus = doc.get("focus") or {}
+    return {
+        "allow_people": focus.get("allow_people") or [],
+        "allow_kinds": focus.get("allow_kinds") or [],
+        "until": focus.get("until"),
+        "since": doc.get("status_since"),
+    }
+
+
+async def set_focus(user_id: str, allow_people: list, allow_kinds: list, until: Optional[str]):
+    await db.user_presence.update_one({"user_id": user_id}, {"$set": {
+        "user_id": user_id,
+        "focus": {
+            "allow_people": [p for p in allow_people if isinstance(p, str)][:50],
+            "allow_kinds": [k for k in allow_kinds if k in KINDS],
+            "until": until,
+        },
+    }}, upsert=True)
+    await set_status(user_id, "focus")
+
+
+def focus_lets_through(focus: dict, kind: str, severity: str, actor_id: Optional[str]) -> bool:
+    if severity in IMPORTANT_SEVERITIES:
+        return True
+    if kind in (focus.get("allow_kinds") or []):
+        return True
+    return bool(actor_id) and actor_id in (focus.get("allow_people") or [])
 
 
 async def set_status(user_id: str, status: str):
@@ -75,12 +119,18 @@ async def set_status(user_id: str, status: str):
     await db.user_presence.update_one({"user_id": user_id}, {"$set": update}, upsert=True)
 
 
-async def receives_live(user_id: str) -> bool:
-    """Connected and set to online; otherwise the notification waits in the bundle."""
-    doc = await db.user_presence.find_one({"user_id": user_id}, {"_id": 0, "online_until": 1, "status": 1})
+async def receives_live(user_id: str, kind: str = "system", severity: str = "info", actor_id: Optional[str] = None) -> bool:
+    """Connected and set to online (or in focus and this one matters);
+    otherwise the notification waits in the bundle."""
+    doc = await db.user_presence.find_one({"user_id": user_id}, {"_id": 0, "online_until": 1, "status": 1, "focus": 1})
     if not doc or doc.get("online_until", "") <= iso():
         return False
-    return (doc.get("status") or "online") == "online"
+    status = doc.get("status") or "online"
+    if status == "focus":
+        if _focus_expired(doc):
+            return True
+        return focus_lets_through(doc.get("focus") or {}, kind, severity, actor_id)
+    return status == "online"
 
 
 async def notify(
@@ -106,7 +156,7 @@ async def notify(
     now = iso()
     docs = []
     for uid in ids:
-        online = await receives_live(uid)
+        online = await receives_live(uid, kind, severity, (actor or {}).get("id"))
         docs.append({
             "id": str(uuid.uuid4()),
             "user_id": uid,

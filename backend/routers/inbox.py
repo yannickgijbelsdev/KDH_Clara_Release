@@ -41,18 +41,35 @@ async def list_notifications(
 
 
 class StatusBody(BaseModel):
-    status: str = Field(..., pattern="^(online|away|dnd)$")
+    status: str = Field(..., pattern="^(online|away|dnd|focus)$")
+    allow_people: List[str] = Field(default_factory=list)
+    allow_kinds: List[str] = Field(default_factory=list)
+    focus_minutes: Optional[int] = Field(default=None, ge=5, le=24 * 60)
+
+
+async def _status_payload(user_id: str) -> dict:
+    status = await inbox.get_status(user_id)
+    out = {"status": status}
+    if status == "focus":
+        out["focus"] = await inbox.get_focus(user_id)
+    return out
 
 
 @inbox_router.get("/status")
 async def my_status(current_user: dict = Depends(get_current_user)):
-    return {"status": await inbox.get_status(current_user["id"])}
+    return await _status_payload(current_user["id"])
 
 
 @inbox_router.put("/status")
 async def change_status(body: StatusBody, current_user: dict = Depends(get_current_user)):
-    await inbox.set_status(current_user["id"], body.status)
-    return {"status": body.status}
+    if body.status == "focus":
+        until = None
+        if body.focus_minutes:
+            until = (datetime.now(timezone.utc) + timedelta(minutes=body.focus_minutes)).isoformat()
+        await inbox.set_focus(current_user["id"], body.allow_people, body.allow_kinds, until)
+    else:
+        await inbox.set_status(current_user["id"], body.status)
+    return await _status_payload(current_user["id"])
 
 
 @inbox_router.get("/summary")

@@ -12,8 +12,9 @@ import SupportQueueButton from '../support/SupportQueue';
  * status sits on top of it everywhere.
  */
 export default function ProfileDock({ user, badge = 0, children }) {
-  const { status, setStatus } = useInbox();
+  const { status, setStatus, focus, setFocusSetupOpen } = useInbox();
   const [sound, setSoundState] = useState(soundOn);
+  const [menuOpen, setMenuOpen] = useState(false);
   const current = STATUS_OPTIONS.find((s) => s.id === status) || STATUS_OPTIONS[0];
   const avatar = getAvatarUrl(user);
   const initials = (user?.name || '?')
@@ -34,7 +35,7 @@ export default function ProfileDock({ user, badge = 0, children }) {
   return (
     <div className="fixed bottom-6 right-6 z-[60] clara-dock-in flex flex-col items-center gap-3" data-testid="profile-dock">
       {user?.is_support_staff && <SupportQueueButton />}
-      <DropdownMenu>
+      <DropdownMenu open={menuOpen} onOpenChange={setMenuOpen}>
         <DropdownMenuTrigger asChild>
           <button
             type="button"
@@ -61,14 +62,26 @@ export default function ProfileDock({ user, badge = 0, children }) {
               <button
                 key={s.id}
                 type="button"
-                onClick={() => setStatus(s.id)}
+                onClick={() => {
+                  if (s.id === 'focus') {
+                    // Close the menu first so it doesn't hold on to the page's pointer events.
+                    setMenuOpen(false);
+                    setTimeout(() => setFocusSetupOpen(true), 80);
+                  } else {
+                    setStatus(s.id);
+                  }
+                }}
                 className={`w-full flex items-center gap-2.5 px-2 py-1.5 rounded-xl text-left hover:bg-zinc-100 ${status === s.id ? 'bg-zinc-50' : ''}`}
                 data-testid={`presence-${s.id}`}
               >
                 <span className={`w-2.5 h-2.5 rounded-full ${s.dot} shrink-0`} />
                 <span className="min-w-0 flex-1">
                   <span className="block text-[13px] text-zinc-900">{s.label}</span>
-                  <span className="block text-[11px] text-zinc-400">{s.hint}</span>
+                  <span className="block text-[11px] text-zinc-400">
+                    {s.id === 'focus' && status === 'focus' && focus?.until
+                      ? `Until ${new Date(focus.until).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })} · tap to change`
+                      : s.hint}
+                  </span>
                 </span>
                 {status === s.id && <Check className="w-3.5 h-3.5 text-zinc-500" />}
               </button>

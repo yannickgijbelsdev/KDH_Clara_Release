@@ -87,35 +87,45 @@ async def site_members(main_site_id: str, user_ids: Iterable[str]) -> list:
 # ── Who can be called ────────────────────────────────────────────────
 
 STATUS_TEXT = {
+    "focus": "is focusing",
     "dnd": "is on Do not disturb",
     "away": "is away",
     "offline": "is not online",
 }
 
 
-async def availability_detail(user_id: str) -> dict:
-    """Status plus since when. 'online' only when the person set themselves
-    online and has Clara open; 'offline' is dated from when they were last seen."""
-    doc = await db.user_presence.find_one({"user_id": user_id}, {"_id": 0, "status": 1, "status_since": 1, "online_until": 1}) or {}
-    status = doc.get("status") or "online"
-    if status in ("dnd", "away"):
-        return {"status": status, "since": doc.get("status_since")}
+async def availability_detail(user_id: str, caller_id: Optional[str] = None) -> dict:
+    """Status, since when, and whether `caller_id` may ring this person.
+
+    Online rings when Clara is open. Focus rings only for the people the
+    person allowed. Away, Do not disturb and offline never ring."""
+    from services import inbox
+    doc = await db.user_presence.find_one({"user_id": user_id}, {"_id": 0, "status": 1, "status_since": 1, "online_until": 1, "focus": 1}) or {}
+    status = await inbox.get_status(user_id)  # also ends an expired focus session
+    if status != doc.get("status"):
+        doc = await db.user_presence.find_one({"user_id": user_id}, {"_id": 0, "status": 1, "status_since": 1, "online_until": 1, "focus": 1}) or {}
     last_seen = doc.get("online_until")
-    if (last_seen or "") <= iso():
-        return {"status": "offline", "since": last_seen}
-    return {"status": "online", "since": doc.get("status_since")}
+    connected = (last_seen or "") > iso()
+    if status in ("dnd", "away"):
+        return {"status": status, "since": doc.get("status_since"), "callable": False}
+    if not connected:
+        return {"status": "offline", "since": last_seen, "callable": False}
+    if status == "focus":
+        allowed = bool(caller_id) and caller_id in ((doc.get("focus") or {}).get("allow_people") or [])
+        return {"status": "focus", "since": doc.get("status_since"), "until": (doc.get("focus") or {}).get("until"), "callable": allowed}
+    return {"status": "online", "since": doc.get("status_since"), "callable": True}
 
 
-async def availability(user_id: str) -> str:
-    return (await availability_detail(user_id))["status"]
+async def availability(user_id: str, caller_id: Optional[str] = None) -> str:
+    return (await availability_detail(user_id, caller_id))["status"]
 
 
-async def availability_details(user_ids: Iterable[str]) -> Dict[str, dict]:
-    return {u: await availability_detail(u) for u in {u for u in user_ids if u}}
+async def availability_details(user_ids: Iterable[str], caller_id: Optional[str] = None) -> Dict[str, dict]:
+    return {u: await availability_detail(u, caller_id) for u in {u for u in user_ids if u}}
 
 
-async def availability_many(user_ids: Iterable[str]) -> Dict[str, str]:
-    return {u: d["status"] for u, d in (await availability_details(user_ids)).items()}
+async def availability_many(user_ids: Iterable[str], caller_id: Optional[str] = None) -> Dict[str, str]:
+    return {u: d["status"] for u, d in (await availability_details(user_ids, caller_id)).items()}
 
 
 # ── Delivery ─────────────────────────────────────────────────────────
@@ -184,9 +194,9 @@ async def start(user: dict, main_site_id: str, user_ids: list, video: bool, thre
     if not callees:
         return {"type": "error", "message": "Nobody on this site to call."}
     callees = callees[: MAX_PARTICIPANTS - 1]
-    detail = await availability_details(callees)
-    skipped = [{**(await user_card(u)), **detail[u]} for u in callees if detail[u]["status"] != "online"]
-    callees = [u for u in callees if detail[u]["status"] == "online"]
+    detail = await availability_details(callees, user["id"])
+    skipped = [{**(await user_card(u)), **detail[u]} for u in callees if not detail[u]["callable"]]
+    callees = [u for u in callees if detail[u]["callable"]]
     if skipped:
         await _tried_to_call(user, main_site_id, [p["id"] for p in skipped], thread_id, video)
     if not callees:
@@ -229,7 +239,7 @@ async def _tried_to_call(user: dict, main_site_id: str, user_ids: list, thread_i
         await inbox.notify(
             user_ids, "call",
             f"{caller.get('name') or 'A colleague'} tried to {'video ' if video else ''}call you",
-            "You weren't online, so it didn't ring. Open the team chat to call back.",
+            "It didn't ring because of your status. Open the team chat to call back.",
             link="chat" + (f"?thread={thread_id}" if thread_id else ""),
             main_site_id=main_site_id,
             actor=caller,
@@ -316,9 +326,9 @@ async def invite(user: dict, call_id: str, user_ids: list):
     if not call or user["id"] not in call["joined"] or call["status"] == "ended":
         return None
     new = [u for u in await site_members(call["main_site_id"], user_ids) if u not in call["participants"]]
-    detail = await availability_details(new)
-    skipped = [{**(await user_card(u)), **detail[u]} for u in new if detail[u]["status"] != "online"]
-    new = [u for u in new if detail[u]["status"] == "online"]
+    detail = await availability_details(new, user["id"])
+    skipped = [{**(await user_card(u)), **detail[u]} for u in new if not detail[u]["callable"]]
+    new = [u for u in new if detail[u]["callable"]]
     if skipped:
         await _tried_to_call(user, call["main_site_id"], [p["id"] for p in skipped], call.get("thread_id"), call.get("video"))
         await send(user["id"], {"type": "unavailable", "call_id": call_id, "people": skipped, "during_call": True})
