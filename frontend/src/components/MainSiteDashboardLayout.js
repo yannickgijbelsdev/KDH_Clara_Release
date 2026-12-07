@@ -223,6 +223,10 @@ const MainSiteDashboardContent = () => {
   const { branding: brandingData } = useBranding();
   const brandName = brandingData.platform_name || 'Clara';
   const { mainSite, mainSiteSlug, userRole, loading, error, hasFeature, isAdmin } = useMainSite();
+  // Remembered so the site picker can offer "Continue where you left off".
+  useEffect(() => {
+    if (mainSite?.slug) { try { localStorage.setItem('clara-last-site', mainSite.slug); } catch { /* ignore */ } }
+  }, [mainSite?.slug]);
   const { canView, canCreate, canEdit, canDelete, roleInfo } = usePermissions();
   const { startLoading, stopLoading } = useTopLoader();
   const navigate = useNavigate();
