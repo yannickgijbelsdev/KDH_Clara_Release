@@ -22,6 +22,7 @@ ROUTE_PERMISSIONS = {
     "/api/users": "team_settings",
     "/api/wordpress": "wordpress",
     "/api/calls": "call_studio",
+    "/api/social": "content_library",
 }
 
 # Paths that skip permission checks (auth, health, public, etc.)

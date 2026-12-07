@@ -52,7 +52,7 @@ import { BrandLogo } from './BrandLogo';
 import { useBranding } from '../context/BrandingContext';
 import { WorkspaceCanvas } from './workspace/WorkspaceCanvas';
 import { CanvasPanel } from './workspace/CanvasPanel';
-import { LayoutDashboard, Disc3 } from 'lucide-react';
+import { LayoutDashboard, Disc3, Share2 } from 'lucide-react';
 import FloatingRail from './shell/FloatingRail';
 import RailSwitcher from './shell/RailSwitcher';
 import ProfileDock from './shell/ProfileDock';
@@ -144,6 +144,7 @@ const FEATURE_NAV_ITEMS = {
   content_library: { to: 'content', icon: FileText, label: 'Content Library' },
   media_library: { to: 'media', icon: File, label: 'Media Library' },
   content_approval: { to: 'approvals', icon: ClipboardCheck, label: 'Content Approval', approverOnly: true },
+  social_channels: { to: 'social', icon: Share2, label: 'Social Channels', adminOnly: true },
   trash: { to: 'trash', icon: Trash2, label: 'Trash', adminOnly: true },
   team_chat: { to: 'chat', icon: MessageSquare, label: 'Team Chat' },
   rds: { to: 'rds', icon: Radio, label: 'RDS', adminOnly: true },
@@ -180,7 +181,7 @@ const NAV_GROUPS = [
     id: 'content',
     label: 'Content',
     icon: FileText,
-    features: ['content_library', 'media_library', 'content_approval', 'trash']
+    features: ['content_library', 'media_library', 'content_approval', 'social_channels', 'trash']
   },
   {
     id: 'communication',
@@ -272,6 +273,8 @@ const MainSiteDashboardContent = () => {
     validRoutes.add('video-endpoints');
     // Room Bookings is available for every tenant — non-admins book, admins manage rooms
     validRoutes.add('room-bookings');
+    // Social channel setup lives next to the content library
+    if (enabledFeatures.includes('content_library')) validRoutes.add('social');
     // Technical sites always have zerotier + team access
     if (mainSite.site_type === 'technical') {
       validRoutes.add('zerotier');
@@ -749,6 +752,8 @@ const MainSiteDashboardContent = () => {
       const items = group.features
         .filter(featureId => {
           if (!hasStations && rdsFeatures.includes(featureId)) return false;
+          // Social channels ride along with the content library; setup is admin-only.
+          if (featureId === 'social_channels') return userIsAdmin && enabledFeatures.includes('content_library');
           return enabledFeatures.includes(featureId);
         })
         .map(featureId => {

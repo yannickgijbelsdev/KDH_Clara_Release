@@ -30,6 +30,7 @@ from database import db, client, JWT_SECRET, UPLOADS_DIR, MEDIA_UPLOADS_DIR, AVA
 from services.security.safe_paths import safe_path
 from services.websocket import ws_manager
 from services.wp_scheduler import wp_scheduler
+from services.social_scheduler import social_scheduler
 from services.rds_scheduler import rds_scheduler
 from services.radioplayer_scheduler import radioplayer_scheduler
 from services.shoutcast import ShoutcastScheduler
@@ -65,6 +66,7 @@ from routers.vmix import vmix_router
 from routers.task_boards import task_boards_router
 from routers.branding import branding_router
 from routers.radioplayer import radioplayer_router
+from routers.social import social_router
 from routers.cli import cli_router
 from routers.canva import canva_router
 from routers.domains import domains_router
@@ -160,6 +162,7 @@ api_router.include_router(vmix_router)
 api_router.include_router(task_boards_router)
 api_router.include_router(branding_router)
 api_router.include_router(radioplayer_router)
+api_router.include_router(social_router)
 api_router.include_router(licenses_router)
 api_router.include_router(environments_router)
 api_router.include_router(cli_router)
@@ -1220,6 +1223,9 @@ async def startup_db_client():
     await db.qr_codes.create_index("code", unique=True)
     await db.qr_scans.create_index([("qr_id", 1), ("scanned_at", 1)])
     await db.qr_scans.create_index([("qr_id", 1), ("visitor", 1)])
+    await db.social_accounts.create_index([("main_site_id", 1), ("network", 1), ("remote_id", 1)])
+    await db.social_posts.create_index([("status", 1), ("scheduled_at", 1)])
+    await db.social_posts.create_index([("content_id", 1), ("created_at", -1)])
     await db.geo_exceptions.create_index([("user_id", 1), ("active", 1), ("ends_at", 1)])
     await db.audit_logs.create_index([("timestamp", -1), ("category", 1)])
     await db.security_logs.create_index([("main_site_id", 1), ("timestamp", -1)])
@@ -1345,6 +1351,8 @@ async def startup_db_client():
     # Start the WordPress scheduler for automatic publishing of scheduled posts
     await wp_scheduler.start()
     logger.info("WordPress scheduler started")
+
+    await social_scheduler.start()
     
     # Start the RDS cache scheduler for MagicRDS integration
     await rds_scheduler.start()
@@ -1572,6 +1580,7 @@ async def shutdown_db_client():
     # Stop the WordPress scheduler
     await wp_scheduler.stop()
     logger.info("WordPress scheduler stopped")
+    await social_scheduler.stop()
     
     # Stop the RDS cache scheduler
     await rds_scheduler.stop()

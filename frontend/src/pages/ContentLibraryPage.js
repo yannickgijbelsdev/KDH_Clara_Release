@@ -23,7 +23,9 @@ import {
   Square,
   Send,
   Trash2,
-  AlertTriangle,} from 'lucide-react';
+  AlertTriangle,
+  Share2,
+} from 'lucide-react';
 import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';
 import { toast } from 'sonner';
@@ -36,6 +38,7 @@ import {
   DropdownMenuTrigger,
 } from '../components/ui/dropdown-menu';
 import CreateContentDialog from '../components/CreateContentDialog';
+import ShareToSocialDialog from '../components/social/ShareToSocialDialog';
 
 const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
 
@@ -122,6 +125,7 @@ const ContentLibraryPage = () => {
   const [sourceFilter, setSourceFilter] = useState('');
   const [categoryFilter, setCategoryFilter] = useState('');
   const [isCreateOpen, setIsCreateOpen] = useState(false);
+  const [shareId, setShareId] = useState(null);
 
   // Bulk-select state for "Publish to News API"
   const [selectedIds, setSelectedIds] = useState(new Set());
@@ -966,6 +970,18 @@ const ContentLibraryPage = () => {
                   </div>
                   
                   <div className="flex items-center gap-3">
+                    {isEditor && (item.status === 'published' || item.status === 'ready') && (
+                      <button
+                        type="button"
+                        data-testid={`share-social-${item.id}`}
+                        onClick={(e) => { e.stopPropagation(); setShareId(item.id); }}
+                        className="inline-flex items-center gap-1.5 h-8 px-3 rounded-full border border-zinc-200 text-xs font-medium text-zinc-600 hover:text-zinc-900 hover:bg-zinc-50 transition-colors"
+                        title="Share to Facebook, Instagram or LinkedIn"
+                      >
+                        <Share2 className="w-3.5 h-3.5" />
+                        Share
+                      </button>
+                    )}
                     <ChevronRight className="w-5 h-5 text-zinc-600 group-hover:text-[#7380b6] transition-colors" />
                   </div>
                 </div>
@@ -974,6 +990,12 @@ const ContentLibraryPage = () => {
           })}
         </div>
       )}
+
+      <ShareToSocialDialog
+        open={!!shareId}
+        onOpenChange={(o) => !o && setShareId(null)}
+        contentId={shareId}
+      />
 
       <CreateContentDialog
         open={isCreateOpen}

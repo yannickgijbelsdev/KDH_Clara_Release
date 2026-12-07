@@ -26,6 +26,7 @@ import TeamSettingsPage from './pages/TeamSettingsPage';
 import ContentLibraryPage from './pages/ContentLibraryPage';
 import ContentDetailPage from './pages/ContentDetailPage';
 import ContentCalendarPage from './pages/ContentCalendarPage';
+import SocialChannelsPage from './pages/SocialChannelsPage';
 import WordPressSettingsPage from './pages/WordPressSettingsPage';
 import ChatPage from './pages/ChatPage';
 import MediaLibraryPage from './pages/MediaLibraryPage';
@@ -228,6 +229,7 @@ const AppRoutes = () => {
         <Route path="content" element={<ContentLibraryPage />} />
         <Route path="content/calendar" element={<ContentCalendarPage />} />
         <Route path="content/:contentId" element={<ContentDetailPage />} />
+        <Route path="social" element={<SocialChannelsPage />} />
         <Route path="approvals" element={<AdminApprovalPage />} />
         <Route path="trash" element={<TrashPage />} />
         <Route path="settings" element={<PersonalSettingsPage />} />
@@ -263,6 +265,7 @@ const AppRoutes = () => {
         <Route path="content" element={<ContentLibraryPage />} />
         <Route path="content/calendar" element={<ContentCalendarPage />} />
         <Route path="content/:contentId" element={<ContentDetailPage />} />
+        <Route path="social" element={<SocialChannelsPage />} />
         <Route path="approvals" element={<AdminApprovalPage />} />
         <Route path="trash" element={<TrashPage />} />
         <Route path="settings" element={<PersonalSettingsPage />} />

@@ -6,6 +6,7 @@ import { format, parseISO } from 'date-fns';
 import { motion } from 'framer-motion';
 import ImageResizeDialog from '../components/ImageResizeDialog';
 import ImageCopyrightDialog from '../components/ImageCopyrightDialog';
+import ShareToSocialDialog from '../components/social/ShareToSocialDialog';
 import ImageRightsModal from '../components/ImageRightsModal';
 import LiveblogPanel from '../components/LiveblogPanel';
 import MainSiteContext from '../context/MainSiteContext';
@@ -42,6 +43,7 @@ import {
   Copyright,
   Send,
   Image as ImageIcon,
+  Share2,
 } from 'lucide-react';
 import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';
@@ -184,7 +186,9 @@ const ContentDetailPage = () => {
     setClaraPublishBusy(true);
     try {
       const r = await axios.post(`${API}/content/${contentId}/publish-clara`, null);
-      toast.success(r.data?.public_url ? `Published — ${r.data.public_url}` : 'Published to Clara News');
+      toast.success(r.data?.public_url ? `Published — ${r.data.public_url}` : 'Published to Clara News', {
+        action: { label: 'Share', onClick: () => setShareOpen(true) },
+      });
       // Reload content to refresh status
       fetchContent();
     } catch (e) {
@@ -250,6 +254,7 @@ const ContentDetailPage = () => {
   const [resizeSiteId, setResizeSiteId] = useState(null);
   // Canva social media popup
   const [canvaPrompt, setCanvaPrompt] = useState({ open: false, slug: '', name: '' });
+  const [shareOpen, setShareOpen] = useState(false);
   // Audit log state
   const [auditLogs, setAuditLogs] = useState([]);
   const [auditLogsExpanded, setAuditLogsExpanded] = useState(false);
@@ -724,7 +729,9 @@ const ContentDetailPage = () => {
         setDeployDone(true);
 
         if (successCount > 0 && failCount === 0) {
-          toast.success(`Published to ${successCount} site(s) successfully!`);
+          toast.success(`Published to ${successCount} site(s) successfully!`, {
+            action: { label: 'Share', onClick: () => setShareOpen(true) },
+          });
         } else {
           const failedSites = response.data.results.filter(r => !r.success);
           toast.warning(`Published to ${successCount}, ${failCount} failed: ${failedSites.map(f => `${f.site_name}: ${f.message}`).join('; ')}`);
@@ -1051,6 +1058,18 @@ const ContentDetailPage = () => {
                   {content?.status === 'published' ? 'Sync to News API' : 'Publish to News API'}
                 </Button>
               </>
+            )}
+
+            {(content?.status === 'published' || content?.status === 'ready') && (
+              <Button
+                data-testid="share-social-btn"
+                variant="outline"
+                onClick={() => setShareOpen(true)}
+                className="gap-2 rounded-full px-4 border-zinc-200 text-zinc-700 hover:bg-zinc-50"
+              >
+                <Share2 className="w-4 h-4" />
+                Share
+              </Button>
             )}
           </div>
         )}
@@ -2082,6 +2101,8 @@ const ContentDetailPage = () => {
           </div>
         </DialogContent>
       </Dialog>
+
+      <ShareToSocialDialog open={shareOpen} onOpenChange={setShareOpen} contentId={contentId} />
 
       {/* Photo credit / copyright dialog */}
       <ImageCopyrightDialog
