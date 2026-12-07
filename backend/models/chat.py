@@ -36,6 +36,8 @@ class ChatThreadResponse(BaseModel):
     updated_at: str
     last_message: Optional[str] = None
     last_message_at: Optional[str] = None
+    last_message_user_id: Optional[str] = None
+    unread_count: Optional[int] = 0
 
 
 class ChatMessageCreate(BaseModel):
@@ -64,3 +66,5 @@ class TeamMemberResponse(BaseModel):
     name: str
     email: str
     role: str
+    avatar: Optional[dict] = None
+    avatar_url: Optional[str] = None

@@ -428,6 +428,16 @@ async def move_task(
         {"id": task_id, "board_id": board_id, "main_site_id": main_site_id},
         {"$set": {"column_id": body.column_id, "order": body.order, "updated_at": datetime.now(timezone.utc).isoformat()}},
     )
+    # Renumber the target column so the dropped card lands exactly at `order`
+    # and no two cards share a position.
+    siblings = await db.tasks.find(
+        {"board_id": board_id, "column_id": body.column_id, "id": {"$ne": task_id}},
+        {"_id": 0, "id": 1, "order": 1},
+    ).sort("order", 1).to_list(1000)
+    ids = [t["id"] for t in siblings]
+    ids.insert(max(0, min(body.order, len(ids))), task_id)
+    for idx, tid in enumerate(ids):
+        await db.tasks.update_one({"id": tid, "board_id": board_id}, {"$set": {"order": idx}})
     task = await db.tasks.find_one({"id": task_id}, {"_id": 0})
 
     # Send status change notification if column changed

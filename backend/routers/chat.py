@@ -64,7 +64,7 @@ async def get_member_info(user_ids: List[str]) -> List[dict]:
     """Get user info for a list of user IDs."""
     members = []
     for uid in user_ids:
-        user = await db.users.find_one({"id": uid}, {"_id": 0, "id": 1, "name": 1, "email": 1, "role": 1})
+        user = await db.users.find_one({"id": uid}, {"_id": 0, "id": 1, "name": 1, "email": 1, "role": 1, "avatar": 1, "avatar_url": 1})
         if user:
             members.append(user)
     return members
@@ -88,12 +88,12 @@ async def get_team_members(
         
         members = await db.users.find(
             {"id": {"$in": user_ids}},
-            {"_id": 0, "id": 1, "name": 1, "email": 1, "role": 1}
+            {"_id": 0, "id": 1, "name": 1, "email": 1, "role": 1, "avatar": 1, "avatar_url": 1}
         ).to_list(100)
     else:
         members = await db.users.find(
             {"team_id": current_user.get('team_id')},
-            {"_id": 0, "id": 1, "name": 1, "email": 1, "role": 1}
+            {"_id": 0, "id": 1, "name": 1, "email": 1, "role": 1, "avatar": 1, "avatar_url": 1}
         ).to_list(100)
     
     return members
@@ -141,24 +141,25 @@ async def get_chat_threads(
                 user_ids = [ua["user_id"] for ua in user_accesses]
                 all_members = await db.users.find(
                     {"id": {"$in": user_ids}},
-                    {"_id": 0, "id": 1, "name": 1, "email": 1, "role": 1}
+                    {"_id": 0, "id": 1, "name": 1, "email": 1, "role": 1, "avatar": 1, "avatar_url": 1}
                 ).to_list(100)
             else:
                 all_members = await db.users.find(
                     {"team_id": current_user.get('team_id')},
-                    {"_id": 0, "id": 1, "name": 1, "email": 1, "role": 1}
+                    {"_id": 0, "id": 1, "name": 1, "email": 1, "role": 1, "avatar": 1, "avatar_url": 1}
                 ).to_list(100)
             thread["members"] = all_members
             thread["member_ids"] = [m["id"] for m in all_members]
         
         last_msg = await db.chat_messages.find_one(
             {"thread_id": thread["id"]},
-            {"body": 1, "created_at": 1},
+            {"body": 1, "created_at": 1, "user_id": 1},
             sort=[("created_at", -1)]
         )
         if last_msg:
             thread["last_message"] = last_msg.get("body", "")[:100]
             thread["last_message_at"] = last_msg.get("created_at")
+            thread["last_message_user_id"] = last_msg.get("user_id")
 
     # Attach per-thread unread_count in one batched Mongo count per thread
     thread_ids = [t["id"] for t in threads]
@@ -262,12 +263,12 @@ async def get_or_create_team_thread(
         user_ids = [ua["user_id"] for ua in user_accesses]
         all_members = await db.users.find(
             {"id": {"$in": user_ids}},
-            {"_id": 0, "id": 1, "name": 1, "email": 1, "role": 1}
+            {"_id": 0, "id": 1, "name": 1, "email": 1, "role": 1, "avatar": 1, "avatar_url": 1}
         ).to_list(100)
     else:
         all_members = await db.users.find(
             {"team_id": team_id},
-            {"_id": 0, "id": 1, "name": 1, "email": 1, "role": 1}
+            {"_id": 0, "id": 1, "name": 1, "email": 1, "role": 1, "avatar": 1, "avatar_url": 1}
         ).to_list(100)
     
     thread["members"] = all_members
@@ -651,12 +652,12 @@ async def get_thread(
             user_ids = [ua["user_id"] for ua in user_accesses]
             all_members = await db.users.find(
                 {"id": {"$in": user_ids}},
-                {"_id": 0, "id": 1, "name": 1, "email": 1, "role": 1}
+                {"_id": 0, "id": 1, "name": 1, "email": 1, "role": 1, "avatar": 1, "avatar_url": 1}
             ).to_list(100)
         else:
             all_members = await db.users.find(
                 {"team_id": current_user.get('team_id')},
-                {"_id": 0, "id": 1, "name": 1, "email": 1, "role": 1}
+                {"_id": 0, "id": 1, "name": 1, "email": 1, "role": 1, "avatar": 1, "avatar_url": 1}
             ).to_list(100)
         thread["members"] = all_members
         thread["member_ids"] = [m["id"] for m in all_members]

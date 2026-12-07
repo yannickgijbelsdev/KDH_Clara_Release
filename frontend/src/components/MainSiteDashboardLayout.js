@@ -54,6 +54,7 @@ import RailSwitcher from './shell/RailSwitcher';
 import ProfileDock from './shell/ProfileDock';
 import { useThemeMode } from './shell/ThemeSync';
 import { MI } from '../lib/menuIcons';
+import ChatHeads from './chat/ChatHeads';
 import { nextChange, formatTime } from '../lib/theme';
 
 const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
@@ -1559,6 +1560,10 @@ const MainSiteDashboardContent = () => {
             Sign out
           </DropdownMenuItem>
         </ProfileDock>
+
+        {flatNavItems.some((item) => item.featureId === 'team_chat') && (
+          <ChatHeads mainSiteSlug={mainSiteSlug} hidden={/\/chat\/?$/.test(location.pathname)} />
+        )}
 
         {/* Mobile Sidebar Overlay */}
         {sidebarOpen && (
