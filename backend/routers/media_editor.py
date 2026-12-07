@@ -55,6 +55,57 @@ async def _asset_for(asset_id: str, current_user: dict, request: Request) -> dic
     return asset
 
 
+@media_editor_router.get("/asset-for-url")
+async def asset_for_url(url: str, request: Request, content_id: Optional[str] = None,
+                        current_user: dict = Depends(require_upload_access)):
+    """Find the Media Library asset behind a video or audio file placed in an article.
+
+    A file that was just uploaded in the editor may not be in the library yet:
+    then the article is synced first, and as a last resort the asset is created
+    from the editor upload record.
+    """
+    import re as _re
+    from urllib.parse import unquote, urlparse
+    from services.article_media import S3_PREFIX, _key_from_url, _kind_and_mime, get_media_usage, sync_article_media
+    scope = await _scope(request, current_user)
+    served = _re.search(r"/api/media/serve/([0-9a-fA-F-]{36})", url or "")
+    if served:
+        asset = await db.media_assets.find_one({**scope, "id": served.group(1)}, {"_id": 0})
+        if not asset:
+            raise HTTPException(status_code=404, detail="This file is not in the Media Library")
+        asset["used_in"] = (await get_media_usage([asset])).get(asset["id"], [])
+        return asset
+    key = _key_from_url(url)
+    if not key and (url or "").startswith(S3_PREFIX):
+        key = unquote(urlparse(url).path.split(f"/{s3.S3_BUCKET}/", 1)[-1]) or None
+    if not key:
+        raise HTTPException(status_code=400, detail="This file is not stored in Clara")
+    asset = await db.media_assets.find_one({**scope, "file_storage_key": key}, {"_id": 0})
+    if not asset and content_id:
+        await sync_article_media(content_id)
+        asset = await db.media_assets.find_one({**scope, "file_storage_key": key}, {"_id": 0})
+    if not asset:
+        up = await db.editor_uploads.find_one({"file_storage_key": key}, {"_id": 0})
+        if not up:
+            raise HTTPException(status_code=404, detail="This file is not in the Media Library")
+        kind, mime = _kind_and_mime(key, up.get("mime_type"))
+        if kind not in ("audio", "video"):
+            raise HTTPException(status_code=400, detail="Only audio and video can be edited here")
+        asset = {
+            "id": str(uuid4()), "team_id": current_user.get("team_id"), "main_site_id": scope.get("main_site_id"),
+            "uploaded_by": current_user["id"], "kind": kind, "title": up.get("filename") or key.rsplit("/", 1)[-1],
+            "file_storage_key": key, "s3_url": url, "original_filename": up.get("filename"), "mime_type": mime,
+            "size": up.get("size") or 0, "duration_seconds": None, "folder_id": None, "source": "article",
+            "content_id": content_id, "created_at": _now(), "updated_at": _now(),
+        }
+        await db.media_assets.update_one({**scope, "file_storage_key": key}, {"$setOnInsert": dict(asset)}, upsert=True)
+        asset = await db.media_assets.find_one({**scope, "file_storage_key": key}, {"_id": 0})
+    if asset["kind"] not in ("audio", "video"):
+        raise HTTPException(status_code=400, detail="Only audio and video can be edited here")
+    asset["used_in"] = (await get_media_usage([asset])).get(asset["id"], [])
+    return asset
+
+
 @media_editor_router.get("/source-url/{asset_id}")
 async def get_source_url(asset_id: str, request: Request, current_user: dict = Depends(get_current_user)):
     """Short-lived same-origin URL (works in <audio>/<video>/<img>/fetch without CORS)."""

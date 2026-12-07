@@ -4,8 +4,9 @@ import axios from 'axios';
 import { motion } from 'framer-motion';
 import {
   AlarmClock, ArrowRight, Bell, CalendarDays, CheckCircle2, ChevronRight, ClipboardCheck, CornerUpLeft, FileText, Mic,
-  MessageCircle, Plus, Radio, Wifi,
+  MessageCircle, Moon, Plus, Radio, Sun, Sunset, Wifi,
 } from 'lucide-react';
+import { sunTimes } from '../lib/theme';
 import { useMainSite } from '../context/MainSiteContext';
 import { useAuth } from '../context/AuthContext';
 import { inboxApi, timeAgo, useInbox } from '../lib/inbox';
@@ -21,6 +22,28 @@ const pad = (n) => String(n).padStart(2, '0');
 const dayKey = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 const hhmm = (d) => `${pad(d.getHours())}:${pad(d.getMinutes())}`;
 const toMin = (t) => { const [h, m] = (t || '0:0').split(':').map(Number); return h * 60 + (m || 0); };
+
+// Sun during the day, a setting sun in the last stretch before dark, the moon at night.
+function SkyIcon({ now }) {
+  const { sunrise, sunset, polar } = sunTimes(now);
+  let kind = 'sun';
+  if (polar) kind = polar === 'night' ? 'moon' : 'sun';
+  else if (sunrise && sunset) {
+    const t = now.getTime();
+    if (t < sunrise.getTime() || t > sunset.getTime() + 30 * 60000) kind = 'moon';
+    else if (t > sunset.getTime() - 90 * 60000) kind = 'sunset';
+  }
+  const look = {
+    sun: { Icon: Sun, color: '#f59e0b', bg: 'rgba(245,158,11,.14)', label: 'Daytime' },
+    sunset: { Icon: Sunset, color: '#ea580c', bg: 'rgba(234,88,12,.14)', label: 'Sunset' },
+    moon: { Icon: Moon, color: '#6366f1', bg: 'rgba(99,102,241,.14)', label: 'Night' },
+  }[kind];
+  return (
+    <span className="inline-flex w-12 h-12 sm:w-14 sm:h-14 rounded-2xl items-center justify-center align-middle mr-3 -mt-1.5" style={{ background: look.bg }} title={look.label} data-testid={`sky-${kind}`}>
+      <look.Icon className="w-6 h-6 sm:w-7 sm:h-7" style={{ color: look.color }} />
+    </span>
+  );
+}
 
 const rise = (i = 0) => ({
   initial: { opacity: 0, y: 10 },
@@ -316,7 +339,7 @@ export default function DashboardHome() {
             <p className="text-[13px] font-medium text-zinc-500">
               {mainSite?.name}{SITE_LABELS[siteType] ? ` · ${SITE_LABELS[siteType]}` : ''}
             </p>
-            <h1 className="mt-1 text-[34px] sm:text-[40px] leading-tight font-bold tracking-tight text-zinc-900">{greeting}{firstName ? `, ${firstName}` : ''}</h1>
+            <h1 className="mt-1 text-[34px] sm:text-[40px] leading-tight font-bold tracking-tight text-zinc-900"><SkyIcon now={now} />{greeting}{firstName ? `, ${firstName}` : ''}</h1>
             <p className="mt-1 text-[15px] text-zinc-500" data-testid="dashboard-clock">
               {now.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })} · {hhmm(now)}
               {reminder && (

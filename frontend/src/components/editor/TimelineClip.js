@@ -1,6 +1,11 @@
 import { useEffect, useRef } from 'react';
 
-export const TRACK_H = 64;
+export const TRACK_H = 60;
+
+const COLORS = {
+  video: { bg: '#f3c66b', fg: '#5b3a00', wave: 'rgba(91,58,0,.45)' },
+  audio: { bg: '#7380b6', fg: '#ffffff', wave: 'rgba(255,255,255,.8)' },
+};
 
 const Wave = ({ peaks, inS, outS, width, color }) => {
   const ref = useRef(null);
@@ -9,26 +14,26 @@ const Wave = ({ peaks, inS, outS, width, color }) => {
     if (!cv) return;
     const w = Math.max(1, Math.min(4000, Math.round(width)));
     cv.width = w;
-    cv.height = TRACK_H - 18;
+    cv.height = TRACK_H - 22;
     const ctx = cv.getContext('2d');
     ctx.clearRect(0, 0, w, cv.height);
     if (!peaks) return;
     ctx.fillStyle = color;
     const mid = cv.height / 2;
-    for (let x = 0; x < w; x += 1) {
+    for (let x = 0; x < w; x += 2) {
       const t = inS + ((outS - inS) * x) / w;
       const p = peaks.data[Math.min(peaks.data.length - 1, Math.floor(t * peaks.perSec))] || 0;
       const h = Math.max(1, p * mid);
-      ctx.fillRect(x, mid - h, 1, h * 2);
+      ctx.fillRect(x, mid - h, 1.4, h * 2);
     }
   }, [peaks, inS, outS, width, color]);
-  return <canvas ref={ref} className="absolute left-0 bottom-0 h-[calc(100%-18px)] w-full pointer-events-none" />;
+  return <canvas ref={ref} className="absolute left-0 bottom-0 h-[calc(100%-20px)] w-full pointer-events-none" />;
 };
 
-// One clip on the timeline: drag the body to move (also across tracks), drag the edges to trim.
+// One clip: drag the body to move (also to another track), drag an edge to trim.
 export const TimelineClip = ({ clip, source, pps, selected, onSelect, onDrag }) => {
   const width = (clip.out - clip.in) * pps;
-  const isVideo = source?.kind === 'video';
+  const c = COLORS[source?.kind === 'video' ? 'video' : 'audio'];
   const startDrag = (e, mode) => {
     e.stopPropagation();
     e.preventDefault();
@@ -43,19 +48,24 @@ export const TimelineClip = ({ clip, source, pps, selected, onSelect, onDrag }) 
   };
   return (
     <div
-      className={`absolute top-1 rounded-md overflow-hidden select-none cursor-grab active:cursor-grabbing border ${selected ? 'border-[#1f2547] ring-2 ring-[#7380b6]/60' : 'border-transparent'} ${isVideo ? 'bg-amber-200/90' : 'bg-[#7380b6]/80'} ${clip.muted ? 'opacity-50' : ''}`}
-      style={{ left: clip.start * pps, width: Math.max(6, width), height: TRACK_H - 8, top: clip.track * TRACK_H + 4 }}
+      className={`group absolute rounded-xl overflow-hidden select-none cursor-grab active:cursor-grabbing transition-shadow ${selected ? 'shadow-[0_0_0_2px_#1f2547,0_6px_18px_rgba(31,37,71,.35)]' : 'hover:shadow-[0_0_0_1px_rgba(31,37,71,.35)]'} ${clip.muted ? 'opacity-45' : ''}`}
+      style={{ left: clip.start * pps, width: Math.max(8, width), height: TRACK_H - 10, top: clip.track * TRACK_H + 5, background: c.bg }}
       onPointerDown={(e) => startDrag(e, 'move')}
       data-testid={`timeline-clip-${clip.id}`}
     >
-      <div className="relative z-10 truncate px-2 pt-0.5 text-[11px] font-medium text-white mix-blend-normal" style={{ color: isVideo ? '#5b3a00' : '#fff' }}>
-        {source?.title || 'Clip'}
+      <div className="relative z-10 flex items-center gap-1 truncate px-2.5 pt-1 text-[11px] font-semibold" style={{ color: c.fg }}>
+        <span className="truncate">{source?.title || 'Clip'}</span>
+        {clip.volume !== 1 && <span className="shrink-0 opacity-70 font-normal">{Math.round(clip.volume * 100)}%</span>}
       </div>
-      <Wave peaks={source?.peaks} inS={clip.in} outS={clip.out} width={width} color={isVideo ? 'rgba(91,58,0,.55)' : 'rgba(255,255,255,.85)'} />
-      {clip.fade_in > 0 && <div className="absolute left-0 top-0 h-full bg-gradient-to-r from-black/30 to-transparent pointer-events-none" style={{ width: clip.fade_in * pps }} />}
-      {clip.fade_out > 0 && <div className="absolute right-0 top-0 h-full bg-gradient-to-l from-black/30 to-transparent pointer-events-none" style={{ width: clip.fade_out * pps }} />}
-      <div className="absolute left-0 top-0 z-20 h-full w-2 cursor-ew-resize bg-black/10 hover:bg-black/30" onPointerDown={(e) => startDrag(e, 'trim-start')} data-testid={`clip-trim-start-${clip.id}`} />
-      <div className="absolute right-0 top-0 z-20 h-full w-2 cursor-ew-resize bg-black/10 hover:bg-black/30" onPointerDown={(e) => startDrag(e, 'trim-end')} data-testid={`clip-trim-end-${clip.id}`} />
+      <Wave peaks={source?.peaks} inS={clip.in} outS={clip.out} width={width} color={c.wave} />
+      {clip.fade_in > 0 && <div className="absolute left-0 top-0 h-full pointer-events-none" style={{ width: clip.fade_in * pps, background: 'linear-gradient(to right, rgba(0,0,0,.35), transparent)' }} />}
+      {clip.fade_out > 0 && <div className="absolute right-0 top-0 h-full pointer-events-none" style={{ width: clip.fade_out * pps, background: 'linear-gradient(to left, rgba(0,0,0,.35), transparent)' }} />}
+      <div className="absolute left-0 top-0 z-20 h-full w-2.5 cursor-ew-resize flex items-center justify-center opacity-0 group-hover:opacity-100" onPointerDown={(e) => startDrag(e, 'trim-start')} data-testid={`clip-trim-start-${clip.id}`}>
+        <span className="w-1 h-6 rounded-full" style={{ background: c.fg, opacity: 0.6 }} />
+      </div>
+      <div className="absolute right-0 top-0 z-20 h-full w-2.5 cursor-ew-resize flex items-center justify-center opacity-0 group-hover:opacity-100" onPointerDown={(e) => startDrag(e, 'trim-end')} data-testid={`clip-trim-end-${clip.id}`}>
+        <span className="w-1 h-6 rounded-full" style={{ background: c.fg, opacity: 0.6 }} />
+      </div>
     </div>
   );
 };

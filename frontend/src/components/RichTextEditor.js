@@ -7,9 +7,26 @@ import { Loader2, AlertCircle, CheckCircle } from 'lucide-react';
 import { uploadLargeVideo, needsServerCompression } from '../utils/videoUpload';
 import { QrCodeDialog } from './QrCodeDialog';
 import StockPhotoPicker from './stock/StockPhotoPicker';
+import { MediaEditorDialog } from './editor/MediaEditorDialog';
+import { toast } from 'sonner';
 
 const QR_ICON = '<svg width="24" height="24" viewBox="0 0 24 24"><path fill="currentColor" d="M3 3h8v8H3V3zm2 2v4h4V5H5zm8-2h8v8h-8V3zm2 2v4h4V5h-4zM3 13h8v8H3v-8zm2 2v4h4v-4H5zm8-2h2v2h-2v-2zm2 2h2v2h-2v-2zm2-2h2v2h-2v-2zm2 2h2v2h-2v-2zm-6 2h2v2h-2v-2zm4 0h2v2h-2v-2zm-2 2h2v2h-2v-2zm4 0h2v2h-2v-2z"/></svg>';
 const STOCK_ICON = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="14" height="14" rx="2.5"/><path d="m3 16 4-4 3 3 2-2 5 5"/><circle cx="8.5" cy="9.5" r="1.3"/><path d="M19.5 2.5v4M17.5 4.5h4"/></svg>';
+const EDIT_MEDIA_ICON = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="2.5"/><circle cx="6" cy="18" r="2.5"/><path d="M8 7.5 20 17M8 16.5 20 7"/></svg>';
+// The media plugin shows video/audio as a preview span; plain tags can appear too.
+const mediaNodeOf = (node) => {
+  if (!node) return null;
+  const el = node.closest ? node.closest('[data-mce-object="video"],[data-mce-object="audio"],video,audio') : null;
+  return el;
+};
+const mediaSrcOf = (el) => {
+  if (!el) return '';
+  const attr = el.getAttribute('data-mce-p-src') || el.getAttribute('src');
+  if (attr) return attr;
+  const inner = el.querySelector('video,audio');
+  const src = inner?.getAttribute('src') || inner?.querySelector('source')?.getAttribute('src') || el.querySelector('source')?.getAttribute('src');
+  return src || '';
+};
 const isQrNode = (node) => node && node.nodeName === 'IMG' && node.classList.contains('clara-qr');
 const readQrConfig = (node) => { try { return JSON.parse(node.getAttribute('data-qr') || '{}'); } catch { return {}; } };
 
@@ -41,6 +58,31 @@ const RichTextEditor = ({
   const [qr, setQr] = useState({ open: false, config: null, node: null });
 
   const [stockOpen, setStockOpen] = useState(false);
+  const [editingMedia, setEditingMedia] = useState(null); // { asset, src }
+
+  const openMediaEditor = async (editor) => {
+    const src = mediaSrcOf(mediaNodeOf(editor.selection.getNode()));
+    if (!src) { toast.error('Select a video or audio file first'); return; }
+    try {
+      const { data } = await axios.get(`${API}/media-editor/asset-for-url`, { params: { url: src, content_id: contentId || undefined } });
+      setEditingMedia({ asset: data, src });
+    } catch (err) {
+      toast.error(err.response?.data?.detail || 'This file cannot be edited');
+    }
+  };
+
+  const handleMediaSaved = (job) => {
+    const editor = editorRef.current;
+    if (!editor || !editingMedia) return;
+    if (job?.mode === 'new' && job.url) {
+      const html = editor.getContent().split(editingMedia.src).join(job.url);
+      editor.setContent(html);
+      onChange?.(html);
+      toast.success('The edited version is now in the article');
+    } else {
+      toast.success('The file was updated everywhere it is used');
+    }
+  };
 
   const handleStockPicked = (data) => {
     const editor = editorRef.current;
@@ -272,6 +314,11 @@ const RichTextEditor = ({
           </button>
         </div>
       )}
+      <MediaEditorDialog
+        asset={editingMedia?.asset}
+        onClose={() => setEditingMedia(null)}
+        onSaved={handleMediaSaved}
+      />
       <StockPhotoPicker
         open={stockOpen}
         onOpenChange={setStockOpen}
@@ -383,6 +430,20 @@ const RichTextEditor = ({
           setup: (editor) => {
             editor.ui.registry.addIcon('clara-qr', QR_ICON);
             editor.ui.registry.addIcon('clara-stock', STOCK_ICON);
+            editor.ui.registry.addIcon('clara-edit-media', EDIT_MEDIA_ICON);
+            editor.ui.registry.addButton('editmedia', {
+              icon: 'clara-edit-media',
+              text: 'Edit',
+              tooltip: 'Cut, trim and mix this file',
+              onAction: () => openMediaEditor(editor),
+            });
+            editor.ui.registry.addContextToolbar('clara-media-toolbar', {
+              predicate: (node) => !!mediaNodeOf(node),
+              items: 'editmedia media',
+              position: 'node',
+              scope: 'node',
+            });
+            editor.on('dblclick', (e) => { if (mediaNodeOf(e.target)) openMediaEditor(editor); });
             editor.ui.registry.addButton('stockphoto', {
               icon: 'clara-stock',
               tooltip: 'Stock photo',
