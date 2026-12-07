@@ -1,6 +1,6 @@
 /* eslint-disable */
 import { motion, AnimatePresence } from 'framer-motion';
-import { Bell, X, ChevronRight } from 'lucide-react';
+import { X, ChevronRight } from 'lucide-react';
 
 const STATUS_LABELS = {
   open: 'Open',
@@ -27,7 +27,6 @@ export default function TicketUpdatePopup({ tickets, onClose, onOpenTicket }) {
           <div className="p-4">
             <div className="flex items-center justify-between mb-3">
               <div className="flex items-center gap-2">
-                <Bell className="w-4 h-4 text-[#7380b6]" />
                 <span className="text-sm font-bold text-zinc-900">Ticket Updates</span>
               </div>
               <button onClick={onClose} className="p-1 rounded-lg hover:bg-zinc-100" data-testid="close-ticket-popup">

@@ -2,7 +2,7 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import LoadingSkeleton from '../components/shell/LoadingSkeleton';
 import { useParams } from 'react-router-dom';
-import { Phone, PhoneOff, Mic, MicOff, Volume2, Signal, Loader2, CheckCircle, XCircle } from 'lucide-react';
+import { Phone, PhoneOff, Mic, MicOff, Loader2 } from 'lucide-react';
 
 const API = process.env.REACT_APP_BACKEND_URL;
 const WS_URL = API.replace('https://', 'wss://').replace('http://', 'ws://');
@@ -199,7 +199,6 @@ export default function PublicCallPage() {
     return (
       <div className="min-h-screen bg-[#F0F0F2] flex items-center justify-center">
         <div className="clara-card p-8 max-w-md text-center">
-          <XCircle className="w-12 h-12 text-[#7380b6] mx-auto mb-4" />
           <h1 className="text-xl font-bold mb-2">Cannot Join Call</h1>
           <p className="text-sm text-zinc-400">{error}</p>
         </div>
@@ -211,7 +210,6 @@ export default function PublicCallPage() {
     return (
       <div className="min-h-screen bg-[#F0F0F2] flex items-center justify-center">
         <div className="clara-card p-8 max-w-md text-center">
-          <CheckCircle className="w-12 h-12 text-green-400 mx-auto mb-4" />
           <h1 className="text-xl font-bold mb-2">Call Ended</h1>
           <p className="text-sm text-zinc-400">Duration: {formatDuration(duration)}</p>
           <p className="text-xs text-zinc-600 mt-4">You can close this window.</p>
@@ -226,9 +224,6 @@ export default function PublicCallPage() {
       <div className="min-h-screen bg-[#F0F0F2] flex items-center justify-center" data-testid="public-call-page">
         <div className="clara-card p-8 max-w-md w-full mx-4">
           <div className="text-center mb-6">
-            <div className="w-16 h-16 rounded-full bg-green-500/10 flex items-center justify-center mx-auto mb-4">
-              <Phone className="w-8 h-8 text-green-400" />
-            </div>
             <h1 className="text-xl font-bold">You're invited to a call</h1>
             <p className="text-sm text-zinc-400 mt-1">
               {invite?.host_name ? `${invite.host_name} wants to talk to you` : 'You have been invited to join a call'}
@@ -255,7 +250,6 @@ export default function PublicCallPage() {
               className="w-full bg-green-600 hover:bg-green-700 text-white py-3 rounded-xl font-medium flex items-center justify-center gap-2 transition-all"
               data-testid="accept-call-btn"
             >
-              <Phone className="w-5 h-5" />
               Accept & Join Call
             </button>
 
@@ -293,7 +287,6 @@ export default function PublicCallPage() {
               {formatDuration(duration)}
             </p>
             <div className={`flex items-center justify-center gap-1.5 mb-6 ${qualityColors[connectionQuality]}`}>
-              <Signal className="w-4 h-4" />
               <span className="text-xs">{qualityLabels[connectionQuality]}</span>
             </div>
           </>

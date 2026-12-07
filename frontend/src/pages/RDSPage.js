@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { useParams, useSearchParams } from 'react-router-dom';
 import axios from 'axios';
 import { toast } from 'sonner';
-import { Activity, Calendar, Check, Copy, Music, Radio, RadioReceiver, Settings, Users, Wand2, Wifi, WifiOff } from 'lucide-react';
+import { Activity, Calendar, Check, RadioReceiver, Settings, Users, Wand2 } from 'lucide-react';
 import RDSSettingsPage from './RDSSettingsPage';
 import RDSMonitorPage from './RDSMonitorPage';
 import RDSBuilderPage from './RDSBuilderPage';
@@ -73,13 +73,13 @@ function OnAirStrip({ stations }) {
               <span className="w-2.5 h-2.5 rounded-full" style={{ background: st.color || '#7380b6' }} />
               <span className="text-sm font-semibold text-zinc-900">{st.name || st.code.toUpperCase()}</span>
               <span className={`ml-auto inline-flex items-center gap-1 text-[11px] ${np.online ? 'text-emerald-600' : 'text-zinc-400'}`}>
-                {np.online ? <Wifi className="w-3.5 h-3.5" /> : <WifiOff className="w-3.5 h-3.5" />}{np.online ? 'Stream online' : 'Stream offline'}
+                {np.online ? 'Stream online' : 'Stream offline'}
               </span>
             </div>
             <ReceiverDisplay station={st.code} rt={d.rtplus} />
             <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-[12px] text-zinc-500">
-              {d.live_show?.title && <span className="inline-flex items-center gap-1"><Radio className="w-3.5 h-3.5" />{d.live_show.title}{d.live_show.start_time ? ` · ${d.live_show.start_time}–${d.live_show.end_time}` : ''}</span>}
-              {np.song && !np.is_stale && <span className="inline-flex items-center gap-1 min-w-0"><Music className="w-3.5 h-3.5 shrink-0" /><span className="truncate max-w-[220px]">{np.song.replace(/\s*\n\s*/, ' - ')}</span></span>}
+              {d.live_show?.title && <span className="inline-flex items-center gap-1">{d.live_show.title}{d.live_show.start_time ? ` · ${d.live_show.start_time}–${d.live_show.end_time}` : ''}</span>}
+              {np.song && !np.is_stale && <span className="inline-flex items-center gap-1 min-w-0"><span className="truncate max-w-[220px]">{np.song.replace(/\s*\n\s*/, ' - ')}</span></span>}
               {np.online && <span className="inline-flex items-center gap-1"><Users className="w-3.5 h-3.5" />{np.listeners || 0}</span>}
               {d.scheduled_text_active && <span className="text-amber-700">Scheduled text on air</span>}
             </div>
@@ -105,7 +105,7 @@ function CopyRow({ label, url, hint }) {
         {hint && <p className="text-[11px] text-zinc-400">{hint}</p>}
       </div>
       <button type="button" onClick={copy} className="shrink-0 h-8 px-3 rounded-full bg-zinc-100 hover:bg-zinc-200 text-xs font-medium text-zinc-700 inline-flex items-center gap-1.5">
-        {done ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5" />}{done ? 'Copied' : 'Copy'}
+        {done ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : null}{done ? 'Copied' : 'Copy'}
       </button>
     </div>
   );
@@ -202,7 +202,6 @@ export default function RDSPage() {
   if (!stations.length) {
     return (
       <div data-testid="rds-unified-page" className="max-w-xl mx-auto py-20 text-center">
-        <span className="mx-auto w-14 h-14 rounded-2xl bg-[#7380b6]/12 text-[#5f6ca3] flex items-center justify-center"><Radio className="w-6 h-6" /></span>
         <h1 className="mt-4 text-xl font-semibold text-zinc-900">No RDS stations yet</h1>
         <p className="mt-1 text-sm text-zinc-500">Add your stations in the site settings to start sending RDS.</p>
       </div>

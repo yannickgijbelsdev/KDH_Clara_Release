@@ -5,7 +5,7 @@ import axios from 'axios';
 import { useMainSite } from '../../context/MainSiteContext';
 import { Button } from '../../components/ui/button';
 import { toast } from 'sonner';
-import { Upload, FileText, CheckCircle2, XCircle, ArrowLeft, Loader2 } from 'lucide-react';
+import { Upload, ArrowLeft, Loader2 } from 'lucide-react';
 
 const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
 
@@ -113,11 +113,6 @@ export default function XmlUpload() {
             : 'border-[#7380b6]/20 bg-[#7380b6]/5'
         }`} data-testid="upload-result">
           <div className="flex items-start gap-3">
-            {result.success ? (
-              <CheckCircle2 className="w-6 h-6 text-emerald-400 flex-shrink-0 mt-0.5" />
-            ) : (
-              <XCircle className="w-6 h-6 text-[#7380b6] flex-shrink-0 mt-0.5" />
-            )}
             <div>
               <p className={`font-medium ${result.success ? 'text-emerald-300' : 'text-[#7380b6]'}`}>
                 {result.success ? 'Upload successful' : 'Upload failed'}
@@ -130,7 +125,6 @@ export default function XmlUpload() {
                     className="bg-emerald-600 hover:bg-emerald-700 text-white"
                     data-testid="view-import-btn"
                   >
-                    <FileText className="w-3.5 h-3.5 mr-1.5" />
                     View Import
                   </Button>
                   <Button

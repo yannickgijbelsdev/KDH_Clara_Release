@@ -19,9 +19,20 @@ import { useAuth } from '../context/AuthContext';
 import { uploadLargeVideo, isVideo } from '../utils/videoUpload';
 import { VideoUploadProgress } from '../components/VideoUploadProgress';
 import {
-  Plus, Search, Trash2, Edit3, ExternalLink, Copy, Upload, Video as VideoIcon,
-  Youtube, Film, Megaphone, Image as ImageIcon, Loader2, X, Play, Code as CodeIcon,
-  Calendar as CalendarIcon, ChevronDown,
+  Plus,
+  Search,
+  Trash2,
+  Edit3,
+  ExternalLink,
+  Copy,
+  Video as VideoIcon,
+  Film,
+  Megaphone,
+  Image as ImageIcon,
+  X,
+  Play,
+  Code as CodeIcon,
+  ChevronDown,
 } from 'lucide-react';
 import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';
@@ -229,7 +240,6 @@ export default function VideoEndpointsPage() {
             data-testid="schedule-overview-toggle"
           >
             <div className="flex items-center gap-2">
-              <CalendarIcon className="w-4 h-4 text-[#7380b6]" />
               <span className="font-semibold text-zinc-900">Scheduling overview</span>
               <span className="text-xs text-zinc-400">
                 ({schedule.reduce((n, s) => n + s.show_count, 0)} show{schedule.reduce((n, s) => n + s.show_count, 0) === 1 ? '' : 's'} across {schedule.filter(s => s.show_count > 0).length} endpoint{schedule.filter(s => s.show_count > 0).length === 1 ? '' : 's'})
@@ -284,7 +294,6 @@ export default function VideoEndpointsPage() {
         <div className="w-full py-2"><LoadingSkeleton /></div>
       ) : filtered.length === 0 ? (
         <div className="text-center py-16 border-2 border-dashed border-zinc-200 rounded-lg bg-zinc-50/50">
-          <VideoIcon className="w-12 h-12 mx-auto mb-3 text-zinc-300" />
           <p className="text-zinc-500 text-sm">No video endpoints yet. Click "New endpoint" to add one.</p>
         </div>
       ) : (
@@ -328,7 +337,7 @@ export default function VideoEndpointsPage() {
                   <div className="flex items-start justify-between gap-2">
                     <h3 className="font-semibold text-zinc-900 line-clamp-1">{item.name}</h3>
                     <span className="inline-flex items-center gap-1 text-[10px] text-zinc-500 bg-zinc-100 px-1.5 py-0.5 rounded">
-                      <TypeIcon className="w-3 h-3" /> {item.type}
+                      {item.type}
                     </span>
                   </div>
                   {item.description && (
@@ -472,7 +481,7 @@ export default function VideoEndpointsPage() {
                   <VideoUploadProgress progress={uploadProgress} testId="video-endpoint-upload-progress" />
                 ) : (
                   <label className="flex items-center justify-center gap-2 border-2 border-dashed border-zinc-300 hover:border-zinc-400 rounded-md py-4 cursor-pointer bg-white">
-                    <Upload className="w-4 h-4" /> Upload video file (mp4/webm/mov/avi, max 2 GB — auto-compressed to 1080p)
+                    Upload video file (mp4/webm/mov/avi, max 2 GB — auto-compressed to 1080p)
                     <input
                       type="file"
                       accept="video/*,.mp4,.webm,.mov,.m4v,.avi,.ogg"
@@ -552,7 +561,7 @@ export default function VideoEndpointsPage() {
                 variant="outline"
                 onClick={() => copyEmbed(previewItem?.embed_html)}
               >
-                <Copy className="w-3 h-3 mr-1" /> Copy
+                Copy
               </Button>
             </div>
           </div>

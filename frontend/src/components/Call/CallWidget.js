@@ -1,6 +1,6 @@
 /* eslint-disable */
 import { useCall } from '../../context/CallContext';
-import { Phone, PhoneOff, Mic, MicOff, Volume2, Wifi, WifiOff, Signal } from 'lucide-react';
+import { PhoneOff, Mic, MicOff } from 'lucide-react';
 import { useState } from 'react';
 
 const qualityColors = {
@@ -56,13 +56,11 @@ export default function CallWidget() {
           {/* Timer & Quality */}
           <div className="px-4 py-3 flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <Phone className="w-4 h-4 text-green-400" />
               <span className="text-lg font-mono font-bold text-zinc-100" data-testid="call-duration">
                 {formatDuration(callDuration)}
               </span>
             </div>
             <div className={`flex items-center gap-1.5 ${qualityColors[connectionQuality]}`}>
-              <Signal className="w-4 h-4" />
               <span className="text-xs font-medium">{qualityLabels[connectionQuality]}</span>
             </div>
           </div>
@@ -70,7 +68,6 @@ export default function CallWidget() {
           {/* Volume slider */}
           <div className="px-4 pb-3">
             <div className="flex items-center gap-3">
-              <Volume2 className="w-4 h-4 text-zinc-400 flex-shrink-0" />
               <input
                 type="range"
                 min="0"
@@ -115,7 +112,6 @@ export default function CallWidget() {
           data-testid="call-widget-pill"
         >
           <div className="w-2 h-2 rounded-full bg-white animate-pulse" />
-          <Phone className="w-4 h-4" />
           <span className="text-sm font-medium">{callerLabel}</span>
           <span className="text-sm font-mono">{formatDuration(callDuration)}</span>
         </button>

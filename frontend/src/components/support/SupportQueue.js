@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import axios from 'axios';
 import { toast } from 'sonner';
-import { ArrowRight, Loader2, Megaphone, Send } from 'lucide-react';
+import { Loader2 } from 'lucide-react';
 import { Popover, PopoverContent, PopoverTrigger } from '../ui/popover';
 import { Switch } from '../ui/switch';
 import { getAvatarUrl } from '../../utils/avatar';
@@ -111,7 +111,7 @@ function Announce({ onSent }) {
       </div>
       <Row title="Also put it in everyone's notifications" checked={form.also_inbox} onChange={(v) => set('also_inbox', v)} />
       <button type="button" onClick={send} disabled={!form.title.trim() || sending} className="w-full h-10 rounded-full bg-[#7380b6] hover:bg-[#5f6ca3] text-white text-sm font-medium inline-flex items-center justify-center gap-2 disabled:opacity-40" data-testid="announce-send">
-        {sending ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />} Send announcement
+        {sending ? <Loader2 className="w-4 h-4 animate-spin" /> : null} Send announcement
       </button>
       {list.length > 0 && (
         <div className="pt-1">
@@ -186,7 +186,7 @@ export default function SupportQueueButton() {
           <div className="flex p-1 rounded-full bg-zinc-100">
             {[['queue', 'Queue'], ['announce', 'Announce']].map(([id, label]) => (
               <button key={id} type="button" onClick={() => setTab(id)} className={`flex-1 h-8 rounded-full text-[13px] font-medium inline-flex items-center justify-center gap-1.5 ${tab === id ? 'bg-white text-zinc-900 shadow-sm' : 'text-zinc-500 hover:text-zinc-900'}`} data-testid={`queue-tab-${id}`}>
-                {id === 'announce' && <Megaphone className="w-3.5 h-3.5" />}{label}
+                {label}
               </button>
             ))}
           </div>
@@ -199,7 +199,7 @@ export default function SupportQueueButton() {
                 <div className="rounded-2xl bg-zinc-50 px-4 py-3"><div className="text-2xl font-semibold text-zinc-900">{waiting}</div><div className="text-[11px] text-zinc-500">Waiting for a reply</div></div>
               </div>
               <button type="button" onClick={() => { setOpen(false); navigate('/network?section=support-tickets'); }} className="mt-3 w-full h-10 rounded-full bg-zinc-900 text-white text-sm font-medium inline-flex items-center justify-center gap-2">
-                Open the queue <ArrowRight className="w-4 h-4" />
+                Open the queue 
               </button>
               <div className="mt-4 text-[11px] font-semibold text-zinc-400">Tell me about tickets</div>
               <div className="divide-y divide-zinc-100">

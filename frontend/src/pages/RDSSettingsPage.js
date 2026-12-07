@@ -5,24 +5,14 @@ import { useParams } from 'react-router-dom';
 import axios from 'axios';
 import { formatInTimeZone } from 'date-fns-tz';
 import {
-  Radio,
-  RefreshCw,
   Copy,
   Check,
-  ExternalLink,
   Clock,
   AlertCircle,
   CheckCircle,
   XCircle,
-  Settings,
-  Save,
   Loader2,
-  Filter,
   Trash2,
-  Plus,
-  Music,
-  Calendar,
-  PlayCircle,
 } from 'lucide-react';
 import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';
@@ -438,7 +428,6 @@ const RDSSettingsPage = () => {
           className="gap-2 bg-[#7380b6] hover:bg-[#5f6ca3] !text-white [&_svg]:!text-white"
           data-testid="refresh-cache-btn"
         >
-          <RefreshCw className={`w-4 h-4 ${refreshing ? 'animate-spin' : ''}`} />
           {refreshing ? 'Refreshing...' : 'Refresh Cache'}
         </Button>
       </div>
@@ -447,7 +436,6 @@ const RDSSettingsPage = () => {
       <div className="bg-white border border-zinc-200 rounded-xl p-6 mb-6">
         <div className="flex items-center justify-between mb-4">
           <div className="flex items-center gap-2">
-            <Settings className="w-5 h-5 text-[#7380b6]" />
             <h2 className="text-lg font-semibold text-zinc-900">Configuration</h2>
           </div>
           {!editMode ? (
@@ -457,7 +445,6 @@ const RDSSettingsPage = () => {
               onClick={() => setEditMode(true)}
               className="gap-2 border-zinc-300 text-zinc-600 hover:bg-zinc-100"
             >
-              <Settings className="w-4 h-4" />
               Edit
             </Button>
           ) : (
@@ -483,7 +470,6 @@ const RDSSettingsPage = () => {
                 disabled={saving}
                 className="gap-2 bg-[#7380b6] hover:bg-[#5f6ca3] !text-white [&_svg]:!text-white"
               >
-                <Save className="w-4 h-4" />
                 {saving ? 'Saving...' : 'Save'}
               </Button>
             </div>
@@ -569,7 +555,6 @@ const RDSSettingsPage = () => {
       {/* API Endpoints Section */}
       <div className="bg-white border border-zinc-200 rounded-xl p-6 mb-6">
         <div className="flex items-center gap-2 mb-4">
-          <ExternalLink className="w-5 h-5 text-violet-400" />
           <h2 className="text-lg font-semibold text-zinc-900">API Endpoints</h2>
         </div>
         <p className="text-zinc-500 text-sm mb-4">
@@ -643,14 +628,12 @@ const RDSSettingsPage = () => {
       {/* Cache Logs Section */}
       <div className="bg-white border border-zinc-200 rounded-xl p-6">
         <div className="flex items-center gap-2 mb-4">
-          <Clock className="w-5 h-5 text-zinc-400" />
           <h2 className="text-lg font-semibold text-zinc-900">Cache Logs</h2>
           <span className="text-xs text-zinc-500 ml-2">Last 20</span>
         </div>
 
         {logs.length === 0 ? (
           <div className="text-center py-8">
-            <Clock className="w-8 h-8 text-zinc-600 mx-auto mb-2" />
             <p className="text-zinc-500">No cache logs yet</p>
           </div>
         ) : (
@@ -684,7 +667,6 @@ const RDSSettingsPage = () => {
       {/* Default show text (no live show) */}
       <div className="bg-white border border-zinc-200 rounded-xl p-6 mb-6" data-testid="default-show-text-section">
         <div className="flex items-center gap-2 mb-2">
-          <Radio className="w-5 h-5 text-emerald-500" />
           <h2 className="text-lg font-semibold text-zinc-900">Default show text & Now playing formatting</h2>
         </div>
         <p className="text-zinc-500 text-sm mb-4">
@@ -834,7 +816,6 @@ const RDSSettingsPage = () => {
                   style={{ backgroundColor: st.color }}
                   data-testid={`save-default-show-text-${st.code}`}
                 >
-                  <Save className="w-3 h-3 mr-1" />
                   {savingDefaultText === st.id ? 'Saving…' : 'Save'}
                 </Button>
               </div>
@@ -846,7 +827,6 @@ const RDSSettingsPage = () => {
       {/* Custom Stream Scheduler Section */}
       <div className="bg-white border border-zinc-200 rounded-xl p-6 mb-6">
         <div className="flex items-center gap-2 mb-2">
-          <Calendar className="w-5 h-5 text-violet-500" />
           <h2 className="text-lg font-semibold text-zinc-900">Now Playing Stream Schedule</h2>
         </div>
         <p className="text-zinc-500 text-sm mb-4">
@@ -920,7 +900,6 @@ const RDSSettingsPage = () => {
                         style={{ backgroundColor: st.color }}
                         data-testid={`save-streams-${st.code}`}
                       >
-                        <Save className="w-3 h-3 mr-1" />
                         {savingStreams ? 'Saving...' : 'Save'}
                       </Button>
                     </>
@@ -932,7 +911,6 @@ const RDSSettingsPage = () => {
                       className="border-zinc-300 text-zinc-600 hover:bg-zinc-100 text-xs"
                       data-testid={`edit-streams-${st.code}`}
                     >
-                      <Settings className="w-3 h-3 mr-1" />
                       Edit
                     </Button>
                   )}
@@ -998,7 +976,7 @@ const RDSSettingsPage = () => {
                             {isTesting ? (
                               <Loader2 className="w-3 h-3 animate-spin" />
                             ) : (
-                              <PlayCircle className="w-3 h-3 mr-1" />
+                              null
                             )}
                             {isTesting ? '' : 'Test'}
                           </Button>
@@ -1014,7 +992,6 @@ const RDSSettingsPage = () => {
                           >
                             {testRes.status === 'success' ? (
                               <div className="flex items-center gap-2 flex-wrap">
-                                <CheckCircle className="w-3 h-3" />
                                 <span className="font-medium">{testRes.song_title || '(no song title)'}</span>
                                 {testRes.server_title && <span className="opacity-70">· {testRes.server_title}</span>}
                                 <span className="opacity-70">· {testRes.current_listeners} listener{testRes.current_listeners === 1 ? '' : 's'}</span>
@@ -1025,7 +1002,6 @@ const RDSSettingsPage = () => {
                               </div>
                             ) : (
                               <div className="flex items-center gap-2">
-                                <XCircle className="w-3 h-3" />
                                 <span>{testRes.message || 'Stream unreachable'}</span>
                               </div>
                             )}
@@ -1093,7 +1069,7 @@ const RDSSettingsPage = () => {
                     className="border-dashed border-zinc-300 text-zinc-500 hover:bg-zinc-100 text-xs w-full"
                     data-testid={`add-stream-${st.code}`}
                   >
-                    <Plus className="w-3 h-3 mr-1" /> Add stream window
+                    Add stream window
                   </Button>
                 </div>
               ) : (
@@ -1123,7 +1099,7 @@ const RDSSettingsPage = () => {
                               className="ml-auto inline-flex items-center gap-1 px-2 py-0.5 rounded border border-zinc-300 text-zinc-600 hover:bg-zinc-100 disabled:opacity-50"
                               data-testid={`test-stream-view-${st.code}-${i}`}
                             >
-                              {isTesting ? <Loader2 className="w-3 h-3 animate-spin" /> : <PlayCircle className="w-3 h-3" />}
+                              {isTesting ? <Loader2 className="w-3 h-3 animate-spin" /> : null}
                               Test
                             </button>
                           </div>
@@ -1138,7 +1114,6 @@ const RDSSettingsPage = () => {
                             >
                               {testRes.status === 'success' ? (
                                 <div className="flex items-center gap-2 flex-wrap">
-                                  <CheckCircle className="w-3 h-3" />
                                   <span className="font-medium">{testRes.song_title || '(no song title)'}</span>
                                   {testRes.server_title && <span className="opacity-70">· {testRes.server_title}</span>}
                                   <span className="opacity-70">· {testRes.current_listeners} listener{testRes.current_listeners === 1 ? '' : 's'}</span>
@@ -1146,7 +1121,6 @@ const RDSSettingsPage = () => {
                                 </div>
                               ) : (
                                 <div className="flex items-center gap-2">
-                                  <XCircle className="w-3 h-3" />
                                   <span>{testRes.message || 'Stream unreachable'}</span>
                                 </div>
                               )}
@@ -1166,7 +1140,6 @@ const RDSSettingsPage = () => {
       {/* Shoutcast Filters Section */}
       <div className="bg-white border border-zinc-200 rounded-xl p-6 mb-6">
         <div className="flex items-center gap-2 mb-4">
-          <Filter className="w-5 h-5 text-[#7380b6]" />
           <h2 className="text-lg font-semibold text-zinc-900">Now Playing Filters</h2>
         </div>
         <p className="text-zinc-500 text-sm mb-4">
@@ -1191,13 +1164,11 @@ const RDSSettingsPage = () => {
                         Cancel
                       </Button>
                       <Button size="sm" onClick={() => handleSaveFilters(stCode)} disabled={savingFilters} className="text-white text-xs" style={{ backgroundColor: st.color }}>
-                        <Save className="w-3 h-3 mr-1" />
                         {savingFilters ? 'Saving...' : 'Save'}
                       </Button>
                     </>
                   ) : (
                     <Button variant="outline" size="sm" onClick={() => setEditingFilters(stCode)} className="border-zinc-300 text-zinc-600 hover:bg-zinc-100 text-xs">
-                      <Settings className="w-3 h-3 mr-1" />
                       Edit
                     </Button>
                   )}
@@ -1225,7 +1196,7 @@ const RDSSettingsPage = () => {
                     </div>
                   ))}
                   <Button variant="outline" size="sm" onClick={() => addFilter(stCode)} className="border-dashed border-zinc-300 text-zinc-400 hover:bg-zinc-100 text-xs w-full">
-                    <Plus className="w-3 h-3 mr-1" /> Add filter
+                    Add filter
                   </Button>
                 </div>
               ) : (
@@ -1260,7 +1231,6 @@ const RDSSettingsPage = () => {
         <div className="bg-white border border-zinc-200 rounded-xl p-6">
           <div className="flex items-center justify-between mb-4">
             <div className="flex items-center gap-2">
-              <Clock className="w-5 h-5 text-amber-400" />
               <h2 className="text-lg font-semibold text-zinc-900">Stale Now Playing Timeout</h2>
             </div>
             <Button
@@ -1270,7 +1240,6 @@ const RDSSettingsPage = () => {
               className="bg-amber-600 hover:bg-amber-700 text-white"
               data-testid="save-stale-config-btn"
             >
-              <Save className={`w-3.5 h-3.5 mr-1 ${savingStale ? 'animate-pulse' : ''}`} />
               {savingStale ? 'Saving...' : 'Save'}
             </Button>
           </div>
@@ -1327,14 +1296,12 @@ const RDSSettingsPage = () => {
       {/* Shoutcast Logs Section */}
       <div className="bg-white border border-zinc-200 rounded-xl p-6">
         <div className="flex items-center gap-2 mb-4">
-          <Music className="w-5 h-5 text-green-400" />
           <h2 className="text-lg font-semibold text-zinc-900">Shoutcast Logs</h2>
           <span className="text-xs text-zinc-500 ml-2">Last 50 (every 10 sec)</span>
         </div>
 
         {shoutcastLogs.length === 0 ? (
           <div className="text-center py-8">
-            <Music className="w-8 h-8 text-zinc-600 mx-auto mb-2" />
             <p className="text-zinc-500">No shoutcast logs yet</p>
           </div>
         ) : (

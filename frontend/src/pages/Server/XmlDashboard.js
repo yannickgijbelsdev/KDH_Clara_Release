@@ -7,8 +7,17 @@ import { Button } from '../../components/ui/button';
 import { Input } from '../../components/ui/input';
 import { toast } from 'sonner';
 import {
-  FileText, Download, Trash2, Eye, ChevronLeft, ChevronRight,
-  Upload, Search, Filter, ArrowUpDown, Loader2, CheckCircle2, XCircle, Clock
+  Download,
+  Trash2,
+  Eye,
+  ChevronLeft,
+  ChevronRight,
+  Upload,
+  Search,
+  Loader2,
+  CheckCircle2,
+  XCircle,
+  Clock,
 } from 'lucide-react';
 import { confirmAction, promptText } from '../../lib/dialogs';
 import { PageHeader, HeaderButton, PageTabs } from '../../components/shell/PageHeader';
@@ -114,7 +123,6 @@ export default function XmlDashboard() {
           className="flex items-center gap-1 px-3 py-1.5 rounded text-xs font-medium bg-zinc-100 text-zinc-500 hover:bg-zinc-200 border border-zinc-200"
           data-testid="sort-toggle"
         >
-          <ArrowUpDown className="w-3 h-3" />
           {sortOrder === 'desc' ? 'Newest first' : 'Oldest first'}
         </button>
       </div>
@@ -145,7 +153,6 @@ export default function XmlDashboard() {
                   <tr key={imp.id} className="border-b border-zinc-200/50 hover:bg-zinc-100/30 transition-colors" data-testid={`import-row-${imp.id}`}>
                     <td className="px-4 py-3">
                       <div className="flex items-center gap-2">
-                        <FileText className="w-4 h-4 text-zinc-500 flex-shrink-0" />
                         <span className="text-zinc-700 truncate max-w-[200px]">{imp.file_name}</span>
                       </div>
                     </td>
@@ -160,7 +167,7 @@ export default function XmlDashboard() {
                     </td>
                     <td className="px-4 py-3">
                       <span className={`inline-flex items-center gap-1 text-xs px-2 py-0.5 rounded border ${st.cls}`}>
-                        <StIcon className="w-3 h-3" />{st.label}
+                        {st.label}
                       </span>
                     </td>
                     <td className="px-4 py-3">

@@ -11,20 +11,15 @@ import PresenterComposite from '../components/PresenterComposite';
 import {
   Radio,
   Building2,
-  Plus,
   Edit2,
   Trash2,
-  Clock,
   Loader2,
-  Settings,
   Image,
-  Camera,
   X,
   User,
   Users,
   Check,
   ChevronLeft,
-  ChevronRight,
   Zap,
 } from 'lucide-react';
 import { Button } from '../components/ui/button';
@@ -393,18 +388,15 @@ const ShowManagementPage = () => {
                 onClick={openCreateTitleDialog}
                 className="gap-2 bg-[#7380b6] hover:bg-[#5f6ca3] !text-white [&_svg]:!text-white"
               >
-                <Plus className="w-4 h-4" />
                 Add Title
               </Button>
             </div>
 
             {showTitles.length === 0 ? (
               <div className="text-center py-12 text-zinc-500">
-                <Radio className="w-16 h-16 mx-auto mb-4 opacity-30" />
                 <p className="text-lg">No show titles yet</p>
                 <p className="text-sm mb-4">Add titles that DJs can select when creating shows</p>
                 <Button onClick={openCreateTitleDialog} className="bg-[#7380b6] hover:bg-[#5f6ca3]">
-                  <Plus className="w-4 h-4 mr-2" />
                   Add First Title
                 </Button>
               </div>
@@ -434,14 +426,12 @@ const ShowManagementPage = () => {
                           )}
                           {title.default_start_time && title.default_end_time && (
                             <span className="flex items-center gap-1 text-[#7380b6]">
-                              <Clock className="w-3.5 h-3.5" />
                               {title.default_start_time} - {title.default_end_time}
                             </span>
                           )}
                           {/* Default Presenters */}
                           {title.default_presenters && title.default_presenters.length > 0 && (
                             <span className="flex items-center gap-1 text-violet-400">
-                              <Users className="w-3.5 h-3.5" />
                               {title.default_presenters.map(p => p.name).join(', ')}
                             </span>
                           )}
@@ -469,7 +459,6 @@ const ShowManagementPage = () => {
                             }}
                             className="text-zinc-600"
                           >
-                            <Camera className="w-4 h-4 mr-2" />
                             {title.image ? 'Change Image' : 'Upload Image'}
                           </DropdownMenuItem>
                           {title.image && (
@@ -524,18 +513,15 @@ const ShowManagementPage = () => {
                 onClick={openCreateStudioDialog}
                 className="gap-2 bg-[#7380b6] hover:bg-[#5f6ca3] text-white"
               >
-                <Plus className="w-4 h-4" />
                 Add Studio
               </Button>
             </div>
 
             {studios.length === 0 ? (
               <div className="text-center py-12 text-zinc-500">
-                <Building2 className="w-16 h-16 mx-auto mb-4 opacity-30" />
                 <p className="text-lg">No studios yet</p>
                 <p className="text-sm mb-4">Add studios/rooms where shows are broadcast from</p>
                 <Button onClick={openCreateStudioDialog} className="bg-[#7380b6] hover:bg-[#5f6ca3]">
-                  <Plus className="w-4 h-4 mr-2" />
                   Add First Studio
                 </Button>
               </div>
@@ -547,9 +533,6 @@ const ShowManagementPage = () => {
                     className="flex items-center justify-between p-4 bg-zinc-50 rounded-lg hover:bg-white/60 transition-all duration-200"
                   >
                     <div className="flex items-center gap-4">
-                      <div className="w-12 h-12 rounded-lg bg-violet-500/20 flex items-center justify-center">
-                        <Building2 className="w-6 h-6 text-violet-500" />
-                      </div>
                       <div>
                         <p className="text-zinc-900 font-medium text-lg">{studio.name}</p>
                         {studio.description && (

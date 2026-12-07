@@ -3,7 +3,7 @@ import { useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Editor } from '@tinymce/tinymce-react';
 import axios from 'axios';
-import { Loader2, AlertCircle, CheckCircle } from 'lucide-react';
+import { Loader2 } from 'lucide-react';
 import { uploadLargeVideo, needsServerCompression } from '../utils/videoUpload';
 import { QrCodeDialog } from './QrCodeDialog';
 import StockPhotoPicker from './stock/StockPhotoPicker';
@@ -269,11 +269,7 @@ const RichTextEditor = ({
         >
           <div className="bg-white border border-zinc-200 rounded-xl p-6 shadow-2xl min-w-[320px]">
             <div className="flex items-center gap-3 mb-4">
-              {uploadSuccess ? (
-                <CheckCircle className="w-6 h-6 text-green-500" />
-              ) : (
-                <Loader2 className="w-6 h-6 text-[#7380b6] animate-spin" />
-              )}
+              {!uploadSuccess && <Loader2 className="w-6 h-6 text-[#7380b6] animate-spin" />}
               <div>
                 <p className="text-zinc-900 font-medium" data-testid="editor-upload-phase">
                   {uploadSuccess ? 'Upload complete!' : (uploadPhase || 'Uploading file...')}
@@ -304,7 +300,6 @@ const RichTextEditor = ({
           style={{ zIndex: 100001 }}
           data-testid="editor-upload-error"
         >
-          <AlertCircle className="w-5 h-5 text-[#7380b6] flex-shrink-0 mt-0.5" />
           <div>
             <p className="text-[#7380b6] text-sm font-medium">Upload Error</p>
             <p className="text-[#7380b6] text-xs mt-1">{uploadError}</p>

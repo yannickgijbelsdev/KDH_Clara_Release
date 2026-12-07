@@ -6,7 +6,7 @@ import { Input } from '../../components/ui/input';
 import { Label } from '../../components/ui/label';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../../components/ui/card';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogDescription } from '../../components/ui/dialog';
-import { AlertTriangle, Database, CheckCircle, XCircle, Loader2, ArrowRight } from 'lucide-react';
+import { Loader2 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { toast } from 'sonner';
 import axios from 'axios';
@@ -105,7 +105,6 @@ export default function MigrationTool() {
       <Card className="bg-white border-zinc-200">
         <CardHeader>
           <CardTitle className="flex items-center gap-2 text-zinc-900">
-            <Database className="w-5 h-5 text-[#7380b6]" />
             Database Migration
           </CardTitle>
           <CardDescription className="text-zinc-400">
@@ -123,7 +122,6 @@ export default function MigrationTool() {
         <DialogContent className="bg-white border-zinc-200 max-w-2xl max-h-[90vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle className="text-zinc-900 flex items-center gap-2">
-              <Database className="w-5 h-5 text-[#7380b6]" />
               Multisite Migration Tool
             </DialogTitle>
             <DialogDescription className="text-zinc-400">
@@ -158,12 +156,10 @@ export default function MigrationTool() {
 
                 {status.main_sites?.length > 0 ? (
                   <div className="flex items-center gap-2 text-green-500 text-sm">
-                    <CheckCircle className="w-4 h-4" />
                     <span>{status.main_sites.length} Main Site(s) exist</span>
                   </div>
                 ) : (
                   <div className="flex items-center gap-2 text-[#7380b6] text-sm">
-                    <AlertTriangle className="w-4 h-4" />
                     <span>No Main Sites yet - migration required</span>
                   </div>
                 )}
@@ -195,7 +191,6 @@ export default function MigrationTool() {
                   {detectedInfo && detectedInfo.detected_from && (
                     <div className="bg-blue-500/10 border border-blue-500/30 rounded-lg p-3 mb-4">
                       <p className="text-blue-400 text-sm">
-                        <CheckCircle className="w-4 h-4 inline mr-2" />
                         Auto-detected from {detectedInfo.detected_from === 'team_name' ? 'team name' : 'RDS settings'}: <strong>{detectedInfo.team_name || detectedInfo.suggested_name}</strong>
                       </p>
                     </div>
@@ -246,7 +241,6 @@ export default function MigrationTool() {
               {needsMigration && (
                 <div className="bg-[#7380b6]/10 border border-[#7380b6]/30 rounded-full p-4">
                   <div className="flex items-start gap-3">
-                    <AlertTriangle className="w-5 h-5 text-[#7380b6] flex-shrink-0 mt-0.5" />
                     <div>
                       <p className="text-[#7380b6] font-medium">Before you migrate</p>
                       <ul className="text-sm text-zinc-400 mt-1 space-y-1">
@@ -266,11 +260,6 @@ export default function MigrationTool() {
             <div className="space-y-4">
               <div className={`rounded-lg p-4 ${migrationResult.success ? 'bg-green-500/10 border border-green-500/30' : 'bg-[#7380b6]/10 border border-[#7380b6]/30'}`}>
                 <div className="flex items-center gap-2 mb-2">
-                  {migrationResult.success ? (
-                    <CheckCircle className="w-5 h-5 text-green-500" />
-                  ) : (
-                    <XCircle className="w-5 h-5 text-[#7380b6]" />
-                  )}
                   <span className={`font-medium ${migrationResult.success ? 'text-green-500' : 'text-[#7380b6]'}`}>
                     {migrationResult.message}
                   </span>
@@ -374,7 +363,7 @@ export default function MigrationTool() {
                     disabled={loading}
                     className="bg-[#7380b6] hover:bg-[#5f6ca3]"
                   >
-                    {loading ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : <ArrowRight className="w-4 h-4 mr-2" />}
+                    {loading ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : null}
                     Run Actual Migration
                   </Button>
                 )}

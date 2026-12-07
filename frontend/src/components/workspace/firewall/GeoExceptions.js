@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Plane, Trash2, Loader2, Plus } from 'lucide-react';
+import { Trash2, Loader2, Plus } from 'lucide-react';
 import { toast } from 'sonner';
 import { Input } from '../../ui/input';
 import { Button } from '../../ui/button';
@@ -80,7 +80,6 @@ export const GeoExceptions = () => {
       {items.length === 0 && <p className="text-xs text-zinc-400 text-center py-4">No active exceptions</p>}
       {items.map(x => (
         <div key={x.id} className="flex items-center gap-3 p-3 rounded-xl border border-zinc-200" data-testid={`fw-exception-${x.id}`}>
-          <Plane className="w-4 h-4 text-[#7380b6] flex-shrink-0" />
           <div className="flex-1 min-w-0">
             <p className="text-sm font-medium text-zinc-800 truncate">{x.user_name || x.user_email} <span className="text-[11px] text-zinc-400">{x.user_email}</span> <span className="font-mono text-[11px] text-[#5f6ca3]">{x.countries.join(', ')}</span></p>
             <p className="text-[11px] text-zinc-400 truncate">until {fmtDate(x.ends_at)}{x.reason ? ` · ${x.reason}` : ''} · by {x.created_by}</p>

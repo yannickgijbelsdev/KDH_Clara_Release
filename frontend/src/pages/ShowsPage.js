@@ -3,7 +3,7 @@ import { useState, useEffect } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import axios from 'axios';
 import { format, parseISO } from 'date-fns';
-import { Plus, Calendar, Clock, ChevronRight, ChevronDown, Filter, Repeat, Layers, Trash2, Loader2, Radio } from 'lucide-react';
+import { Plus, ChevronRight, ChevronDown, Trash2, Loader2 } from 'lucide-react';
 import { Button } from '../components/ui/button';
 import { toast } from 'sonner';
 import { useAuth } from '../context/AuthContext';
@@ -75,20 +75,17 @@ const ShowCard = ({ show, index, onClick }) => (
 
       <div className="flex items-center gap-4 text-sm text-zinc-500 mb-3">
         <div className="flex items-center gap-1.5">
-          <Calendar className="w-4 h-4" />
           <span className="font-mono">
             {format(parseISO(show.date), 'MMM d, yyyy')}
           </span>
         </div>
         <div className="flex items-center gap-1.5">
-          <Clock className="w-4 h-4" />
           <span className="font-mono">
             {show.start_time} - {show.end_time}
           </span>
         </div>
         {show.studio_name && (
           <div className="flex items-center gap-1.5">
-            <Radio className="w-4 h-4" />
             <span>{show.studio_name}</span>
           </div>
         )}
@@ -151,9 +148,6 @@ const RecurringSeriesBundle = ({ seriesName, shows, onShowClick, onDeleteSeries,
               className="flex items-center gap-3 flex-1"
               onClick={() => setIsExpanded(!isExpanded)}
             >
-              <div className="p-2 bg-[#7380b6]/20 rounded-full">
-                <Repeat className="w-5 h-5 text-[#7380b6]" />
-              </div>
               <div>
                 <h3 className="text-lg font-semibold text-zinc-900 flex items-center gap-2">
                   {seriesName}
@@ -164,17 +158,14 @@ const RecurringSeriesBundle = ({ seriesName, shows, onShowClick, onDeleteSeries,
                 <div className="flex items-center gap-3 mt-1 text-sm text-zinc-500">
                   {nextShow && (
                     <span className="flex items-center gap-1">
-                      <Calendar className="w-3.5 h-3.5" />
                       Next: {format(parseISO(nextShow.date), 'MMM d')}
                     </span>
                   )}
                   <span className="flex items-center gap-1">
-                    <Clock className="w-3.5 h-3.5" />
                     {nextShow?.start_time} - {nextShow?.end_time}
                   </span>
                   {nextShow?.studio_name && (
                     <span className="flex items-center gap-1">
-                      <Radio className="w-3.5 h-3.5" />
                       {nextShow.studio_name}
                     </span>
                   )}
@@ -259,7 +250,6 @@ const RecurringSeriesBundle = ({ seriesName, shows, onShowClick, onDeleteSeries,
       <AlertDialogContent className="bg-white border-zinc-200">
         <AlertDialogHeader>
           <AlertDialogTitle className="text-zinc-900 flex items-center gap-2">
-            <Trash2 className="w-5 h-5 text-[#7380b6]" />
             Delete Recurring Series
           </AlertDialogTitle>
           <AlertDialogDescription className="text-zinc-400">
@@ -385,7 +375,6 @@ const ShowsPage = () => {
               data-testid="status-filter-btn"
               className="gap-2"
             >
-              <Filter className="w-4 h-4" />
               {statusFilter ? statusLabels[statusFilter] : 'All Status'}
             </Button>
           </DropdownMenuTrigger>
@@ -449,16 +438,12 @@ const ShowsPage = () => {
         </div>
       ) : shows.length === 0 ? (
         <div className="text-center py-16">
-          <div className="w-16 h-16 bg-zinc-100 rounded-full flex items-center justify-center mx-auto mb-4">
-            <Calendar className="w-8 h-8 text-zinc-500" />
-          </div>
           <h3 className="text-lg font-semibold text-zinc-900 mb-2">No shows yet</h3>
           <p className="text-zinc-400 mb-6">Get started by creating your first show</p>
           <Button
             onClick={() => setIsCreateOpen(true)}
             className="bg-[#7380b6] hover:bg-[#5f6ca3] !text-white [&_svg]:!text-white"
           >
-            <Plus className="w-4 h-4 mr-2" />
             Create Show
           </Button>
         </div>
@@ -468,7 +453,6 @@ const ShowsPage = () => {
           {series.length > 0 && (
             <div>
               <div className="flex items-center gap-2 mb-4">
-                <Layers className="w-5 h-5 text-[#7380b6]" />
                 <h2 className="text-lg font-semibold text-zinc-900">Recurring Shows</h2>
                 <span className="text-sm text-zinc-500">({series.length} series)</span>
               </div>
@@ -491,7 +475,6 @@ const ShowsPage = () => {
           {standalone.length > 0 && (
             <div>
               <div className="flex items-center gap-2 mb-4">
-                <Calendar className="w-5 h-5 text-violet-500" />
                 <h2 className="text-lg font-semibold text-zinc-900">One-time Shows</h2>
                 <span className="text-sm text-zinc-500">({standalone.length} shows)</span>
               </div>

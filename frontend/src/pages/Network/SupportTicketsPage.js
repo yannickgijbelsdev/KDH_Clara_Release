@@ -3,9 +3,19 @@ import { useState, useEffect, useRef, useCallback } from 'react';
 import LoadingSkeleton from '../../components/shell/LoadingSkeleton';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
-  LifeBuoy, Send, Paperclip, Image, Video, Smile, X, ChevronLeft,
-  Circle, Search as SearchIcon, Clock, CheckCircle2, XCircle, Loader2,
-  Monitor, User, Shield, AlertCircle
+  Send,
+  Image,
+  Video,
+  Smile,
+  X,
+  ChevronLeft,
+  Circle,
+  Search as SearchIcon,
+  CheckCircle2,
+  XCircle,
+  Loader2,
+  Monitor,
+  AlertCircle,
 } from 'lucide-react';
 import { Button } from '../../components/ui/button';
 import DiagnosticsView from '../../components/support/DiagnosticsView';
@@ -292,7 +302,7 @@ export default function SupportTicketsPage({ inline, onClose }) {
                       className="gap-1.5 text-xs border-zinc-200"
                       data-testid="impersonate-user-btn"
                     >
-                      <Monitor className="w-3.5 h-3.5" /> Login as user
+                      Login as user
                     </Button>
                   )}
                 </div>
@@ -333,8 +343,8 @@ export default function SupportTicketsPage({ inline, onClose }) {
                 return (
                   <div key={msg.id} className={`flex ${isAdmin ? 'justify-end' : 'justify-start'}`} data-testid={`msg-${msg.id}`}>
                     <div className="max-w-[70%]">
-                      {!isAdmin && <p className="text-[10px] text-zinc-400 mb-1 ml-1">{msg.sender_name} <User className="w-3 h-3 inline text-zinc-300" /></p>}
-                      {isAdmin && <p className="text-[10px] text-zinc-400 mb-1 mr-1 text-right">{msg.sender_name} <Shield className="w-3 h-3 inline text-[#7380b6]" /></p>}
+                      {!isAdmin && <p className="text-[10px] text-zinc-400 mb-1 ml-1">{msg.sender_name} </p>}
+                      {isAdmin && <p className="text-[10px] text-zinc-400 mb-1 mr-1 text-right">{msg.sender_name} </p>}
                       <div className={`px-4 py-2.5 rounded-2xl text-sm shadow-sm ${isAdmin ? 'bg-zinc-900 text-white rounded-br-md' : 'bg-zinc-200/70 text-zinc-800 rounded-bl-md border border-zinc-300/60'}`}>
                         <p className="whitespace-pre-wrap break-words">{msg.text}</p>
                         {msg.attachments?.map(att => (

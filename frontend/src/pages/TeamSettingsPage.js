@@ -6,30 +6,17 @@ import { useNavigate, useParams } from 'react-router-dom';
 import axios from 'axios';
 import { useAuth } from '../context/AuthContext';
 import {
-  Users,
-  Shield,
-  Edit2,
-  Trash2,
   UserPlus,
   Eye,
   Pencil,
   Crown,
   Copy,
   Check,
-  Building2,
   Mic,
-  KeyRound,
-  Mail,
-  User,
-  Camera,
   Loader2,
-  ArrowLeftRight,
   FileCheck,
-  ShieldAlert,
-  ShieldCheck,
   CircleDot,
   ChevronLeft,
-  ChevronRight,
   X,
   Zap,
   Search,
@@ -975,7 +962,6 @@ const TeamSettingsPage = () => {
         <DialogContent className="bg-white border-zinc-200 text-zinc-900 sm:max-w-3xl max-h-[85vh] overflow-hidden flex flex-col">
           <DialogHeader>
             <DialogTitle className="text-zinc-900 flex items-center gap-2">
-              <ShieldCheck className="w-5 h-5 text-[#7380b6]" />
               Custom permissions
               {permissionsTarget && (
                 <span className="text-zinc-400 font-normal">— {permissionsTarget.name}</span>

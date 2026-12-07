@@ -1,7 +1,7 @@
 /* eslint-disable */
 import { useState, useMemo } from 'react';
 import { Button } from '../../components/ui/button';
-import { ChevronLeft, ChevronRight, Flag } from 'lucide-react';
+import { ChevronLeft, ChevronRight } from 'lucide-react';
 
 const PRIORITY_DOT = {
   low: 'bg-zinc-400',
@@ -251,7 +251,7 @@ export default function TaskCalendarView({ tasks, columns, onTaskClick }) {
             <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-full bg-[#7380b6]" /> Urgent</span>
             {overdue.length > 0 && (
               <span className="text-[#7380b6] font-semibold flex items-center gap-1">
-                <Flag className="w-3 h-3" /> {overdue.length} overdue
+                {overdue.length} overdue
               </span>
             )}
           </div>

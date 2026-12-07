@@ -21,11 +21,6 @@ import {
   ChevronLeft,
   ChevronRight,
   Plus,
-  Clock,
-  Calendar as CalendarIcon,
-  Repeat,
-  Users,
-  User,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { Button } from '../components/ui/button';
@@ -380,9 +375,6 @@ const CalendarPage = () => {
       <div className="w-full lg:w-80 lg:shrink-0">
         <div className="bg-white border border-zinc-200 rounded-xl p-4 sm:p-6 lg:sticky lg:top-8">
           <div className="flex items-center gap-3 mb-4">
-            <div className="p-2 bg-[#7380b6]/20 rounded-full">
-              <CalendarIcon className="w-5 h-5 text-[#7380b6]" />
-            </div>
             <div>
               <h3 className="text-lg font-semibold text-zinc-900">
                 {selectedDate ? format(selectedDate, 'EEEE') : 'Select a date'}
@@ -404,7 +396,6 @@ const CalendarPage = () => {
                       onClick={() => setIsCreateOpen(true)}
                       className="bg-[#7380b6] hover:bg-[#5f6ca3] !text-white [&_svg]:!text-white"
                     >
-                      <Plus className="w-4 h-4 mr-1" />
                       Add Show
                     </Button>
                   </div>
@@ -436,16 +427,12 @@ const CalendarPage = () => {
                                   {show.title}
                                 </h4>
                                 {renderStationBadge(show.rds_station)}
-                                {show.is_recurring && (
-                                  <Repeat className="w-3.5 h-3.5 text-violet-400 flex-shrink-0" title="Recurring show" />
-                                )}
                               </div>
                               <span
                                 className={`w-2 h-2 rounded-full mt-1.5 shrink-0 ${statusColors[show.status]}`}
                               />
                             </div>
                             <div className="flex items-center gap-1 text-zinc-500 text-sm">
-                              <Clock className="w-3.5 h-3.5" />
                               <span className="font-mono">
                                 {show.start_time} - {show.end_time}
                               </span>
@@ -453,7 +440,6 @@ const CalendarPage = () => {
                             {/* Presenters */}
                             {show.presenters && show.presenters.length > 0 && (
                               <div className="flex items-center gap-1 text-violet-400 text-xs mt-1">
-                                <Users className="w-3 h-3" />
                                 <span className="truncate">
                                   {show.presenters.map(p => p.name).join(', ')}
                                 </span>

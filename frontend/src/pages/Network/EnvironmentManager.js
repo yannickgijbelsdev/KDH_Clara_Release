@@ -15,8 +15,13 @@ import {
 } from '../../components/ui/alert-dialog';
 import { toast } from 'sonner';
 import {
-  Server, Plus, Edit, Trash2, Users, Globe, Shield, Crown,
-  Copy, Loader2, ChevronRight, Cloud, CloudOff
+  Server,
+  Plus,
+  Edit,
+  Users,
+  Globe,
+  Shield,
+  Copy,
 } from 'lucide-react';
 import CreateEnvironmentWizard from '../../components/workspace/CreateEnvironmentWizard';
 
@@ -268,7 +273,7 @@ export default function EnvironmentManager() {
           <DialogFooter className="flex !justify-between">
             {editingEnv && !editingEnv.is_default ? (
               <Button variant="ghost" className="text-[#7380b6] hover:text-[#7380b6] hover:bg-[#7380b6]/10 gap-1.5" onClick={() => { setEnvDialog(false); setDeleteDialog({ open: true, id: editingEnv.id, name: editingEnv.name }); }} data-testid="env-delete-btn">
-                <Trash2 className="w-4 h-4" /> Delete
+                Delete
               </Button>
             ) : <div />}
             <div className="flex gap-2">
@@ -289,7 +294,6 @@ export default function EnvironmentManager() {
                 <div>
                   <p className="text-sm text-zinc-800 flex items-center gap-1.5">
                     {a.user_name}
-                    {a.is_system_admin && <Crown className="w-3 h-3 text-[#7380b6]" />}
                   </p>
                   <p className="text-xs text-zinc-500">{a.user_email}</p>
                 </div>

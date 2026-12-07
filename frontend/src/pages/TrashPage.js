@@ -4,19 +4,11 @@ import { useNavigate, useParams } from 'react-router-dom';
 import axios from 'axios';
 import { format, parseISO } from 'date-fns';
 import {
-  Trash2,
-  RotateCcw,
   FileText,
   Link,
   BookOpen,
-  Eye,
-  User,
-  Folder,
-  Globe,
   RefreshCw,
   Loader2,
-  XCircle,
-  AlertTriangle,
   Search,
 } from 'lucide-react';
 import { Button } from '../components/ui/button';
@@ -176,9 +168,6 @@ const TrashPage = () => {
         </div>
       ) : filteredContent.length === 0 ? (
         <div className="text-center py-16">
-          <div className="w-16 h-16 bg-zinc-100 rounded-full flex items-center justify-center mx-auto mb-4">
-            <Trash2 className="w-8 h-8 text-zinc-500" />
-          </div>
           <h3 className="text-lg font-semibold text-zinc-900 mb-2">
             {deletedContent.length === 0 ? 'Trash is empty' : 'No matching content'}
           </h3>
@@ -236,28 +225,24 @@ const TrashPage = () => {
                       <div className="flex flex-wrap items-center gap-3 text-xs text-zinc-500">
                         {item.category && (
                           <span className="flex items-center gap-1 text-[#7380b6]/70">
-                            <Folder className="w-3 h-3" />
                             {item.category.name}
                           </span>
                         )}
                         
                         {item.created_by_name && (
                           <span className="flex items-center gap-1">
-                            <User className="w-3 h-3" />
                             Created by {item.created_by_name}
                           </span>
                         )}
 
                         {item.source && (
                           <span className="flex items-center gap-1 text-blue-400/70">
-                            <Globe className="w-3 h-3" />
                             {item.source}
                           </span>
                         )}
                       </div>
 
                       <div className="flex items-center gap-2 mt-2 text-xs text-[#7380b6]">
-                        <Trash2 className="w-3 h-3" />
                         <span>
                           Deleted {item.deleted_at && format(parseISO(item.deleted_at), 'MMM d, yyyy HH:mm')}
                           {item.deleted_by_name && ` by ${item.deleted_by_name}`}
@@ -274,7 +259,6 @@ const TrashPage = () => {
                       onClick={() => navigate(navTo(`/content/${item.id}`))}
                       className="bg-transparent border-zinc-300 text-zinc-600 hover:bg-zinc-100 gap-1"
                     >
-                      <Eye className="w-4 h-4" />
                       View
                     </Button>
 
@@ -287,7 +271,7 @@ const TrashPage = () => {
                       {isRestoring ? (
                         <Loader2 className="w-4 h-4 animate-spin" />
                       ) : (
-                        <RotateCcw className="w-4 h-4" />
+                        null
                       )}
                       Restore
                     </Button>
@@ -298,7 +282,6 @@ const TrashPage = () => {
                       onClick={() => setPermanentDeleteItem(item)}
                       className="bg-transparent border-[#7380b6]/50 text-[#7380b6] hover:bg-[#7380b6]/10 gap-1"
                     >
-                      <XCircle className="w-4 h-4" />
                       Delete Forever
                     </Button>
                   </div>
@@ -314,7 +297,6 @@ const TrashPage = () => {
         <AlertDialogContent className="bg-white border-zinc-200">
           <AlertDialogHeader>
             <AlertDialogTitle className="text-zinc-900 flex items-center gap-2">
-              <AlertTriangle className="w-5 h-5 text-[#7380b6]" />
               Permanently Delete Content
             </AlertDialogTitle>
             <AlertDialogDescription className="text-zinc-400">

@@ -20,8 +20,12 @@ import { Card, CardContent } from '../components/ui/card';
 import { Button } from '../components/ui/button';
 import { toast } from 'sonner';
 import {
-  Shield, ShieldCheck, ShieldAlert, Lock, MonitorSmartphone,
-  AlertTriangle, CheckCircle2, RefreshCw, Unlock,
+  ShieldCheck,
+  ShieldAlert,
+  Lock,
+  MonitorSmartphone,
+  AlertTriangle,
+  RefreshCw,
 } from 'lucide-react';
 
 const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
@@ -115,9 +119,6 @@ export default function ZeroTrustPanel({ token }) {
       {/* Header */}
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-3">
-          <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-zinc-900 to-zinc-700 text-white flex items-center justify-center">
-            <Shield className="w-5 h-5" />
-          </div>
           <div>
             <div className="text-[10px] text-zinc-400 font-medium">Zero Trust</div>
             <h2 className="text-base font-semibold text-zinc-800">Security telemetry</h2>
@@ -130,7 +131,7 @@ export default function ZeroTrustPanel({ token }) {
           data-testid="zt-refresh-btn"
           className="gap-2"
         >
-          <RefreshCw className="w-4 h-4" /> Refresh
+          Refresh
         </Button>
       </div>
 
@@ -171,13 +172,13 @@ export default function ZeroTrustPanel({ token }) {
         <CardContent className="p-5">
           <div className="flex items-center justify-between mb-3">
             <h3 className="text-sm font-semibold text-zinc-800 flex items-center gap-2">
-              <AlertTriangle className="w-4 h-4 text-amber-500" /> Recent anomalies
+              Recent anomalies
             </h3>
             <span className="text-xs text-zinc-400">Last 25</span>
           </div>
           {anomalies.length === 0 ? (
             <div className="flex items-center gap-2 text-sm text-zinc-500 py-6 justify-center">
-              <CheckCircle2 className="w-4 h-4 text-emerald-500" /> No anomalies detected
+              No anomalies detected
             </div>
           ) : (
             <ul className="space-y-2" data-testid="zt-anomalies-list">
@@ -207,7 +208,7 @@ export default function ZeroTrustPanel({ token }) {
                         data-testid={`zt-ack-btn-${a.id}`}
                         className="gap-1.5 shrink-0"
                       >
-                        <CheckCircle2 className="w-3.5 h-3.5" /> Acknowledge
+                        Acknowledge
                       </Button>
                     )}
                     {a.acknowledged && (
@@ -226,7 +227,7 @@ export default function ZeroTrustPanel({ token }) {
         <CardContent className="p-5">
           <div className="flex items-center justify-between mb-3">
             <h3 className="text-sm font-semibold text-zinc-800 flex items-center gap-2">
-              <Lock className="w-4 h-4 text-[#7380b6]" /> Brute-force lockouts
+              Brute-force lockouts
             </h3>
             <span className="text-xs text-zinc-400">{lockouts.length} totaal</span>
           </div>
@@ -254,7 +255,7 @@ export default function ZeroTrustPanel({ token }) {
                     data-testid={`zt-unlock-btn-${l.identifier}`}
                     className="gap-1.5 shrink-0 text-zinc-500 hover:text-zinc-800"
                   >
-                    <Unlock className="w-3.5 h-3.5" /> Release
+                    Release
                   </Button>
                 </li>
               ))}

@@ -1,6 +1,6 @@
 /* eslint-disable */
 import { motion } from 'framer-motion';
-import { ShieldAlert, FileCheck, Mail, Receipt, Sparkles, LifeBuoy } from 'lucide-react';
+import { FileCheck, Mail, Receipt } from 'lucide-react';
 import { Button } from './ui/button';
 
 const CHECKLIST = [
@@ -39,9 +39,6 @@ export default function LicenseBlockedOverlay({ siteName }) {
           <div className="p-6 sm:p-8 space-y-6">
             {/* Icon + Title */}
             <div className="flex flex-col items-center text-center space-y-3">
-              <div className="w-14 h-14 rounded-2xl bg-amber-50 border border-amber-100 flex items-center justify-center">
-                <ShieldAlert className="w-7 h-7 text-amber-500" />
-              </div>
               <div>
                 <h2 className="text-lg font-bold text-zinc-900" data-testid="license-blocked-title">
                   No active license
@@ -68,9 +65,6 @@ export default function LicenseBlockedOverlay({ siteName }) {
                     className="flex items-start gap-3 p-3 rounded-xl bg-zinc-50 border border-zinc-100"
                     data-testid={`license-check-item-${i}`}
                   >
-                    <div className="w-9 h-9 rounded-lg bg-white border border-zinc-200 flex items-center justify-center flex-shrink-0 mt-0.5">
-                      <Icon className="w-4 h-4 text-zinc-500" />
-                    </div>
                     <div className="min-w-0">
                       <p className="text-sm font-medium text-zinc-800">{item.title}</p>
                       <p className="text-xs text-zinc-500 mt-0.5">{item.desc}</p>

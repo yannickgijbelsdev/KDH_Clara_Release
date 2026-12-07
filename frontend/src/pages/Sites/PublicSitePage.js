@@ -1,7 +1,7 @@
 /* eslint-disable */
 import { useState, useEffect, useRef } from 'react';
 import { useParams } from 'react-router-dom';
-import { Play, Pause, Volume2, VolumeX, Send, Lock, Loader2, Upload, X, FileImage, FileAudio, FileVideo } from 'lucide-react';
+import { Play, Pause, Volume2, VolumeX, Send, Loader2, Upload, X, FileImage, FileAudio, FileVideo } from 'lucide-react';
 import { Button } from '../../components/ui/button';
 import { Input } from '../../components/ui/input';
 import { toast } from 'sonner';
@@ -320,7 +320,6 @@ export default function PublicSitePage() {
             />
           )}
           <div className="text-center mb-6">
-            <Lock className="h-12 w-12 mx-auto mb-4" style={{ color: buttonColor }} />
             <h1 className="text-xl font-bold text-zinc-900">
               This page is protected
             </h1>
@@ -555,7 +554,6 @@ export default function PublicSitePage() {
                               onChange={(e) => handleFieldFileUpload(field.id, e)}
                               className="hidden" disabled={uploading} />
                             <div className="flex items-center justify-center gap-2 px-3 py-2 bg-zinc-100 hover:bg-zinc-200 rounded-lg transition border border-dashed border-zinc-200 text-sm text-zinc-500">
-                              <Upload className="h-4 w-4" />
                               {uploading ? 'Uploading...' : `Upload ${field.file_accept === 'all' ? 'file' : field.file_accept || 'file'}`}
                             </div>
                           </label>
@@ -591,7 +589,6 @@ export default function PublicSitePage() {
                                 key={index}
                                 className="flex items-center gap-2 p-2 bg-zinc-50 rounded-lg text-sm"
                               >
-                                <FileIcon className="h-4 w-4 text-zinc-400" />
                                 <span className="flex-1 truncate text-zinc-600">{file.name}</span>
                                 <button
                                   type="button"

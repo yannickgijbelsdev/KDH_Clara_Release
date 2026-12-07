@@ -5,20 +5,11 @@ import axios from 'axios';
 import { format, parseISO, startOfMonth, endOfMonth, eachDayOfInterval, isSameDay, addMonths, subMonths, startOfWeek, endOfWeek } from 'date-fns';
 import { enUS } from 'date-fns/locale';
 import {
-  Calendar as CalendarIcon,
   ChevronLeft,
   ChevronRight,
   Plus,
-  Edit2,
-  Trash2,
-  Clock,
-  Repeat,
-  Radio,
   X,
-  Save,
   Loader2,
-  Type,
-  ArrowLeft,
 } from 'lucide-react';
 import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';
@@ -289,7 +280,7 @@ const ScheduledTextDialog = ({ isOpen, onClose, onSave, item, currentStation, st
             Cancel
           </Button>
           <Button onClick={handleSave} disabled={saving} className="bg-[#7380b6] hover:bg-[#5f6ca3] !text-white [&_svg]:!text-white">
-            {saving ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : <Save className="w-4 h-4 mr-2" />}
+            {saving ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : null}
             Save
           </Button>
         </div>
@@ -496,7 +487,6 @@ const RDSSchedulerPage = () => {
       {/* Toolbar */}
       <div className="flex items-center justify-end mb-6">
         <Button onClick={() => handleAddClick(new Date())} className="bg-[#7380b6] hover:bg-[#5f6ca3] !text-white [&_svg]:!text-white gap-2 h-10 sm:h-11 px-4 sm:px-5 btn-primary">
-          <Plus className="w-5 h-5" />
           New Text
         </Button>
       </div>
@@ -550,7 +540,6 @@ const RDSSchedulerPage = () => {
                 : 'border-zinc-300 text-zinc-400 hover:text-zinc-700'}
               style={station === st.code ? { backgroundColor: st.color || '#7380b6' } : {}}
             >
-              <Radio className="w-4 h-4 mr-2" />
               {st.name}
             </Button>
           ))}
@@ -630,7 +619,6 @@ const RDSSchedulerPage = () => {
             onClick={handleDeleteClick}
             className="border-[#7380b6]/50 text-[#7380b6] hover:bg-[#7380b6]/10"
           >
-            <Trash2 className="w-4 h-4 mr-2" />
             Delete
           </Button>
         </div>

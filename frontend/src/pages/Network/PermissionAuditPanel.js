@@ -4,8 +4,7 @@ import LoadingSkeleton from '../../components/shell/LoadingSkeleton';
 import { StatRow } from '../../components/shell/Overview';
 import { Button } from '../../components/ui/button';
 import {
-  X, ShieldAlert, Clock, User, Filter, ChevronDown,
-  AlertTriangle, Loader2, RefreshCw, Search
+  X,
 } from 'lucide-react';
 
 const API = process.env.REACT_APP_BACKEND_URL;
@@ -82,7 +81,6 @@ export default function PermissionAuditPanel({ token, onClose, inline = false })
         {!inline ? (
           <div className="flex items-center justify-between px-6 py-4 border-b border-zinc-200">
             <div className="flex items-center gap-3">
-              <ShieldAlert className="w-5 h-5 text-amber-500" />
               <div>
                 <h2 className="text-lg font-bold text-zinc-900">Permission Audit Log</h2>
                 <p className="text-xs text-zinc-500">Track blocked actions and troubleshoot access issues</p>
@@ -90,7 +88,7 @@ export default function PermissionAuditPanel({ token, onClose, inline = false })
             </div>
             <div className="flex items-center gap-2">
               <Button variant="outline" size="sm" onClick={fetchData} className="gap-1.5">
-                <RefreshCw className="w-3.5 h-3.5" /> Refresh
+                Refresh
               </Button>
               <button onClick={onClose} className="p-2 rounded-lg hover:bg-zinc-100 text-zinc-500">
                 <X className="w-5 h-5" />
@@ -204,7 +202,6 @@ function StatCard({ label, value, sub, icon: Icon, color }) {
   return (
     <div className="clara-card p-4">
       <div className="flex items-center gap-2 mb-2">
-        <Icon className={`w-4 h-4 ${color}`} />
         <span className="text-xs text-zinc-500">{label}</span>
       </div>
       <p className="text-lg font-bold truncate">{value}</p>

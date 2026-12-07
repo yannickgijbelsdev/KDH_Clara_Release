@@ -10,10 +10,21 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Button } from '../../components/ui/button';
 import { toast } from 'sonner';
 import {
-  ArrowLeft, Download, RefreshCw, Trash2, Copy, Clock,
-  CheckCircle, XCircle, Loader2, HardDrive, Shield, AlertTriangle,
-  Database, FolderArchive, RotateCcw, Server, Search, X,
-  Radio, Network, LayoutGrid, ExternalLink, Zap, Plus, Plug,
+  ArrowLeft,
+  Trash2,
+  CheckCircle,
+  XCircle,
+  Loader2,
+  HardDrive,
+  Shield,
+  RotateCcw,
+  Search,
+  X,
+  Radio,
+  Network,
+  LayoutGrid,
+  ExternalLink,
+  Plug,
 } from 'lucide-react';
 
 const API = process.env.REACT_APP_BACKEND_URL;
@@ -170,7 +181,7 @@ const BackupDetailPanel = ({
             className="gap-1.5 bg-[#7380b6] hover:bg-[#5f6ca3] !text-white [&_svg]:!text-white rounded-full text-xs"
             data-testid="panel-create-backup-btn"
           >
-            {creating ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <HardDrive className="w-3.5 h-3.5" />}
+            {creating ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : null}
             New Backup
           </Button>
           <Button
@@ -180,7 +191,6 @@ const BackupDetailPanel = ({
             className="gap-1.5 rounded-xl border-black/10 text-zinc-600 text-xs"
             data-testid="panel-clone-btn"
           >
-            <Copy className="w-3.5 h-3.5" />
             Clone
           </Button>
           <div className="flex-1" />
@@ -201,7 +211,7 @@ const BackupDetailPanel = ({
         {clones.length > 0 && (
           <div className="px-4 pt-3 pb-1 flex-shrink-0">
             <p className="text-[10px] text-zinc-400 font-semibold mb-2 flex items-center gap-1.5">
-              <Copy className="w-3 h-3" /> Active Clones
+              Active Clones
             </p>
             <div className="space-y-1 mb-2">
               {clones.map(clone => (
@@ -296,9 +306,6 @@ const BackupDetailPanel = ({
         {showRestoreConfirm && (
           <div className="absolute inset-0 bg-white/90 backdrop-blur-sm z-10 flex items-center justify-center p-6 rounded-[20px]" data-testid="restore-confirm-dialog">
             <div className="text-center max-w-xs">
-              <div className="w-12 h-12 rounded-2xl bg-amber-50 flex items-center justify-center mx-auto mb-3">
-                <AlertTriangle className="w-6 h-6 text-amber-500" />
-              </div>
               <h3 className="font-semibold text-zinc-900 mb-1">Restore backup?</h3>
               <p className="text-xs text-zinc-400 mb-4">This will overwrite current data. A safety backup will be created automatically.</p>
               <div className="flex gap-2 justify-center">
@@ -311,7 +318,7 @@ const BackupDetailPanel = ({
                   onClick={() => { onRestore(showRestoreConfirm); setShowRestoreConfirm(null); }}
                   data-testid="restore-confirm-btn"
                 >
-                  <RotateCcw className="w-3.5 h-3.5" /> Restore
+                  Restore
                 </Button>
               </div>
             </div>
@@ -323,9 +330,6 @@ const BackupDetailPanel = ({
           <div className="absolute inset-0 bg-white/90 backdrop-blur-sm z-10 flex items-center justify-center p-6 rounded-[20px]" data-testid="clone-dialog">
             <div className="max-w-xs w-full">
               <div className="flex items-center gap-3 mb-4">
-                <div className="w-10 h-10 rounded-2xl bg-blue-50 flex items-center justify-center">
-                  <Copy className="w-5 h-5 text-blue-500" />
-                </div>
                 <div>
                   <h3 className="font-semibold text-zinc-900 text-sm">Clone Site</h3>
                   <p className="text-[10px] text-zinc-400">Test copy of {site.name}</p>
@@ -350,7 +354,7 @@ const BackupDetailPanel = ({
                   disabled={!cloneName.trim() || cloning}
                   data-testid="clone-confirm-btn"
                 >
-                  {cloning ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Copy className="w-3.5 h-3.5" />}
+                  {cloning ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : null}
                   Clone
                 </Button>
               </div>
@@ -585,7 +589,7 @@ export default function BackupManagementPage() {
                             site={site}
                             index={i}
                             isSelected={selectedSite?.id === site.id}
-                            onClick={() => setSelectedSite(selectedSite?.id === site.id ? null : site)}
+                            onClick={() => setSelectedSite(!(selectedSite?.id === site.id) && site)}
                             backupCount={sbc.count}
                             lastBackupTime={sbc.lastBackup ? timeAgo(sbc.lastBackup) : null}
                           />

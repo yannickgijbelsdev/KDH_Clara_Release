@@ -14,8 +14,16 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '
 import { Switch } from '../../components/ui/switch';
 import { toast } from 'sonner';
 import {
-  Plus, Crown, Shield, Trash2, Edit, Copy, Eye, Settings, Users, Globe,
-  ShieldCheck, Loader2, UserPlus, Lock
+  Shield,
+  Trash2,
+  Edit,
+  Copy,
+  Eye,
+  Settings,
+  Users,
+  Globe,
+  ShieldCheck,
+  Loader2,
 } from 'lucide-react';
 import { getAvatarUrl } from '../../utils/avatar';
 import { confirmAction, promptText } from '../../lib/dialogs';
@@ -180,7 +188,6 @@ export default function NetworkAdminManager({ open, onClose, inline = false }) {
     <div className="space-y-4">
       <div className="flex items-center justify-between p-3 rounded-2xl bg-white ring-1 ring-black/[0.06]">
         <div className="flex items-center gap-3">
-          <Lock className="w-4 h-4 text-amber-400" />
           <div>
             <p className="text-sm font-medium text-zinc-900">Read Only</p>
             <p className="text-xs text-zinc-500">Can view everything but cannot make changes</p>
@@ -199,7 +206,6 @@ export default function NetworkAdminManager({ open, onClose, inline = false }) {
           return (
             <div key={cat.id} className="flex items-center justify-between p-3 rounded-2xl bg-white ring-1 ring-black/[0.06]">
               <div className="flex items-center gap-3">
-                <Icon className="w-4 h-4 text-zinc-400" />
                 <div>
                   <p className="text-sm font-medium text-zinc-900">{cat.label}</p>
                   <p className="text-xs text-zinc-500">{cat.description}</p>
@@ -292,7 +298,6 @@ export default function NetworkAdminManager({ open, onClose, inline = false }) {
         <DialogContent className="bg-white border-zinc-200 max-w-lg max-h-[80vh] overflow-y-auto" data-testid="add-admin-dialog">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
-              <UserPlus className="w-5 h-5 text-emerald-400" />
               {tempPassword ? 'Admin Created' : 'Add Network Admin'}
             </DialogTitle>
           </DialogHeader>
@@ -390,7 +395,6 @@ export default function NetworkAdminManager({ open, onClose, inline = false }) {
         <DialogContent className="bg-white border-zinc-200 max-w-lg max-h-[80vh] overflow-y-auto" data-testid="edit-permissions-dialog">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
-              <Shield className="w-5 h-5 text-blue-400" />
               Permissions: {editingAdmin?.name}
             </DialogTitle>
           </DialogHeader>
@@ -420,7 +424,6 @@ export default function NetworkAdminManager({ open, onClose, inline = false }) {
       <DialogContent className="bg-white border-zinc-200 max-w-2xl max-h-[85vh] overflow-y-auto" data-testid="network-admin-manager">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2 text-xl">
-            <Crown className="w-5 h-5 text-[#7380b6]" />
             Network Admins
           </DialogTitle>
         </DialogHeader>

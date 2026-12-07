@@ -8,11 +8,35 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Button } from '../../components/ui/button';
 import { toast } from 'sonner';
 import {
-  Shield, Users, Building, Calendar, FileText, Image, Radio,
-  Settings, Globe, Globe2, MessageCircle, Rss, Layers, Folder,
-  List, Volume2, ExternalLink, RefreshCw, Database, Code,
-  Search, ChevronDown, ChevronRight, Copy, Check, Loader2, ArrowLeft,
-  HardDrive, Network, LayoutGrid, X,
+  Shield,
+  Users,
+  Building,
+  Calendar,
+  FileText,
+  Image,
+  Radio,
+  Settings,
+  Globe,
+  Globe2,
+  MessageCircle,
+  Rss,
+  Layers,
+  Folder,
+  List,
+  Volume2,
+  ExternalLink,
+  RefreshCw,
+  Database,
+  Code,
+  Search,
+  Copy,
+  Check,
+  Loader2,
+  ArrowLeft,
+  HardDrive,
+  Network,
+  LayoutGrid,
+  X,
 } from 'lucide-react';
 
 const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
@@ -163,7 +187,6 @@ const EndpointDetailPanel = ({ category, data, onClose, color }) => {
         <div className="flex-1 overflow-y-auto">
           {filtered.length === 0 ? (
             <div className="text-center py-10">
-              <Code className="w-8 h-8 text-zinc-300 mx-auto mb-2" />
               <p className="text-xs text-zinc-400">No endpoints found</p>
             </div>
           ) : (
@@ -275,7 +298,7 @@ const ApiExplorerPage = () => {
                   index={i}
                   color={CATEGORY_COLORS[i % CATEGORY_COLORS.length]}
                   isSelected={selectedCategory === catName}
-                  onClick={() => setSelectedCategory(selectedCategory === catName ? null : catName)}
+                  onClick={() => setSelectedCategory(!(selectedCategory === catName) && catName)}
                 />
               ))}
           </div>

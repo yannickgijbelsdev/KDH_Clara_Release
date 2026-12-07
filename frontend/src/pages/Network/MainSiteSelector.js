@@ -2,7 +2,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { ArrowRight, LogOut } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { useInbox } from '../../lib/inbox';
 import { SkyIcon, SkyAmbience, FocusIcon, FocusAmbience } from '../../components/shell/SkyScene';
@@ -136,7 +135,7 @@ export default function MainSiteSelector() {
           <span className="h-5 w-px bg-zinc-300" />
           <span className="font-display font-bold text-[18px] tracking-tight">Clara</span>
           <button type="button" onClick={logout} className="ml-auto h-10 px-4 rounded-full bg-white clara-soft text-[13px] font-medium text-zinc-600 hover:text-zinc-900 inline-flex items-center gap-2" data-testid="selector-signout">
-            <LogOut className="w-4 h-4" /> Sign out
+            Sign out
           </button>
         </div>
 
@@ -170,9 +169,6 @@ export default function MainSiteSelector() {
                 <Pill tone={ROLE_TONE[last.role] || 'neutral'}>{roleLabel(last.role)}</Pill>
                 <span className="text-[12px] text-zinc-500">{(TYPES[last.site_type] || TYPES.custom).label}</span>
               </span>
-            </span>
-            <span className="relative w-11 h-11 rounded-full bg-[#7380b6] text-white flex items-center justify-center transition-transform group-hover:translate-x-1">
-              <ArrowRight className="w-5 h-5" />
             </span>
           </motion.button>
         )}
@@ -211,7 +207,7 @@ export default function MainSiteSelector() {
                         <span className="block text-[13px] text-zinc-500 truncate">{type.label} · /{site.slug}</span>
                       </span>
                       <span className="flex items-center gap-1.5 text-[13px] font-medium text-[#5f6ca3] opacity-0 -translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 transition-all">
-                        Open <ArrowRight className="w-4 h-4" />
+                        Open 
                       </span>
                     </motion.button>
                   );

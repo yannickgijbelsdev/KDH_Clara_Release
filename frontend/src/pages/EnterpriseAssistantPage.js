@@ -4,8 +4,14 @@ import { useMainSite } from '../context/MainSiteContext';
 import { useAuth } from '../context/AuthContext';
 import { Button } from '../components/ui/button';
 import {
-  Code2, Sparkles, Send, Loader2, Plus, Trash2,
-  ChevronLeft, Copy, Check, Eye, EyeOff, X
+  Code2,
+  Sparkles,
+  Send,
+  Loader2,
+  Trash2,
+  ChevronLeft,
+  Check,
+  X,
 } from 'lucide-react';
 import axios from 'axios';
 
@@ -195,7 +201,7 @@ export default function EnterpriseAssistantPage() {
         <div className="w-56 border-r border-zinc-100 flex flex-col bg-zinc-50/50 flex-shrink-0">
           <div className="p-3">
             <Button onClick={() => startNewChat(mode)} className="w-full justify-start gap-2 bg-[#7380b6] hover:bg-[#5f6ca3] !text-white [&_svg]:!text-white border-0 h-9 text-xs" data-testid="new-chat-btn">
-              <Plus className="w-3.5 h-3.5" /> New chat
+              New chat
             </Button>
           </div>
           <div className="flex-1 overflow-y-auto px-2 space-y-0.5">
@@ -228,9 +234,6 @@ export default function EnterpriseAssistantPage() {
               <ChevronLeft className="w-4 h-4 rotate-180" />
             </button>
           )}
-          <div className={`w-7 h-7 rounded-lg bg-gradient-to-br ${cfg.color} flex items-center justify-center`}>
-            <CfgIcon className="w-3.5 h-3.5 text-white" />
-          </div>
           <div className="flex-1 min-w-0">
             <h2 className="text-sm font-semibold text-zinc-900">Clara Enterprise Assistant</h2>
             <p className="text-[10px] text-zinc-400">{cfg.label} — {mainSite?.name}</p>
@@ -247,9 +250,6 @@ export default function EnterpriseAssistantPage() {
           <div className="max-w-3xl mx-auto px-4 py-6 space-y-6">
             {messages.length === 0 && (
               <div className="text-center py-20">
-                <div className={`w-14 h-14 rounded-2xl bg-gradient-to-br ${cfg.color} flex items-center justify-center mx-auto mb-4`}>
-                  <CfgIcon className="w-7 h-7 text-white" />
-                </div>
                 <h3 className="text-lg font-semibold text-zinc-900 mb-1">
                   {mode === 'code' ? 'What would you like to build?' : 'How can I help?'}
                 </h3>
@@ -288,13 +288,12 @@ export default function EnterpriseAssistantPage() {
                         <button onClick={() => handleCopy(msg.text, idx)}
                           className="flex items-center gap-1 px-2.5 py-1 rounded-lg bg-zinc-100 hover:bg-zinc-200 text-zinc-500 hover:text-zinc-700 text-[11px] transition-colors"
                           data-testid={`copy-code-${idx}`}>
-                          {copied === idx ? <Check className="w-3 h-3 text-green-500" /> : <Copy className="w-3 h-3" />}
+                          {copied === idx ? <Check className="w-3 h-3 text-green-500" /> : null}
                           {copied === idx ? 'Copied' : 'Copy code'}
                         </button>
-                        <button onClick={() => { setShowPreview(showPreview === idx ? null : idx); setPreviewTab('preview'); }}
+                        <button onClick={() => { setShowPreview(!(showPreview === idx) && idx); setPreviewTab('preview'); }}
                           className="flex items-center gap-1 px-2.5 py-1 rounded-lg bg-zinc-100 hover:bg-zinc-200 text-zinc-500 hover:text-zinc-700 text-[11px] transition-colors"
                           data-testid={`preview-code-${idx}`}>
-                          {showPreview === idx ? <EyeOff className="w-3 h-3" /> : <Eye className="w-3 h-3" />}
                           {showPreview === idx ? 'Hide preview' : 'Live preview'}
                         </button>
                       </div>
@@ -306,9 +305,6 @@ export default function EnterpriseAssistantPage() {
 
             {loading && (
               <div className="flex gap-3">
-                <div className={`w-7 h-7 rounded-lg bg-gradient-to-br ${cfg.color} flex items-center justify-center flex-shrink-0`}>
-                  <CfgIcon className="w-3.5 h-3.5 text-white" />
-                </div>
                 <div className="px-4 py-3 rounded-2xl bg-zinc-50 border border-zinc-200">
                   <div className="flex items-center gap-2 text-zinc-400 text-sm">
                     <Loader2 className="w-3.5 h-3.5 animate-spin" /> Thinking...
@@ -356,9 +352,6 @@ export default function EnterpriseAssistantPage() {
             <div className="fixed top-[80px] right-5 bottom-5 z-50 w-[520px] max-w-[calc(100vw-40px)] bg-white rounded-2xl shadow-[0_8px_40px_rgba(0,0,0,0.12)] flex flex-col animate-[slide-in-right_0.2s_ease-out] overflow-hidden" data-testid="preview-panel">
               <div className="flex items-center justify-between px-4 py-3 border-b border-zinc-100">
                 <div className="flex items-center gap-3">
-                  <div className="w-7 h-7 rounded-lg bg-gradient-to-br from-violet-500 to-indigo-600 flex items-center justify-center">
-                    <Code2 className="w-3.5 h-3.5 text-white" />
-                  </div>
                   <div>
                     <h3 className="text-sm font-semibold text-zinc-900">Code Output</h3>
                     <p className="text-[10px] text-zinc-400">Clara Enterprise Code Assistant</p>
@@ -371,11 +364,11 @@ export default function EnterpriseAssistantPage() {
               <div className="flex border-b border-zinc-100">
                 <button onClick={() => setPreviewTab('preview')}
                   className={`flex-1 px-4 py-2.5 text-xs font-medium transition-colors ${previewTab === 'preview' ? 'text-violet-600 border-b-2 border-violet-500' : 'text-zinc-400 hover:text-zinc-600'}`}>
-                  <Eye className="w-3 h-3 inline mr-1.5" />Live Preview
+                  Live Preview
                 </button>
                 <button onClick={() => setPreviewTab('code')}
                   className={`flex-1 px-4 py-2.5 text-xs font-medium transition-colors ${previewTab === 'code' ? 'text-violet-600 border-b-2 border-violet-500' : 'text-zinc-400 hover:text-zinc-600'}`}>
-                  <Code2 className="w-3 h-3 inline mr-1.5" />Source Code
+                  Source Code
                 </button>
               </div>
               <div className="flex-1 overflow-hidden">
@@ -399,7 +392,7 @@ export default function EnterpriseAssistantPage() {
                       <span className="text-[10px] text-zinc-400 font-mono">HTML</span>
                       <button onClick={() => { navigator.clipboard.writeText(code); setCopied('panel'); setTimeout(() => setCopied(null), 2000); }}
                         className="flex items-center gap-1 px-2.5 py-1 rounded-lg bg-zinc-100 hover:bg-zinc-200 text-zinc-500 text-[11px] transition-colors">
-                        {copied === 'panel' ? <Check className="w-3 h-3 text-green-500" /> : <Copy className="w-3 h-3" />}
+                        {copied === 'panel' ? <Check className="w-3 h-3 text-green-500" /> : null}
                         {copied === 'panel' ? 'Copied' : 'Copy'}
                       </button>
                     </div>
@@ -407,9 +400,6 @@ export default function EnterpriseAssistantPage() {
                       <code>{code}</code>
                     </pre>
                     <div className="mt-4 flex items-center gap-2 text-[10px] text-zinc-400">
-                      <div className="w-4 h-4 rounded bg-gradient-to-br from-violet-500 to-indigo-600 flex items-center justify-center flex-shrink-0">
-                        <Code2 className="w-2.5 h-2.5 text-white" />
-                      </div>
                       Generated by Clara Enterprise Code Assistant
                     </div>
                   </div>

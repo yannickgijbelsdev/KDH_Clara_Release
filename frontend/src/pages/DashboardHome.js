@@ -3,8 +3,16 @@ import { useNavigate } from 'react-router-dom';
 import axios from 'axios';
 import { motion } from 'framer-motion';
 import {
-  AlarmClock, ArrowRight, Bell, CalendarDays, CheckCircle2, ChevronRight, ClipboardCheck, CornerUpLeft, FileText, Mic,
-  MessageCircle, Moon, Plus, Radio, Sun, Sunset, Wifi,
+  AlarmClock,
+  Bell,
+  CalendarDays,
+  CheckCircle2,
+  ChevronRight,
+  ClipboardCheck,
+  CornerUpLeft,
+  MessageCircle,
+  Plus,
+  Radio,
 } from 'lucide-react';
 import { SkyIcon, SkyAmbience, FocusIcon, FocusAmbience } from '../components/shell/SkyScene';
 import { useMainSite } from '../context/MainSiteContext';
@@ -57,7 +65,7 @@ function Attention({ items }) {
   if (!items.length) {
     return (
       <motion.div {...rise(1)} className="flex items-center gap-2.5 px-1 text-sm text-zinc-500" data-testid="dashboard-all-clear">
-        <CheckCircle2 className="w-4 h-4 text-emerald-500" /> Nothing needs your attention right now.
+        Nothing needs your attention right now.
       </motion.div>
     );
   }
@@ -77,7 +85,6 @@ function Attention({ items }) {
             <span className="block text-[22px] leading-none font-bold text-zinc-900 tabular-nums">{it.value}</span>
             <span className="block mt-1 text-[12.5px] text-zinc-500 truncate">{it.label}</span>
           </span>
-          <ArrowRight className="w-4 h-4 text-zinc-300 group-hover:text-zinc-600 transition-colors" />
         </motion.button>
       ))}
     </div>
@@ -122,7 +129,6 @@ function OnAir({ shows, now, onOpen, onCalendar }) {
         </button>
       ) : (
         <div className="flex items-center gap-4 rounded-[22px] bg-zinc-50 p-5">
-          <span className="w-11 h-11 rounded-full bg-white flex items-center justify-center text-zinc-400"><Mic className="w-5 h-5" /></span>
           <div>
             <p className="text-[15px] font-semibold text-zinc-900">Off air</p>
             <p className="text-[13px] text-zinc-500">{later.length ? `Next up at ${later[0].start_time}` : 'Nothing else scheduled today'}</p>
@@ -193,7 +199,6 @@ function Recent({ items, onOpen, onAll, i }) {
         <p className="text-sm text-zinc-500">Articles you work on show up here.</p>
       ) : items.map((c) => (
         <button key={c.id} type="button" onClick={() => onOpen(c)} className="w-full flex items-center gap-3 py-2.5 border-b border-zinc-100 last:border-0 text-left hover:opacity-80">
-          <FileText className="w-4 h-4 text-zinc-400 shrink-0" />
           <span className="min-w-0 flex-1">
             <span className="block text-sm text-zinc-900 truncate">{c.title || 'Untitled'}</span>
             <span className="block text-xs text-zinc-500">Edited {timeAgo(c.updated_at)} ago</span>
@@ -219,7 +224,6 @@ function Devices({ members, onOpen, i }) {
       <div className="flex items-end gap-2">
         <span className="text-[34px] leading-none font-bold text-zinc-900 tabular-nums">{online}</span>
         <span className="text-sm text-zinc-500 pb-1">of {members.length} online</span>
-        <Wifi className={`w-5 h-5 ml-auto mb-1 ${online === members.length ? 'text-emerald-500' : 'text-amber-500'}`} />
       </div>
       {offline.length > 0 && (
         <div className="mt-4">
@@ -344,7 +348,7 @@ export default function DashboardHome() {
               {now.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })} · {hhmm(now)}
               {reminder && (
                 <button type="button" onClick={() => setPanelOpen(true)} className="ml-3 inline-flex items-center gap-1 text-amber-700 hover:underline">
-                  <AlarmClock className="w-3.5 h-3.5" /> {reminder.title} at {new Date(reminder.remind_at).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}
+                  {reminder.title} at {new Date(reminder.remind_at).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}
                 </button>
               )}
             </p>

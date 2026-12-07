@@ -2,7 +2,11 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import axios from 'axios';
 import { toast } from 'sonner';
 import {
-  ArrowLeft, Check, ExternalLink, ImageOff, KeyRound, Loader2, Lock, Search, Settings2, Sparkles, X,
+  Check,
+  KeyRound,
+  Loader2,
+  Search,
+  X,
 } from 'lucide-react';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '../ui/dialog';
 import { Switch } from '../ui/switch';
@@ -50,7 +54,7 @@ function Sources({ providers, canManage, onSaved, onBack }) {
   return (
     <div className="flex-1 overflow-y-auto px-6 py-5">
       <button type="button" onClick={onBack} className="inline-flex items-center gap-1.5 text-sm text-zinc-500 hover:text-zinc-900">
-        <ArrowLeft className="w-4 h-4" /> Back to photos
+        Back to photos
       </button>
       <h3 className="text-base font-semibold text-zinc-900 mt-4">Sources</h3>
       <p className="text-sm text-zinc-500 mt-1 max-w-xl">
@@ -85,7 +89,7 @@ function Sources({ providers, canManage, onSaved, onBack }) {
                   />
                 </div>
                 <a href={p.key_url} target="_blank" rel="noreferrer" className="h-9 px-3 rounded-xl text-xs font-medium text-zinc-600 hover:bg-zinc-100 inline-flex items-center gap-1">
-                  Get a key <ExternalLink className="w-3 h-3" />
+                  Get a key 
                 </a>
                 {p.key_source === 'site' && (
                   <button type="button" onClick={() => setKeys((k) => ({ ...k, [p.id]: '' }))} className="h-9 px-3 rounded-xl text-xs font-medium text-rose-600 hover:bg-rose-50">
@@ -205,7 +209,7 @@ export default function StockPhotoPicker({ open, onOpenChange, title = '', excer
             <DialogDescription className="text-sm text-zinc-500">Free to use · photographer and license are credited for you</DialogDescription>
           </div>
           <button type="button" onClick={() => setView(view === 'sources' ? 'photos' : 'sources')} className="ml-auto h-9 px-3 rounded-full text-sm text-zinc-600 hover:bg-zinc-100 inline-flex items-center gap-1.5" data-testid="stock-sources-btn">
-            <Settings2 className="w-4 h-4" /> Sources
+            Sources
           </button>
           <button type="button" onClick={() => onOpenChange(false)} className="w-9 h-9 rounded-full flex items-center justify-center text-zinc-500 hover:bg-zinc-100" aria-label="Close">
             <X className="w-4 h-4" />
@@ -240,7 +244,7 @@ export default function StockPhotoPicker({ open, onOpenChange, title = '', excer
 
                 {ideas.length > 0 && (
                   <div className="flex items-center gap-2 overflow-x-auto pb-0.5" data-testid="stock-ideas">
-                    <span className="shrink-0 inline-flex items-center gap-1 text-xs font-medium text-[#7380b6]"><Sparkles className="w-3.5 h-3.5" /> From your headline</span>
+                    <span className="shrink-0 inline-flex items-center gap-1 text-xs font-medium text-[#7380b6]">From your headline</span>
                     {ideas.map((idea) => (
                       <button
                         key={idea}
@@ -267,7 +271,7 @@ export default function StockPhotoPicker({ open, onOpenChange, title = '', excer
                       title={p.ready ? p.license : 'Needs an API key'}
                       data-testid={`stock-tab-${p.id}`}
                     >
-                      {!p.ready && <Lock className="w-3 h-3" />}{p.name}
+                      {p.name}
                     </button>
                   ))}
                   {ran && <span className="ml-auto shrink-0 text-xs text-zinc-400">{total > 0 ? `${total.toLocaleString('en')} results` : ''}</span>}
@@ -350,7 +354,7 @@ export default function StockPhotoPicker({ open, onOpenChange, title = '', excer
                     </dl>
                     {picked.page_url && (
                       <a href={picked.page_url} target="_blank" rel="noreferrer" className="mt-4 inline-flex items-center gap-1 text-xs text-zinc-500 hover:text-zinc-900">
-                        View on {picked.provider_name} <ExternalLink className="w-3 h-3" />
+                        View on {picked.provider_name} 
                       </a>
                     )}
                     <p className="mt-4 text-xs text-zinc-500 leading-relaxed">

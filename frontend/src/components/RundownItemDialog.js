@@ -3,8 +3,15 @@ import { useState, useEffect, useMemo, useRef, useCallback } from 'react';
 import axios from 'axios';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
-  Music, Mic, FileText, Radio, Clock, Wand2,
-  ChevronLeft, ChevronRight, X, Zap, Loader2
+  Music,
+  Mic,
+  FileText,
+  Radio,
+  ChevronLeft,
+  ChevronRight,
+  X,
+  Zap,
+  Loader2,
 } from 'lucide-react';
 import { Dialog, DialogContent } from './ui/dialog';
 import { Button } from './ui/button';
@@ -246,7 +253,6 @@ const RundownItemDialog = ({ open, onOpenChange, showId, editingItem, onSaved, s
                       {estimatedDuration && (
                         <div className="flex items-center justify-between p-3 bg-zinc-50 border border-zinc-200 rounded-xl">
                           <div className="flex items-center gap-2 text-sm">
-                            <Clock className="w-4 h-4 text-zinc-400" />
                             <span className="text-zinc-600">
                               Estimated: <span className="font-mono font-semibold text-zinc-900">{estimatedDuration}</span>
                             </span>
@@ -255,7 +261,7 @@ const RundownItemDialog = ({ open, onOpenChange, showId, editingItem, onSaved, s
                           <Button type="button" size="sm" data-testid="apply-duration-btn"
                             onClick={applyEstimatedDuration}
                             className="h-7 px-3 bg-[#7380b6] hover:bg-[#5f6ca3] !text-white [&_svg]:!text-white text-xs gap-1 rounded-full">
-                            <Wand2 className="w-3 h-3" /> Apply
+                            Apply
                           </Button>
                         </div>
                       )}

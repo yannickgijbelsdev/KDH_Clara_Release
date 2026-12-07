@@ -9,7 +9,7 @@ import {
   DialogFooter,
 } from './ui/dialog';
 import { Button } from './ui/button';
-import { Shield, ShieldAlert, ChevronRight } from 'lucide-react';
+import { ShieldAlert, ChevronRight } from 'lucide-react';
 import axios from 'axios';
 import { toast } from 'sonner';
 import TwoFactorSetup from './TwoFactorSetup';
@@ -57,7 +57,6 @@ const TwoFactorEnforcement = ({ user, onComplete, onSkipped }) => {
         >
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
-              <Shield className="w-5 h-5 text-emerald-500" />
               Set up two-factor authentication
             </DialogTitle>
           </DialogHeader>
@@ -99,7 +98,6 @@ const TwoFactorEnforcement = ({ user, onComplete, onSkipped }) => {
             className="w-full h-12 bg-[#7380b6] hover:bg-[#5f6ca3] !text-white [&_svg]:!text-white font-semibold gap-2"
             data-testid="2fa-setup-btn"
           >
-            <Shield className="w-4 h-4" />
             Set up 2FA now
             <ChevronRight className="w-4 h-4 ml-auto" />
           </Button>

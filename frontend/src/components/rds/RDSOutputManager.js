@@ -3,25 +3,17 @@ import { useState, useEffect, useCallback } from 'react';
 import LoadingSkeleton from '../../components/shell/LoadingSkeleton';
 import axios from 'axios';
 import {
-  Radio,
-  Plus,
   Trash2,
-  Save,
   Copy,
   Check,
-  Clock,
   Music,
   Mic,
   Type,
   Loader2,
   Settings,
-  Link,
-  ToggleLeft,
-  ToggleRight,
   Pencil,
   X,
   Users,
-  Volume2,
 } from 'lucide-react';
 import { Button } from '../ui/button';
 import { Input } from '../ui/input';
@@ -99,7 +91,6 @@ const OutputItemRow = ({ item, index, onUpdate }) => {
 
       {/* Duration */}
       <div className="flex items-center gap-2">
-        <Clock className="w-4 h-4 text-zinc-500" />
         <Input
           type="number"
           min="1"
@@ -290,7 +281,7 @@ const OutputDialog = ({ isOpen, onClose, onSave, output, station }) => {
             Cancel
           </Button>
           <Button onClick={handleSave} disabled={saving} className="bg-[#7380b6] hover:bg-[#5f6ca3] !text-white [&_svg]:!text-white">
-            {saving ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : <Save className="w-4 h-4 mr-2" />}
+            {saving ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : null}
             Save
           </Button>
         </div>
@@ -486,7 +477,6 @@ const RDSOutputManager = ({ station, stationName, color }) => {
           </div>
         </div>
         <Button onClick={handleCreate} className={`${colors.button} text-white`}>
-          <Plus className="w-4 h-4 mr-2" />
           New Output
         </Button>
       </div>
@@ -494,7 +484,6 @@ const RDSOutputManager = ({ station, stationName, color }) => {
       {/* Outputs Grid */}
       {outputs.length === 0 ? (
         <div className="text-center py-8 text-zinc-500">
-          <Link className="w-10 h-10 mx-auto mb-3 opacity-50" />
           <p>No outputs configured yet</p>
           <p className="text-sm">Create an output for Streaming, DAB, FM, etc.</p>
         </div>

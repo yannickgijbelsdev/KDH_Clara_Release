@@ -1,5 +1,5 @@
 import { useMemo, useState, useEffect } from 'react';
-import { Search, CheckCircle, Loader2, Save } from 'lucide-react';
+import { Search, Loader2, Save } from 'lucide-react';
 import { toast } from 'sonner';
 import { Input } from '../../ui/input';
 import { Button } from '../../ui/button';
@@ -79,7 +79,6 @@ export const GeoPolicyEditor = ({ servers, countries, onSaved }) => {
               <span className="font-mono text-[11px] w-6 text-zinc-500">{c.code}</span>
               <span className="text-sm text-zinc-700 flex-1">{c.name}</span>
               <span className={`text-[10px] font-semibold ${on ? 'text-emerald-600' : 'text-zinc-400'}`}>{on ? 'Allowed' : 'Blocked'}</span>
-              {on && <CheckCircle className="w-3.5 h-3.5 text-emerald-500" />}
             </button>
           );
         })}

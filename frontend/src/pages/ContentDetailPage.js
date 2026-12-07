@@ -13,37 +13,16 @@ import MainSiteContext from '../context/MainSiteContext';
 import { isImageFile, isOversized } from '../utils/imageResize';
 import {
   ArrowLeft,
-  Edit2,
-  Trash2,
-  Save,
   X,
   FileText,
   Link,
   BookOpen,
-  Globe,
-  Folder,
   CheckCircle,
   AlertCircle,
   Clock,
-  Upload,
-  RefreshCw,
-  ExternalLink,
   Check,
-  Image,
   Loader2,
-  User,
-  History,
-  Download,
-  ChevronDown,
-  ChevronUp,
   Calendar,
-  Sparkles,
-  Pencil,
-  Undo2,
-  Copyright,
-  Send,
-  Image as ImageIcon,
-  Share2,
 } from 'lucide-react';
 import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';
@@ -818,7 +797,6 @@ const ContentDetailPage = () => {
           </div>
           <div className="flex items-center gap-x-3 gap-y-1 text-xs text-zinc-500 flex-wrap">
             <span className="flex items-center gap-1">
-              <TypeIcon className="w-3.5 h-3.5" />
               {content.type.charAt(0).toUpperCase() + content.type.slice(1)}
             </span>
             {content.category?.name && (
@@ -839,7 +817,6 @@ const ContentDetailPage = () => {
             )}
             {content.last_edited_by_name && content.last_edited_by_name !== content.created_by_name && (
               <span className="inline-flex items-center gap-1" title={`Last edited by ${content.last_edited_by_name}`}>
-                <Pencil className="w-3 h-3 text-zinc-400" />
                 <img
                   src={getAvatarUrl({ avatar_url: content.last_edited_by_avatar })}
                   alt=""
@@ -860,11 +837,6 @@ const ContentDetailPage = () => {
                 }`}
                 title="Manage image rights"
               >
-                {rightsMissing ? (
-                  <AlertCircle className="w-3 h-3" />
-                ) : (
-                  <Copyright className="w-3 h-3" />
-                )}
                 Image rights
                 {rightsMissing && (
                   <span className="ml-0.5 text-[10px] font-bold">· {imageRights.missing} missing</span>
@@ -877,7 +849,7 @@ const ContentDetailPage = () => {
                 data-testid="edit-history-btn"
                 className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-zinc-100 hover:bg-zinc-200 text-[11px] font-medium text-zinc-700 transition"
               >
-                <History className="w-3 h-3" /> History
+                History
                 {auditLogs.length > 0 && <span className="ml-0.5 text-[10px] text-zinc-500">· {auditLogs.length}</span>}
               </button>
             )}
@@ -978,9 +950,6 @@ const ContentDetailPage = () => {
 
             {content.status === 'ready' && !isApproved && !isRejected && (
               <div className="relative group">
-                <span className="w-9 h-9 rounded-full bg-amber-400 flex items-center justify-center flex-shrink-0 cursor-help">
-                  <Clock className="w-4 h-4 !text-white" strokeWidth={3} />
-                </span>
                 <span className="pointer-events-none absolute top-full left-1/2 -translate-x-1/2 mt-2 whitespace-nowrap bg-zinc-900 text-white text-xs px-2.5 py-1.5 rounded-lg shadow-lg opacity-0 group-hover:opacity-100 transition-opacity z-10">
                   Pending approval — admin must review before publishing
                 </span>
@@ -1055,7 +1024,6 @@ const ContentDetailPage = () => {
                 onClick={() => setShareOpen(true)}
                 className="gap-2 rounded-full px-4 border-zinc-200 text-zinc-700 hover:bg-zinc-50"
               >
-                <Share2 className="w-4 h-4" />
                 Share
               </Button>
             )}
@@ -1135,7 +1103,6 @@ const ContentDetailPage = () => {
                     </div>
                   )}
                   <div className="flex items-start gap-3">
-                    <SyncIcon className={`w-5 h-5 mt-0.5 ${config.color}`} />
                     <div>
                       <p className="text-zinc-700 font-medium">
                         {ps.wordpress_site_name}
@@ -1171,7 +1138,6 @@ const ContentDetailPage = () => {
                       onClick={() => window.open(ps.wp_permalink, '_blank')}
                       className="gap-2 bg-transparent border-zinc-300 text-zinc-600 hover:bg-zinc-100"
                     >
-                      <ExternalLink className="w-4 h-4" />
                       View
                     </Button>
                   )}
@@ -1181,7 +1147,6 @@ const ContentDetailPage = () => {
                       onClick={openPublishDialog}
                       className="gap-2 bg-[#7380b6] hover:bg-[#5f6ca3] !text-white [&_svg]:!text-white"
                     >
-                      <RefreshCw className="w-4 h-4" />
                       Retry
                     </Button>
                   )}
@@ -1206,7 +1171,6 @@ const ContentDetailPage = () => {
                   onClick={() => setIsEditing(true)}
                   className="gap-2 bg-transparent border-zinc-300 text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900"
                 >
-                  <Edit2 className="w-4 h-4" />
                   Edit
                 </Button>
                 <Button
@@ -1216,7 +1180,6 @@ const ContentDetailPage = () => {
                   onClick={() => setDeleteDialogOpen(true)}
                   className="gap-2 bg-transparent border-zinc-300 text-[#7380b6] hover:bg-[#7380b6]/10 hover:text-[#7380b6]"
                 >
-                  <Trash2 className="w-4 h-4" />
                   Delete
                 </Button>
               </div>
@@ -1242,7 +1205,6 @@ const ContentDetailPage = () => {
                 disabled={saving}
                 className="gap-2 bg-[#7380b6] hover:bg-[#5f6ca3] !text-white [&_svg]:!text-white"
               >
-                <Save className="w-4 h-4" />
                 {saving ? 'Saving...' : 'Save'}
               </Button>
             </div>
@@ -1342,7 +1304,6 @@ const ContentDetailPage = () => {
                       className="text-zinc-600 focus:text-zinc-900 focus:bg-zinc-100"
                     >
                       <div className="flex items-center gap-2">
-                        <Folder className="w-4 h-4 text-[#7380b6]" />
                         <span>{cat.name}</span>
                       </div>
                     </SelectItem>
@@ -1362,7 +1323,6 @@ const ContentDetailPage = () => {
                   rel="noopener noreferrer"
                   className="flex items-center gap-2 text-violet-400 hover:text-violet-300 mt-1"
                 >
-                  <Globe className="w-4 h-4" />
                   {content.external_url}
                 </a>
               </div>
@@ -1433,7 +1393,6 @@ const ContentDetailPage = () => {
                       className="rounded-2xl border-2 border-dashed border-zinc-300 bg-zinc-50 hover:bg-zinc-100 transition-colors py-9 text-zinc-500 text-sm flex flex-col items-center gap-2 disabled:opacity-50"
                       data-testid="upload-featured-image-empty"
                     >
-                      <ImageIcon className="w-6 h-6 text-zinc-400" />
                       {newsFeaturedUploading ? 'Uploading…' : 'Upload your own'}
                     </button>
                     <button
@@ -1442,7 +1401,6 @@ const ContentDetailPage = () => {
                       className="rounded-2xl border-2 border-dashed border-[#7380b6]/40 bg-[#7380b6]/5 hover:bg-[#7380b6]/10 transition-colors py-9 text-[#5f6ca3] text-sm flex flex-col items-center gap-2"
                       data-testid="stock-featured-image-empty"
                     >
-                      <Sparkles className="w-6 h-6" />
                       Find a stock photo
                       <span className="text-[11px] text-zinc-500 -mt-1">Ideas based on the title</span>
                     </button>
@@ -1551,7 +1509,6 @@ const ContentDetailPage = () => {
               <div>
                 <Label className="text-zinc-500 text-xs">Source</Label>
                 <div className="flex items-center gap-2 mt-1">
-                  <Globe className="w-4 h-4 text-blue-400" />
                   <span className="text-zinc-600">{content.source}</span>
                 </div>
               </div>
@@ -1567,7 +1524,6 @@ const ContentDetailPage = () => {
             <DialogHeader className="p-5 border-b border-zinc-200">
               <div className="flex items-center justify-between gap-3">
                 <div className="flex items-center gap-2">
-                  <History className="w-5 h-5 text-[#7380b6]" />
                   <DialogTitle>Edit History</DialogTitle>
                   {auditLogs.length > 0 && (
                     <span className="px-2 py-0.5 bg-zinc-100 rounded-full text-xs text-zinc-600">{auditLogs.length} {auditLogs.length === 1 ? 'entry' : 'entries'}</span>
@@ -1582,7 +1538,7 @@ const ContentDetailPage = () => {
                     className="gap-2"
                     data-testid="export-history-pdf-btn"
                   >
-                    {exportingPdf ? <Loader2 className="w-4 h-4 animate-spin" /> : <Download className="w-4 h-4" />}
+                    {exportingPdf ? <Loader2 className="w-4 h-4 animate-spin" /> : null}
                     Export PDF
                   </Button>
                 )}
@@ -1639,7 +1595,7 @@ const ContentDetailPage = () => {
                               className="h-7 gap-1 text-[11px] text-zinc-700 hover:bg-amber-50 hover:border-amber-300 hover:text-amber-700"
                               data-testid={`rollback-btn-${log.id}`}
                             >
-                              <Undo2 className="w-3 h-3" /> Rollback
+                              Rollback
                             </Button>
                           )}
                         </div>
@@ -1687,7 +1643,6 @@ const ContentDetailPage = () => {
         <AlertDialogContent className="bg-white">
           <AlertDialogHeader>
             <AlertDialogTitle className="flex items-center gap-2">
-              <Undo2 className="w-5 h-5 text-amber-500" />
               Rollback this change?
             </AlertDialogTitle>
             <AlertDialogDescription>
@@ -1775,7 +1730,7 @@ const ContentDetailPage = () => {
                                 )}
                                 {publishStatus?.sync_status === 'failed' && (
                                   <span className="flex items-center gap-1 text-xs px-2 py-0.5 rounded-full bg-[#7380b6]/15 text-[#7380b6]" title={publishStatus?.sync_error_message}>
-                                    <AlertCircle className="w-3 h-3" /> Failed
+                                    Failed
                                   </span>
                                 )}
                               </label>
@@ -1820,7 +1775,7 @@ const ContentDetailPage = () => {
                                   {settings.wp_status === 'future' && (
                                     <div className="bg-amber-50 border border-amber-200 rounded-xl p-3">
                                       <Label className="text-xs text-amber-700 mb-2 block flex items-center gap-2">
-                                        <Calendar className="w-3 h-3" /> Schedule Publication
+                                        Schedule Publication
                                       </Label>
                                       <Input type="datetime-local" value={settings.scheduled_date || ''}
                                         onChange={(e) => updateSiteSettings(site.id, 'scheduled_date', e.target.value)}
@@ -1847,7 +1802,6 @@ const ContentDetailPage = () => {
                                               onClick={() => openCreditDialog(site.id, image)}
                                               data-testid={`open-credit-dialog-${site.id}`}
                                               className="border-zinc-200 text-zinc-600 hover:bg-zinc-50 text-xs h-7 rounded-lg gap-1">
-                                              <Copyright className="w-3 h-3" />
                                               {image.photo_credit || image.photo_copyright ? 'Edit credit' : 'Add credit'}
                                             </Button>
                                             <Button type="button" variant="outline" size="sm"
@@ -1873,7 +1827,6 @@ const ContentDetailPage = () => {
                                           </div>
                                         ) : (
                                           <div className="flex flex-col items-center">
-                                            <Image className="w-6 h-6 text-zinc-400 mb-2" />
                                             <p className="text-sm text-zinc-500">Click to upload featured image</p>
                                             <p className="text-xs text-zinc-400 mt-1">JPEG, PNG, GIF, WebP</p>
                                           </div>
@@ -1900,7 +1853,6 @@ const ContentDetailPage = () => {
                 <Button data-testid="confirm-publish-btn" onClick={handlePublish}
                   disabled={Object.values(selectedSites).filter(Boolean).length === 0}
                   className="gap-2 bg-[#7380b6] hover:bg-[#5f6ca3] !text-white [&_svg]:!text-white px-6 rounded-full">
-                  <Upload className="w-4 h-4" />
                   Publish to {Object.values(selectedSites).filter(Boolean).length} Site(s)
                 </Button>
               </div>

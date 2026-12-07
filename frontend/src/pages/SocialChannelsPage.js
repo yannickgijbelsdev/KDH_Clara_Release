@@ -3,7 +3,7 @@ import LoadingSkeleton from '../components/shell/LoadingSkeleton';
 import axios from 'axios';
 import { format, parseISO } from 'date-fns';
 import { toast } from 'sonner';
-import { Check, Copy, ExternalLink, KeyRound, Loader2, Plus, Trash2 } from 'lucide-react';
+import { Check, Copy, ExternalLink, Loader2, Trash2 } from 'lucide-react';
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from '../components/ui/dialog';
 import { Switch } from '../components/ui/switch';
 import { Input } from '../components/ui/input';
@@ -128,7 +128,7 @@ export default function SocialChannelsPage() {
       const timer = setInterval(() => {
         if (!popup.current || popup.current.closed) {
           clearInterval(timer);
-          setConnecting((cur) => (cur === provider ? null : cur));
+          setConnecting((cur) => (!(cur === provider) && cur));
         }
       }, 800);
     } catch (e) {
@@ -299,13 +299,12 @@ export default function SocialChannelsPage() {
                       <button type="button" onClick={() => setEditing((e) => ({ ...e, [p.id]: false }))} className="px-4 h-9 rounded-full text-sm text-zinc-600 hover:bg-zinc-100">Cancel</button>
                     )}
                     <a href={p.docs} target="_blank" rel="noreferrer" className="ml-auto text-xs text-zinc-500 hover:text-zinc-800 inline-flex items-center gap-1">
-                      Developer portal <ExternalLink className="w-3 h-3" />
+                      Developer portal 
                     </a>
                   </div>
                 </div>
               ) : (
                 <div className="flex items-center gap-2 text-xs text-zinc-500 mb-4">
-                  <KeyRound className="w-3.5 h-3.5" />
                   {app.configured
                     ? `App ${app.client_id}${app.source === 'server' ? ' (from server settings)' : ''}`
                     : 'No app configured. Ask a site admin.'}
@@ -323,7 +322,7 @@ export default function SocialChannelsPage() {
                 onClick={() => connect(p.id)}
                 className="mt-auto inline-flex items-center justify-center gap-2 h-10 rounded-full bg-[#7380b6] hover:bg-[#5f6ca3] text-white text-sm font-medium disabled:opacity-50 disabled:cursor-not-allowed"
               >
-                {connecting === p.id ? <Loader2 className="w-4 h-4 animate-spin" /> : <Plus className="w-4 h-4" />}
+                {connecting === p.id ? <Loader2 className="w-4 h-4 animate-spin" /> : null}
                 {connecting === p.id ? 'Waiting for sign-in…' : p.id === 'meta' ? 'Connect with Facebook' : 'Connect with LinkedIn'}
               </button>
             </Panel>

@@ -9,7 +9,7 @@ import {
   DialogFooter,
 } from './ui/dialog';
 import { Button } from './ui/button';
-import { AlertTriangle, Loader2, CheckCircle, XCircle, Music, Film } from 'lucide-react';
+import { Loader2, Music, Film } from 'lucide-react';
 import {
   compressAudio,
   compressVideo,
@@ -85,7 +85,6 @@ const MediaCompressDialog = ({ file, open, onClose, onCompressed, onSkip }) => {
       <DialogContent className="bg-white border-zinc-200 max-w-md" data-testid="media-compress-dialog">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
-            <AlertTriangle className="w-5 h-5 text-amber-400" />
             Large {mediaType} file
           </DialogTitle>
           <DialogDescription>
@@ -135,11 +134,7 @@ const MediaCompressDialog = ({ file, open, onClose, onCompressed, onSkip }) => {
             <div className="space-y-2" data-testid="compress-progress">
               <div className="flex items-center justify-between text-sm">
                 <span className="text-zinc-400 flex items-center gap-2">
-                  {result ? (
-                    <CheckCircle className="w-4 h-4 text-emerald-400" />
-                  ) : (
-                    <Loader2 className="w-4 h-4 animate-spin text-[#7380b6]" />
-                  )}
+                  {!result && <Loader2 className="w-4 h-4 animate-spin text-[#7380b6]" />}
                   {result
                     ? 'Done!'
                     : loadingEngine
@@ -167,7 +162,6 @@ const MediaCompressDialog = ({ file, open, onClose, onCompressed, onSkip }) => {
           {/* Error */}
           {error && (
             <div className="flex items-center gap-2 text-[#7380b6] text-sm bg-[#7380b6]/10 rounded-lg p-3" data-testid="compress-error">
-              <XCircle className="w-4 h-4 shrink-0" />
               {error}
             </div>
           )}
@@ -189,7 +183,6 @@ const MediaCompressDialog = ({ file, open, onClose, onCompressed, onSkip }) => {
                 className="bg-[#7380b6] hover:bg-[#5f6ca3] !text-white [&_svg]:!text-white gap-2"
                 data-testid="compress-confirm-btn"
               >
-                <Icon className="w-4 h-4" />
                 Compress & Upload
               </Button>
             </>

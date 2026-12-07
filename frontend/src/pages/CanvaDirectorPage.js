@@ -7,9 +7,19 @@ import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';
 import { toast } from 'sonner';
 import {
-  Settings, Link2, Unlink, Palette, Download, Plus, RefreshCw,
-  ExternalLink, Image, Clock, Search, Save, Eye, EyeOff,
-  Loader2, CheckCircle, AlertCircle, ChevronRight, Check
+  Settings,
+  Link2,
+  Palette,
+  Download,
+  Plus,
+  Image,
+  Search,
+  Eye,
+  EyeOff,
+  Loader2,
+  CheckCircle,
+  ChevronRight,
+  Check,
 } from 'lucide-react';
 import { ConnectionStatus } from '../components/ConnectionStatus';
 
@@ -283,9 +293,6 @@ const CanvaDirectorPage = () => {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="flex items-center gap-3">
-          <div className="p-2 bg-[#7d2ae8]/20 rounded-xl">
-            <Palette className="w-5 h-5 text-[#7d2ae8]" />
-          </div>
           <div>
             <h1 className="text-xl font-bold text-zinc-900">Canva Director</h1>
             <p className="text-sm text-zinc-500">Design, create and export directly from Canva</p>
@@ -295,10 +302,10 @@ const CanvaDirectorPage = () => {
           {config.configured && authStatus.connected && (
             <>
               <Button size="sm" variant="outline" className="border-zinc-300 text-zinc-600" onClick={disconnectCanva}>
-                <Unlink className="w-4 h-4 mr-1" /> Disconnect
+                Disconnect
               </Button>
               <Button size="sm" variant="outline" className="border-zinc-300 text-zinc-600" onClick={fetchDesigns}>
-                <RefreshCw className="w-4 h-4 mr-1" /> Refresh
+                Refresh
               </Button>
             </>
           )}
@@ -320,7 +327,7 @@ const CanvaDirectorPage = () => {
 
       {/* Step 1: API Credentials */}
       <div className={`bg-white border rounded-xl transition-all ${(setupStep === 0 || editStep === 0) ? 'border-[#7d2ae8]/30 ring-1 ring-[#7d2ae8]/20' : config.configured ? 'border-emerald-500/20' : 'border-zinc-200'}`}>
-        <div className="flex items-center justify-between p-5 cursor-pointer" onClick={() => setEditStep(editStep === 0 ? null : 0)}>
+        <div className="flex items-center justify-between p-5 cursor-pointer" onClick={() => setEditStep(!(editStep === 0) && 0)}>
           <div className="flex items-center gap-3">
             <div className={`w-8 h-8 rounded-lg flex items-center justify-center ${config.configured ? 'bg-emerald-500/20' : (setupStep === 0 || editStep === 0) ? 'bg-[#7d2ae8]/20' : 'bg-zinc-100'}`}>
               {config.configured ? <CheckCircle className="w-4 h-4 text-emerald-400" /> : <Settings className="w-4 h-4 text-[#7d2ae8]" />}
@@ -334,7 +341,6 @@ const CanvaDirectorPage = () => {
         {(setupStep === 0 || editStep === 0) && isAdmin && (
           <div className="px-5 pb-5 space-y-4 border-t border-zinc-200 pt-4">
             <div className="flex items-start gap-2 p-3 bg-[#7d2ae8]/5 rounded-lg border border-[#7d2ae8]/10">
-              <AlertCircle className="w-4 h-4 text-[#a855f7] mt-0.5 flex-shrink-0" />
               <div className="text-xs text-zinc-400">
                 <p className="text-[#a855f7] font-medium mb-1">How to get your Canva API credentials</p>
                 <p>Go to <a href="https://www.canva.com/developers/" target="_blank" rel="noreferrer" className="text-[#a855f7] underline hover:text-[#c084fc]">canva.com/developers</a> and create a new integration. Choose <strong>"Connect API"</strong> as the integration type. After creating it, you'll receive a Client ID and Client Secret. Keep the Secret safe — you won't be able to see it again.</p>
@@ -357,7 +363,7 @@ const CanvaDirectorPage = () => {
               </div>
             </div>
             <Button onClick={handleSaveConfig} disabled={savingConfig} className="bg-[#7d2ae8] hover:bg-[#6b21c8] text-white" data-testid="canva-save-config">
-              <Save className="w-4 h-4 mr-1" /> {savingConfig ? 'Saving...' : 'Save Credentials'}
+              {savingConfig ? 'Saving...' : 'Save Credentials'}
             </Button>
           </div>
         )}
@@ -365,7 +371,7 @@ const CanvaDirectorPage = () => {
 
       {/* Step 2: Redirect URI & Linked Sites */}
       <div className={`bg-white border rounded-xl transition-all ${(setupStep === 1 || editStep === 1) ? 'border-[#7d2ae8]/30 ring-1 ring-[#7d2ae8]/20' : (config.configured && config.redirect_uri) ? 'border-emerald-500/20' : 'border-zinc-200'}`}>
-        <div className="flex items-center justify-between p-5 cursor-pointer" onClick={() => setEditStep(editStep === 1 ? null : 1)}>
+        <div className="flex items-center justify-between p-5 cursor-pointer" onClick={() => setEditStep(!(editStep === 1) && 1)}>
           <div className="flex items-center gap-3">
             <div className={`w-8 h-8 rounded-lg flex items-center justify-center ${(config.configured && config.redirect_uri) ? 'bg-emerald-500/20' : (setupStep === 1 || editStep === 1) ? 'bg-[#7d2ae8]/20' : 'bg-zinc-100'}`}>
               {(config.configured && config.redirect_uri) ? <CheckCircle className="w-4 h-4 text-emerald-400" /> : <Link2 className="w-4 h-4 text-[#7d2ae8]" />}
@@ -379,7 +385,6 @@ const CanvaDirectorPage = () => {
         {(setupStep === 1 || editStep === 1) && isAdmin && (
           <div className="px-5 pb-5 space-y-4 border-t border-zinc-200 pt-4">
             <div className="flex items-start gap-2 p-3 bg-[#7d2ae8]/5 rounded-lg border border-[#7d2ae8]/10">
-              <AlertCircle className="w-4 h-4 text-[#a855f7] mt-0.5 flex-shrink-0" />
               <div className="text-xs text-zinc-400">
                 <p className="text-[#a855f7] font-medium mb-1">Setting up the Redirect URI</p>
                 <p>Copy the redirect URI shown below and paste it into your Canva app settings under <strong>"Add redirect URL"</strong>. This is the callback URL where Canva sends the authorization response after a user connects their account. You can also link specific main sites to share this Canva integration across your network.</p>
@@ -406,7 +411,7 @@ const CanvaDirectorPage = () => {
               </div>
             </div>
             <Button onClick={handleSaveConfig} disabled={savingConfig} className="bg-[#7d2ae8] hover:bg-[#6b21c8] text-white">
-              <Save className="w-4 h-4 mr-1" /> {savingConfig ? 'Saving...' : 'Save & Continue'}
+              {savingConfig ? 'Saving...' : 'Save & Continue'}
             </Button>
           </div>
         )}
@@ -428,16 +433,14 @@ const CanvaDirectorPage = () => {
         {setupStep === 2 && (
           <div className="px-5 pb-5 border-t border-zinc-200 pt-4 text-center">
             <div className="flex items-start gap-2 p-3 bg-[#7d2ae8]/5 rounded-lg border border-[#7d2ae8]/10 text-left mb-4">
-              <AlertCircle className="w-4 h-4 text-[#a855f7] mt-0.5 flex-shrink-0" />
               <div className="text-xs text-zinc-400">
                 <p className="text-[#a855f7] font-medium mb-1">Connecting your Canva account</p>
                 <p>A popup window will open where you can authorize Clara to access your Canva designs. Make sure popups are allowed in your browser. After authorization, you'll be able to browse, create, and export designs directly from this page.</p>
               </div>
             </div>
-            <Palette className="w-10 h-10 text-[#7d2ae8] mx-auto mb-3" />
             <p className="text-sm text-zinc-400 mb-4">Click the button below to open a Canva authorization window.</p>
             <Button className="bg-[#7d2ae8] hover:bg-[#6b21c8] text-white" onClick={connectCanva} data-testid="canva-connect-btn">
-              <Link2 className="w-4 h-4 mr-1" /> Connect Canva Account
+              Connect Canva Account
             </Button>
           </div>
         )}
@@ -472,7 +475,7 @@ const CanvaDirectorPage = () => {
                     <Input placeholder="Search designs..." value={searchQuery} onChange={e => setSearchQuery(e.target.value)} onKeyDown={e => e.key === 'Enter' && fetchDesigns()} className="pl-10 bg-white border-zinc-300 text-zinc-900" data-testid="canva-search" />
                   </div>
                   <Button size="sm" className="bg-[#7d2ae8] hover:bg-[#6b21c8] text-white" onClick={() => setCreateOpen(true)} data-testid="canva-create-btn">
-                    <Plus className="w-4 h-4 mr-1" /> New Design
+                    New Design
                   </Button>
                 </div>
 
@@ -496,7 +499,7 @@ const CanvaDirectorPage = () => {
                     <div className="flex gap-2">
                       <Button variant="outline" size="sm" className="border-zinc-300 text-zinc-400" onClick={() => setCreateOpen(false)}>Cancel</Button>
                       <Button size="sm" className="bg-[#7d2ae8] hover:bg-[#6b21c8] text-white" onClick={createDesign} disabled={creating} data-testid="canva-create-submit">
-                        {creating ? <Loader2 className="w-4 h-4 mr-1 animate-spin" /> : <Plus className="w-4 h-4 mr-1" />} Create
+                        {creating ? <Loader2 className="w-4 h-4 mr-1 animate-spin" /> : null} Create
                       </Button>
                     </div>
                   </div>
@@ -504,7 +507,6 @@ const CanvaDirectorPage = () => {
 
                 {designs.length === 0 ? (
                   <div className="p-8 text-center text-zinc-500">
-                    <Palette className="w-10 h-10 mx-auto mb-2 opacity-50" />
                     <p className="text-sm">No designs found</p>
                     <p className="text-xs mt-1">Create a new design or search for existing ones</p>
                   </div>
@@ -521,9 +523,9 @@ const CanvaDirectorPage = () => {
                               <div className="flex items-center justify-center h-full"><Image className="w-8 h-8 text-zinc-600" /></div>
                             )}
                             <div className="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-2">
-                              {editUrl && <Button size="sm" className="bg-[#7d2ae8] hover:bg-[#6b21c8] text-white" onClick={() => window.open(editUrl, '_blank')}><ExternalLink className="w-3.5 h-3.5 mr-1" /> Edit</Button>}
+                              {editUrl && <Button size="sm" className="bg-[#7d2ae8] hover:bg-[#6b21c8] text-white" onClick={() => window.open(editUrl, '_blank')}>Edit</Button>}
                               <Button size="sm" variant="outline" className="border-zinc-600 text-white" onClick={() => exportDesign(d.id)} disabled={exporting === d.id}>
-                                {exporting === d.id ? <Loader2 className="w-3.5 h-3.5 mr-1 animate-spin" /> : <Download className="w-3.5 h-3.5 mr-1" />} Export
+                                {exporting === d.id ? <Loader2 className="w-3.5 h-3.5 mr-1 animate-spin" /> : null} Export
                               </Button>
                             </div>
                           </div>
@@ -543,7 +545,6 @@ const CanvaDirectorPage = () => {
               <div className="space-y-3">
                 {activity.length === 0 ? (
                   <div className="p-8 text-center text-zinc-500">
-                    <Clock className="w-10 h-10 mx-auto mb-2 opacity-50" />
                     <p className="text-sm">No activity yet</p>
                   </div>
                 ) : (

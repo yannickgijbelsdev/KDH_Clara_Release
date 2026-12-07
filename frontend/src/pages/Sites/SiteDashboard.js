@@ -1,11 +1,12 @@
 /* eslint-disable */
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { useParams, useNavigate, useOutletContext } from 'react-router-dom';
-import { 
-  Globe, Settings, Users, MessageSquare, Save, Trash2, 
-  Plus, X, Music, Video, Image, Lock, Eye, EyeOff,
-  Upload, Link, Play, ExternalLink, ImageIcon, Palette, FileUp,
-  FileImage, FileAudio, FileVideo, RefreshCw
+import {
+  Trash2,
+  Plus,
+  X,
+  Eye,
+  EyeOff,
 } from 'lucide-react';
 import { Button } from '../../components/ui/button';
 import { Input } from '../../components/ui/input';
@@ -386,12 +387,10 @@ export default function SiteDashboard() {
               className="text-sm text-[#7380b6] hover:text-[#7380b6] flex items-center gap-1"
             >
               {publicUrl}
-              <ExternalLink className="h-3 w-3" />
             </a>
           </div>
         </div>
         <Button onClick={handleSave} disabled={saving} className="bg-[#7380b6] hover:bg-[#5f6ca3]">
-          <Save className="h-4 w-4 mr-2" />
           {saving ? 'Save...' : 'Save'}
         </Button>
       </div>
@@ -446,7 +445,6 @@ export default function SiteDashboard() {
                       className="hidden"
                     />
                     <div className="flex items-center gap-2 px-4 py-2 bg-zinc-100 hover:bg-zinc-200 rounded-lg transition">
-                      <Upload className="h-4 w-4" />
                       <span>Upload logo</span>
                     </div>
                   </label>
@@ -488,7 +486,6 @@ export default function SiteDashboard() {
 
               <div className="flex items-center justify-between p-4 bg-zinc-100/70 rounded-lg">
                 <div className="flex items-center gap-3">
-                  <Lock className="h-5 w-5 text-zinc-400" />
                   <div>
                     <p className="text-zinc-700 font-medium">Password Protection</p>
                     <p className="text-sm text-zinc-400">Visitors must enter a password</p>
@@ -532,7 +529,6 @@ export default function SiteDashboard() {
           {/* Header Image Section */}
           <div className="bg-white/60 rounded-xl p-6">
             <div className="flex items-center gap-3 mb-4">
-              <ImageIcon className="h-5 w-5 text-[#7380b6]" />
               <div>
                 <h2 className="text-lg font-semibold text-zinc-900">Header Image</h2>
                 <p className="text-sm text-zinc-400">Displayed above the audio player (if no video)</p>
@@ -565,7 +561,6 @@ export default function SiteDashboard() {
                   className="hidden"
                 />
                 <div className="flex items-center gap-2 px-4 py-3 bg-zinc-100 hover:bg-zinc-200 rounded-lg transition border border-dashed border-zinc-300">
-                  <Upload className="h-4 w-4" />
                   <span>{site.header_image_url ? 'Upload different image' : 'Upload header image'}</span>
                 </div>
               </label>
@@ -576,7 +571,6 @@ export default function SiteDashboard() {
           <div className="bg-white/60 rounded-xl p-6">
             <div className="flex items-center justify-between mb-4">
               <div className="flex items-center gap-3">
-                <Music className="h-5 w-5 text-[#7380b6]" />
                 <h2 className="text-lg font-semibold text-zinc-900">Audio Player</h2>
               </div>
               <Switch
@@ -597,7 +591,6 @@ export default function SiteDashboard() {
                       className="hidden"
                     />
                     <div className="flex items-center gap-2">
-                      <Link className="h-4 w-4" />
                       <span>Livestream URL</span>
                     </div>
                   </label>
@@ -610,7 +603,6 @@ export default function SiteDashboard() {
                       className="hidden"
                     />
                     <div className="flex items-center gap-2">
-                      <Upload className="h-4 w-4" />
                       <span>Upload file</span>
                     </div>
                   </label>
@@ -659,7 +651,6 @@ export default function SiteDashboard() {
                         className="hidden"
                       />
                       <div className="flex items-center gap-2 px-4 py-3 bg-zinc-100 hover:bg-zinc-200 rounded-lg transition border border-dashed border-zinc-300">
-                        <Upload className="h-4 w-4" />
                         <span>{site.audio_url ? 'Upload different file' : 'Upload MP3 or AAC'}</span>
                       </div>
                     </label>
@@ -678,7 +669,6 @@ export default function SiteDashboard() {
           <div className="bg-white/60 rounded-xl p-6">
             <div className="flex items-center justify-between mb-4">
               <div className="flex items-center gap-3">
-                <Video className="h-5 w-5 text-[#7380b6]" />
                 <h2 className="text-lg font-semibold text-zinc-900">Video Player</h2>
               </div>
               <Switch
@@ -743,7 +733,6 @@ export default function SiteDashboard() {
           <div className="bg-white/60 rounded-xl p-6">
             <div className="flex items-center justify-between mb-4">
               <div className="flex items-center gap-3">
-                <MessageSquare className="h-5 w-5 text-[#7380b6]" />
                 <h2 className="text-lg font-semibold text-zinc-900">Contact Form</h2>
               </div>
               <Switch
@@ -857,14 +846,12 @@ export default function SiteDashboard() {
                   onClick={addFormField}
                   className="w-full border-dashed"
                 >
-                  <Plus className="h-4 w-4 mr-2" />
                   Add field
                 </Button>
 
                 {/* File Upload Option */}
                 <div className="flex items-center justify-between p-4 bg-zinc-100/70 rounded-lg">
                   <div className="flex items-center gap-3">
-                    <FileUp className="h-5 w-5 text-zinc-400" />
                     <div>
                       <p className="text-zinc-700 font-medium">Allow file uploads</p>
                       <p className="text-sm text-zinc-400">Visitors can upload images, audio and video</p>
@@ -886,7 +873,6 @@ export default function SiteDashboard() {
         <div className="space-y-6">
           <div className="bg-white/60 rounded-xl p-6">
             <div className="flex items-center gap-3 mb-6">
-              <Palette className="h-5 w-5 text-[#7380b6]" />
               <h2 className="text-lg font-semibold text-zinc-900">Page Styling</h2>
             </div>
 
@@ -1079,9 +1065,6 @@ export default function SiteDashboard() {
                                 rel="noopener noreferrer"
                                 className="flex items-center gap-2 px-3 py-2 bg-zinc-700/50 rounded-lg hover:bg-zinc-200 transition text-sm"
                               >
-                                {isAudio && <FileAudio className="h-4 w-4 text-[#7380b6]" />}
-                                {isVideo && <FileVideo className="h-4 w-4 text-blue-400" />}
-                                {!isAudio && !isVideo && <FileImage className="h-4 w-4 text-green-400" />}
                                 <span className="text-zinc-600 max-w-32 truncate">{filename}</span>
                               </a>
                             );

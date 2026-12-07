@@ -13,9 +13,24 @@ import { Switch } from '../../components/ui/switch';
 import { toast } from 'sonner';
 import MicrosoftMailCard from '../../components/settings/MicrosoftMailCard';
 import {
-  Mail, Shield, Flame, FileText, Tv, Users, Globe, Server,
-  ChevronDown, Loader2, Check, Send, AlertCircle, Bell, BellRing,
-  Clock, Zap, History, Play, Monitor,
+  Mail,
+  Shield,
+  Flame,
+  FileText,
+  Tv,
+  Users,
+  Globe,
+  Server,
+  ChevronDown,
+  Loader2,
+  Check,
+  AlertCircle,
+  Bell,
+  BellRing,
+  Clock,
+  Zap,
+  History,
+  Monitor,
 } from 'lucide-react';
 
 const API = process.env.REACT_APP_BACKEND_URL;
@@ -279,7 +294,6 @@ export default function NotificationSettings({ open, onClose, inline = false, ma
                         className={`w-full flex items-center gap-3 p-3 text-left hover:bg-zinc-50 rounded-xl transition-colors ${smtpForm.provider === p.id ? 'bg-zinc-100' : ''}`}
                         data-testid={`smtp-provider-${p.id}`}
                       >
-                        <Mail className="w-4 h-4 text-zinc-400 flex-shrink-0" />
                         <div>
                           <span className="text-sm font-medium text-zinc-900 block">{p.name}</span>
                           <span className="text-xs text-zinc-500">{p.host}:{p.port}</span>
@@ -337,7 +351,7 @@ export default function NotificationSettings({ open, onClose, inline = false, ma
               )}
               <div className="flex-1" />
               <Button variant="outline" onClick={testConnection} disabled={testing} className="gap-2" data-testid="smtp-test-btn">
-                {testing ? <Loader2 className="w-4 h-4 animate-spin" /> : <AlertCircle className="w-4 h-4" />}
+                {testing ? <Loader2 className="w-4 h-4 animate-spin" /> : null}
                 Test Connection
               </Button>
               <Button onClick={saveSMTP} disabled={saving} className="gap-2" data-testid="smtp-save-btn">
@@ -350,7 +364,6 @@ export default function NotificationSettings({ open, onClose, inline = false, ma
             {smtpConfig?.configured && (
               <Card >
                 <CardContent className="flex items-center gap-3 p-4">
-                  <Send className="w-5 h-5 text-zinc-400 flex-shrink-0" />
                   <Input
                     value={testEmailAddr}
                     onChange={e => setTestEmailAddr(e.target.value)}
@@ -359,7 +372,7 @@ export default function NotificationSettings({ open, onClose, inline = false, ma
                     data-testid="test-email-input"
                   />
                   <Button variant="outline" onClick={sendTestEmail} disabled={sendingTest} className="gap-2 flex-shrink-0" data-testid="send-test-email-btn">
-                    {sendingTest ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />}
+                    {sendingTest ? <Loader2 className="w-4 h-4 animate-spin" /> : null}
                     Test Email
                   </Button>
                 </CardContent>
@@ -425,7 +438,6 @@ export default function NotificationSettings({ open, onClose, inline = false, ma
                       }`}
                       data-testid={`system-alert-mode-${m.id}`}
                     >
-                      <m.icon className={`w-4 h-4 mb-1 ${systemAlert.mode === m.id ? 'text-[#7380b6]' : 'text-zinc-500'}`} />
                       <p className={`text-xs font-medium ${systemAlert.mode === m.id ? 'text-[#5f6ca3]' : 'text-zinc-800'}`}>{m.label}</p>
                       <p className="text-[10px] text-zinc-500">{m.desc}</p>
                     </button>
@@ -454,7 +466,6 @@ export default function NotificationSettings({ open, onClose, inline = false, ma
                   data-testid="site-selector"
                 >
                   <div className="flex items-center gap-2">
-                    <Globe className="w-4 h-4 text-zinc-400" />
                     <span className="text-sm font-medium text-zinc-900">{selectedSiteName}</span>
                   </div>
                   <ChevronDown className={`w-4 h-4 text-zinc-400 transition-transform ${siteDropdownOpen ? 'rotate-180' : ''}`} />
@@ -466,7 +477,6 @@ export default function NotificationSettings({ open, onClose, inline = false, ma
                       className={`w-full flex items-center gap-3 p-3 text-left hover:bg-zinc-50 rounded-xl transition-colors ${!selectedSiteId ? 'bg-zinc-100' : ''}`}
                       data-testid="site-option-global"
                     >
-                      <Globe className="w-4 h-4 text-zinc-400 flex-shrink-0" />
                       <div>
                         <span className="text-sm font-medium text-zinc-900 block">Global (all sites)</span>
                         <span className="text-xs text-zinc-500">Default fallback settings</span>
@@ -509,7 +519,7 @@ export default function NotificationSettings({ open, onClose, inline = false, ma
                   return (
                     <div key={role.slug}>
                       <ListRow
-                        onClick={() => setSelectedRole(isExpanded ? null : role.slug)}
+                        onClick={() => setSelectedRole(!isExpanded && role.slug)}
                         testId={`role-notif-${role.slug}`}
                         lead={<RowIcon icon={Users} tone={role.slug === 'admin' ? 'brand' : role.slug === 'presenter' ? 'blue' : role.slug === 'editor' ? 'violet' : 'green'} />}
                         title={role.name}
@@ -587,7 +597,7 @@ export default function NotificationSettings({ open, onClose, inline = false, ma
             <div className="flex items-center justify-between">
               <p className="text-sm text-zinc-400">Recent notification events and delivery status.</p>
               <Button variant="outline" onClick={sendDailyDigest} disabled={sendingDigest} className="gap-2 text-xs" data-testid="send-digest-btn">
-                {sendingDigest ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Play className="w-3.5 h-3.5" />}
+                {sendingDigest ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : null}
                 Send Daily Digest Now
               </Button>
             </div>
@@ -633,7 +643,6 @@ export default function NotificationSettings({ open, onClose, inline = false, ma
       <DialogContent className="bg-white border-zinc-200 max-w-3xl max-h-[90vh] overflow-y-auto" data-testid="notification-settings">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2 text-xl">
-            <Bell className="w-5 h-5 text-[#7380b6]" />
             Email Notifications
           </DialogTitle>
         </DialogHeader>

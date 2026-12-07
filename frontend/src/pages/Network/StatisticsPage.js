@@ -10,9 +10,12 @@ import {
   ResponsiveContainer, AreaChart, Area, PieChart, Pie, Cell,
 } from 'recharts';
 import {
-  ArrowLeft, Download, FileText, Users, TrendingUp,
-  BarChart3, CheckCircle, Clock, AlertTriangle, Loader2,
-  Globe, Award, ChevronDown,
+  ArrowLeft,
+  FileText,
+  CheckCircle,
+  Clock,
+  AlertTriangle,
+  Loader2,
 } from 'lucide-react';
 import { getAvatarUrl } from '../../utils/avatar';
 
@@ -160,7 +163,7 @@ export default function StatisticsPage() {
             className="gap-2 bg-[#7380b6] hover:bg-[#5f6ca3]"
             data-testid="export-pdf-btn"
           >
-            {exporting ? <Loader2 className="w-4 h-4 animate-spin" /> : <Download className="w-4 h-4" />}
+            {exporting ? <Loader2 className="w-4 h-4 animate-spin" /> : null}
             Export PDF
           </Button>
         </div>
@@ -190,7 +193,6 @@ export default function StatisticsPage() {
             {overview.wordpress_sites.map(site => (
               <div key={site.site_id} className="clara-card p-4">
                 <div className="flex items-center gap-2 mb-3">
-                  <Globe className="w-4 h-4 text-zinc-500" />
                   <span className="text-sm font-medium">{site.site_name}</span>
                 </div>
                 <div className="flex gap-6">
@@ -213,7 +215,6 @@ export default function StatisticsPage() {
           {/* Monthly Trend Chart */}
           <div className="lg:col-span-2 clara-card p-5" data-testid="monthly-chart">
             <div className="flex items-center gap-2 mb-4">
-              <TrendingUp className="w-4 h-4 text-zinc-500" />
               <h3 className="text-sm font-semibold">Monthly Trend (12 months)</h3>
             </div>
             {monthly?.months?.length > 0 ? (
@@ -251,7 +252,6 @@ export default function StatisticsPage() {
           {/* Approval Breakdown */}
           <div className="clara-card p-5" data-testid="approval-chart">
             <div className="flex items-center gap-2 mb-4">
-              <BarChart3 className="w-4 h-4 text-zinc-500" />
               <h3 className="text-sm font-semibold">Approval Status</h3>
             </div>
             {approvalData.length > 0 ? (
@@ -294,7 +294,6 @@ export default function StatisticsPage() {
         {perSite?.months?.length > 0 && perSite?.site_names?.length > 0 && (
           <div className="clara-card p-5 mb-8" data-testid="per-site-chart">
             <div className="flex items-center gap-2 mb-4">
-              <Globe className="w-4 h-4 text-zinc-500" />
               <h3 className="text-sm font-semibold">Publishing per WordPress Site</h3>
             </div>
             <ResponsiveContainer width="100%" height={280}>
@@ -316,7 +315,6 @@ export default function StatisticsPage() {
         {weeklyActivity?.weeks?.length > 0 && (
           <div className="clara-card p-5 mb-8" data-testid="weekly-chart">
             <div className="flex items-center gap-2 mb-4">
-              <BarChart3 className="w-4 h-4 text-zinc-500" />
               <h3 className="text-sm font-semibold">Weekly Content Activity</h3>
             </div>
             <ResponsiveContainer width="100%" height={200}>
@@ -335,7 +333,6 @@ export default function StatisticsPage() {
         {overview?.categories?.length > 0 && (
           <div className="clara-card p-5 mb-8" data-testid="category-stats">
             <div className="flex items-center gap-2 mb-4">
-              <BarChart3 className="w-4 h-4 text-zinc-500" />
               <h3 className="text-sm font-semibold">Content per Category</h3>
             </div>
             <div className="space-y-2">
@@ -363,7 +360,6 @@ export default function StatisticsPage() {
         {authors?.authors?.length > 0 && (
           <div className="clara-card p-5 mb-8" data-testid="top-authors">
             <div className="flex items-center gap-2 mb-4">
-              <Award className="w-4 h-4 text-zinc-500" />
               <h3 className="text-sm font-semibold">Top Content Creators</h3>
             </div>
             <div className="overflow-x-auto">
@@ -421,7 +417,6 @@ function KPICard({ icon: Icon, label, value, color }) {
   return (
     <div className="clara-card p-4" data-testid={`kpi-${label.toLowerCase().replace(/\s/g,'-')}`}>
       <div className="flex items-center gap-2 mb-2">
-        <Icon className={`w-4 h-4 ${color}`} />
         <span className="text-xs text-zinc-500">{label}</span>
       </div>
       <p className="text-3xl font-bold">{value}</p>

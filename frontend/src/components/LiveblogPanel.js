@@ -21,9 +21,15 @@ import { toast } from 'sonner';
 import { Editor } from '@tinymce/tinymce-react';
 import { format, parseISO } from 'date-fns';
 import {
-  Plus, Pencil, Trash2, Send, Eye, EyeOff, Loader2, X,
-  Image as ImageIcon, Upload, Video as VideoIcon, Link as LinkIcon,
-  Clock, RefreshCcw, Wifi, WifiOff, CheckCircle2, AlertTriangle,
+  Pencil,
+  Trash2,
+  Send,
+  EyeOff,
+  Loader2,
+  X,
+  RefreshCcw,
+  Wifi,
+  WifiOff,
 } from 'lucide-react';
 import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';
@@ -271,11 +277,11 @@ const LiveblogPanel = ({ contentId, mainSiteId, token, canEdit, ended = false, e
                 className="border-amber-300 text-amber-700 hover:bg-amber-50"
                 data-testid="liveblog-publish-all-drafts-btn"
               >
-                <Send className="w-4 h-4 mr-1.5" /> Publish all drafts
+                Publish all drafts
               </Button>
             )}
             <Button onClick={startNew} className="bg-[#7380b6] hover:bg-[#7380b6] text-white" data-testid="liveblog-new-entry-btn">
-              <Plus className="w-4 h-4 mr-1.5" /> Add timeline entry
+              Add timeline entry
             </Button>
           </div>
         )}
@@ -339,7 +345,6 @@ const EntryCard = ({ entry, canEdit, onEdit, onDelete, onTogglePublish }) => {
     >
       <div className="flex items-start justify-between gap-3 mb-2 flex-wrap">
         <div className="flex items-center gap-2 flex-wrap">
-          <Clock className="w-3.5 h-3.5 text-zinc-400" />
           <span className="text-xs font-mono text-zinc-500" data-testid={`liveblog-timestamp-${entry.id}`}>{t}</span>
           <span className={`text-[10px] px-2 py-0.5 rounded-full ${
             entry.published
@@ -350,7 +355,7 @@ const EntryCard = ({ entry, canEdit, onEdit, onDelete, onTogglePublish }) => {
           </span>
           {missingRights && (
             <span className="text-[10px] inline-flex items-center gap-1 text-amber-700 bg-amber-100 border border-amber-200 px-2 py-0.5 rounded-full">
-              <AlertTriangle className="w-3 h-3" /> Image rights missing
+              Image rights missing
             </span>
           )}
           {entry.created_by_name && (
@@ -520,7 +525,6 @@ const EntryEditor = ({ draft, setDraft, onSave, onCancel, contentId, headers, sa
           <Label className="text-xs">Videos</Label>
           {draft.videos.map((v, i) => (
             <div key={i} className="flex items-center gap-2 border border-zinc-200 rounded-md p-2 bg-white text-xs">
-              <VideoIcon className="w-4 h-4 text-zinc-400" />
               <span className="flex-1 truncate font-mono text-zinc-500">
                 {v.url || v.embed_code}
               </span>
@@ -532,16 +536,16 @@ const EntryEditor = ({ draft, setDraft, onSave, onCancel, contentId, headers, sa
 
       <div className="flex items-center gap-2 mt-3 flex-wrap">
         <label className="inline-flex items-center gap-1.5 cursor-pointer text-xs px-3 py-1.5 rounded-md border border-zinc-300 bg-white hover:bg-zinc-50">
-          {uploadingImg ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <ImageIcon className="w-3.5 h-3.5" />} Add photo
+          {uploadingImg ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : null} Add photo
           <input type="file" accept="image/*" className="hidden" onChange={(e) => uploadImage(e.target.files?.[0])} data-testid="liveblog-upload-img" />
         </label>
         <label className="inline-flex items-center gap-1.5 cursor-pointer text-xs px-3 py-1.5 rounded-md border border-zinc-300 bg-white hover:bg-zinc-50">
-          {uploadingVid ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Upload className="w-3.5 h-3.5" />} Upload video
+          {uploadingVid ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : null} Upload video
           <input type="file" accept="video/*,.mp4,.webm,.mov,.m4v,.avi" className="hidden" disabled={uploadingVid} onChange={(e) => uploadVideo(e.target.files?.[0])} data-testid="liveblog-upload-vid" />
         </label>
         {vidProgress && <div className="basis-full"><VideoUploadProgress progress={vidProgress} testId="liveblog-video-upload-progress" /></div>}
         <button onClick={addEmbed} className="inline-flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-md border border-zinc-300 bg-white hover:bg-zinc-50" data-testid="liveblog-add-embed">
-          <LinkIcon className="w-3.5 h-3.5" /> Embed (YouTube/Vimeo)
+          Embed (YouTube/Vimeo)
         </button>
 
         <div className="ml-auto flex items-center gap-2">

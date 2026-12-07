@@ -6,8 +6,12 @@ import { Button } from '../../components/ui/button';
 import { Input } from '../../components/ui/input';
 import { Label } from '../../components/ui/label';
 import {
-  ChevronLeft, ChevronRight, X, Zap, Server, Check, Loader2,
-  Crown
+  ChevronLeft,
+  ChevronRight,
+  X,
+  Zap,
+  Check,
+  Crown,
 } from 'lucide-react';
 import { toast } from 'sonner';
 import WizardStepIndicator from './WizardStepIndicator';
@@ -299,7 +303,6 @@ function StepDeploying({ envName, color, maxRacks, deployStatus, deployError }) 
           className="mt-6 p-4 bg-emerald-50 rounded-xl border border-emerald-200"
         >
           <div className="flex items-center justify-center gap-2 text-emerald-700 font-semibold">
-            <Zap className="w-5 h-5" />
             Your environment is ready!
           </div>
         </motion.div>

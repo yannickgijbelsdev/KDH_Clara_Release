@@ -1,6 +1,6 @@
 /* eslint-disable */
 import { useState, useCallback, useEffect } from 'react';
-import { CheckCircle, XCircle, AlertTriangle, RefreshCw, Loader2, Wifi, ExternalLink } from 'lucide-react';
+import { CheckCircle, XCircle, AlertTriangle, RefreshCw, Loader2, Wifi } from 'lucide-react';
 
 /**
  * ConnectionStatus - Auto-checks and displays API connection health.
@@ -85,7 +85,6 @@ export function ConnectionStatus({ testUrl, headers, autoCheck = true, label, cl
                 {status.link && (
                   <a href={status.link} target="_blank" rel="noopener noreferrer"
                     className="mt-2 inline-flex items-center gap-1 text-xs text-[#7380b6] hover:text-[#7380b6] transition-colors">
-                    <ExternalLink className="w-3 h-3" />
                     {status.link_label || 'Open link'}
                   </a>
                 )}
@@ -102,7 +101,6 @@ export function ConnectionStatus({ testUrl, headers, autoCheck = true, label, cl
             {/* Fallback: render legacy suggestion string */}
             {hasSuggestion && status.status !== 'ok' && !loading && (
               <div className="mt-1.5 flex items-start gap-1.5">
-                <AlertTriangle className="w-3 h-3 text-amber-500 mt-0.5 flex-shrink-0" />
                 <p className="text-xs text-zinc-400">{status.suggestion}</p>
               </div>
             )}

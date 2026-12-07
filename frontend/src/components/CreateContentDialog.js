@@ -3,8 +3,14 @@ import { useState, useEffect, useRef } from 'react';
 import axios from 'axios';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
-  FileText, Mic, Loader2, Folder,
-  ChevronLeft, ChevronRight, X, Zap, Sparkles, Pencil, Plus, Trash2
+  FileText,
+  Mic,
+  Loader2,
+  ChevronLeft,
+  ChevronRight,
+  X,
+  Zap,
+  Trash2,
 } from 'lucide-react';
 import { Dialog, DialogContent } from './ui/dialog';
 import { Button } from './ui/button';
@@ -274,7 +280,6 @@ const CreateContentDialog = ({ open, onOpenChange, onContentCreated }) => {
                           className="w-full h-12 rounded-xl border border-dashed border-[#7380b6]/40 bg-[#7380b6]/5 hover:bg-[#7380b6]/10 text-sm text-[#5f6ca3] inline-flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
                           data-testid="create-cover-stock-btn"
                         >
-                          <Sparkles className="w-4 h-4" />
                           {formData.title.trim() ? 'Find a stock photo for this title' : 'Type a title to get photo ideas'}
                         </button>
                       )}
@@ -290,7 +295,7 @@ const CreateContentDialog = ({ open, onOpenChange, onContentCreated }) => {
                           onClick={createCategoryInline}
                           className="text-xs font-semibold text-[#5f6ca3] hover:text-[#4a5583] flex items-center gap-1 px-2 py-1 rounded-md hover:bg-[#7380b6]/10"
                         >
-                          <Plus className="w-3 h-3" /> New category
+                          New category
                         </button>
                       </div>
                       <div
@@ -323,7 +328,6 @@ const CreateContentDialog = ({ open, onOpenChange, onContentCreated }) => {
                                 data-testid={`content-category-option-${cat.slug}`}
                                 className="flex-1 flex items-center gap-2 text-left"
                               >
-                                <Folder className={`w-4 h-4 ${active ? 'text-[#7380b6]' : 'text-[#7380b6]'}`} />
                                 <span className={active ? 'text-zinc-900 font-semibold' : 'text-zinc-700'}>{cat.name}</span>
                                 {active && <span className="ml-auto text-[#7380b6]">✓</span>}
                               </button>

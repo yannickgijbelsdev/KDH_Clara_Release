@@ -7,32 +7,17 @@ import { format, parseISO } from 'date-fns';
 import PresenterComposite from '../components/PresenterComposite';
 import {
   ArrowLeft,
-  Calendar,
-  Clock,
-  Edit2,
-  Trash2,
-  Save,
   X,
-  Printer,
-  Download,
-  Share2,
   Wifi,
   WifiOff,
-  Repeat,
-  Settings,
-  CalendarOff,
   Image,
   Loader2,
-  Folder,
-  FolderOpen,
   FileText,
   Music,
   ChevronRight,
-  ExternalLink,
   Users,
   User,
   Video,
-  Info,
 } from 'lucide-react';
 import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';
@@ -563,7 +548,6 @@ const ShowDetailPage = () => {
               <h1 className="text-2xl font-bold text-zinc-900 truncate">{show.title}</h1>
               {show.is_recurring && (
                 <span className="flex items-center gap-1 px-2 py-0.5 bg-[#7380b6]/10 text-[#5f6ca3] rounded-full text-xs font-medium">
-                  <Repeat className="w-3 h-3" />
                   Recurring
                 </span>
               )}
@@ -579,11 +563,9 @@ const ShowDetailPage = () => {
             </div>
             <div className="flex items-center gap-3 mt-1 text-sm text-zinc-500 flex-wrap">
               <span className="flex items-center gap-1">
-                <Calendar className="w-3.5 h-3.5" />
                 <span className="font-mono text-xs">{format(parseISO(show.date), 'MMM d, yyyy')}</span>
               </span>
               <span className="flex items-center gap-1">
-                <Clock className="w-3.5 h-3.5" />
                 <span className="font-mono text-xs">{show.start_time} – {show.end_time}</span>
               </span>
               {presence.length > 0 && <PresenceAvatars users={presence} />}
@@ -602,7 +584,6 @@ const ShowDetailPage = () => {
               showDetailsOpen ? 'bg-[#7380b6] text-white [&_svg]:text-white hover:bg-[#5f6ca3] border-transparent' : 'bg-white text-zinc-700 hover:bg-zinc-50'
             }`}
           >
-            <Info className="w-4 h-4" />
             Details
           </Button>
           {/* Recurrence toggle — only when show is recurring or user can enable it */}
@@ -616,7 +597,6 @@ const ShowDetailPage = () => {
                 recurrenceOpen ? 'bg-[#7380b6] text-white [&_svg]:text-white hover:bg-[#5f6ca3] border-transparent' : 'bg-white text-zinc-700 hover:bg-zinc-50'
               }`}
             >
-              <Repeat className="w-4 h-4" />
               Recurrence
             </Button>
           )}
@@ -628,7 +608,6 @@ const ShowDetailPage = () => {
             size="sm"
             className="gap-2 h-9 px-4 rounded-full border-zinc-200 bg-white text-zinc-700 hover:bg-zinc-50"
           >
-            <Printer className="w-4 h-4" />
             Export
           </Button>
           {/* Export PDF — opens same view with auto-print for Save-as-PDF */}
@@ -639,7 +618,6 @@ const ShowDetailPage = () => {
             size="sm"
             className="gap-2 h-9 px-4 rounded-full border-zinc-200 bg-white text-zinc-700 hover:bg-zinc-50"
           >
-            <Download className="w-4 h-4" />
             PDF
           </Button>
           {/* Share — public rundown link for guests (no login needed) */}
@@ -651,7 +629,6 @@ const ShowDetailPage = () => {
                 size="sm"
                 className="gap-2 h-9 px-4 rounded-full border-zinc-200 bg-white text-zinc-700 hover:bg-zinc-50"
               >
-                <Share2 className="w-4 h-4" />
                 Share
               </Button>
             </DropdownMenuTrigger>
@@ -661,7 +638,6 @@ const ShowDetailPage = () => {
                 onClick={handleShareLink}
                 className="text-zinc-700 focus:text-zinc-900 focus:bg-black/5 cursor-pointer"
               >
-                <Share2 className="w-4 h-4 mr-2" />
                 Copy public link
               </DropdownMenuItem>
               <DropdownMenuSeparator className="bg-black/[0.06]" />
@@ -715,7 +691,6 @@ const ShowDetailPage = () => {
                   }}
                   className="gap-2 bg-transparent border-zinc-300 text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900"
                 >
-                  <Edit2 className="w-4 h-4" />
                   Edit
                 </Button>
                 <Button
@@ -725,7 +700,6 @@ const ShowDetailPage = () => {
                   onClick={handleDeleteClick}
                   className="gap-2 bg-transparent border-zinc-300 text-[#7380b6] hover:bg-[#7380b6]/10 hover:text-[#7380b6] hover:border-[#7380b6]/50"
                 >
-                  <Trash2 className="w-4 h-4" />
                   Delete
                 </Button>
               </div>
@@ -751,7 +725,6 @@ const ShowDetailPage = () => {
                 disabled={saving}
                 className="gap-2 bg-[#7380b6] hover:bg-[#5f6ca3] !text-white [&_svg]:!text-white"
               >
-                <Save className="w-4 h-4" />
                 {saving ? 'Saving...' : 'Save'}
               </Button>
             </div>
@@ -901,7 +874,7 @@ const ShowDetailPage = () => {
                 <Label className="text-zinc-600">Studio / Room</Label>
                 <Select
                   value={editData.studio_id || 'none'}
-                  onValueChange={(value) => setEditData({ ...editData, studio_id: value === 'none' ? null : value })}
+                  onValueChange={(value) => setEditData({ ...editData, studio_id: !(value === 'none') && value })}
                 >
                   <SelectTrigger
                     data-testid="edit-studio-select"
@@ -944,7 +917,6 @@ const ShowDetailPage = () => {
             {show.presenters && show.presenters.length > 0 && (
               <div className="flex items-center gap-3 mb-4 pb-4 border-b border-zinc-200">
                 <div className="flex items-center gap-2 text-violet-400">
-                  <Users className="w-4 h-4" />
                   <span className="text-sm font-medium">Presenters:</span>
                 </div>
                 <div className="flex flex-wrap items-center gap-2">
@@ -981,7 +953,6 @@ const ShowDetailPage = () => {
         <div className="bg-white border border-zinc-200 rounded-xl p-6 mb-8">
           <div className="flex items-center justify-between mb-4">
             <div className="flex items-center gap-2">
-              <Settings className="w-5 h-5 text-[#7380b6]" />
               <h2 className="text-lg font-semibold text-zinc-900">Show Settings</h2>
             </div>
           </div>
@@ -998,7 +969,6 @@ const ShowDetailPage = () => {
               }}
               className="gap-2 bg-transparent border-zinc-300 text-violet-400 hover:bg-violet-500/10 hover:border-violet-500/50"
             >
-              <Repeat className="w-4 h-4" />
               Make Recurring
             </Button>
           </div>
@@ -1010,7 +980,6 @@ const ShowDetailPage = () => {
         <div className="bg-white border border-zinc-200 rounded-xl p-6 mb-8">
           <div className="flex items-center justify-between mb-4">
             <div className="flex items-center gap-2">
-              <Repeat className="w-5 h-5 text-violet-400" />
               <h2 className="text-lg font-semibold text-zinc-900">Recurrence Settings</h2>
             </div>
             {!isEditingRecurrence ? (
@@ -1028,7 +997,6 @@ const ShowDetailPage = () => {
                     }}
                     className="gap-2 bg-transparent border-zinc-300 text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900"
                   >
-                    <Settings className="w-4 h-4" />
                     Configure
                   </Button>
                   <Button
@@ -1037,7 +1005,6 @@ const ShowDetailPage = () => {
                     onClick={() => setStopRecurrenceDialogOpen(true)}
                     className="gap-2 bg-transparent border-zinc-300 text-[#7380b6] hover:bg-[#7380b6]/10 hover:text-[#7380b6] hover:border-[#7380b6]/50"
                   >
-                    <CalendarOff className="w-4 h-4" />
                     Stop Recurring
                   </Button>
                 </div>
@@ -1080,7 +1047,6 @@ const ShowDetailPage = () => {
                   disabled={savingRecurrence}
                   className="gap-2 bg-[#7380b6] hover:bg-[#5f6ca3] text-white"
                 >
-                  <Save className="w-4 h-4" />
                   {savingRecurrence ? 'Saving...' : 'Save'}
                 </Button>
               </div>
@@ -1117,7 +1083,6 @@ const ShowDetailPage = () => {
                         !recurrenceData.endDate && 'text-zinc-500'
                       )}
                     >
-                      <Calendar className="mr-2 h-4 w-4" />
                       {recurrenceData.endDate ? format(recurrenceData.endDate, 'PPP') : 'No end date'}
                     </Button>
                   </PopoverTrigger>
@@ -1172,7 +1137,6 @@ const ShowDetailPage = () => {
       {linkedFolders.length > 0 && (
         <div className="bg-white/5 rounded-xl p-4 sm:p-6 border border-white/10 mb-6">
           <h3 className="text-lg font-semibold text-zinc-900 mb-4 flex items-center gap-2">
-            <Folder className="w-5 h-5 text-[#7380b6]" />
             Linked Media Folders
           </h3>
           <div className="space-y-2">
@@ -1183,11 +1147,6 @@ const ShowDetailPage = () => {
                   className="w-full flex items-center justify-between px-4 py-3 hover:bg-white/5 transition-colors"
                 >
                   <div className="flex items-center gap-3">
-                    {expandedFolders.has(folder.id) ? (
-                      <FolderOpen className="w-5 h-5 text-[#7380b6]" />
-                    ) : (
-                      <Folder className="w-5 h-5 text-zinc-400" />
-                    )}
                     <span className="text-zinc-700 font-medium">{folder.name}</span>
                     <span className="text-xs text-zinc-500 bg-zinc-200 px-2 py-0.5 rounded">
                       {folder.asset_count} file{folder.asset_count !== 1 ? 's' : ''}
@@ -1214,12 +1173,10 @@ const ShowDetailPage = () => {
                                 rel="noopener noreferrer"
                                 className="flex items-center gap-3 p-3 bg-zinc-100/70 rounded-lg hover:bg-zinc-100 transition-colors group"
                               >
-                                <FileIcon className="w-5 h-5 text-zinc-400 flex-shrink-0" />
                                 <div className="flex-1 min-w-0">
                                   <p className="text-sm text-zinc-600 truncate">{asset.title}</p>
                                   <p className="text-xs text-zinc-500">{asset.kind}</p>
                                 </div>
-                                <ExternalLink className="w-4 h-4 text-zinc-500 opacity-0 group-hover:opacity-100 transition-opacity" />
                               </a>
                             );
                           })}
@@ -1276,7 +1233,6 @@ const ShowDetailPage = () => {
         <AlertDialogContent className="bg-white border-zinc-200">
           <AlertDialogHeader>
             <AlertDialogTitle className="text-zinc-900 flex items-center gap-2">
-              <Repeat className="w-5 h-5 text-violet-400" />
               Update Recurring Show
             </AlertDialogTitle>
             <AlertDialogDescription className="text-zinc-400">
@@ -1311,7 +1267,6 @@ const ShowDetailPage = () => {
         <AlertDialogContent className="bg-white border-zinc-200">
           <AlertDialogHeader>
             <AlertDialogTitle className="text-zinc-900 flex items-center gap-2">
-              <Repeat className="w-5 h-5 text-violet-400" />
               Delete Recurring Show
             </AlertDialogTitle>
             <AlertDialogDescription className="text-zinc-400">
@@ -1344,7 +1299,6 @@ const ShowDetailPage = () => {
         <AlertDialogContent className="bg-white border-zinc-200">
           <AlertDialogHeader>
             <AlertDialogTitle className="text-zinc-900 flex items-center gap-2">
-              <CalendarOff className="w-5 h-5 text-[#7380b6]" />
               Stop Recurring Show
             </AlertDialogTitle>
             <AlertDialogDescription className="text-zinc-400">
@@ -1405,7 +1359,6 @@ const ShowDetailPage = () => {
         <AlertDialogContent className="bg-white border-zinc-200">
           <AlertDialogHeader>
             <AlertDialogTitle className="text-zinc-900 flex items-center gap-2">
-              <Repeat className="w-5 h-5 text-violet-400" />
               Enable Recurrence
             </AlertDialogTitle>
             <AlertDialogDescription className="text-zinc-400">
@@ -1443,7 +1396,6 @@ const ShowDetailPage = () => {
                       !enableRecurrenceData.endDate && 'text-zinc-500'
                     )}
                   >
-                    <Calendar className="mr-2 h-4 w-4" />
                     {enableRecurrenceData.endDate ? format(enableRecurrenceData.endDate, 'PPP') : 'No end date (1 year default)'}
                   </Button>
                 </PopoverTrigger>
@@ -1624,7 +1576,6 @@ const VideoEndpointInline = ({ show, setShow, isEditor }) => {
         } disabled:opacity-60 disabled:cursor-not-allowed`}
         title="Send to Video Endpoint"
       >
-        <Video className="w-4 h-4" />
         <span className="truncate max-w-[180px]">
           {hasVideo ? (currentEndpoint?.name || 'Send to Video') : 'Send to Video'}
         </span>

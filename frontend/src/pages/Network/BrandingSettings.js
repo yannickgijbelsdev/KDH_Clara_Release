@@ -6,7 +6,11 @@ import { toast } from 'sonner';
 import { useBranding } from '../../context/BrandingContext';
 import { useAuth } from '../../context/AuthContext';
 import {
-  Type, Image, Upload, Loader2, Star, Check
+  Type,
+  Image,
+  Loader2,
+  Star,
+  Check,
 } from 'lucide-react';
 
 const API = process.env.REACT_APP_BACKEND_URL;
@@ -78,7 +82,7 @@ export default function BrandingSettings() {
           <p className="text-[12px] text-zinc-500">{isLogo ? 'PNG, JPG, SVG or WebP. Shown in the menu and headers.' : '.ico, PNG or SVG. Shown in the browser tab.'}</p>
         </div>
         <Button variant="outline" size="sm" onClick={pick} disabled={busy} data-testid={isLogo ? undefined : 'upload-favicon-btn'}>
-          {busy ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Upload className="w-3.5 h-3.5" />}
+          {busy ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : null}
           {url ? 'Replace' : 'Upload'}
         </Button>
       </div>
@@ -126,7 +130,7 @@ export default function BrandingSettings() {
                 onClick={() => (o.id === 'image' && !branding.logo_url) ? logoInputRef.current?.click() : saveBranding({ logo_type: o.id })}
                 className={`h-8 px-3.5 rounded-full text-[13px] font-medium inline-flex items-center gap-1.5 transition-colors ${branding.logo_type === o.id ? 'bg-white text-zinc-900 shadow-sm' : 'text-zinc-500 hover:text-zinc-800'}`}
               >
-                <o.icon className="w-3.5 h-3.5" />{o.label}
+                {o.label}
               </button>
             ))}
           </div>

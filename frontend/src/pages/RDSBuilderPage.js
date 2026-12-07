@@ -6,28 +6,17 @@ import axios from 'axios';
 import { format, parseISO } from 'date-fns';
 import {
   Radio,
-  Plus,
   Trash2,
-  GripVertical,
-  Play,
-  Pause,
-  Save,
-  Copy,
   Check,
   Clock,
   Music,
   Mic,
   Type,
-  RefreshCw,
   Loader2,
   ArrowUp,
   ArrowDown,
-  Calendar,
-  ToggleLeft,
-  ToggleRight,
   CalendarClock,
   Repeat,
-  Volume2,
 } from 'lucide-react';
 import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';
@@ -141,7 +130,6 @@ const ScheduledTextsManager = ({ station, stationName, color, navTo }) => {
           size="sm"
           className="border-zinc-300 text-zinc-600 hover:text-zinc-900"
         >
-          <Calendar className="w-4 h-4 mr-2" />
           Scheduler
         </Button>
       </div>
@@ -149,7 +137,6 @@ const ScheduledTextsManager = ({ station, stationName, color, navTo }) => {
       {/* Scheduled Texts List */}
       {scheduledTexts.length === 0 ? (
         <div className="text-center py-6 text-zinc-500">
-          <CalendarClock className="w-8 h-8 mx-auto mb-2 opacity-50" />
           <p className="text-sm">No scheduled texts</p>
           <p className="text-xs">Use the Scheduler to create timed custom texts</p>
         </div>
@@ -301,9 +288,6 @@ const SequenceItem = ({ item, index, onUpdate, onDelete, onMoveUp, onMoveDown, i
         </div>
 
         {/* Type icon */}
-        <div className="p-2 bg-zinc-50 rounded-lg">
-          <TypeIcon className="w-4 h-4 text-zinc-400" />
-        </div>
 
         {/* Type selector */}
         <select
@@ -341,7 +325,6 @@ const SequenceItem = ({ item, index, onUpdate, onDelete, onMoveUp, onMoveDown, i
 
         {/* Duration */}
         <div className="flex items-center gap-2 flex-shrink-0">
-          <Clock className="w-4 h-4 text-zinc-500" />
           <Input
             type="number"
             min="1"
@@ -525,7 +508,7 @@ const StationBuilder = ({ station, stationName, color }) => {
             {saving ? (
               <Loader2 className="w-4 h-4 animate-spin" />
             ) : (
-              <Save className="w-4 h-4" />
+              null
             )}
             <span className="ml-2">{saving ? 'Saving...' : 'Save'}</span>
           </Button>
@@ -545,7 +528,7 @@ const StationBuilder = ({ station, stationName, color }) => {
             {copiedUrl ? (
               <Check className="w-3 h-3 mr-1 text-green-500" />
             ) : (
-              <Copy className="w-3 h-3 mr-1" />
+              null
             )}
             Copy URL
           </Button>
@@ -592,7 +575,6 @@ const StationBuilder = ({ station, stationName, color }) => {
         onClick={addItem}
         className="w-full border-dashed border-zinc-300 text-zinc-400 hover:bg-zinc-100"
       >
-        <Plus className="w-4 h-4 mr-2" />
         Add Item
       </Button>
 

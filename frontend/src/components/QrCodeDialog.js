@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import axios from 'axios';
 import { toast } from 'sonner';
-import { Download, Loader2, QrCode, Upload } from 'lucide-react';
+import { Loader2 } from 'lucide-react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from './ui/dialog';
 import { Button } from './ui/button';
 import { Input } from './ui/input';
@@ -48,7 +48,7 @@ const OptionToggle = ({ label, checked, onChange, testId, children }) => (
 
 const LogoPicker = ({ logoDataUrl, uploading, onPick }) => (
   <label className="flex cursor-pointer items-center gap-3 rounded-md border border-dashed border-zinc-300 px-3 py-2 hover:border-zinc-400" data-testid="qr-logo-picker">
-    {logoDataUrl ? <img src={logoDataUrl} alt="Logo" className="h-8 w-8 rounded object-contain" /> : <Upload className="h-4 w-4 text-zinc-500" />}
+    {logoDataUrl ? <img src={logoDataUrl} alt="Logo" className="h-8 w-8 rounded object-contain" /> : null}
     <span className="text-xs text-zinc-600">{uploading ? 'Uploading logo…' : logoDataUrl ? 'Change logo' : 'Upload logo (PNG/JPG/SVG)'}</span>
     <input type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml" className="hidden"
       onChange={(e) => onPick(e.target.files?.[0])} data-testid="qr-logo-input" />
@@ -182,7 +182,7 @@ export const QrCodeDialog = ({ open, initialConfig, contentId, onClose, onInsert
     <Dialog open={open} onOpenChange={(o) => !o && onClose()}>
       <DialogContent className="max-w-3xl max-h-[92vh] overflow-y-auto z-[1300]" data-testid="qr-dialog">
         <DialogHeader>
-          <DialogTitle className="flex items-center gap-2"><QrCode className="h-5 w-5 text-[#7380b6]" />{initialConfig ? 'Edit QR code' : 'Insert QR code'}</DialogTitle>
+          <DialogTitle className="flex items-center gap-2">{initialConfig ? 'Edit QR code' : 'Insert QR code'}</DialogTitle>
           <DialogDescription>Generate a QR code for a link or text, style it and place it in the article.</DialogDescription>
         </DialogHeader>
         <div className="grid gap-6 md:grid-cols-[1fr_260px]">
@@ -258,8 +258,8 @@ export const QrCodeDialog = ({ open, initialConfig, contentId, onClose, onInsert
               </p>
             )}
             <div className="grid grid-cols-2 gap-2">
-              <Button variant="outline" size="sm" disabled={!canUse} onClick={downloadPng} data-testid="qr-download-png"><Download className="mr-1.5 h-3.5 w-3.5" />PNG</Button>
-              <Button variant="outline" size="sm" disabled={!canUse} onClick={downloadSvg} data-testid="qr-download-svg"><Download className="mr-1.5 h-3.5 w-3.5" />SVG</Button>
+              <Button variant="outline" size="sm" disabled={!canUse} onClick={downloadPng} data-testid="qr-download-png">PNG</Button>
+              <Button variant="outline" size="sm" disabled={!canUse} onClick={downloadSvg} data-testid="qr-download-svg">SVG</Button>
             </div>
           </div>
         </div>

@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from 'react';
-import { ShieldCheck, X, Loader2, Server, Globe, Plane, Clock, Ban } from 'lucide-react';
+import { X, Loader2, Server, Globe, Plane, Clock, Ban } from 'lucide-react';
 import { secApi } from './firewall/api';
 import { ServerStatusList } from './firewall/ServerStatusList';
 import { GeoPolicyEditor } from './firewall/GeoPolicyEditor';
@@ -35,9 +35,6 @@ export default function RackFirewallPanel({ sites = [], rackName, onClose }) {
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm p-4" onClick={onClose}>
       <div className="bg-white rounded-2xl shadow-2xl w-full max-w-[720px] max-h-[88vh] flex flex-col overflow-hidden border border-zinc-200" onClick={e => e.stopPropagation()} data-testid="rack-firewall-panel">
         <div className="px-6 py-4 border-b border-zinc-100 flex items-center gap-3 flex-shrink-0">
-          <div className="w-10 h-10 rounded-xl bg-[#7380b6]/10 flex items-center justify-center">
-            <ShieldCheck className="w-5 h-5 text-[#7380b6]" />
-          </div>
           <div className="flex-1 min-w-0">
             <h2 className="text-base font-bold text-zinc-900">Firewall · {rackName}</h2>
             <p className="text-xs text-zinc-400" data-testid="rack-firewall-summary">{loading ? 'Loading…' : `${protectedCount}/${data.servers.length} servers protected`}</p>
@@ -51,7 +48,7 @@ export default function RackFirewallPanel({ sites = [], rackName, onClose }) {
             <button key={t.id} onClick={() => setTab(t.id)}
               className={`flex items-center gap-1.5 px-3 py-2 text-xs font-medium rounded-t-lg whitespace-nowrap -mb-px transition-colors ${tab === t.id ? 'bg-white border border-zinc-200 border-b-white text-zinc-900' : 'text-zinc-400 hover:text-zinc-600'}`}
               data-testid={`firewall-tab-${t.id}`}>
-              <t.icon className="w-3.5 h-3.5" />{t.label}
+              {t.label}
             </button>
           ))}
         </div>

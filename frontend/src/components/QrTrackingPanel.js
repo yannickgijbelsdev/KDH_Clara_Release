@@ -1,5 +1,5 @@
 import { toast } from 'sonner';
-import { Copy, BarChart3 } from 'lucide-react';
+import { Copy } from 'lucide-react';
 import { Input } from './ui/input';
 import { Label } from './ui/label';
 
@@ -34,7 +34,6 @@ export const QrTrackingPanel = ({ text, isLink, info }) => {
   return (
     <div className="space-y-2.5" data-testid="qr-tracking-info">
       <div className="flex items-center gap-2 text-xs text-zinc-700">
-        <BarChart3 className="h-3.5 w-3.5 text-[#7380b6]" />
         <span data-testid="qr-scan-count"><b>{info.scan_count || 0}</b> scans · <b>{info.unique_scan_count || 0}</b> unique</span>
       </div>
       <CopyRow label="API link (Clara Campaigns)" value={info.api_url} testId="qr-api-url" />

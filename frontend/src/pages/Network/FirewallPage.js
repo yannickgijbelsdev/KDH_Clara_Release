@@ -6,10 +6,26 @@ import { useMainSite } from '../../context/MainSiteContext';
 import { Button } from '../../components/ui/button';
 import { toast } from 'sonner';
 import {
-  Shield, ShieldAlert, ShieldCheck, ShieldOff, Plus, Trash2, Globe,
-  Ban, CheckCircle, Clock, AlertTriangle, Activity, X, Loader2,
-  Lock, Unlock, RefreshCw, Monitor, UserX, KeyRound, Scan,
-  Users, Timer, LogOut, AlertCircle, Info, Network, Eye, EyeOff,
+  Shield,
+  ShieldAlert,
+  ShieldCheck,
+  ShieldOff,
+  Trash2,
+  Globe,
+  Ban,
+  CheckCircle,
+  AlertTriangle,
+  Activity,
+  Loader2,
+  Lock,
+  RefreshCw,
+  Scan,
+  Users,
+  AlertCircle,
+  Info,
+  Network,
+  Eye,
+  EyeOff,
 } from 'lucide-react';
 import { confirmAction, promptText } from '../../lib/dialogs';
 
@@ -38,7 +54,6 @@ export default function FirewallPage() {
   return (
     <div className="p-6" data-testid="firewall-page">
       <div className="flex items-center gap-3 mb-8">
-        <Shield className="w-7 h-7 text-[#7380b6]" />
         <div>
           <h1 className="text-2xl font-bold">Firewall</h1>
           <p className="text-sm text-zinc-500">{mainSite?.name} — Security & Access Control</p>
@@ -57,7 +72,6 @@ export default function FirewallPage() {
               }`}
               data-testid={`tab-${t.id}`}
             >
-              <Icon className="w-4 h-4" />
               {t.label}
             </button>
           );
@@ -123,7 +137,7 @@ function OverviewTab({ token, mainSiteId }) {
       </div>
       {stats?.top_blocked_ips?.length > 0 && (
         <div className="clara-card p-5">
-          <h3 className="text-base font-semibold mb-4 flex items-center gap-2"><Ban className="w-4 h-4 text-[#7380b6]" />Top Blocked IPs</h3>
+          <h3 className="text-base font-semibold mb-4 flex items-center gap-2">Top Blocked IPs</h3>
           <div className="space-y-2">
             {stats.top_blocked_ips.map((item, i) => (
               <div key={i} className="flex items-center justify-between py-2 border-b border-zinc-200 last:border-0">
@@ -207,7 +221,7 @@ function AuditTab({ token, mainSiteId }) {
             </div>
           </div>
           <Button variant="outline" onClick={runAudit} data-testid="rerun-audit-btn">
-            <RefreshCw className="w-4 h-4 mr-2" /> Rescan
+            Rescan
           </Button>
         </div>
       </div>
@@ -239,7 +253,7 @@ function AuditTab({ token, mainSiteId }) {
       {audit.weak_password_users?.length > 0 && (
         <div className="clara-card p-5">
           <h3 className="text-base font-semibold mb-4 flex items-center gap-2">
-            <KeyRound className="w-4 h-4 text-amber-400" /> Users with Weak Passwords
+            Users with Weak Passwords
           </h3>
           <div className="space-y-3">
             {audit.weak_password_users.map(u => (
@@ -254,12 +268,12 @@ function AuditTab({ token, mainSiteId }) {
                     <span className="text-xs bg-amber-500/10 text-amber-400 px-2 py-1 rounded-full">Forced</span>
                   ) : (
                     <Button size="sm" variant="outline" onClick={() => forcePasswordChange(u.id)} disabled={actionLoading[u.id]} data-testid={`force-pw-${u.id}`}>
-                      {actionLoading[u.id] ? <Loader2 className="w-3 h-3 animate-spin" /> : <KeyRound className="w-3 h-3 mr-1" />}
+                      {actionLoading[u.id] ? <Loader2 className="w-3 h-3 animate-spin" /> : null}
                       Force Change
                     </Button>
                   )}
                   <Button size="sm" variant="outline" className="text-[#7380b6] border-[#7380b6]/20 hover:bg-[#7380b6]/10" onClick={() => blockUser(u.id)} disabled={actionLoading[`block_${u.id}`]} data-testid={`block-user-${u.id}`}>
-                    {actionLoading[`block_${u.id}`] ? <Loader2 className="w-3 h-3 animate-spin" /> : <UserX className="w-3 h-3 mr-1" />}
+                    {actionLoading[`block_${u.id}`] ? <Loader2 className="w-3 h-3 animate-spin" /> : null}
                     Block
                   </Button>
                 </div>
@@ -273,7 +287,7 @@ function AuditTab({ token, mainSiteId }) {
       {audit.users_without_2fa_list?.length > 0 && (
         <div className="clara-card p-5">
           <h3 className="text-base font-semibold mb-4 flex items-center gap-2">
-            <ShieldOff className="w-4 h-4 text-[#7380b6]" /> Users without 2FA
+            Users without 2FA
           </h3>
           <div className="space-y-2">
             {audit.users_without_2fa_list.map(u => (
@@ -352,7 +366,6 @@ function SessionsTab({ token, mainSiteId }) {
 
       {sessions.length === 0 ? (
         <div className="clara-card p-12 text-center">
-          <Users className="w-8 h-8 text-zinc-700 mx-auto mb-2" />
           <p className="text-sm text-zinc-500">No active sessions</p>
         </div>
       ) : (
@@ -372,22 +385,21 @@ function SessionsTab({ token, mainSiteId }) {
                     <div className="flex items-center gap-3 mt-1 text-xs text-zinc-500">
                       <span className="font-mono">{session.ip}</span>
                       {session.country_name && session.country_name !== 'Unknown' && (
-                        <span className="flex items-center gap-1"><Globe className="w-3 h-3" />{session.country_name} {session.city && `(${session.city})`}</span>
+                        <span className="flex items-center gap-1">{session.country_name} {session.city && `(${session.city})`}</span>
                       )}
-                      <span className="flex items-center gap-1"><Monitor className="w-3 h-3" />{parseUA(session.user_agent)}</span>
+                      <span className="flex items-center gap-1">{parseUA(session.user_agent)}</span>
                     </div>
                   </div>
                 </div>
                 <div className="flex items-center gap-4">
                   <div className="text-right">
                     <div className="flex items-center gap-1.5 text-green-400">
-                      <Timer className="w-4 h-4" />
                       <span className="text-sm font-mono font-medium" data-testid={`duration-${session.id}`}>{formatDuration(session.started_at)}</span>
                     </div>
                     <span className="text-xs text-zinc-600">since {new Date(session.started_at).toLocaleTimeString('en-GB')}</span>
                   </div>
                   <Button size="sm" variant="outline" className="text-[#7380b6] border-[#7380b6]/20 hover:bg-[#7380b6]/10" onClick={() => terminateSession(session.id)} data-testid={`terminate-${session.id}`}>
-                    <LogOut className="w-4 h-4 mr-1" /> Terminate
+                    Terminate
                   </Button>
                 </div>
               </div>
@@ -491,7 +503,6 @@ function EndpointsTab({ token, mainSiteId }) {
 
       {/* Always Public Notice */}
       <div className="bg-green-500/5 rounded-xl border border-green-500/20 p-4 flex items-center gap-3">
-        <Eye className="w-5 h-5 text-green-400 flex-shrink-0" />
         <div>
           <p className="text-sm font-medium text-green-400">Always Public (not configurable)</p>
           <p className="text-xs text-zinc-500 mt-0.5">RDS Settings, RDS Builder Output, Public Schedules, Public Site Pages, Uploads, Share Links</p>
@@ -510,7 +521,7 @@ function EndpointsTab({ token, mainSiteId }) {
               <div className="p-4 flex items-center justify-between">
                 <div
                   className="flex items-center gap-3 flex-1 cursor-pointer"
-                  onClick={() => setExpandedGroup(isExpanded ? null : group.id)}
+                  onClick={() => setExpandedGroup(!isExpanded && group.id)}
                 >
                   <div className={`w-9 h-9 rounded-lg flex items-center justify-center ${isPublic ? 'bg-green-500/10' : 'bg-zinc-100'}`}>
                     {isPublic ? <Eye className="w-4 h-4 text-green-400" /> : <EyeOff className="w-4 h-4 text-zinc-500" />}
@@ -523,7 +534,6 @@ function EndpointsTab({ token, mainSiteId }) {
                       </span>
                       {conn && conn.total_requests > 0 && (
                         <span className="text-xs bg-blue-500/10 text-blue-400 px-2 py-0.5 rounded-full flex items-center gap-1">
-                          <Activity className="w-3 h-3" />
                           {conn.total_requests} req ({conn.unique_ips} IPs)
                         </span>
                       )}
@@ -542,7 +552,6 @@ function EndpointsTab({ token, mainSiteId }) {
               {isExpanded && isPublic && conn && conn.connections?.length > 0 && (
                 <div className="border-t border-zinc-200 p-4 bg-zinc-950/50">
                   <h4 className="text-xs font-semibold text-zinc-400 mb-3 flex items-center gap-2">
-                    <Monitor className="w-3.5 h-3.5" />
                     Active Connections (last hour)
                   </h4>
                   <div className="space-y-2">
@@ -552,7 +561,6 @@ function EndpointsTab({ token, mainSiteId }) {
                           <span className="text-sm font-mono text-zinc-600">{c.ip}</span>
                           {c.country_name && c.country_name !== 'Unknown' && (
                             <span className="text-xs text-zinc-500 flex items-center gap-1">
-                              <Globe className="w-3 h-3" />
                               {c.country_name} {c.city && `(${c.city})`}
                             </span>
                           )}
@@ -561,7 +569,6 @@ function EndpointsTab({ token, mainSiteId }) {
                           <span>{c.request_count} requests</span>
                           {c.duration_seconds > 0 && (
                             <span className="flex items-center gap-1">
-                              <Clock className="w-3 h-3" />
                               {c.duration_seconds < 60 ? `${c.duration_seconds}s` : `${Math.floor(c.duration_seconds / 60)}m`}
                             </span>
                           )}
@@ -643,7 +650,7 @@ function RulesTab({ token, mainSiteId }) {
       <div className="flex items-center justify-between">
         <p className="text-sm text-zinc-500">{rules.length} rules configured</p>
         <Button onClick={() => setShowForm(!showForm)} className="bg-[#7380b6] hover:bg-[#5f6ca3]" data-testid="add-rule-btn">
-          <Plus className="w-4 h-4 mr-2" /> Add Rule
+          Add Rule
         </Button>
       </div>
       {showForm && (
@@ -754,7 +761,7 @@ function BlocksTab({ token, mainSiteId }) {
       <div className="flex items-center justify-between">
         <p className="text-sm text-zinc-500">{blocks.length} active blocks</p>
         <Button onClick={() => setShowForm(!showForm)} className="bg-[#7380b6] hover:bg-[#5f6ca3]" data-testid="block-ip-btn">
-          <Ban className="w-4 h-4 mr-2" /> Block IP
+          Block IP
         </Button>
       </div>
       {showForm && (
@@ -786,23 +793,22 @@ function BlocksTab({ token, mainSiteId }) {
           <div key={block.id} className="clara-card p-5">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-4">
-                <div className="w-10 h-10 rounded-lg bg-[#7380b6]/10 flex items-center justify-center"><Ban className="w-5 h-5 text-[#7380b6]" /></div>
                 <div>
                   <div className="flex items-center gap-3">
                     <span className="text-sm font-mono font-medium">{block.ip}</span>
                     {block.country_code && block.country_code !== 'XX' && (
-                      <span className="text-xs bg-zinc-200 text-zinc-500 px-2 py-0.5 rounded-full flex items-center gap-1"><Globe className="w-3 h-3" />{block.country_name} ({block.city})</span>
+                      <span className="text-xs bg-zinc-200 text-zinc-500 px-2 py-0.5 rounded-full flex items-center gap-1">{block.country_name} ({block.city})</span>
                     )}
                     {block.auto_blocked && <span className="text-xs bg-amber-500/10 text-amber-400 px-2 py-0.5 rounded-full">auto</span>}
                   </div>
                   <p className="text-xs text-zinc-500 mt-1">{block.reason}</p>
                   <div className="flex items-center gap-3 mt-1 text-xs text-zinc-600">
                     <span>{new Date(block.blocked_at).toLocaleString('en-GB')}</span>
-                    {block.expires_at ? <span className="flex items-center gap-1"><Clock className="w-3 h-3" />Expires: {new Date(block.expires_at).toLocaleString('en-GB')}</span> : <span className="text-[#7380b6]">Permanent</span>}
+                    {block.expires_at ? <span className="flex items-center gap-1">Expires: {new Date(block.expires_at).toLocaleString('en-GB')}</span> : <span className="text-[#7380b6]">Permanent</span>}
                   </div>
                 </div>
               </div>
-              <Button variant="outline" size="sm" onClick={() => unblockIp(block.ip)} data-testid={`unblock-${block.ip}`}><Unlock className="w-4 h-4 mr-1" /> Unblock</Button>
+              <Button variant="outline" size="sm" onClick={() => unblockIp(block.ip)} data-testid={`unblock-${block.ip}`}>Unblock</Button>
             </div>
           </div>
         ))}
@@ -875,7 +881,7 @@ function LogsTab({ token, mainSiteId }) {
                   </div>
                   <div className="flex items-center gap-3 mt-1 text-xs text-zinc-500">
                     <span className="font-mono">{log.ip}</span>
-                    {log.country_name && log.country_name !== 'Unknown' && <span className="flex items-center gap-1"><Globe className="w-3 h-3" />{log.country_name} {log.city && `(${log.city})`}</span>}
+                    {log.country_name && log.country_name !== 'Unknown' && <span className="flex items-center gap-1">{log.country_name} {log.city && `(${log.city})`}</span>}
                     {log.details?.path && <span className="truncate max-w-[200px]">{log.details.method} {log.details.path}</span>}
                     {log.details?.reason && <span className="truncate max-w-[250px]">{log.details.reason}</span>}
                     {log.details?.email && <span>{log.details.email}</span>}
@@ -941,7 +947,7 @@ function SettingsTab({ token, mainSiteId }) {
         </div>
         <hr className="border-zinc-200" />
         <div>
-          <h3 className="text-base font-semibold mb-4 flex items-center gap-2"><ShieldAlert className="w-4 h-4 text-amber-400" />Brute Force Protection</h3>
+          <h3 className="text-base font-semibold mb-4 flex items-center gap-2">Brute Force Protection</h3>
           <div className="grid grid-cols-3 gap-4">
             <NumInput label="Max Attempts" value={settings.brute_force_max_attempts} onChange={v => update('brute_force_max_attempts', parseInt(v) || 5)} testId="bf-max" />
             <NumInput label="Window (minutes)" value={settings.brute_force_window_minutes} onChange={v => update('brute_force_window_minutes', parseInt(v) || 15)} testId="bf-window" />
@@ -950,7 +956,7 @@ function SettingsTab({ token, mainSiteId }) {
         </div>
         <hr className="border-zinc-200" />
         <div>
-          <h3 className="text-base font-semibold mb-4 flex items-center gap-2"><Activity className="w-4 h-4 text-blue-400" />Rate Limiting</h3>
+          <h3 className="text-base font-semibold mb-4 flex items-center gap-2">Rate Limiting</h3>
           <div className="grid grid-cols-2 gap-4">
             <NumInput label="Max Requests" value={settings.rate_limit_requests} onChange={v => update('rate_limit_requests', parseInt(v) || 200)} testId="rl-max" />
             <NumInput label="Window (seconds)" value={settings.rate_limit_window_seconds} onChange={v => update('rate_limit_window_seconds', parseInt(v) || 60)} testId="rl-window" />
@@ -959,7 +965,7 @@ function SettingsTab({ token, mainSiteId }) {
         <hr className="border-zinc-200" />
         <div>
           <div className="flex items-center justify-between mb-4">
-            <h3 className="text-base font-semibold flex items-center gap-2"><Globe className="w-4 h-4 text-purple-400" />Geo-Blocking</h3>
+            <h3 className="text-base font-semibold flex items-center gap-2">Geo-Blocking</h3>
             <Toggle checked={settings.geo_blocking_enabled} onChange={v => update('geo_blocking_enabled', v)} testId="toggle-geo" />
           </div>
           {settings.geo_blocking_enabled && (
@@ -1002,7 +1008,6 @@ function Spinner() {
 function EmptyState({ icon: Icon, text }) {
   return (
     <div className="clara-card p-12 text-center">
-      <Icon className="w-8 h-8 text-zinc-700 mx-auto mb-2" />
       <p className="text-sm text-zinc-500">{text}</p>
     </div>
   );

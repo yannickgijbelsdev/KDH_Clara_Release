@@ -1,7 +1,7 @@
 /* eslint-disable */
 import { useState, useEffect } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import { Plus, Globe, ExternalLink, Settings, Trash2 } from 'lucide-react';
+import { Plus, Globe, Trash2 } from 'lucide-react';
 import { Button } from '../../components/ui/button';
 import { Input } from '../../components/ui/input';
 import { Label } from '../../components/ui/label';
@@ -140,7 +140,6 @@ export default function SitesListPage() {
       {/* Sites Grid */}
       {sites.length === 0 ? (
         <div className="text-center py-16 bg-white/60 rounded-xl">
-          <Globe className="h-16 w-16 text-zinc-600 mx-auto mb-4" />
           <h3 className="text-lg font-medium text-zinc-900 mb-2">No sites yet</h3>
           <p className="text-zinc-400 mb-6">
             Create your first public landing page
@@ -149,7 +148,6 @@ export default function SitesListPage() {
             onClick={() => setShowCreateDialog(true)}
             className="bg-[#7380b6] hover:bg-[#5f6ca3]"
           >
-            <Plus className="h-4 w-4 mr-2" />
             Create site
           </Button>
         </div>
@@ -186,7 +184,6 @@ export default function SitesListPage() {
                         className="text-sm text-[#7380b6] hover:text-[#7380b6] flex items-center gap-1"
                       >
                         {mainSiteSlug ? `/${mainSiteSlug}/${site.slug}` : `/${site.slug}`}
-                        <ExternalLink className="h-3 w-3" />
                       </a>
                     </div>
                   </div>
@@ -223,7 +220,6 @@ export default function SitesListPage() {
                   onClick={() => navigate(`${mainSiteSlug ? `/${mainSiteSlug}` : ''}/sites/${site.id}`)}
                   className="text-zinc-400 hover:text-zinc-700"
                 >
-                  <Settings className="h-4 w-4 mr-2" />
                   Settings
                 </Button>
                 <Button

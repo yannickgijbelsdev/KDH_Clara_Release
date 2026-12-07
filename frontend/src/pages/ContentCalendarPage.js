@@ -19,13 +19,7 @@ import {
 import {
   ChevronLeft,
   ChevronRight,
-  Calendar as CalendarIcon,
-  Clock,
-  Globe,
-  FileText,
   List,
-  CheckCircle,
-  Timer,
 } from 'lucide-react';
 import { Button } from '../components/ui/button';
 import { toast } from 'sonner';
@@ -496,9 +490,6 @@ const ContentCalendarPage = () => {
       <div className="w-full lg:w-80 lg:shrink-0">
         <div className="bg-white border border-zinc-200 rounded-xl p-4 sm:p-6 lg:sticky lg:top-8">
           <div className="flex items-center gap-3 mb-4">
-            <div className="p-2 bg-[#7380b6]/20 rounded-lg">
-              <CalendarIcon className="w-5 h-5 text-[#7380b6]" />
-            </div>
             <div>
               <h3 className="text-lg font-semibold text-zinc-900">
                 {selectedDate ? format(selectedDate, 'EEEE') : 'Select a date'}
@@ -513,7 +504,6 @@ const ContentCalendarPage = () => {
             <div className="border-t border-zinc-200 pt-4">
               {selectedDateEntries.length === 0 ? (
                 <div className="text-center py-8">
-                  <FileText className="w-8 h-8 text-zinc-600 mx-auto mb-3" />
                   <p className="text-zinc-500">No articles on this day</p>
                 </div>
               ) : (
@@ -551,14 +541,8 @@ const ContentCalendarPage = () => {
                             <span className={`w-2 h-2 rounded-full mt-1.5 shrink-0 ${statusColors[entry.status]}`} />
                           </div>
                           <div className="flex items-center gap-1 text-zinc-500 text-xs">
-                            {entry.status === 'published' ? (
-                              <CheckCircle className="w-3 h-3 text-green-400" />
-                            ) : (
-                              <Timer className="w-3 h-3 text-[#7380b6]" />
-                            )}
                             <span>{entry.time}</span>
                             <span className="mx-1 text-zinc-700">|</span>
-                            <Globe className="w-3 h-3" />
                             <span className="truncate">{entry.siteName}</span>
                           </div>
                           {entry.category && (

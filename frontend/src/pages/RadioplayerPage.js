@@ -3,9 +3,20 @@ import { useState, useEffect, useCallback } from 'react';
 import axios from 'axios';
 import { toast } from 'sonner';
 import {
-  Radio, Settings, RefreshCw, CheckCircle, XCircle, Send,
-  Calendar, Music, Clock, AlertCircle, Save, Eye, EyeOff, Activity,
-  ChevronRight, Check, Loader2
+  Radio,
+  Settings,
+  RefreshCw,
+  CheckCircle,
+  XCircle,
+  Send,
+  Calendar,
+  Music,
+  AlertCircle,
+  Eye,
+  EyeOff,
+  ChevronRight,
+  Check,
+  Loader2,
 } from 'lucide-react';
 import RadioplayerIcon from '../components/icons/RadioplayerIcon';
 import { ConnectionStatus } from '../components/ConnectionStatus';
@@ -147,7 +158,7 @@ const RadioplayerPage = () => {
               Push now playing and schedule data to radioplayer.org
               {config?.enabled && (
                 <span className="inline-flex items-center gap-1.5 text-xs text-emerald-600">
-                  <Activity className="w-3 h-3 animate-pulse" /> Auto-sync on
+                  Auto-sync on
                   {lastRefresh && <span className="text-zinc-400">· {lastRefresh.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}</span>}
                 </span>
               )}
@@ -171,7 +182,7 @@ const RadioplayerPage = () => {
 
         {/* Step 1: API Credentials */}
         <div className={`bg-white border rounded-xl transition-all ${(setupStep === 0 || editStep === 0) ? 'border-[#7380b6]/30 ring-1 ring-[#7380b6]/20' : hasCredentials ? 'border-emerald-500/20' : 'border-zinc-200'}`}>
-          <div className="flex items-center justify-between p-5 cursor-pointer" onClick={() => setEditStep(editStep === 0 ? null : 0)}>
+          <div className="flex items-center justify-between p-5 cursor-pointer" onClick={() => setEditStep(!(editStep === 0) && 0)}>
             <div className="flex items-center gap-3">
               <div className={`w-8 h-8 rounded-full flex items-center justify-center ${hasCredentials ? 'bg-emerald-500/20' : (setupStep === 0 || editStep === 0) ? 'bg-[#7380b6]/20' : 'bg-zinc-100'}`}>
                 {hasCredentials ? <CheckCircle className="w-4 h-4 text-emerald-400" /> : <Settings className="w-4 h-4 text-[#7380b6]" />}
@@ -185,7 +196,6 @@ const RadioplayerPage = () => {
           {(setupStep === 0 || editStep === 0) && (
             <div className="px-5 pb-5 space-y-4 border-t border-zinc-200 pt-4">
               <div className="flex items-start gap-2 p-3 bg-[#7380b6]/5 rounded-full border border-[#7380b6]/10">
-                <AlertCircle className="w-4 h-4 text-[#7380b6] mt-0.5 flex-shrink-0" />
                 <div className="text-xs text-zinc-400">
                   <p className="text-[#7380b6] font-medium mb-1">How to get your credentials</p>
                   <p>Log in to your <a href="https://radioplayer.org" target="_blank" rel="noreferrer" className="text-[#7380b6] underline hover:text-[#7380b6]">radioplayer.org</a> account and navigate to your station settings. You'll find your API Key (Bearer Token) or username/password there. If you're unsure, contact your Radioplayer account manager.</p>
@@ -224,7 +234,7 @@ const RadioplayerPage = () => {
                 </div>
               </div>
               <Button onClick={handleSave} disabled={saving} className="bg-[#7380b6] hover:bg-[#5f6ca3] !text-white [&_svg]:!text-white" data-testid="rp-save-creds-btn">
-                <Save className="w-4 h-4 mr-1" /> {saving ? 'Saving...' : 'Save Credentials'}
+                {saving ? 'Saving...' : 'Save Credentials'}
               </Button>
             </div>
           )}
@@ -232,7 +242,7 @@ const RadioplayerPage = () => {
 
         {/* Step 2: Station Info */}
         <div className={`bg-white border rounded-xl transition-all ${(setupStep === 1 || editStep === 1) ? 'border-[#7380b6]/30 ring-1 ring-[#7380b6]/20' : hasStation ? 'border-emerald-500/20' : 'border-zinc-200'}`}>
-          <div className="flex items-center justify-between p-5 cursor-pointer" onClick={() => setEditStep(editStep === 1 ? null : 1)}>
+          <div className="flex items-center justify-between p-5 cursor-pointer" onClick={() => setEditStep(!(editStep === 1) && 1)}>
             <div className="flex items-center gap-3">
               <div className={`w-8 h-8 rounded-full flex items-center justify-center ${hasStation ? 'bg-emerald-500/20' : (setupStep === 1 || editStep === 1) ? 'bg-[#7380b6]/20' : 'bg-zinc-100'}`}>
                 {hasStation ? <CheckCircle className="w-4 h-4 text-emerald-400" /> : <Radio className="w-4 h-4 text-[#7380b6]" />}
@@ -246,7 +256,6 @@ const RadioplayerPage = () => {
           {(setupStep === 1 || editStep === 1) && (
             <div className="px-5 pb-5 space-y-4 border-t border-zinc-200 pt-4">
               <div className="flex items-start gap-2 p-3 bg-[#7380b6]/5 rounded-full border border-[#7380b6]/10">
-                <AlertCircle className="w-4 h-4 text-[#7380b6] mt-0.5 flex-shrink-0" />
                 <div className="text-xs text-zinc-400">
                   <p className="text-[#7380b6] font-medium mb-1">Where to find your station details</p>
                   <p>Your RPUID (Radioplayer Unique ID) is assigned by Radioplayer and can be found in your station dashboard. The country code uses ISO 3166-1 numeric format — e.g. <code className="bg-zinc-200 px-1 rounded">056</code> for Belgium, <code className="bg-zinc-200 px-1 rounded">528</code> for Netherlands. The ingest URL is usually pre-filled correctly.</p>
@@ -275,7 +284,7 @@ const RadioplayerPage = () => {
                 </div>
               </div>
               <Button onClick={handleSave} disabled={saving} className="bg-[#7380b6] hover:bg-[#5f6ca3] !text-white [&_svg]:!text-white" data-testid="rp-save-station-btn">
-                <Save className="w-4 h-4 mr-1" /> {saving ? 'Saving...' : 'Save Station Info'}
+                {saving ? 'Saving...' : 'Save Station Info'}
               </Button>
             </div>
           )}
@@ -283,7 +292,7 @@ const RadioplayerPage = () => {
 
         {/* Step 3: Enable & Configure */}
         <div className={`bg-white border rounded-xl transition-all ${(setupStep === 2 || editStep === 2) ? 'border-[#7380b6]/30 ring-1 ring-[#7380b6]/20' : config?.enabled ? 'border-emerald-500/20' : 'border-zinc-200'}`}>
-          <div className="flex items-center justify-between p-5 cursor-pointer" onClick={() => setEditStep(editStep === 2 ? null : 2)}>
+          <div className="flex items-center justify-between p-5 cursor-pointer" onClick={() => setEditStep(!(editStep === 2) && 2)}>
             <div className="flex items-center gap-3">
               <div className={`w-8 h-8 rounded-full flex items-center justify-center ${config?.enabled ? 'bg-emerald-500/20' : (setupStep === 2 || editStep === 2) ? 'bg-[#7380b6]/20' : 'bg-zinc-100'}`}>
                 {config?.enabled ? <CheckCircle className="w-4 h-4 text-emerald-400" /> : <Settings className="w-4 h-4 text-[#7380b6]" />}
@@ -297,7 +306,6 @@ const RadioplayerPage = () => {
           {(setupStep === 2 || editStep === 2) && (
             <div className="px-5 pb-5 space-y-4 border-t border-zinc-200 pt-4">
               <div className="flex items-start gap-2 p-3 bg-[#7380b6]/5 rounded-full border border-[#7380b6]/10">
-                <AlertCircle className="w-4 h-4 text-[#7380b6] mt-0.5 flex-shrink-0" />
                 <div className="text-xs text-zinc-400">
                   <p className="text-[#7380b6] font-medium mb-1">What happens when you enable</p>
                   <p>Enabling the integration allows Clara to push data to Radioplayer automatically. <strong>Auto Now Playing</strong> sends track info when the current song changes. <strong>Auto Schedule</strong> pushes your show schedule whenever you create or update shows in the planning module.</p>
@@ -337,7 +345,7 @@ const RadioplayerPage = () => {
                 </div>
               </div>
               <Button onClick={handleSave} disabled={saving} className="bg-[#7380b6] hover:bg-[#5f6ca3] !text-white [&_svg]:!text-white" data-testid="rp-save-btn">
-                <Save className="w-4 h-4 mr-1" /> {saving ? 'Saving...' : 'Save & Enable'}
+                {saving ? 'Saving...' : 'Save & Enable'}
               </Button>
             </div>
           )}
@@ -370,10 +378,10 @@ const RadioplayerPage = () => {
             {setupStep >= 3 && config?.enabled && (
               <div className="flex items-center gap-2">
                 <Button size="sm" variant="outline" className="border-zinc-300 text-zinc-600" onClick={handlePushNP} disabled={pushingNP} data-testid="rp-push-np-btn">
-                  <Music className={`w-4 h-4 mr-1 ${pushingNP ? 'animate-pulse' : ''}`} /> Push Now Playing
+                  Push Now Playing
                 </Button>
                 <Button size="sm" variant="outline" className="border-zinc-300 text-zinc-600" onClick={handlePushSchedule} disabled={pushingSchedule} data-testid="rp-push-schedule-btn">
-                  <Calendar className={`w-4 h-4 mr-1 ${pushingSchedule ? 'animate-pulse' : ''}`} /> Push Schedule
+                  Push Schedule
                 </Button>
               </div>
             )}
@@ -382,7 +390,6 @@ const RadioplayerPage = () => {
             <div className="border-t border-zinc-200">
               {pushLog.length === 0 ? (
                 <div className="p-8 text-center text-zinc-500">
-                  <Send className="w-8 h-8 mx-auto mb-2 opacity-50" />
                   <p>No push events yet</p>
                   <p className="text-xs mt-1">Use the buttons above to test your connection</p>
                 </div>

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { toast } from 'sonner';
-import { LocateFixed, Moon, Sun, SunMoon, Sunrise, Sunset } from 'lucide-react';
+import { Moon, Sun, SunMoon } from 'lucide-react';
 import { useThemeMode } from '../shell/ThemeSync';
 import { formatTime, hasCustomLocation, setLocation, sunTimes } from '../../lib/theme';
 
@@ -58,7 +58,6 @@ export default function AppearanceSettings({ className = 'bg-white rounded-[28px
                 active ? 'border-[#7380b6] bg-[#7380b6]/10' : 'border-zinc-200 hover:bg-zinc-50'
               }`}
             >
-              <Icon className={`w-5 h-5 mb-4 ${active ? 'text-[#7380b6]' : 'text-zinc-500'}`} />
               <div className="text-sm font-medium text-zinc-900">{label}</div>
               <div className="text-xs text-zinc-500 mt-0.5">{hint}</div>
             </button>
@@ -72,8 +71,8 @@ export default function AppearanceSettings({ className = 'bg-white rounded-[28px
             <span className="text-zinc-600">{polar === 'day' ? 'The sun does not set today.' : 'The sun does not rise today.'}</span>
           ) : (
             <>
-              <span className="flex items-center gap-2 text-zinc-600"><Sunrise className="w-4 h-4 text-amber-600" /> Light from {formatTime(sunrise)}</span>
-              <span className="flex items-center gap-2 text-zinc-600"><Sunset className="w-4 h-4 text-[#7380b6]" /> Dark from {formatTime(sunset)}</span>
+              <span className="flex items-center gap-2 text-zinc-600">Light from {formatTime(sunrise)}</span>
+              <span className="flex items-center gap-2 text-zinc-600">Dark from {formatTime(sunset)}</span>
             </>
           )}
           <span className="text-xs text-zinc-400">Now {theme}</span>
@@ -84,7 +83,7 @@ export default function AppearanceSettings({ className = 'bg-white rounded-[28px
               <span className="text-zinc-400 flex-1">Based on your time zone</span>
             )}
             <button type="button" onClick={useMyLocation} disabled={locating} className="inline-flex items-center gap-1 text-zinc-600 hover:text-zinc-900 disabled:opacity-50">
-              <LocateFixed className="w-3.5 h-3.5" /> {locating ? 'Locating…' : custom ? 'Update location' : 'Use my location'}
+              {locating ? 'Locating…' : custom ? 'Update location' : 'Use my location'}
             </button>
           </span>
         </div>

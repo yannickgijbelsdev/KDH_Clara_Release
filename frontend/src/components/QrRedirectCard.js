@@ -1,4 +1,3 @@
-import { CornerDownRight } from 'lucide-react';
 import { Input } from './ui/input';
 
 // Destination of the tracking link; editable anytime without changing the QR code.
@@ -8,7 +7,6 @@ export const QrRedirectCard = ({ value, onChange, tracking, hasTracking }) => {
   return (
     <div className="space-y-2 rounded-lg border-2 border-[#7380b6]/40 bg-[#7380b6]/[0.04] p-3" data-testid="qr-redirect-card">
       <div className="flex items-center gap-2">
-        <CornerDownRight className="h-4 w-4 text-[#7380b6]" />
         <span className="text-sm font-semibold text-zinc-900">Redirect scans to</span>
       </div>
       <p className="text-[11px] leading-snug text-zinc-600">

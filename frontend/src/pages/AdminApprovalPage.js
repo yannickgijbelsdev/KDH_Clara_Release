@@ -11,12 +11,6 @@ import {
   FileText,
   Link,
   BookOpen,
-  Eye,
-  ChevronRight,
-  User,
-  Folder,
-  Globe,
-  AlertTriangle,
   Check,
   X,
   Loader2,
@@ -288,21 +282,18 @@ const AdminApprovalPage = () => {
               onClick={() => setStatusFilter('pending')}
               className="text-zinc-600 focus:text-zinc-900 focus:bg-zinc-100"
             >
-              <Clock className="w-4 h-4 mr-2 text-yellow-500" />
               Pending
             </DropdownMenuItem>
             <DropdownMenuItem
               onClick={() => setStatusFilter('approved')}
               className="text-zinc-600 focus:text-zinc-900 focus:bg-zinc-100"
             >
-              <CheckCircle className="w-4 h-4 mr-2 text-green-500" />
               Approved
             </DropdownMenuItem>
             <DropdownMenuItem
               onClick={() => setStatusFilter('rejected')}
               className="text-zinc-600 focus:text-zinc-900 focus:bg-zinc-100"
             >
-              <XCircle className="w-4 h-4 mr-2 text-[#7380b6]" />
               Rejected
             </DropdownMenuItem>
           </DropdownMenuContent>
@@ -324,9 +315,6 @@ const AdminApprovalPage = () => {
         </div>
       ) : filteredContent.length === 0 ? (
         <div className="text-center py-16">
-          <div className="w-16 h-16 bg-zinc-100 rounded-full flex items-center justify-center mx-auto mb-4">
-            <CheckCircle className="w-8 h-8 text-green-500" />
-          </div>
           <h3 className="text-lg font-semibold text-zinc-900 mb-2">
             {allContent.length === 0 ? 'No content ready for review' : 'No matching content'}
           </h3>
@@ -386,21 +374,18 @@ const AdminApprovalPage = () => {
                       <div className="flex flex-wrap items-center gap-3 text-xs text-zinc-500">
                         {item.category && (
                           <span className="flex items-center gap-1 text-[#7380b6]">
-                            <Folder className="w-3 h-3" />
                             {item.category.name}
                           </span>
                         )}
                         
                         {item.created_by_name && (
                           <span className="flex items-center gap-1">
-                            <User className="w-3 h-3" />
                             {item.created_by_name}
                           </span>
                         )}
 
                         {item.source && (
                           <span className="flex items-center gap-1 text-blue-400">
-                            <Globe className="w-3 h-3" />
                             {item.source}
                           </span>
                         )}
@@ -411,7 +396,6 @@ const AdminApprovalPage = () => {
 
                         {item.approved_by_name && (
                           <span className="flex items-center gap-1">
-                            <StatusIcon className={`w-3 h-3 ${statusConfig.color}`} />
                             by {item.approved_by_name}
                           </span>
                         )}
@@ -433,7 +417,6 @@ const AdminApprovalPage = () => {
                       onClick={() => navigate(navTo(`/content/${item.id}`))}
                       className="bg-white border-zinc-200 text-zinc-700 hover:bg-zinc-50 gap-1 rounded-full"
                     >
-                      <Eye className="w-4 h-4" />
                       View
                     </Button>
 

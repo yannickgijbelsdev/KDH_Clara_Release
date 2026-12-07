@@ -27,12 +27,41 @@ import {
 } from '../../components/ui/alert-dialog';
 import { Checkbox } from '../../components/ui/checkbox';
 import { toast } from 'sonner';
-import { 
-  Plus, Globe, Users, Layers, Settings, Trash2, Edit, ExternalLink,
-  Tv, FileText, MessageSquare, Radio, Cog, Activity, Bug, CheckCircle,
-  AlertTriangle, Info, X, Clock, Loader2, ChevronDown, ChevronUp, LogOut, 
-  Crown, Network, Pencil, Mic, Eye, FileCheck, UserCog, Code, Shield, ShieldAlert, BarChart3,
-  HardDrive, Monitor, LayoutGrid, List, Wrench, Bell, Menu, ChevronRight, User, Paintbrush, Server, Palette, Check, Upload, LifeBuoy
+import {
+  Globe,
+  Settings,
+  ExternalLink,
+  Tv,
+  FileText,
+  MessageSquare,
+  Radio,
+  Cog,
+  Activity,
+  Bug,
+  X,
+  Clock,
+  Loader2,
+  ChevronDown,
+  ChevronUp,
+  Crown,
+  Network,
+  Pencil,
+  Mic,
+  Eye,
+  FileCheck,
+  UserCog,
+  Code,
+  Shield,
+  ShieldAlert,
+  HardDrive,
+  Monitor,
+  LayoutGrid,
+  Bell,
+  ChevronRight,
+  Paintbrush,
+  Server,
+  Check,
+  LifeBuoy,
 } from 'lucide-react';
 import {
   DropdownMenu,
@@ -121,7 +150,6 @@ function DebugContent({ data }) {
         onClick={() => toggle(id)}
         className="w-full flex items-center gap-3 p-3 hover:bg-zinc-100/80 transition"
       >
-        <Icon className={`w-4 h-4 ${color}`} />
         <span className="text-sm font-medium text-zinc-800 flex-1 text-left">{title}</span>
         {count !== undefined && <span className="text-xs text-zinc-500 font-mono">{count}</span>}
         {expandedSections[id] ? <ChevronUp className="w-4 h-4 text-zinc-500" /> : <ChevronDown className="w-4 h-4 text-zinc-500" />}
@@ -134,7 +162,7 @@ function DebugContent({ data }) {
     <div className="space-y-3">
       {/* Header info */}
       <div className="flex items-center gap-4 p-3 bg-zinc-50/40 rounded-lg text-xs text-zinc-400">
-        <span><Clock className="w-3 h-3 inline mr-1" />{data.brussels_time}</span>
+        <span>{data.brussels_time}</span>
         <span>Team IDs: {data.team_ids_resolved?.length || 0}</span>
         <span>Sites: {data.child_sites?.length || 0}</span>
       </div>
@@ -782,14 +810,13 @@ export default function NetworkDashboard() {
                 <div className="absolute top-3 left-3 right-3 z-20">
                   <div className="bg-amber-500/15 backdrop-blur-xl border border-amber-500/30 rounded-xl p-3 flex items-center justify-between">
                     <div className="flex items-center gap-3">
-                      <div className="p-1.5 bg-amber-500/20 rounded-lg"><Shield className="w-4 h-4 text-amber-400" /></div>
                       <div>
                         <p className="text-amber-200 font-medium text-sm">Secure your account with 2FA</p>
                         <p className="text-amber-200/60 text-xs">Two-factor authentication is not yet set up.</p>
                       </div>
                     </div>
                     <Button size="sm" onClick={() => setActiveSection('security')} className="bg-amber-500 hover:bg-amber-600 text-black gap-1.5 text-xs">
-                      <Shield className="w-3.5 h-3.5" />Setup 2FA
+                      Setup 2FA
                     </Button>
                   </div>
                 </div>
@@ -903,7 +930,7 @@ export default function NetworkDashboard() {
               <PageHeader className="!mb-0 flex-shrink-0" title="Account security" subtitle="Manage your two-factor authentication settings"
                 actions={user?.totp_enabled && (
                       <span className="flex items-center gap-1.5 text-xs text-emerald-600 bg-emerald-50 px-3 py-1.5 rounded-full border border-emerald-200">
-                        <CheckCircle className="w-3.5 h-3.5" /> 2FA Active
+                        2FA Active
                       </span>
                 )} />
               <div className="flex-1 min-h-0">
@@ -926,7 +953,6 @@ export default function NetworkDashboard() {
                     <div className="flex items-center justify-between mb-4">
                       <div>
                         <h2 className="text-base font-semibold flex items-center gap-2 text-zinc-800">
-                          <Shield className="w-5 h-5 text-blue-500" />
                           ZeroTier Network Guard
                         </h2>
                         <p className="text-sm text-zinc-500 mt-0.5">Require network admins to be connected to a ZeroTier network before login</p>
@@ -945,7 +971,6 @@ export default function NetworkDashboard() {
                       <CardContent className="p-5 space-y-4">
                         {ztGuard.enabled && (
                           <div className="flex items-center gap-2 text-xs text-blue-600 bg-blue-50 px-3 py-2 rounded-lg border border-blue-200">
-                            <Shield className="w-3.5 h-3.5" />
                             Guard is active. Network admins must be on the ZeroTier network to log in.
                           </div>
                         )}
@@ -1130,7 +1155,6 @@ export default function NetworkDashboard() {
                   {(() => { const pkg = PACKAGES.find(p => p.type === formData.site_type); return (
                     <div className="bg-zinc-50/60 rounded-lg p-4 border border-zinc-300 space-y-3">
                       <div className="flex items-center gap-3">
-                        {pkg && <pkg.icon className={`w-6 h-6 ${PACKAGE_ICON_COLORS[pkg.color]}`} />}
                         <div>
                           <p className="text-sm font-medium text-zinc-100">{formData.name}</p>
                           <p className="text-xs font-mono text-zinc-500">/{formData.slug}</p>
@@ -1189,7 +1213,6 @@ export default function NetworkDashboard() {
         <DialogContent className="bg-white border-zinc-200 max-w-2xl max-h-[85vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
-              <Activity className="w-5 h-5 text-[#7380b6]" />
               Health Check — {healthCheck.siteName}
             </DialogTitle>
           </DialogHeader>
@@ -1206,12 +1229,10 @@ export default function NetworkDashboard() {
                 healthCheck.result.overall_status === 'ok' ? 'bg-emerald-500/10' :
                 healthCheck.result.overall_status === 'error' ? 'bg-[#7380b6]/10' : 'bg-amber-500/10'
               }`}>
-                {healthCheck.result.overall_status === 'ok' ? (
-                  <CheckCircle className="w-6 h-6 text-emerald-500" />
-                ) : healthCheck.result.overall_status === 'error' ? (
+                {!(healthCheck.result.overall_status === 'ok') && healthCheck.result.overall_status === 'error' ? (
                   <X className="w-6 h-6 text-[#7380b6]" />
                 ) : (
-                  <AlertTriangle className="w-6 h-6 text-amber-500" />
+                  null
                 )}
                 <div>
                   <p className="font-semibold text-zinc-900">
@@ -1226,14 +1247,12 @@ export default function NetworkDashboard() {
               <div className="space-y-2">
                 {healthCheck.result.checks?.map((check, i) => (
                   <div key={i} className="flex items-center gap-3 p-3 bg-zinc-50/60 rounded-lg">
-                    {check.status === 'ok' ? (
-                      <CheckCircle className="w-4 h-4 text-emerald-500 flex-shrink-0" />
-                    ) : check.status === 'error' ? (
+                    {!(check.status === 'ok') && check.status === 'error' ? (
                       <X className="w-4 h-4 text-[#7380b6] flex-shrink-0" />
                     ) : check.status === 'warning' ? (
-                      <AlertTriangle className="w-4 h-4 text-amber-500 flex-shrink-0" />
+                      null
                     ) : (
-                      <Info className="w-4 h-4 text-blue-400 flex-shrink-0" />
+                      null
                     )}
                     <div className="flex-1 min-w-0">
                       <p className="text-sm font-medium text-zinc-900">{check.name}</p>
@@ -1258,11 +1277,6 @@ export default function NetworkDashboard() {
                   <div className="space-y-1">
                     {healthCheck.history.slice(1, 6).map((h, i) => (
                       <div key={i} className="flex items-center gap-2 text-xs text-zinc-500">
-                        {h.overall_status === 'ok' ? (
-                          <CheckCircle className="w-3 h-3 text-emerald-500" />
-                        ) : (
-                          <AlertTriangle className="w-3 h-3 text-amber-500" />
-                        )}
                         <span>{h.timestamp?.slice(0, 19)}</span>
                         <span className="text-zinc-600">—</span>
                         <span>{h.checks?.filter(c => c.status === 'ok').length}/{h.checks?.length} OK</span>
@@ -1284,11 +1298,9 @@ export default function NetworkDashboard() {
           <DialogHeader>
             <div className="flex items-center justify-between">
               <DialogTitle className="flex items-center gap-2">
-                <Bug className="w-5 h-5 text-violet-400" />
                 Debug — {debugPanel.siteName}
               </DialogTitle>
               <Button variant="ghost" size="sm" onClick={refreshDebug} className="gap-1.5">
-                <Activity className="w-3.5 h-3.5" />
                 Refresh
               </Button>
             </div>

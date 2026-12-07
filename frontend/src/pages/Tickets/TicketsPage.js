@@ -7,9 +7,17 @@ import { useMainSite } from '../../context/MainSiteContext';
 import { Button } from '../../components/ui/button';
 import { toast } from 'sonner';
 import {
-  ArrowLeft, MessageSquare, Clock, User, Send, Loader2,
-  CheckCircle, AlertCircle, AlertTriangle, Circle, ChevronRight,
-  Globe, Monitor, MapPin,
+  ArrowLeft,
+  MessageSquare,
+  Clock,
+  Send,
+  Loader2,
+  CheckCircle,
+  Circle,
+  ChevronRight,
+  Globe,
+  Monitor,
+  MapPin,
 } from 'lucide-react';
 
 const API = process.env.REACT_APP_BACKEND_URL;
@@ -94,7 +102,6 @@ function TicketList() {
         <div className="w-full py-2"><LoadingSkeleton /></div>
       ) : tickets.length === 0 ? (
         <div className="clara-card p-16 text-center">
-          <MessageSquare className="w-10 h-10 text-zinc-700 mx-auto mb-3" />
           <p className="text-base text-zinc-500">No tickets yet</p>
         </div>
       ) : (
@@ -124,15 +131,12 @@ function TicketList() {
                     <p className="text-sm text-zinc-500 truncate">{ticket.description}</p>
                     <div className="flex items-center gap-4 mt-2 text-xs text-zinc-500">
                       <span className="flex items-center gap-1.5">
-                        <User className="w-3.5 h-3.5" />
                         {ticket.creator_name || ticket.creator_email}
                       </span>
                       <span className="flex items-center gap-1.5">
-                        <Globe className="w-3.5 h-3.5" />
                         {ticket.page_name}
                       </span>
                       <span className="flex items-center gap-1.5">
-                        <Clock className="w-3.5 h-3.5" />
                         {new Date(ticket.created_at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}
                       </span>
                       {ticket.message_count > 0 && (
@@ -349,7 +353,6 @@ function TicketDetail({ ticketId }) {
           {ticket.user_journey?.length > 0 && (
             <div className="clara-card p-5" data-testid="visual-journey">
               <h3 className="text-sm font-semibold text-zinc-400 mb-4 flex items-center gap-2">
-                <MapPin className="w-4 h-4" />
                 User Journey
               </h3>
               <VisualJourney steps={ticket.user_journey} errorPage={ticket.page_name} />
@@ -365,7 +368,6 @@ function MetaRow({ icon: Icon, label, value }) {
   if (!value) return null;
   return (
     <div className="flex items-start gap-3">
-      <Icon className="w-4 h-4 text-zinc-500 mt-0.5 flex-shrink-0" />
       <div className="min-w-0">
         <p className="text-xs text-zinc-500">{label}</p>
         <p className="text-sm text-zinc-600 break-all">{value}</p>
@@ -427,7 +429,6 @@ function VisualJourney({ steps, errorPage }) {
                 <p className="text-xs text-zinc-500 mt-1 truncate">{step.url}</p>
                 {duration !== null && duration > 0 && (
                   <div className="flex items-center gap-1.5 mt-1.5">
-                    <Clock className="w-3 h-3 text-zinc-600" />
                     <span className="text-xs text-zinc-500">
                       {duration < 60 ? `${duration}s on previous page` : `${Math.floor(duration / 60)}m ${duration % 60}s on previous page`}
                     </span>

@@ -6,9 +6,16 @@ import { useCall } from '../context/CallContext';
 import { Button } from '../components/ui/button';
 import { toast } from 'sonner';
 import {
-  Phone, PhoneCall, PhoneOff, Plus, Trash2, Copy, ExternalLink,
-  Mic, Volume2, Settings, Clock, Loader2, CheckCircle, XCircle,
-  AlertTriangle, Signal, Link2, Users, Edit, Save, X
+  Phone,
+  PhoneCall,
+  Plus,
+  Trash2,
+  Copy,
+  ExternalLink,
+  Settings,
+  Clock,
+  Loader2,
+  Edit,
 } from 'lucide-react';
 
 const API = process.env.REACT_APP_BACKEND_URL;
@@ -26,7 +33,6 @@ export default function CallPage() {
   return (
     <div className="p-6" data-testid="call-page">
       <div className="flex items-center gap-3 mb-8">
-        <Phone className="w-7 h-7 text-green-500" />
         <div>
           <h1 className="text-2xl font-bold">Call Studio</h1>
           <p className="text-sm text-zinc-500">Invite callers to your broadcast</p>
@@ -45,7 +51,6 @@ export default function CallPage() {
               }`}
               data-testid={`tab-${t.id}`}
             >
-              <Icon className="w-4 h-4" />
               {t.label}
             </button>
           );
@@ -154,7 +159,7 @@ function CallsTab({ token }) {
       {/* Audio Profile Selector */}
       <div className="clara-card p-5">
         <h3 className="text-sm font-semibold mb-3 flex items-center gap-2">
-          <Settings className="w-4 h-4 text-zinc-400" /> Active Audio Profile
+          Active Audio Profile
         </h3>
         {profiles.length === 0 ? (
           <p className="text-xs text-zinc-500">No audio profiles yet. Create one in the "Audio Profiles" tab first.</p>
@@ -171,7 +176,6 @@ function CallsTab({ token }) {
                 }`}
                 data-testid={`profile-select-${p.id}`}
               >
-                <Mic className="w-3 h-3 inline mr-1.5" />
                 {p.name}
               </button>
             ))}
@@ -182,7 +186,7 @@ function CallsTab({ token }) {
       {/* Create Invite */}
       <div className="clara-card p-5">
         <h3 className="text-sm font-semibold mb-3 flex items-center gap-2">
-          <Link2 className="w-4 h-4 text-green-400" /> Create Invite Link
+          Create Invite Link
         </h3>
         <div className="flex gap-3">
           <input
@@ -207,7 +211,7 @@ function CallsTab({ token }) {
       {activeInvites.length > 0 && (
         <div className="space-y-3">
           <h3 className="text-sm font-semibold flex items-center gap-2">
-            <Users className="w-4 h-4 text-zinc-400" /> Active Links ({activeInvites.length})
+            Active Links ({activeInvites.length})
           </h3>
           {activeInvites.map(invite => {
             const isThisCallActive = activeCall?.inviteId === invite.id && callState !== 'idle';
@@ -256,7 +260,7 @@ function CallsTab({ token }) {
                         size="sm"
                         data-testid={`start-call-${invite.id}`}
                       >
-                        <Phone className="w-4 h-4 mr-1" /> Connect
+                        Connect
                       </Button>
                     )}
                     {invite.status === 'pending' && !isThisCallActive && (
@@ -266,7 +270,7 @@ function CallsTab({ token }) {
                         size="sm"
                         data-testid={`wait-call-${invite.id}`}
                       >
-                        <Phone className="w-4 h-4 mr-1" /> Wait for caller
+                        Wait for caller
                       </Button>
                     )}
                     {isThisCallActive && (
@@ -276,7 +280,7 @@ function CallsTab({ token }) {
                         size="sm"
                         data-testid={`end-call-${invite.id}`}
                       >
-                        <PhoneOff className="w-4 h-4 mr-1" /> End Call
+                        End Call
                       </Button>
                     )}
                     <button
@@ -295,7 +299,6 @@ function CallsTab({ token }) {
 
       {activeInvites.length === 0 && (
         <div className="clara-card p-12 text-center">
-          <Phone className="w-8 h-8 text-zinc-700 mx-auto mb-2" />
           <p className="text-sm text-zinc-500">No active invite links. Create one to start calling.</p>
         </div>
       )}
@@ -413,7 +416,7 @@ function ProfilesTab({ token }) {
           className="bg-green-600 hover:bg-green-700"
           data-testid="add-profile-btn"
         >
-          <Plus className="w-4 h-4 mr-2" /> New Profile
+          New Profile
         </Button>
       </div>
 
@@ -432,7 +435,7 @@ function ProfilesTab({ token }) {
           <div className="grid grid-cols-2 gap-4">
             <div>
               <label className="text-xs text-zinc-500 mb-1 block flex items-center gap-1">
-                <Mic className="w-3 h-3" /> Input (Microphone)
+                Input (Microphone)
               </label>
               <select
                 value={form.input_device_id}
@@ -448,7 +451,7 @@ function ProfilesTab({ token }) {
             </div>
             <div>
               <label className="text-xs text-zinc-500 mb-1 block flex items-center gap-1">
-                <Volume2 className="w-3 h-3" /> Output (Speaker/Headphone)
+                Output (Speaker/Headphone)
               </label>
               <select
                 value={form.output_device_id}
@@ -475,7 +478,6 @@ function ProfilesTab({ token }) {
       <div className="space-y-3">
         {profiles.length === 0 ? (
           <div className="clara-card p-12 text-center">
-            <Settings className="w-8 h-8 text-zinc-700 mx-auto mb-2" />
             <p className="text-sm text-zinc-500">No audio profiles yet. Create one to get started.</p>
           </div>
         ) : profiles.map(p => {
@@ -488,16 +490,16 @@ function ProfilesTab({ token }) {
                     <span className="text-sm font-medium">{p.name}</span>
                     {warnings && (
                       <span className="text-xs bg-amber-500/10 text-amber-400 px-2 py-0.5 rounded-full flex items-center gap-1">
-                        <AlertTriangle className="w-3 h-3" /> Device issue
+                        Device issue
                       </span>
                     )}
                   </div>
                   <div className="flex items-center gap-4 mt-1 text-xs text-zinc-500">
                     <span className="flex items-center gap-1">
-                      <Mic className="w-3 h-3" /> {p.input_device_label || 'System default'}
+                      {p.input_device_label || 'System default'}
                     </span>
                     <span className="flex items-center gap-1">
-                      <Volume2 className="w-3 h-3" /> {p.output_device_label || 'System default'}
+                      {p.output_device_label || 'System default'}
                     </span>
                   </div>
                   {warnings && (
@@ -557,7 +559,6 @@ function HistoryTab({ token }) {
 
       {invites.length === 0 ? (
         <div className="clara-card p-12 text-center">
-          <Clock className="w-8 h-8 text-zinc-700 mx-auto mb-2" />
           <p className="text-sm text-zinc-500">No call history yet.</p>
         </div>
       ) : (
@@ -565,15 +566,12 @@ function HistoryTab({ token }) {
           {invites.map(invite => (
             <div key={invite.id} className="clara-card px-5 py-3.5 flex items-center justify-between">
               <div className="flex items-center gap-4">
-                <div className="w-9 h-9 rounded-lg bg-zinc-200 flex items-center justify-center">
-                  <PhoneOff className="w-4 h-4 text-zinc-500" />
-                </div>
                 <div>
                   <span className="text-sm font-medium">{invite.caller_name || invite.label || 'Unknown'}</span>
                   <div className="flex items-center gap-3 mt-0.5 text-xs text-zinc-500">
                     <span>{new Date(invite.created_at).toLocaleString('en-GB')}</span>
                     {invite.duration_seconds !== null && (
-                      <span className="flex items-center gap-1"><Clock className="w-3 h-3" />{formatDuration(invite.duration_seconds)}</span>
+                      <span className="flex items-center gap-1">{formatDuration(invite.duration_seconds)}</span>
                     )}
                   </div>
                 </div>

@@ -15,7 +15,7 @@ import {
   sortableKeyboardCoordinates,
   verticalListSortingStrategy,
 } from '@dnd-kit/sortable';
-import { Plus, Music, Mic, FileText, Radio, ListOrdered, Play, Pause, Users, User, Eye, UserPlus, X } from 'lucide-react';
+import { Music, Mic, FileText, Radio, Users, User, UserPlus } from 'lucide-react';
 import { Button } from './ui/button';
 import { Switch } from './ui/switch';
 import { Label } from './ui/label';
@@ -369,7 +369,7 @@ const RundownEditor = ({ showId, canEdit = true, showStartTime = null, presenter
                   onClick={handleAddItem}
                   className="ml-1 bg-[#7380b6] hover:bg-[#5f6ca3] !text-white [&_svg]:!text-white rounded-full px-4 gap-1.5 text-sm shadow-lg shadow-[#7380b6]/20"
                 >
-                  <Plus className="w-3.5 h-3.5" /> Add Item
+                  Add Item
                 </Button>
               )}
             </div>
@@ -378,11 +378,6 @@ const RundownEditor = ({ showId, canEdit = true, showStartTime = null, presenter
             {/* Live Mode Toggle */}
             {showStartTime && items.length > 0 && (
               <div className="flex items-center gap-2 px-3 py-1.5 bg-zinc-100 rounded-lg">
-                {liveMode ? (
-                  <Play className="w-4 h-4 text-green-400" />
-                ) : (
-                  <Pause className="w-4 h-4 text-zinc-500" />
-                )}
                 <Label htmlFor="live-mode" className="text-sm text-zinc-600 cursor-pointer">
                   Follow live
                 </Label>
@@ -425,7 +420,6 @@ const RundownEditor = ({ showId, canEdit = true, showStartTime = null, presenter
           {presence && presence.length > 0 && (
             <div className="flex items-center gap-2 ml-auto" data-testid="rundown-live-viewers">
               <div className="flex items-center gap-1">
-                <Eye className="w-3.5 h-3.5 text-green-400" />
                 <span className="text-[10px] text-green-400 font-medium">LIVE</span>
               </div>
               <div className="flex -space-x-1.5">
@@ -448,7 +442,6 @@ const RundownEditor = ({ showId, canEdit = true, showStartTime = null, presenter
       </div>
       {presenters && presenters.length > 0 && (
         <div className="flex items-center gap-2 mb-4 pb-4 border-b border-zinc-200/50">
-          <Users className="w-4 h-4 text-violet-400" />
           <span className="text-sm text-zinc-400">Presenters:</span>
           <div className="flex items-center gap-2 flex-wrap">
             {presenters.map((presenter) => (
@@ -478,9 +471,6 @@ const RundownEditor = ({ showId, canEdit = true, showStartTime = null, presenter
         </div>
       ) : items.length === 0 ? (
         <div className="text-center py-12 border border-dashed border-zinc-200 rounded-xl">
-          <div className="w-12 h-12 bg-zinc-100 rounded-full flex items-center justify-center mx-auto mb-3">
-            <ListOrdered className="w-6 h-6 text-zinc-500" />
-          </div>
           <h3 className="text-zinc-900 font-medium mb-1">No items yet</h3>
           <p className="text-zinc-500 text-sm mb-4">{canEdit ? 'Start building your rundown' : 'No rundown items'}</p>
           {canEdit && (
@@ -489,7 +479,6 @@ const RundownEditor = ({ showId, canEdit = true, showStartTime = null, presenter
               variant="outline"
               className="bg-transparent border-zinc-300 text-zinc-600 hover:bg-zinc-200 hover:text-zinc-900"
             >
-              <Plus className="w-4 h-4 mr-2" />
               Add First Item
             </Button>
           )}

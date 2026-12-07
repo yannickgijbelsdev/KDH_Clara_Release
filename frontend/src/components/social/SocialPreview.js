@@ -1,4 +1,4 @@
-import { Globe, ThumbsUp, MessageCircle, Repeat2, Send, Heart, Bookmark, MoreHorizontal, Share2 } from 'lucide-react';
+import { MessageCircle, Send, Heart, Bookmark, MoreHorizontal } from 'lucide-react';
 
 export const NETWORKS = {
   facebook: { label: 'Facebook', color: '#1877F2' },
@@ -91,7 +91,7 @@ function FacebookPreview({ account, text, link, image, title, description }) {
         <div style={{ flex: 1, minWidth: 0 }}>
           <div style={{ fontWeight: 600 }}>{account?.name || 'Your page'}</div>
           <div style={{ fontSize: 12, color: '#65676b', display: 'flex', alignItems: 'center', gap: 4 }}>
-            Just now · <Globe size={11} />
+            Just now · 
           </div>
         </div>
         <MoreHorizontal size={18} color="#65676b" />
@@ -110,9 +110,9 @@ function FacebookPreview({ account, text, link, image, title, description }) {
         <img src={image} alt="" style={{ width: '100%', display: 'block', maxHeight: 420, objectFit: 'cover' }} />
       ) : null}
       <div style={{ display: 'flex', justifyContent: 'space-around', borderTop: '1px solid #e4e6eb', margin: '0 14px', padding: '6px 0', color: '#65676b', fontWeight: 600, fontSize: 13 }}>
-        <span style={{ display: 'flex', gap: 6, alignItems: 'center' }}><ThumbsUp size={16} /> Like</span>
-        <span style={{ display: 'flex', gap: 6, alignItems: 'center' }}><MessageCircle size={16} /> Comment</span>
-        <span style={{ display: 'flex', gap: 6, alignItems: 'center' }}><Share2 size={16} /> Share</span>
+        <span style={{ display: 'flex', gap: 6, alignItems: 'center' }}>Like</span>
+        <span style={{ display: 'flex', gap: 6, alignItems: 'center' }}>Comment</span>
+        <span style={{ display: 'flex', gap: 6, alignItems: 'center' }}>Share</span>
       </div>
     </div>
   );
@@ -159,7 +159,7 @@ function LinkedInPreview({ account, text, link, image, title }) {
         <div style={{ flex: 1, minWidth: 0 }}>
           <div style={{ fontWeight: 600 }}>{account?.name || 'Your company'}</div>
           <div style={{ fontSize: 12, color: '#666' }}>Company page</div>
-          <div style={{ fontSize: 12, color: '#666', display: 'flex', alignItems: 'center', gap: 4 }}>Now · <Globe size={11} /></div>
+          <div style={{ fontSize: 12, color: '#666', display: 'flex', alignItems: 'center', gap: 4 }}>Now · </div>
         </div>
       </div>
       <div style={{ padding: '0 14px 10px' }}><Body text={text} clamp={6} /></div>
@@ -175,10 +175,10 @@ function LinkedInPreview({ account, text, link, image, title }) {
         <img src={image} alt="" style={{ width: '100%', display: 'block', maxHeight: 420, objectFit: 'cover' }} />
       ) : null}
       <div style={{ display: 'flex', justifyContent: 'space-around', borderTop: '1px solid #e8e8e8', margin: '0 10px', padding: '6px 0', color: '#666', fontWeight: 600, fontSize: 13 }}>
-        <span style={{ display: 'flex', gap: 6, alignItems: 'center' }}><ThumbsUp size={16} /> Like</span>
-        <span style={{ display: 'flex', gap: 6, alignItems: 'center' }}><MessageCircle size={16} /> Comment</span>
-        <span style={{ display: 'flex', gap: 6, alignItems: 'center' }}><Repeat2 size={16} /> Repost</span>
-        <span style={{ display: 'flex', gap: 6, alignItems: 'center' }}><Send size={16} /> Send</span>
+        <span style={{ display: 'flex', gap: 6, alignItems: 'center' }}>Like</span>
+        <span style={{ display: 'flex', gap: 6, alignItems: 'center' }}>Comment</span>
+        <span style={{ display: 'flex', gap: 6, alignItems: 'center' }}>Repost</span>
+        <span style={{ display: 'flex', gap: 6, alignItems: 'center' }}>Send</span>
       </div>
     </div>
   );

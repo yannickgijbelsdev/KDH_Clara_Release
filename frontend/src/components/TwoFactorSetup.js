@@ -12,7 +12,7 @@ import {
   DialogDescription,
 } from './ui/dialog';
 import { toast } from 'sonner';
-import { Shield, ShieldCheck, ShieldOff, Copy, Check, AlertTriangle, KeyRound, Loader2, Download, Mail } from 'lucide-react';
+import { Shield, ShieldCheck, Check, Loader2 } from 'lucide-react';
 
 const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
 
@@ -189,7 +189,6 @@ const TwoFactorSetup = ({ user, onUpdate }) => {
                 onClick={() => setBackupCodesDialogOpen(true)}
                 className="inline-flex items-center gap-2 h-9 px-4 rounded-full border border-zinc-200 text-sm text-zinc-700 hover:bg-zinc-50"
               >
-                <KeyRound className="w-4 h-4" />
                 Backup codes
               </button>
               <button
@@ -197,7 +196,6 @@ const TwoFactorSetup = ({ user, onUpdate }) => {
                 onClick={() => setDisableDialogOpen(true)}
                 className="inline-flex items-center gap-2 h-9 px-4 rounded-full text-sm text-zinc-500 hover:text-zinc-900 hover:bg-zinc-100"
               >
-                <ShieldOff className="w-4 h-4" />
                 Turn off
               </button>
             </>
@@ -208,7 +206,6 @@ const TwoFactorSetup = ({ user, onUpdate }) => {
               className="inline-flex items-center gap-2 h-9 px-4 rounded-full bg-[#7380b6] hover:bg-[#5f6ca3] text-white text-sm font-medium"
               data-testid="setup-2fa-btn"
             >
-              <Shield className="w-4 h-4" />
               Set up
             </button>
           )}
@@ -217,7 +214,6 @@ const TwoFactorSetup = ({ user, onUpdate }) => {
 
       {!status.enabled && (
         <div className="rounded-2xl bg-amber-50 border border-amber-200 px-4 py-3 flex items-start gap-3">
-          <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
           <p className="text-sm text-amber-800">
             Strongly recommended. It takes a minute with Google Authenticator, Authy or 1Password.
           </p>
@@ -229,7 +225,6 @@ const TwoFactorSetup = ({ user, onUpdate }) => {
         <DialogContent className="bg-white border-zinc-200 max-w-md">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
-              <Shield className="w-5 h-5 text-emerald-500" />
               Setup 2FA
             </DialogTitle>
             <DialogDescription>
@@ -295,7 +290,6 @@ const TwoFactorSetup = ({ user, onUpdate }) => {
             <div className="space-y-4">
               <div className="bg-amber-500/10 border border-amber-500/30 rounded-lg p-3">
                 <p className="text-amber-700 text-sm flex items-center gap-2">
-                  <AlertTriangle className="w-4 h-4" />
                   Store these codes safely! You can use them if you lose access to your authenticator.
                 </p>
               </div>
@@ -311,22 +305,19 @@ const TwoFactorSetup = ({ user, onUpdate }) => {
                     {copiedIndex === i ? (
                       <Check className="w-4 h-4 text-emerald-500" />
                     ) : (
-                      <Copy className="w-4 h-4 text-zinc-400" />
+                      null
                     )}
                   </button>
                 ))}
               </div>
               <div className="grid grid-cols-3 gap-2">
                 <Button variant="outline" onClick={copyAllCodes} className="gap-2" data-testid="copy-all-codes-btn">
-                  <Copy className="w-4 h-4" />
                   Copy
                 </Button>
                 <Button variant="outline" onClick={downloadCodes} className="gap-2" data-testid="download-codes-btn">
-                  <Download className="w-4 h-4" />
                   Download
                 </Button>
                 <Button variant="outline" onClick={emailCodes} disabled={emailing} className="gap-2" data-testid="email-codes-btn">
-                  <Mail className="w-4 h-4" />
                   {emailing ? '...' : 'Email'}
                 </Button>
               </div>
@@ -348,7 +339,6 @@ const TwoFactorSetup = ({ user, onUpdate }) => {
         <DialogContent className="bg-white border-zinc-200 max-w-md">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2 text-[#7380b6]">
-              <ShieldOff className="w-5 h-5" />
               Turn off 2FA
             </DialogTitle>
             <DialogDescription>
@@ -395,7 +385,6 @@ const TwoFactorSetup = ({ user, onUpdate }) => {
         <DialogContent className="bg-white border-zinc-200 max-w-md">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
-              <KeyRound className="w-5 h-5 text-[#7380b6]" />
               Backup codes
             </DialogTitle>
             <DialogDescription>
@@ -408,7 +397,6 @@ const TwoFactorSetup = ({ user, onUpdate }) => {
             {status.backup_codes_remaining <= 3 && (
               <div className="bg-amber-500/10 border border-amber-500/30 rounded-lg p-3">
                 <p className="text-amber-700 text-sm flex items-center gap-2">
-                  <AlertTriangle className="w-4 h-4" />
                   You're running low on backup codes!
                 </p>
               </div>
@@ -450,22 +438,19 @@ const TwoFactorSetup = ({ user, onUpdate }) => {
                         {copiedIndex === i ? (
                           <Check className="w-4 h-4 text-emerald-500" />
                         ) : (
-                          <Copy className="w-4 h-4 text-zinc-400" />
+                          null
                         )}
                       </button>
                     ))}
                   </div>
                   <div className="grid grid-cols-3 gap-2 mt-2">
                     <Button variant="outline" onClick={copyAllCodes} className="gap-2">
-                      <Copy className="w-4 h-4" />
                       Copy
                     </Button>
                     <Button variant="outline" onClick={downloadCodes} className="gap-2">
-                      <Download className="w-4 h-4" />
                       Download
                     </Button>
                     <Button variant="outline" onClick={emailCodes} disabled={emailing} className="gap-2">
-                      <Mail className="w-4 h-4" />
                       {emailing ? '...' : 'Email'}
                     </Button>
                   </div>

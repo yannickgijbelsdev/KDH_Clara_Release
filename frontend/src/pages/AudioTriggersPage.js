@@ -5,25 +5,14 @@ import { useParams } from 'react-router-dom';
 import axios from 'axios';
 import { format } from 'date-fns';
 import {
-  Radio,
   Plus,
   Trash2,
-  Volume2,
-  VolumeX,
   Upload,
-  Clock,
-  Play,
-  Pause,
   Settings,
-  AlertCircle,
   Check,
   X,
   Loader2,
-  Music,
-  Bell,
-  BellOff,
   Calendar,
-  RefreshCw,
 } from 'lucide-react';
 import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';
@@ -141,7 +130,6 @@ const TimeWindowEditor = ({ windows, onChange }) => {
         onClick={addWindow}
         className="w-full border-dashed border-zinc-600 text-zinc-400"
       >
-        <Plus className="w-4 h-4 mr-2" />
         Add Time Window
       </Button>
     </div>
@@ -162,7 +150,6 @@ const AudioFileUpload = ({ label, filename, onUpload, onDelete, isUploading }) =
       <Label className="text-sm text-zinc-600">{label}</Label>
       {filename ? (
         <div className="flex items-center gap-2 p-2 bg-zinc-50 rounded-lg border border-zinc-300">
-          <Music className="w-4 h-4 text-green-400" />
           <span className="text-sm text-zinc-600 flex-1 truncate">{filename}</span>
           <Button
             variant="ghost"
@@ -337,7 +324,6 @@ const TriggerDialog = ({ isOpen, onClose, trigger, onSave, stations = [] }) => {
       <DialogContent className="bg-white border-zinc-200 max-w-2xl max-h-[90vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle className="text-zinc-900 flex items-center gap-2">
-            <Volume2 className="w-5 h-5 text-[#7380b6]" />
             {trigger ? 'Edit Audio Trigger' : 'Create Audio Trigger'}
           </DialogTitle>
         </DialogHeader>
@@ -383,7 +369,6 @@ const TriggerDialog = ({ isOpen, onClose, trigger, onSave, stations = [] }) => {
           {/* Time Windows */}
           <div className="space-y-2">
             <Label className="text-zinc-600 flex items-center gap-2">
-              <Clock className="w-4 h-4" />
               Listening Windows (when to monitor for the sound)
             </Label>
             <TimeWindowEditor
@@ -422,7 +407,6 @@ const TriggerDialog = ({ isOpen, onClose, trigger, onSave, stations = [] }) => {
           {!trigger?.id && (
             <div className="p-4 bg-blue-500/10 border border-blue-500/30 rounded-lg">
               <p className="text-sm text-blue-400">
-                <AlertCircle className="w-4 h-4 inline mr-2" />
                 Save the trigger first, then you can upload the audio files.
               </p>
             </div>
@@ -706,7 +690,6 @@ const AudioTriggersPage = () => {
       <div className="space-y-4">
         {triggers.length === 0 ? (
           <div className="text-center py-12 bg-white/60 rounded-lg border border-zinc-200">
-            <Volume2 className="w-12 h-12 mx-auto mb-4 text-zinc-600" />
             <p className="text-zinc-400">No audio triggers configured</p>
             <p className="text-sm text-zinc-500 mt-1">Create one to start detecting sounds in your stream</p>
           </div>
@@ -759,7 +742,7 @@ const AudioTriggersPage = () => {
                           IN: {trigger.in_sound_filename || 'Not uploaded'}
                         </span>
                         <span className={`flex items-center gap-1 ${hasOutSound ? 'text-[#7380b6]' : 'text-zinc-500'}`}>
-                          {hasOutSound ? <Check className="w-4 h-4" /> : <VolumeX className="w-4 h-4" />}
+                          {hasOutSound ? <Check className="w-4 h-4" /> : null}
                           OUT: {trigger.out_sound_filename || 'Optional'}
                         </span>
                       </div>
@@ -769,7 +752,6 @@ const AudioTriggersPage = () => {
                         <span>Threshold: {Math.round(trigger.threshold * 100)}%</span>
                         {trigger.time_windows?.length > 0 && (
                           <span className="flex items-center gap-1">
-                            <Clock className="w-3 h-3" />
                             {trigger.time_windows.length} window(s)
                           </span>
                         )}
@@ -783,7 +765,6 @@ const AudioTriggersPage = () => {
                       onClick={() => handleTest(trigger.id, 'activate')}
                       className="border-green-600 text-green-400 hover:bg-green-500/20"
                     >
-                      <Play className="w-3.5 h-3.5 mr-1" />
                       Test IN
                     </Button>
                     <Button
@@ -792,7 +773,6 @@ const AudioTriggersPage = () => {
                       onClick={() => handleTest(trigger.id, 'deactivate')}
                       className="border-[#7380b6] text-[#7380b6] hover:bg-[#7380b6]/20"
                     >
-                      <Pause className="w-3.5 h-3.5 mr-1" />
                       Test OUT
                     </Button>
                     <Button
@@ -851,7 +831,6 @@ const AudioTriggersPage = () => {
           <div className="flex items-center justify-between mb-4">
             <h2 className="text-lg font-semibold text-zinc-900">Detection Logs</h2>
             <Button variant="ghost" size="sm" onClick={fetchLogs} className="text-zinc-400">
-              <RefreshCw className="w-4 h-4 mr-2" />
               Refresh
             </Button>
           </div>

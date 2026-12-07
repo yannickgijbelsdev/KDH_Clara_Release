@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import axios from 'axios';
 import { toast } from 'sonner';
-import { CalendarDays, Check, Loader2, Plus, Search, Trash2, UserPlus, Users, X } from 'lucide-react';
+import { CalendarDays, Check, Loader2, Search, Trash2, UserPlus, X } from 'lucide-react';
 import { Popover, PopoverContent, PopoverTrigger } from '../ui/popover';
 import { useAuth } from '../../context/AuthContext';
 import { useMainSite } from '../../context/MainSiteContext';
@@ -145,7 +145,6 @@ export default function ArticleCollab({ contentId, editing = false }) {
   return (
     <section className="mb-6 rounded-[24px] bg-white border border-zinc-200 p-5" data-testid="article-collab">
       <div className="flex flex-wrap items-center gap-3">
-        <span className="w-9 h-9 rounded-xl bg-[#7380b6]/12 text-[#5f6ca3] flex items-center justify-center"><Users className="w-4 h-4" /></span>
         <div className="mr-auto">
           <h3 className="text-[15px] font-semibold text-zinc-900">Working on this</h3>
           <p className="text-xs text-zinc-500">{todos.length ? `${doneCount} of ${todos.length} done` : 'Tag people and give them something to do'}</p>
@@ -172,7 +171,7 @@ export default function ArticleCollab({ contentId, editing = false }) {
         </div>
         <PeoplePicker members={members} exclude={people.map((p) => p.id)} onPick={addPeople}>
           <button type="button" className="h-9 px-3.5 rounded-full bg-zinc-100 hover:bg-zinc-200 text-sm font-medium text-zinc-700 inline-flex items-center gap-1.5" data-testid="collab-add-people">
-            <UserPlus className="w-4 h-4" /> Tag people
+            Tag people
           </button>
         </PeoplePicker>
       </div>
@@ -216,7 +215,7 @@ export default function ArticleCollab({ contentId, editing = false }) {
           <input type="date" value={due} onChange={(e) => setDue(e.target.value)} className="bg-transparent text-sm text-zinc-700 focus:outline-none w-[7.5rem]" aria-label="Due date" />
         </label>
         <button type="submit" disabled={!text.trim() || adding} className="h-10 px-4 rounded-full bg-[#7380b6] hover:bg-[#5f6ca3] text-white text-sm font-medium inline-flex items-center gap-1.5 disabled:opacity-40" data-testid="collab-todo-add">
-          {adding ? <Loader2 className="w-4 h-4 animate-spin" /> : <Plus className="w-4 h-4" />} Add
+          {adding ? <Loader2 className="w-4 h-4 animate-spin" /> : null} Add
         </button>
       </form>
     </section>

@@ -5,8 +5,18 @@ import axios from 'axios';
 import { toast } from 'sonner';
 import { Area, AreaChart, CartesianGrid, Line, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import {
-  Bell, BellRing, Check, ChevronDown, Copy, Eye, EyeOff, Globe, Globe2, Loader2, Mail, Monitor, MoreHorizontal, Network,
-  Pencil, RefreshCw, Search, Server, Settings2, Shield, ShieldOff, Trash2,
+  Check,
+  ChevronDown,
+  Eye,
+  EyeOff,
+  Globe,
+  Globe2,
+  Loader2,
+  MoreHorizontal,
+  Network,
+  RefreshCw,
+  Search,
+  ShieldOff,
 } from 'lucide-react';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from '../components/ui/dropdown-menu';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '../components/ui/dialog';
@@ -71,7 +81,6 @@ function OnlineChart({ siteId }) {
           <div className="w-full py-2"><LoadingSkeleton /></div>
         ) : data.length < 2 ? (
           <div className="h-full flex flex-col items-center justify-center text-center text-sm text-zinc-500">
-            <Network className="w-6 h-6 text-zinc-300 mb-2" />
             Clara starts measuring now. The chart fills up over the next hour.
           </div>
         ) : (
@@ -121,7 +130,7 @@ function CopyIp({ ip }) {
   return (
     <button type="button" onClick={(e) => { e.stopPropagation(); navigator.clipboard?.writeText(ip); setDone(true); setTimeout(() => setDone(false), 1200); }}
       className="group/ip inline-flex items-center gap-1 font-mono text-[13px] text-zinc-900 hover:text-[#5f6ca3]" title="Copy">
-      {ip}{done ? <Check className="w-3 h-3 text-emerald-600" /> : <Copy className="w-3 h-3 opacity-0 group-hover/ip:opacity-60" />}
+      {ip}{done ? <Check className="w-3 h-3 text-emerald-600" /> : null}
     </button>
   );
 }
@@ -372,7 +381,7 @@ export default function ZeroTierPage() {
     <div data-testid="zerotier-page">
       <PageHeader
         title="ZeroTier"
-        subtitle={<span className="inline-flex items-center gap-1.5"><Network className="w-3.5 h-3.5" />{network?.name || config.network_id} <span className="font-mono text-zinc-400">{config.network_id}</span></span>}
+        subtitle={<span className="inline-flex items-center gap-1.5">{network?.name || config.network_id} <span className="font-mono text-zinc-400">{config.network_id}</span></span>}
         tabs={[{ id: 'devices', label: 'Devices', testId: 'zt-tab-members' }, { id: 'history', label: 'Alert history', testId: 'zt-tab-history' }]}
         tab={tab}
         onTab={setTab}
@@ -381,11 +390,11 @@ export default function ZeroTierPage() {
           <button type="button" onClick={refresh} className="w-11 h-11 rounded-full bg-white clara-soft flex items-center justify-center text-zinc-600 hover:text-zinc-900" title="Refresh" data-testid="zt-refresh-btn"><RefreshCw className={`w-4 h-4 ${refreshing ? 'animate-spin' : ''}`} /></button>
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <button type="button" className="h-11 pl-4 pr-3 rounded-full bg-white clara-soft text-sm font-medium text-zinc-700 inline-flex items-center gap-1.5" data-testid="zt-config-btn"><Settings2 className="w-4 h-4" /> Settings <ChevronDown className="w-3.5 h-3.5" /></button>
+              <button type="button" className="h-11 pl-4 pr-3 rounded-full bg-white clara-soft text-sm font-medium text-zinc-700 inline-flex items-center gap-1.5" data-testid="zt-config-btn">Settings <ChevronDown className="w-3.5 h-3.5" /></button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="w-60 rounded-2xl p-1.5">
-              <DropdownMenuItem onClick={() => setSettingsOpen(true)} className="rounded-xl"><BellRing className="w-4 h-4 mr-2" />Offline rules and connection</DropdownMenuItem>
-              <DropdownMenuItem onClick={() => act(() => axios.post(`${API}/zerotier/${siteId}/send-daily-summary`), 'Daily summary is on its way')} className="rounded-xl" data-testid="zt-send-summary-btn"><Mail className="w-4 h-4 mr-2" />Send the daily summary now</DropdownMenuItem>
+              <DropdownMenuItem onClick={() => setSettingsOpen(true)} className="rounded-xl">Offline rules and connection</DropdownMenuItem>
+              <DropdownMenuItem onClick={() => act(() => axios.post(`${API}/zerotier/${siteId}/send-daily-summary`), 'Daily summary is on its way')} className="rounded-xl" data-testid="zt-send-summary-btn">Send the daily summary now</DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
           </>
@@ -427,12 +436,10 @@ export default function ZeroTierPage() {
               const watching = alerts[m.id]?.enabled;
               return (
                 <div key={m.id} className="grid grid-cols-[44px_1fr_auto] md:grid-cols-[44px_minmax(200px,2fr)_minmax(150px,1fr)_minmax(140px,1fr)_110px_44px] gap-x-4 gap-y-1 items-center px-5 py-3 border-b border-zinc-100 last:border-0 hover:bg-zinc-50/60" data-testid={`zt-member-${m.id}`}>
-                  <InternetIcon member={m} />
                   <div className="min-w-0">
                     <div className="flex items-center gap-2 min-w-0">
                       <span className="text-sm font-medium text-zinc-900 truncate">{m.name || 'Unnamed device'}</span>
-                      {m.category === 'server' && <span className="shrink-0 h-5 px-2 rounded-full bg-zinc-100 text-[10px] font-semibold text-zinc-600 inline-flex items-center gap-1"><Server className="w-3 h-3" />Server</span>}
-                      {watching && <Bell className="w-3.5 h-3.5 text-[#7380b6] shrink-0" title="Offline alerts on" />}
+                      {m.category === 'server' && <span className="shrink-0 h-5 px-2 rounded-full bg-zinc-100 text-[10px] font-semibold text-zinc-600 inline-flex items-center gap-1">Server</span>}
                       {!m.authorized && <span className="shrink-0 h-5 px-2 rounded-full bg-amber-50 text-[10px] font-semibold text-amber-700 inline-flex items-center">Not authorized</span>}
                     </div>
                     <p className="text-[11px] text-zinc-500 font-mono truncate">{m.id}{m.client_version ? ` · v${m.client_version}` : ''}</p>
@@ -460,19 +467,19 @@ export default function ZeroTierPage() {
                       <button type="button" className="w-9 h-9 rounded-full flex items-center justify-center text-zinc-500 hover:bg-zinc-100" aria-label="Device actions" data-testid={`zt-actions-${m.id}`}><MoreHorizontal className="w-4 h-4" /></button>
                     </DropdownMenuTrigger>
                     <DropdownMenuContent align="end" className="w-56 rounded-2xl p-1.5">
-                      <DropdownMenuItem onClick={() => setAlertFor(m)} className="rounded-xl" data-testid="zt-alert-expanded-btn"><Bell className="w-4 h-4 mr-2" />{watching ? 'Edit offline alerts' : 'Alert me when offline'}</DropdownMenuItem>
-                      <DropdownMenuItem onClick={() => rename(m)} className="rounded-xl" data-testid="zt-rename-expanded-btn"><Pencil className="w-4 h-4 mr-2" />Rename</DropdownMenuItem>
-                      <DropdownMenuItem onClick={() => editIp(m)} className="rounded-xl"><Globe className="w-4 h-4 mr-2" />Change IP address</DropdownMenuItem>
+                      <DropdownMenuItem onClick={() => setAlertFor(m)} className="rounded-xl" data-testid="zt-alert-expanded-btn">{watching ? 'Edit offline alerts' : 'Alert me when offline'}</DropdownMenuItem>
+                      <DropdownMenuItem onClick={() => rename(m)} className="rounded-xl" data-testid="zt-rename-expanded-btn">Rename</DropdownMenuItem>
+                      <DropdownMenuItem onClick={() => editIp(m)} className="rounded-xl">Change IP address</DropdownMenuItem>
                       <DropdownMenuItem onClick={() => act(() => axios.put(`${API}/zerotier/${siteId}/member/${m.id}/category`, { category: m.category === 'server' ? 'client' : 'server' }), 'Updated')} className="rounded-xl">
-                        {m.category === 'server' ? <Monitor className="w-4 h-4 mr-2" /> : <Server className="w-4 h-4 mr-2" />}Mark as {m.category === 'server' ? 'client' : 'server'}
+                        Mark as {m.category === 'server' ? 'client' : 'server'}
                       </DropdownMenuItem>
                       <DropdownMenuSeparator />
                       {m.authorized ? (
-                        <DropdownMenuItem onClick={() => act(() => axios.post(`${API}/zerotier/${siteId}/member/${m.id}/deauthorize`), 'Access removed')} className="rounded-xl" data-testid="zt-deauth-btn"><ShieldOff className="w-4 h-4 mr-2" />Deauthorize</DropdownMenuItem>
+                        <DropdownMenuItem onClick={() => act(() => axios.post(`${API}/zerotier/${siteId}/member/${m.id}/deauthorize`), 'Access removed')} className="rounded-xl" data-testid="zt-deauth-btn">Deauthorize</DropdownMenuItem>
                       ) : (
-                        <DropdownMenuItem onClick={() => act(() => axios.post(`${API}/zerotier/${siteId}/member/${m.id}/authorize`), 'Authorized')} className="rounded-xl" data-testid="zt-auth-btn"><Shield className="w-4 h-4 mr-2" />Authorize</DropdownMenuItem>
+                        <DropdownMenuItem onClick={() => act(() => axios.post(`${API}/zerotier/${siteId}/member/${m.id}/authorize`), 'Authorized')} className="rounded-xl" data-testid="zt-auth-btn">Authorize</DropdownMenuItem>
                       )}
-                      <DropdownMenuItem onClick={() => remove(m)} className="rounded-xl text-rose-600 focus:text-rose-700"><Trash2 className="w-4 h-4 mr-2" />Remove from network</DropdownMenuItem>
+                      <DropdownMenuItem onClick={() => remove(m)} className="rounded-xl text-rose-600 focus:text-rose-700">Remove from network</DropdownMenuItem>
                     </DropdownMenuContent>
                   </DropdownMenu>
                   <div className="md:hidden col-span-3 pl-[60px] text-[12px] text-zinc-500 flex flex-wrap gap-x-3">

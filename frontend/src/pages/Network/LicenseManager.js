@@ -12,8 +12,18 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '
 import { Checkbox } from '../../components/ui/checkbox';
 import { toast } from 'sonner';
 import {
-  Package, Plus, Edit, Trash2, Shield, Globe, Check, X, CreditCard,
-  Infinity, AlertTriangle, Loader2, ChevronDown, Clock, CheckCircle, XCircle, FileText
+  Package,
+  Plus,
+  Globe,
+  Check,
+  X,
+  CreditCard,
+  Infinity,
+  AlertTriangle,
+  Clock,
+  CheckCircle,
+  XCircle,
+  FileText,
 } from 'lucide-react';
 
 import {
@@ -320,7 +330,7 @@ export default function LicenseManager() {
                   </div>
                   <div className="text-[13px] text-zinc-600">
                     {site.has_license
-                      ? (site.is_lifetime ? <span className="inline-flex items-center gap-1"><Infinity className="w-3.5 h-3.5 text-violet-500" />Lifetime</span> : <span className="capitalize">{site.billing_cycle}</span>)
+                      ? (site.is_lifetime ? <span className="inline-flex items-center gap-1">Lifetime</span> : <span className="capitalize">{site.billing_cycle}</span>)
                       : <span className="text-zinc-400">—</span>}
                   </div>
                   <div className="flex items-center justify-start md:justify-end gap-1 md:w-[180px]">
@@ -541,7 +551,6 @@ export default function LicenseManager() {
                     }`}
                     data-testid={`billing-cycle-${c.value}`}
                   >
-                    {c.value === 'lifetime' && <Infinity className="w-3 h-3 inline mr-1" />}
                     {c.label}
                   </button>
                 ))}

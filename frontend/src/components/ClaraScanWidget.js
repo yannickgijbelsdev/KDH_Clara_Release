@@ -2,9 +2,17 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
-  CheckCircle2, XCircle, Loader2, X, Sparkles,
-  Shield, Activity, Minimize2, AlertTriangle, ChevronRight,
-  Wrench, ArrowRight, ArrowLeft, RotateCcw, Play
+  CheckCircle2,
+  XCircle,
+  Loader2,
+  X,
+  Sparkles,
+  Shield,
+  Activity,
+  Minimize2,
+  AlertTriangle,
+  ArrowRight,
+  RotateCcw,
 } from 'lucide-react';
 import { ClaraSecurityReport } from './security/ClaraSecurityReport';
 
@@ -202,7 +210,6 @@ function ScanRow({ label, sublabel, icon, status, detail }) {
         <span className="block text-[12px] text-zinc-500">{sublabel}</span>
       </div>
       {detail && <span className="text-[12px] font-medium text-zinc-500 whitespace-nowrap">{detail}</span>}
-      <SIcon status={status} size={18} />
     </div>
   );
 }
@@ -679,9 +686,6 @@ export default function ClaraScanWidget({ token, isAdmin, userPreferences }) {
         {/* Header */}
         <div className="px-4 py-3 border-b border-zinc-100 flex items-center justify-between">
           <div className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-full bg-[#7380b6] flex items-center justify-center">
-              <Wrench className="w-4 h-4 text-white" />
-            </div>
             <div>
               <h3 className="text-[13px] font-bold text-zinc-900">{guideIssue.guideTitle}</h3>
               <p className="text-[10px] text-zinc-400">{guideIssue.site_name || guideIssue.site}</p>
@@ -736,9 +740,6 @@ export default function ClaraScanWidget({ token, isAdmin, userPreferences }) {
               className="bg-zinc-50 rounded-xl p-4 border border-zinc-100"
             >
               <div className="flex items-start gap-2.5">
-                <div className="w-6 h-6 rounded-lg bg-[#7380b6]/15 flex items-center justify-center flex-shrink-0 mt-0.5">
-                  <Sparkles size={12} className="text-[#7380b6]" />
-                </div>
                 <div>
                   <p className="text-[11px] font-semibold text-zinc-400 mb-1">
                     Step {guideStep + 1} of {guideSteps.length}
@@ -759,7 +760,6 @@ export default function ClaraScanWidget({ token, isAdmin, userPreferences }) {
             className="flex items-center gap-1.5 text-xs font-medium text-zinc-400 hover:text-zinc-600 transition-colors"
             data-testid="clara-guide-back"
           >
-            <ArrowLeft size={13} />
             {guideStep > 0 ? 'Back' : 'Cancel'}
           </button>
           <button
@@ -813,9 +813,6 @@ export default function ClaraScanWidget({ token, isAdmin, userPreferences }) {
         {/* Header */}
         <div className="px-5 py-3 border-b border-zinc-100 flex items-center justify-between">
           <div className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-xl bg-[#7380b6] flex items-center justify-center shadow-lg shadow-[#7380b6]/20">
-              <Sparkles className="w-4.5 h-4.5 text-white" />
-            </div>
             <div>
               <h3 className="text-sm font-bold text-zinc-900">Clara Auto-Fix</h3>
               <p className="text-xs text-zinc-400">
@@ -836,7 +833,6 @@ export default function ClaraScanWidget({ token, isAdmin, userPreferences }) {
         {/* Action needed banner */}
         {!autoFixDone && (autoFixNeedsConfirm || autoFixNeedsInput) && currentIssue && (
           <div className="px-5 py-2.5 bg-amber-50 border-b border-amber-200 flex items-center gap-2">
-            <Sparkles size={14} className="text-amber-500 flex-shrink-0" />
             <p className="text-[11px] font-semibold text-amber-700 flex-1 truncate">
               {autoFixNeedsConfirm ? 'Waiting for your confirmation' : 'Clara needs input'} — {currentIssue.site_name}
             </p>
@@ -862,12 +858,7 @@ export default function ClaraScanWidget({ token, isAdmin, userPreferences }) {
                 className={`flex items-center gap-3 px-3 py-2.5 rounded-xl transition-all ${
                   i === autoFixIdx && !autoFixDone ? 'bg-[#7380b6]/10 border border-[#7380b6]/40 ring-2 ring-[#7380b6]/40 shadow-sm' : 'bg-zinc-50 border border-transparent'
               }`}>
-                {status === 'done' && <CheckCircle2 size={16} className="text-emerald-500 flex-shrink-0" />}
                 {status === 'fixing' && <Loader2 size={16} className="animate-spin text-[#7380b6] flex-shrink-0" />}
-                {status === 'error' && <XCircle size={16} className="text-[#7380b6] flex-shrink-0" />}
-                {status === 'input' && <Sparkles size={16} className="text-[#7380b6] flex-shrink-0" />}
-                {status === 'confirm' && <Shield size={16} className="text-[#7380b6] flex-shrink-0" />}
-                {status === 'skipped' && <ArrowRight size={16} className="text-zinc-300 flex-shrink-0" />}
                 {!status && <div className="w-4 h-4 rounded-full bg-zinc-200 flex-shrink-0" />}
                 <div className="flex-1 min-w-0">
                   <p className="text-xs font-medium text-zinc-700 truncate">{issue.title}</p>
@@ -882,7 +873,6 @@ export default function ClaraScanWidget({ token, isAdmin, userPreferences }) {
         {autoFixNeedsInput && currentIssue && fields && (
           <div id="clara-autofix-action-panel" className="px-5 py-4 border-t border-[#7380b6]/20 bg-[#7380b6]/5">
             <div className="flex items-center gap-2 mb-3">
-              <Sparkles size={14} className="text-[#7380b6]" />
               <p className="text-xs font-semibold text-zinc-700">
                 Clara needs your input for {currentIssue.site_name}
               </p>
@@ -919,7 +909,6 @@ export default function ClaraScanWidget({ token, isAdmin, userPreferences }) {
         {autoFixNeedsConfirm && currentIssue && (
           <div id="clara-autofix-action-panel" className="px-5 py-4 border-t border-[#7380b6]/20 bg-[#7380b6]/5">
             <div className="flex items-center gap-2 mb-2">
-              <Shield size={14} className="text-[#7380b6]" />
               <p className="text-xs font-semibold text-zinc-700">
                 {currentIssue.title}
               </p>
@@ -1010,7 +999,6 @@ export default function ClaraScanWidget({ token, isAdmin, userPreferences }) {
         {/* ── Health Scan ── */}
         <section>
           <div className="flex items-center gap-2 mb-2">
-            <SIcon status={healthStatus} size={16} />
             <span className="text-[13px] font-semibold text-zinc-800">Connections</span>
             {hDone && (
               <span className="text-[11px] text-zinc-400 ml-auto">
@@ -1033,10 +1021,6 @@ export default function ClaraScanWidget({ token, isAdmin, userPreferences }) {
                 transition={{ duration: 0.25 }}
                 className="flex items-center gap-2.5 pl-7 py-1.5 rounded-lg hover:bg-zinc-50 transition-colors"
               >
-                {check.success
-                  ? <CheckCircle2 size={14} className="text-emerald-500 flex-shrink-0" />
-                  : <XCircle size={14} className="text-[#7380b6] flex-shrink-0" />
-                }
                 <span className="text-xs text-zinc-700 truncate flex-1">{check.site}</span>
                 <span className={`text-[10px] px-1.5 py-0.5 rounded font-medium flex-shrink-0 ${
                   check.type === 'wordpress' ? 'bg-blue-50 text-blue-600' : 'bg-[#7380b6]/10 text-[#5f6ca3]'
@@ -1049,7 +1033,6 @@ export default function ClaraScanWidget({ token, isAdmin, userPreferences }) {
                     className="flex items-center gap-1 px-3 py-1 rounded-full bg-[#7380b6]/10 text-[#5f6ca3] text-[11px] font-semibold hover:bg-[#7380b6]/20 transition-colors flex-shrink-0"
                     data-testid={`fix-health-${i}`}
                   >
-                    <Wrench size={10} />
                     Fix
                   </button>
                 )}
@@ -1061,7 +1044,6 @@ export default function ClaraScanWidget({ token, isAdmin, userPreferences }) {
         {/* ── System / Rack Scan ── */}
         <section>
           <div className="flex items-center gap-2 mb-2">
-            <SIcon status={rackStatus} size={16} />
             <span className="text-[13px] font-semibold text-zinc-800">Security</span>
             {rDone && (
               <span className="text-[11px] text-zinc-400 ml-auto">
@@ -1104,9 +1086,6 @@ export default function ClaraScanWidget({ token, isAdmin, userPreferences }) {
                   transition={{ delay: i * 0.04, duration: 0.25 }}
                   className="flex items-center gap-2.5 py-1.5 rounded-lg hover:bg-zinc-50 transition-colors"
                 >
-                  {issue.severity === 'critical' && <XCircle size={14} className="text-[#7380b6] flex-shrink-0" />}
-                  {issue.severity === 'warning' && <AlertTriangle size={14} className="text-amber-500 flex-shrink-0" />}
-                  {issue.severity === 'info' && <CheckCircle2 size={14} className="text-blue-400 flex-shrink-0" />}
                   <div className="flex-1 min-w-0">
                     <p className="text-xs text-zinc-700 font-medium truncate">{issue.title}</p>
                     <p className="text-[10px] text-zinc-400 truncate">{issue.site_name}</p>
@@ -1117,7 +1096,6 @@ export default function ClaraScanWidget({ token, isAdmin, userPreferences }) {
                       className="flex items-center gap-1 px-3 py-1 rounded-full bg-[#7380b6]/10 text-[#5f6ca3] text-[11px] font-semibold hover:bg-[#7380b6]/20 transition-colors flex-shrink-0"
                       data-testid={`fix-issue-${i}`}
                     >
-                      <Wrench size={10} />
                       Fix
                     </button>
                   )}
@@ -1131,7 +1109,6 @@ export default function ClaraScanWidget({ token, isAdmin, userPreferences }) {
 
           {rDone && rackIssueCount === 0 && (
             <div className="pl-7 flex items-center gap-2 py-1">
-              <CheckCircle2 size={14} className="text-emerald-500" />
               <span className="text-xs text-zinc-500">All configurations OK</span>
             </div>
           )}
@@ -1147,7 +1124,6 @@ export default function ClaraScanWidget({ token, isAdmin, userPreferences }) {
             className="flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-full border border-zinc-200 text-zinc-600 text-xs font-semibold hover:bg-zinc-50 transition-colors"
             data-testid="clara-scan-rerun-footer"
           >
-            <RotateCcw size={13} />
             Re-run
           </button>
         )}
@@ -1157,7 +1133,6 @@ export default function ClaraScanWidget({ token, isAdmin, userPreferences }) {
             className="flex-1 flex items-center justify-center gap-2 px-4 py-2.5 rounded-full bg-[#7380b6] text-white text-xs font-semibold hover:bg-[#5f6ca3] transition-colors shadow-[0_10px_24px_rgba(95,108,166,0.3)]"
             data-testid="clara-fix-all"
           >
-            <Sparkles size={14} />
             Fix all issues
           </button>
         )}

@@ -4,8 +4,14 @@ import axios from 'axios';
 import { format } from 'date-fns';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
-  CalendarIcon, Repeat, Plus, Loader2, Users, User, Check,
-  ChevronLeft, ChevronRight, X, Zap, Video as VideoCam
+  Loader2,
+  Users,
+  User,
+  Check,
+  ChevronLeft,
+  ChevronRight,
+  X,
+  Zap,
 } from 'lucide-react';
 import { Dialog, DialogContent } from './ui/dialog';
 import { Button } from './ui/button';
@@ -343,7 +349,7 @@ const CreateShowDialog = ({ open, onOpenChange, onShowCreated, defaultDate }) =>
                               <>
                                 <div className="border-t border-zinc-200 my-1" />
                                 <SelectItem value="add-new" className="text-[#7380b6] focus:text-[#5f6ca3] focus:bg-[#7380b6]/10">
-                                  <span className="flex items-center gap-2"><Plus className="w-4 h-4" /> Add new show title...</span>
+                                  <span className="flex items-center gap-2">Add new show title...</span>
                                 </SelectItem>
                               </>
                             )}
@@ -417,7 +423,6 @@ const CreateShowDialog = ({ open, onOpenChange, onShowCreated, defaultDate }) =>
                         <PopoverTrigger asChild>
                           <Button variant="outline" data-testid="show-date-picker"
                             className={cn('w-full justify-start text-left font-normal h-12 bg-zinc-50 border-zinc-200 hover:bg-zinc-100 rounded-xl', !date && 'text-zinc-500')}>
-                            <CalendarIcon className="mr-2 h-4 w-4" />
                             {date ? format(date, 'PPP') : 'Pick a date'}
                           </Button>
                         </PopoverTrigger>
@@ -445,7 +450,7 @@ const CreateShowDialog = ({ open, onOpenChange, onShowCreated, defaultDate }) =>
                     {/* Recurrence */}
                     <div className="space-y-2">
                       <Label className="text-zinc-700 font-medium flex items-center gap-2">
-                        <Repeat className="w-4 h-4" /> Repeat
+                        Repeat
                       </Label>
                       <Select value={formData.recurrence} onValueChange={(v) => setFormData({ ...formData, recurrence: v })}>
                         <SelectTrigger data-testid="show-recurrence-select" className="bg-zinc-50 border-zinc-200 text-zinc-900 h-12 rounded-xl">
@@ -469,7 +474,6 @@ const CreateShowDialog = ({ open, onOpenChange, onShowCreated, defaultDate }) =>
                           <PopoverTrigger asChild>
                             <Button variant="outline" data-testid="show-end-date-picker"
                               className={cn('w-full justify-start text-left font-normal h-12 bg-white border-zinc-200 hover:bg-zinc-50 rounded-xl', !endDate && 'text-zinc-500')}>
-                              <CalendarIcon className="mr-2 h-4 w-4" />
                               {endDate ? format(endDate, 'PPP') : 'No end date (1 year)'}
                             </Button>
                           </PopoverTrigger>
@@ -497,7 +501,7 @@ const CreateShowDialog = ({ open, onOpenChange, onShowCreated, defaultDate }) =>
                     {/* Presenters */}
                     <div className="space-y-2">
                       <Label className="text-zinc-700 font-medium flex items-center gap-2">
-                        <Users className="w-4 h-4" /> Presenters
+                        Presenters
                       </Label>
                       <Popover open={presenterPopoverOpen} onOpenChange={setPresenterPopoverOpen}>
                         <PopoverTrigger asChild>
@@ -576,7 +580,7 @@ const CreateShowDialog = ({ open, onOpenChange, onShowCreated, defaultDate }) =>
                       <div className="flex items-center justify-between">
                         <div>
                           <Label className="text-zinc-700 font-medium flex items-center gap-2">
-                            <VideoCam className="w-4 h-4" /> This show contains video
+                            This show contains video
                           </Label>
                           <p className="text-xs text-zinc-400 mt-0.5">
                             Surfaced via the public <code className="bg-zinc-100 px-1 rounded">/api/videos</code> endpoint and the schedule API.

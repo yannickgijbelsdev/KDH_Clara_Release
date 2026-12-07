@@ -6,18 +6,12 @@ import {
   Globe,
   Key,
   User,
-  CheckCircle,
-  AlertCircle,
   Loader2,
   Trash2,
   Save,
   Plus,
   Edit2,
-  X,
   Info,
-  Power,
-  PowerOff,
-  Sparkles,
 } from 'lucide-react';
 import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';
@@ -49,7 +43,6 @@ import {
 import { toast } from 'sonner';
 import { useAuth } from '../context/AuthContext';
 import { useMainSite } from '../context/MainSiteContext';
-import { ShieldAlert } from 'lucide-react';
 import { PageHeader, HeaderButton, PageTabs } from '../components/shell/PageHeader';
 
 const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
@@ -255,9 +248,6 @@ const WordPressSettingsPage = () => {
   if (!hasAccess) {
     return (
       <div className="flex flex-col items-center justify-center py-24 text-center" data-testid="no-access-message">
-        <div className="w-16 h-16 rounded-full bg-[#7380b6]/10 flex items-center justify-center mb-6">
-          <ShieldAlert className="w-8 h-8 text-[#7380b6]" />
-        </div>
         <h2 className="text-xl font-bold text-zinc-900 mb-2">No access</h2>
         <p className="text-zinc-400 max-w-md">
           You don&apos;t have admin permissions to view or edit WordPress settings.
@@ -298,16 +288,12 @@ const WordPressSettingsPage = () => {
       {/* Sites List */}
       {sites.length === 0 ? (
         <div className="text-center py-16 bg-white border border-zinc-200 rounded-xl">
-          <div className="w-16 h-16 bg-zinc-100 rounded-full flex items-center justify-center mx-auto mb-4">
-            <Globe className="w-8 h-8 text-zinc-500" />
-          </div>
           <h3 className="text-lg font-semibold text-zinc-900 mb-2">No WordPress sites connected</h3>
           <p className="text-zinc-400 mb-6">Add your first WordPress site to start publishing content</p>
           <Button
             onClick={openAddDialog}
             className="bg-[#7380b6] hover:bg-[#5f6ca3] text-white"
           >
-            <Plus className="w-4 h-4 mr-2" />
             Add WordPress Site
           </Button>
         </div>
@@ -331,12 +317,10 @@ const WordPressSettingsPage = () => {
                         <h3 className="text-lg font-semibold text-zinc-900">{site.name}</h3>
                         {site.is_active ? (
                           <span className="flex items-center gap-1 text-xs px-2 py-0.5 rounded bg-green-500/20 text-green-400">
-                            <Power className="w-3 h-3" />
                             Active
                           </span>
                         ) : (
                           <span className="flex items-center gap-1 text-xs px-2 py-0.5 rounded bg-zinc-100 text-zinc-500">
-                            <PowerOff className="w-3 h-3" />
                             Inactive
                           </span>
                         )}
@@ -429,11 +413,6 @@ const WordPressSettingsPage = () => {
                       ? 'bg-green-500/10 border border-green-500/30' 
                       : 'bg-[#7380b6]/10 border border-[#7380b6]/30'
                   }`}>
-                    {testResult.success ? (
-                      <CheckCircle className="w-4 h-4 text-green-500" />
-                    ) : (
-                      <AlertCircle className="w-4 h-4 text-[#7380b6]" />
-                    )}
                     <span className={`text-sm ${testResult.success ? 'text-green-400' : 'text-[#7380b6]'}`}>
                       {testResult.message}
                     </span>

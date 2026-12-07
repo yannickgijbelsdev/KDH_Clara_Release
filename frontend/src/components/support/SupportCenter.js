@@ -6,8 +6,17 @@ import axios from 'axios';
 import { AnimatePresence, motion } from 'framer-motion';
 import { toast } from 'sonner';
 import {
-  AlertTriangle, ArrowLeft, ChevronDown, ChevronRight, Circle, Clapperboard, FileWarning, Globe2, LifeBuoy,
-  Loader2, MessageSquarePlus, MousePointerClick, Paperclip, RotateCcw, Send, Square, Trash2, Video, X,
+  ChevronDown,
+  ChevronRight,
+  Circle,
+  FileWarning,
+  Globe2,
+  Loader2,
+  MousePointerClick,
+  Paperclip,
+  Send,
+  Video,
+  X,
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import {
@@ -202,10 +211,10 @@ function NewReport({ problem, recorder, onRecord, onDone, onBack }) {
   return (
     <>
       <div className="flex-1 overflow-y-auto px-6 py-5 space-y-4">
-        <button type="button" onClick={onBack} className="inline-flex items-center gap-1.5 text-sm text-zinc-500 hover:text-zinc-900"><ArrowLeft className="w-4 h-4" /> Back</button>
+        <button type="button" onClick={onBack} className="inline-flex items-center gap-1.5 text-sm text-zinc-500 hover:text-zinc-900">Back</button>
         {problem && (
           <div className="rounded-2xl bg-rose-50 border border-rose-200 p-4" data-testid="support-problem">
-            <div className="flex items-center gap-2 text-rose-700 text-[13px] font-semibold"><AlertTriangle className="w-4 h-4" /> Clara noticed a problem</div>
+            <div className="flex items-center gap-2 text-rose-700 text-[13px] font-semibold">Clara noticed a problem</div>
             <p className="mt-1.5 text-[13px] text-rose-700 font-mono break-words">{describeProblem(problem)}</p>
             {problem.detail && <p className="mt-1 text-xs text-rose-700 break-words">{problem.detail}</p>}
             <p className="mt-1.5 text-[11px] text-rose-600">{timeAgo(new Date(problem.t).toISOString())} ago · added to your report</p>
@@ -224,15 +233,13 @@ function NewReport({ problem, recorder, onRecord, onDone, onBack }) {
           <div className="rounded-2xl border border-zinc-200 overflow-hidden">
             <video src={videoUrl} controls className="w-full max-h-48 bg-black" />
             <div className="flex items-center gap-2 px-3 py-2">
-              <Video className="w-4 h-4 text-[#7380b6]" />
               <span className="text-xs text-zinc-700">Recording · {mmss(recorder.seconds)} · {(recorder.blob.size / 1048576).toFixed(1)} MB</span>
-              <button type="button" onClick={onRecord} className="ml-auto text-xs text-zinc-600 hover:text-zinc-900 inline-flex items-center gap-1"><RotateCcw className="w-3 h-3" /> Again</button>
-              <button type="button" onClick={recorder.discard} className="text-xs text-rose-600 hover:text-rose-700 inline-flex items-center gap-1"><Trash2 className="w-3 h-3" /> Remove</button>
+              <button type="button" onClick={onRecord} className="ml-auto text-xs text-zinc-600 hover:text-zinc-900 inline-flex items-center gap-1">Again</button>
+              <button type="button" onClick={recorder.discard} className="text-xs text-rose-600 hover:text-rose-700 inline-flex items-center gap-1">Remove</button>
             </div>
           </div>
         ) : (
           <button type="button" onClick={onRecord} className="w-full rounded-2xl border border-dashed border-[#7380b6]/50 bg-[#7380b6]/5 hover:bg-[#7380b6]/10 px-4 py-4 text-left flex items-center gap-3" data-testid="support-record">
-            <span className="w-10 h-10 rounded-full bg-[#7380b6] text-white flex items-center justify-center shrink-0"><Clapperboard className="w-5 h-5" /></span>
             <span>
               <span className="block text-sm font-medium text-zinc-900">Show us what happens</span>
               <span className="block text-xs text-zinc-500">Record this tab while you repeat the steps (up to 5 minutes)</span>
@@ -248,7 +255,7 @@ function NewReport({ problem, recorder, onRecord, onDone, onBack }) {
       </div>
       <div className="px-6 py-4 border-t border-zinc-100">
         <button type="button" onClick={send} disabled={sending} className="w-full h-11 rounded-full bg-[#7380b6] hover:bg-[#5f6ca3] text-white text-sm font-medium inline-flex items-center justify-center gap-2 disabled:opacity-60" data-testid="support-send">
-          {sending ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />} Send to Clara support
+          {sending ? <Loader2 className="w-4 h-4 animate-spin" /> : null} Send to Clara support
         </button>
       </div>
     </>
@@ -298,7 +305,7 @@ function TicketView({ id, onBack }) {
   return (
     <>
       <div className="px-6 pt-1 pb-3 border-b border-zinc-100">
-        <button type="button" onClick={onBack} className="inline-flex items-center gap-1.5 text-sm text-zinc-500 hover:text-zinc-900"><ArrowLeft className="w-4 h-4" /> All tickets</button>
+        <button type="button" onClick={onBack} className="inline-flex items-center gap-1.5 text-sm text-zinc-500 hover:text-zinc-900">All tickets</button>
         <div className="mt-2 flex items-start gap-2">
           <h3 className="text-base font-semibold text-zinc-900 flex-1">{ticket.subject}</h3>
           <span className={`shrink-0 h-6 px-2.5 rounded-full text-[11px] font-medium inline-flex items-center ${st.cls}`}>{st.label}</span>
@@ -348,7 +355,6 @@ function Home({ onNew, onOpen }) {
   return (
     <div className="flex-1 overflow-y-auto px-6 py-5">
       <button type="button" onClick={() => onNew(recent)} className="w-full rounded-[22px] bg-[#7380b6] hover:bg-[#5f6ca3] text-white p-5 text-left flex items-center gap-4 transition-colors" data-testid="support-new">
-        <span className="w-11 h-11 rounded-2xl bg-white/15 flex items-center justify-center shrink-0"><MessageSquarePlus className="w-5 h-5" /></span>
         <span className="flex-1">
           <span className="block text-[15px] font-semibold">Report a problem</span>
           <span className="block text-xs text-white/80">Clara adds what went wrong for you. Takes a minute.</span>
@@ -357,7 +363,6 @@ function Home({ onNew, onOpen }) {
       </button>
       {recent && (
         <button type="button" onClick={() => onNew(recent)} className="mt-3 w-full rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-left flex items-center gap-3">
-          <AlertTriangle className="w-4 h-4 text-rose-600 shrink-0" />
           <span className="min-w-0 flex-1">
             <span className="block text-[13px] font-medium text-rose-700">Something just failed</span>
             <span className="block text-[11px] text-rose-700 truncate font-mono">{describeProblem(recent)}</span>
@@ -411,7 +416,6 @@ export function SupportButton({ className = '' }) {
       data-testid="support-button"
       title="Help and support"
     >
-      <LifeBuoy className="w-[18px] h-[18px] text-[#7380b6]" />
       <span className="hidden md:inline">Help</span>
       {unread > 0 && <span className="absolute -top-0.5 -right-0.5 w-3 h-3 rounded-full bg-[#7380b6] ring-2 ring-white" />}
     </button>
@@ -499,7 +503,6 @@ export function SupportLayer() {
               data-trail-ignore
             >
               <div className="flex items-center gap-3 px-6 pt-5 pb-3">
-                <span className="w-9 h-9 rounded-xl bg-[#7380b6]/15 text-[#5f6ca3] flex items-center justify-center"><LifeBuoy className="w-[18px] h-[18px]" /></span>
                 <div className="flex-1">
                   <h2 className="text-base font-semibold text-zinc-900">Clara support</h2>
                   <p className="text-[11px] text-zinc-500">We usually reply within one working day</p>
@@ -528,7 +531,7 @@ export function SupportLayer() {
             <span className="text-sm font-medium tabular-nums">{mmss(recorder.seconds)}</span>
             <span className="text-xs text-white/60 hidden sm:inline">Recording — repeat the steps that go wrong</span>
             <button type="button" onClick={recorder.stop} className="h-9 px-4 rounded-full bg-white text-zinc-900 text-sm font-medium inline-flex items-center gap-1.5" data-testid="recording-stop">
-              <Square className="w-3.5 h-3.5 fill-current" /> Stop
+              Stop
             </button>
           </motion.div>
         )}

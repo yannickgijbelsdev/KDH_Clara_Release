@@ -3,7 +3,7 @@ import LoadingSkeleton from '../components/shell/LoadingSkeleton';
 import { useSearchParams } from 'react-router-dom';
 import axios from 'axios';
 import { toast } from 'sonner';
-import { Check, ChevronLeft, Loader2, LogOut, MoreHorizontal, Pencil, Plus, Search, Trash2, UserMinus, UserPlus, X } from 'lucide-react';
+import { Check, ChevronLeft, Loader2, MoreHorizontal, Pencil, Plus, Search, UserMinus, X } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from '../components/ui/dialog';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from '../components/ui/dropdown-menu';
@@ -336,19 +336,19 @@ export default function ChatPage() {
                   <DropdownMenuContent align="end" className="rounded-2xl">
                     {active.type === 'group' && (
                       <DropdownMenuItem onClick={() => { setNewName(active.name || ''); setRenaming(false); setAdding(false); setManageOpen(true); }} className="cursor-pointer rounded-xl">
-                        <UserPlus className="w-4 h-4 mr-2" /> Group & members
+                        Group & members
                       </DropdownMenuItem>
                     )}
                     {active.type === 'group' && (
                       <DropdownMenuItem onClick={leave} className="cursor-pointer rounded-xl">
-                        <LogOut className="w-4 h-4 mr-2" /> Leave group
+                        Leave group
                       </DropdownMenuItem>
                     )}
                     {(active.type === 'private' || canManage) && (
                       <>
                         {active.type === 'group' && <DropdownMenuSeparator />}
                         <DropdownMenuItem onClick={removeThread} className="cursor-pointer rounded-xl text-rose-600 focus:text-rose-600">
-                          <Trash2 className="w-4 h-4 mr-2" /> {active.type === 'private' ? 'Delete conversation' : 'Delete group'}
+                          {active.type === 'private' ? 'Delete conversation' : 'Delete group'}
                         </DropdownMenuItem>
                       </>
                     )}
@@ -496,7 +496,7 @@ export default function ChatPage() {
                     <button type="button" onClick={leave} className="text-sm text-zinc-500 hover:text-rose-600">Leave group</button>
                     {canManage && (
                       <button type="button" onClick={() => { setAddPicked([]); setAddSearch(''); setAdding(true); }} className="inline-flex items-center gap-2 h-10 px-4 rounded-full bg-zinc-900 text-white text-sm">
-                        <UserPlus className="w-4 h-4" /> Add people
+                        Add people
                       </button>
                     )}
                   </div>

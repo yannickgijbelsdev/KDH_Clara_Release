@@ -4,7 +4,7 @@ import { Link as RouterLink, useParams } from 'react-router-dom';
 import axios from 'axios';
 import { format, parseISO } from 'date-fns';
 import { toast } from 'sonner';
-import { CalendarClock, Check, ExternalLink, ImageOff, Link2, Loader2, RotateCw, Send, X } from 'lucide-react';
+import { Check, ExternalLink, ImageOff, Loader2, RotateCw, X } from 'lucide-react';
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from '../ui/dialog';
 import { Switch } from '../ui/switch';
 import { Textarea } from '../ui/textarea';
@@ -255,7 +255,6 @@ export default function ShareToSocialDialog({ open, onOpenChange, contentId }) {
                   </div>
                 </div>
                 <div className="rounded-2xl border border-zinc-200 p-3 flex items-center gap-3">
-                  <div className="w-12 h-12 rounded-xl bg-zinc-100 flex items-center justify-center text-zinc-500"><Link2 className="w-4 h-4" /></div>
                   <div className="text-sm min-w-0 flex-1">
                     <div className="text-zinc-900 font-medium">Link to article</div>
                     <div className="text-zinc-500 text-xs truncate">{draft.link || 'Not published yet'}</div>
@@ -361,7 +360,7 @@ export default function ShareToSocialDialog({ open, onOpenChange, contentId }) {
                 onClick={submit}
                 className="inline-flex items-center gap-2 px-5 h-10 rounded-full bg-[#7380b6] hover:bg-[#5f6ca3] text-white text-sm font-medium disabled:opacity-50 disabled:cursor-not-allowed"
               >
-                {sending ? <Loader2 className="w-4 h-4 animate-spin" /> : when === 'later' ? <CalendarClock className="w-4 h-4" /> : <Send className="w-4 h-4" />}
+                {sending ? <Loader2 className="w-4 h-4 animate-spin" /> : when === 'later' ? null : null}
                 {when === 'later' ? 'Schedule' : 'Share now'}
               </button>
             </div>

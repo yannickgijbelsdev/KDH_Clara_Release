@@ -2,7 +2,7 @@
 import { useMemo } from 'react';
 import { useSortable } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
-import { GripVertical, Music, Mic, FileText, Radio, Edit2, Trash2, Clock, Wand2, Pencil } from 'lucide-react';
+import { GripVertical, Music, Mic, FileText, Radio, Edit2, Trash2 } from 'lucide-react';
 import { Button } from './ui/button';
 import { Tooltip, TooltipContent, TooltipTrigger, TooltipProvider } from './ui/tooltip';
 import { getAvatarUrl } from '../utils/avatar';
@@ -116,7 +116,6 @@ const SortableRundownItem = ({ item, index, timestamp, onEdit, onDelete, canEdit
       {isBeingEdited && (
         <div className="absolute -top-2.5 right-3 flex items-center gap-1.5 px-2 py-0.5 bg-amber-500/20 border border-amber-500/40 rounded-full" data-testid={`live-edit-indicator-${index}`}>
           <UserAvatar user={liveEdit.user} size="sm" />
-          <Pencil className="w-3 h-3 text-amber-400 animate-pulse" />
           <span className="text-[10px] text-amber-300 font-medium">{liveEdit.user?.name?.split(' ')[0]} is editing</span>
         </div>
       )}
@@ -152,9 +151,6 @@ const SortableRundownItem = ({ item, index, timestamp, onEdit, onDelete, canEdit
       </span>
 
       {/* Type Icon */}
-      <div className="p-2 bg-black/30 rounded-lg mt-0.5 shrink-0">
-        <Icon className="w-4 h-4 text-zinc-400" />
-      </div>
 
       {/* Content */}
       <div className="flex-1 min-w-0 overflow-hidden">
@@ -182,11 +178,6 @@ const SortableRundownItem = ({ item, index, timestamp, onEdit, onDelete, canEdit
       {/* Duration */}
       {displayDuration && (
         <div className={`flex items-center gap-1 mt-1 shrink-0 ${isEstimated ? 'text-violet-400' : 'text-zinc-500'}`}>
-          {isEstimated ? (
-            <Wand2 className="w-4 h-4" />
-          ) : (
-            <Clock className="w-4 h-4" />
-          )}
           <span className="font-mono text-sm">{displayDuration}</span>
           {isEstimated && (
             <span className="text-xs text-violet-400/70 ml-1">est.</span>

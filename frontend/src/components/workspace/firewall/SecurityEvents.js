@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Ban, Unlock, Loader2, Globe, AlertTriangle, Shield } from 'lucide-react';
+import { Ban, Unlock, Loader2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { Input } from '../../ui/input';
 import { Button } from '../../ui/button';
@@ -22,7 +22,6 @@ export const SecurityEvents = ({ events }) => (
     {events.length === 0 && <p className="text-xs text-zinc-400 text-center py-10">No security events for these servers</p>}
     {events.map((e, i) => (
       <div key={e.id || i} className="flex items-start gap-2.5 p-2.5 rounded-lg border border-zinc-100" data-testid={`fw-event-${i}`}>
-        {e.event_type?.startsWith('geo') ? <Globe className="w-3.5 h-3.5 text-[#7380b6] mt-0.5" /> : e.event_type === 'failed_login' ? <AlertTriangle className="w-3.5 h-3.5 text-amber-500 mt-0.5" /> : <Shield className="w-3.5 h-3.5 text-zinc-400 mt-0.5" />}
         <div className="flex-1 min-w-0">
           <p className="text-xs font-semibold text-zinc-800">{EVENT_LABELS[e.event_type] || e.event_type}</p>
           <p className="text-[11px] text-zinc-500 truncate">{e.ip} · {e.country_name || e.country_code || 'unknown'}{e.user_email ? ` · ${e.user_email}` : ''}</p>
@@ -57,7 +56,6 @@ export const BlockedIps = () => {
       {blocks.length === 0 && <p className="text-xs text-zinc-400 text-center py-8">No blocked IP addresses</p>}
       {blocks.map((b, i) => (
         <div key={b.id || b.ip} className="flex items-center gap-3 p-2.5 rounded-lg border border-zinc-200" data-testid={`fw-blocked-${i}`}>
-          <Ban className="w-4 h-4 text-rose-500" />
           <div className="flex-1 min-w-0">
             <p className="text-sm font-mono text-zinc-800">{b.ip} <span className="font-sans text-[11px] text-zinc-400">{b.country_name}</span></p>
             <p className="text-[11px] text-zinc-400 truncate">{b.reason} · {b.expires_at ? `until ${fmtDate(b.expires_at)}` : 'permanent'}</p>

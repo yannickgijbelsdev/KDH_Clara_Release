@@ -3,7 +3,7 @@ import axios from 'axios';
 import { format, parseISO } from 'date-fns';
 import { motion } from 'framer-motion';
 import { toast } from 'sonner';
-import { Camera, Check, Eye, EyeOff, Loader2, Pencil, ScanSearch, Trash2, X } from 'lucide-react';
+import { Check, Eye, EyeOff, Loader2, Pencil, X } from 'lucide-react';
 import { Input } from '../components/ui/input';
 import { Switch } from '../components/ui/switch';
 import { useAuth } from '../context/AuthContext';
@@ -214,7 +214,7 @@ const PersonalSettingsPage = () => {
                   className="absolute inset-0 rounded-full bg-black/45 text-white flex flex-col items-center justify-center gap-1 text-[11px] opacity-0 group-hover:opacity-100 focus:opacity-100 transition-opacity"
                   data-testid="profile-photo-change"
                 >
-                  {uploading ? <Loader2 className="w-5 h-5 animate-spin" /> : <Camera className="w-5 h-5" />}
+                  {uploading ? <Loader2 className="w-5 h-5 animate-spin" /> : null}
                   {hasPhoto ? 'Change' : 'Add photo'}
                 </button>
                 <input
@@ -301,7 +301,6 @@ const PersonalSettingsPage = () => {
               disabled={uploading}
               className="self-start sm:self-center inline-flex items-center gap-2 h-9 px-4 rounded-full text-sm text-zinc-500 hover:text-zinc-900 hover:bg-zinc-100"
             >
-              <Trash2 className="w-4 h-4" />
               Remove photo
             </button>
           )}
@@ -331,9 +330,6 @@ const PersonalSettingsPage = () => {
           <motion.section {...rise(2.5)} className={panel}>
             <h2 className="text-base font-semibold text-zinc-900 mb-4">Clara scan</h2>
             <label className="flex items-start gap-4 cursor-pointer">
-              <div className="w-11 h-11 rounded-2xl bg-[#7380b6]/10 text-[#7380b6] flex items-center justify-center shrink-0">
-                <ScanSearch className="w-5 h-5" />
-              </div>
               <div className="flex-1">
                 <div className="text-sm font-medium text-zinc-900">Scan at sign-in</div>
                 <p className="text-xs text-zinc-500 mt-0.5">

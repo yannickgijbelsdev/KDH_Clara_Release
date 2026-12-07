@@ -6,8 +6,16 @@ import axios from 'axios';
 import { Button } from '../../components/ui/button';
 import { toast } from 'sonner';
 import {
-  ArrowLeft, Download, Trash2, FileText, Clock, CheckCircle2, XCircle,
-  Code, User, Calendar, Layers, Tag, AlertTriangle, Loader2
+  ArrowLeft,
+  FileText,
+  Clock,
+  CheckCircle2,
+  XCircle,
+  User,
+  Calendar,
+  Layers,
+  Tag,
+  Loader2,
 } from 'lucide-react';
 import { confirmAction, promptText } from '../../lib/dialogs';
 
@@ -97,24 +105,22 @@ export default function XmlDetails() {
         </div>
         <div className="flex gap-2">
           <Button variant="outline" size="sm" onClick={() => window.open(`${API}/xml-imports/${importId}/download`, '_blank')} className="border-zinc-300 text-zinc-600">
-            <Download className="w-4 h-4 mr-1.5" />Download
+            Download
           </Button>
           <Button variant="outline" size="sm" onClick={handleDelete} className="border-[#7380b6]/30 text-[#7380b6] hover:bg-[#7380b6]/10" data-testid="delete-import-btn">
-            <Trash2 className="w-4 h-4 mr-1.5" />Delete
+            Delete
           </Button>
         </div>
       </div>
 
       {/* Status badge */}
       <div className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-lg border ${st.cls}`}>
-        <StIcon className="w-4 h-4" />
         <span className="text-sm font-medium">{st.label}</span>
       </div>
 
       {/* Error message */}
       {imp.error_message && (
         <div className="bg-[#7380b6]/5 border border-[#7380b6]/20 rounded-xl p-4 flex items-start gap-3" data-testid="error-message">
-          <AlertTriangle className="w-5 h-5 text-[#7380b6] flex-shrink-0 mt-0.5" />
           <div>
             <p className="text-sm font-medium text-[#7380b6]">Error</p>
             <p className="text-sm text-[#7380b6]/80 mt-1">{imp.error_message}</p>
@@ -126,7 +132,6 @@ export default function XmlDetails() {
       <div className="bg-white/60 border border-zinc-200 rounded-xl divide-y divide-zinc-800">
         {fields.map(({ icon: Icon, label, value }) => (
           <div key={label} className="flex items-center px-4 py-3 gap-3">
-            <Icon className="w-4 h-4 text-zinc-500 flex-shrink-0" />
             <span className="text-xs text-zinc-500 w-28 flex-shrink-0">{label}</span>
             <span className="text-sm text-zinc-700">{value}</span>
           </div>
@@ -158,13 +163,12 @@ export default function XmlDetails() {
           className="border-zinc-300 text-zinc-600 mb-3"
           data-testid="preview-xml-btn"
         >
-          {previewLoading ? <Loader2 className="w-4 h-4 mr-1.5 animate-spin" /> : <Code className="w-4 h-4 mr-1.5" />}
+          {previewLoading ? <Loader2 className="w-4 h-4 mr-1.5 animate-spin" /> : null}
           {showPreview ? 'Hide XML Preview' : 'Show XML Preview'}
         </Button>
         {showPreview && xmlContent && (
           <div className="bg-[#0d1117] border border-zinc-200 rounded-xl overflow-hidden" data-testid="xml-preview">
             <div className="px-4 py-2 bg-white border-b border-zinc-200 flex items-center gap-2">
-              <Code className="w-3.5 h-3.5 text-zinc-500" />
               <span className="text-xs text-zinc-500">{imp.file_name}</span>
             </div>
             <pre className="p-4 text-xs text-zinc-600 overflow-auto max-h-[500px] font-mono leading-relaxed whitespace-pre-wrap">

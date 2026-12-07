@@ -15,8 +15,18 @@ import {
 } from '../../components/ui/alert-dialog';
 import { toast } from 'sonner';
 import {
-  Send, ArrowLeft, Eye, Loader2, AlertTriangle, Wrench, Info, CheckCircle2, Users, Globe,
-  Palette, Image as ImageIcon, RefreshCw, Mail, Bell,
+  Send,
+  ArrowLeft,
+  Eye,
+  Loader2,
+  AlertTriangle,
+  Wrench,
+  Info,
+  CheckCircle2,
+  Users,
+  Palette,
+  RefreshCw,
+  Bell,
 } from 'lucide-react';
 
 const API = process.env.REACT_APP_BACKEND_URL;
@@ -41,7 +51,6 @@ function SectionCard({ icon: Icon, title, action, children, testId }) {
     <div className="clara-card p-5" data-testid={testId}>
       <div className="flex items-center justify-between mb-4">
         <div className="flex items-center gap-2">
-          {Icon && <Icon className="w-4 h-4 text-zinc-500" />}
           <h3 className="text-sm font-semibold text-zinc-900">{title}</h3>
         </div>
         {action}
@@ -245,7 +254,7 @@ export default function NotificationBroadcast() {
               className="gap-2"
               data-testid="broadcast-test-btn"
             >
-              {sendingTest ? <Loader2 className="w-4 h-4 animate-spin" /> : <Mail className="w-4 h-4" />}
+              {sendingTest ? <Loader2 className="w-4 h-4 animate-spin" /> : null}
               Test to me
             </Button>
             <Button
@@ -253,7 +262,7 @@ export default function NotificationBroadcast() {
               className="gap-2 bg-[#7380b6] hover:bg-[#5f6ca3]"
               data-testid="broadcast-send-btn"
             >
-              <Send className="w-4 h-4" /> Send broadcast
+              Send broadcast
             </Button>
           </div>
         </div>
@@ -282,7 +291,6 @@ export default function NotificationBroadcast() {
                       }`}
                       style={active ? { backgroundColor: s.color, color: '#ffffff' } : {}}
                     >
-                      <Icon className="w-4 h-4" />
                       <span className="text-xs font-semibold">{s.label}</span>
                     </button>
                   );
@@ -351,7 +359,7 @@ export default function NotificationBroadcast() {
               {audienceDef.needsSite && (
                 <div className="mt-3 pt-3 border-t border-zinc-100">
                   <Label className="text-xs text-zinc-500 mb-1 block flex items-center gap-1.5">
-                    <Globe className="w-3 h-3" /> Environment
+                    Environment
                   </Label>
                   <select
                     value={mainSiteId}
@@ -416,7 +424,7 @@ export default function NotificationBroadcast() {
               <div className="space-y-3">
                 <div className="flex items-center justify-between">
                   <span className="text-sm text-zinc-700 flex items-center gap-1.5">
-                    <ImageIcon className="w-3.5 h-3.5 text-zinc-500" /> Show site logo
+                    Show site logo
                   </span>
                   <Switch
                     checked={!!layout.show_main_site_logo}
@@ -426,7 +434,7 @@ export default function NotificationBroadcast() {
                 </div>
                 <div className="flex items-center justify-between">
                   <span className="text-sm text-zinc-700 flex items-center gap-1.5">
-                    <ImageIcon className="w-3.5 h-3.5 text-zinc-500" /> Show Koodh Clara logo
+                    Show Koodh Clara logo
                   </span>
                   <Switch
                     checked={!!layout.show_clara_logo}
@@ -530,7 +538,7 @@ export default function NotificationBroadcast() {
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle className="flex items-center gap-2">
-              <Send className="w-5 h-5 text-[#7380b6]" /> Confirm broadcast
+              Confirm broadcast
             </AlertDialogTitle>
             <AlertDialogDescription>
               You are about to send <strong>"{title}"</strong> as <strong>{severityDef.label}</strong> to {' '}

@@ -1,7 +1,7 @@
 /* eslint-disable */
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { useDevTools } from '../../context/DevToolsContext';
-import { X, FileCode, Code, Layers, ExternalLink } from 'lucide-react';
+import { X, FileCode } from 'lucide-react';
 import { getAuthToken } from '../../lib/authToken';
 
 const API = process.env.REACT_APP_BACKEND_URL;
@@ -277,7 +277,6 @@ export default function DevToolsInspector() {
           >
             <div className="flex items-center justify-between px-4 py-3 border-b border-zinc-200">
               <div className="flex items-center gap-2">
-                <Code className="w-4 h-4 text-cyan-400" />
                 <span className="text-sm font-mono text-zinc-600">{codeModal}</span>
               </div>
               <button

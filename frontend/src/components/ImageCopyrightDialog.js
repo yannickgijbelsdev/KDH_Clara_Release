@@ -20,7 +20,6 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '
 import { Label } from './ui/label';
 import { Input } from './ui/input';
 import { Button } from './ui/button';
-import { Copyright, User, LinkIcon, Camera, FileText } from 'lucide-react';
 
 export default function ImageCopyrightDialog({ open, onOpenChange, initial = {}, onSave }) {
   const [credit, setCredit] = useState('');
@@ -65,7 +64,7 @@ export default function ImageCopyrightDialog({ open, onOpenChange, initial = {},
       >
         <DialogHeader>
           <DialogTitle className="text-zinc-900 flex items-center gap-2">
-            <Copyright className="w-4 h-4 text-zinc-500" /> Photo attribution
+            Photo attribution
           </DialogTitle>
           <p className="text-xs text-zinc-500 mt-1">
             Travels with the image when it's pushed to WordPress (caption / alt text) and the Clara News API
@@ -76,7 +75,7 @@ export default function ImageCopyrightDialog({ open, onOpenChange, initial = {},
         <div className="space-y-4 mt-2">
           <div>
             <Label className="text-xs text-zinc-500 flex items-center gap-1.5">
-              <Copyright className="w-3 h-3" /> Source / agency *
+              Source / agency *
             </Label>
             <Input
               value={credit}
@@ -90,7 +89,7 @@ export default function ImageCopyrightDialog({ open, onOpenChange, initial = {},
 
           <div>
             <Label className="text-xs text-zinc-500 flex items-center gap-1.5">
-              <Camera className="w-3 h-3" /> Photographer
+              Photographer
             </Label>
             <Input
               value={photographer}
@@ -104,7 +103,7 @@ export default function ImageCopyrightDialog({ open, onOpenChange, initial = {},
 
           <div>
             <Label className="text-xs text-zinc-500 flex items-center gap-1.5">
-              <FileText className="w-3 h-3" /> License
+              License
             </Label>
             <Input
               value={license}
@@ -117,7 +116,7 @@ export default function ImageCopyrightDialog({ open, onOpenChange, initial = {},
 
           <div>
             <Label className="text-xs text-zinc-500 flex items-center gap-1.5">
-              <User className="w-3 h-3" /> Copyright holder (optional)
+              Copyright holder (optional)
             </Label>
             <Input
               value={copyright}
@@ -130,7 +129,7 @@ export default function ImageCopyrightDialog({ open, onOpenChange, initial = {},
 
           <div>
             <Label className="text-xs text-zinc-500 flex items-center gap-1.5">
-              <LinkIcon className="w-3 h-3" /> Source URL (optional)
+              Source URL (optional)
             </Label>
             <Input
               type="url"

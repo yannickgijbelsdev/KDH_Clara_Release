@@ -43,7 +43,7 @@ import {
 import { Label } from './ui/label';
 import { Input } from './ui/input';
 import { Button } from './ui/button';
-import { AlertTriangle, CheckCircle2, Copyright, Camera, FileText, Link as LinkIcon, ImageIcon } from 'lucide-react';
+import { ImageIcon } from 'lucide-react';
 
 const emptyEntry = { credit: '', photographer: '', license: '', source_url: '' };
 
@@ -169,7 +169,6 @@ export default function ImageRightsModal({
       >
         <DialogHeader>
           <DialogTitle className="text-zinc-900 flex items-center gap-2">
-            <Copyright className="w-5 h-5 text-amber-500" />
             Manage image rights
           </DialogTitle>
           <DialogDescription className="text-zinc-500 text-sm">
@@ -181,7 +180,6 @@ export default function ImageRightsModal({
 
         {rows.length === 0 ? (
           <div className="text-center py-10 text-zinc-500 text-sm">
-            <ImageIcon className="w-8 h-8 mx-auto mb-2 text-zinc-300" />
             This article doesn't contain any images yet.
           </div>
         ) : (
@@ -217,11 +215,11 @@ export default function ImageRightsModal({
                         </div>
                         {hasCredit ? (
                           <span className="inline-flex items-center gap-1 text-[11px] text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded-full">
-                            <CheckCircle2 className="w-3 h-3" /> Source filled in
+                            Source filled in
                           </span>
                         ) : (
                           <span className="inline-flex items-center gap-1 text-[11px] text-amber-700 bg-amber-100 px-2 py-0.5 rounded-full">
-                            <AlertTriangle className="w-3 h-3" /> Source missing
+                            Source missing
                           </span>
                         )}
                       </div>
@@ -229,7 +227,7 @@ export default function ImageRightsModal({
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                         <div>
                           <Label className="text-[11px] text-zinc-500 flex items-center gap-1">
-                            <Copyright className="w-3 h-3" /> Source / agency *
+                            Source / agency *
                           </Label>
                           <Input
                             value={entry.credit}
@@ -241,7 +239,7 @@ export default function ImageRightsModal({
                         </div>
                         <div>
                           <Label className="text-[11px] text-zinc-500 flex items-center gap-1">
-                            <Camera className="w-3 h-3" /> Photographer
+                            Photographer
                           </Label>
                           <Input
                             value={entry.photographer}
@@ -253,7 +251,7 @@ export default function ImageRightsModal({
                         </div>
                         <div>
                           <Label className="text-[11px] text-zinc-500 flex items-center gap-1">
-                            <FileText className="w-3 h-3" /> License
+                            License
                           </Label>
                           <Input
                             value={entry.license}
@@ -265,7 +263,7 @@ export default function ImageRightsModal({
                         </div>
                         <div>
                           <Label className="text-[11px] text-zinc-500 flex items-center gap-1">
-                            <LinkIcon className="w-3 h-3" /> Source URL
+                            Source URL
                           </Label>
                           <Input
                             value={entry.source_url}
@@ -291,9 +289,9 @@ export default function ImageRightsModal({
               data-testid="image-rights-status"
             >
               {allFilled ? (
-                <span className="flex items-center gap-2"><CheckCircle2 className="w-4 h-4" /> All images have rights — you can publish.</span>
+                <span className="flex items-center gap-2">All images have rights — you can publish.</span>
               ) : (
-                <span className="flex items-center gap-2"><AlertTriangle className="w-4 h-4" /> {missingCount} of {rows.length} image{rows.length !== 1 ? 's' : ''} still need a source. Publishing remains disabled.</span>
+                <span className="flex items-center gap-2">{missingCount} of {rows.length} image{rows.length !== 1 ? 's' : ''} still need a source. Publishing remains disabled.</span>
               )}
             </div>
           </div>

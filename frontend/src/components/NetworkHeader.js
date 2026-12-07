@@ -5,10 +5,9 @@ import { useAuth } from '../context/AuthContext';
 import { Button } from './ui/button';
 import usePageTitle from '../hooks/usePageTitle';
 import {
-  Globe, Crown, Network, Shield, Bell, Paintbrush,
-  Server, ChevronDown, LogOut, ShieldAlert, UserCog,
-  HardDrive, Code, Menu, X, LifeBuoy, Upload, Key, HelpCircle, ChevronLeft,
-  Check, Moon, Sun, SunMoon,
+  Menu,
+  X,
+  Check,
 } from 'lucide-react';
 import {
   DropdownMenu,
@@ -297,7 +296,7 @@ export default function NetworkHeader({
                     onClick={() => { handleNavClick(item); setSidebarOpen(false); }}
                     className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-200 ${active ? 'bg-[#7380b6]/10 text-[#5f6ca3]' : 'text-zinc-500 hover:text-zinc-800 hover:bg-black/5'}`}
                   >
-                    <Icon className="w-5 h-5" /><span className="font-medium">{item.label}</span>
+                    <span className="font-medium">{item.label}</span>
                   </button>
                 );
               })}
@@ -310,7 +309,7 @@ export default function NetworkHeader({
                     onClick={() => { handleNavClick(item); setSidebarOpen(false); }}
                     className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-200 ${active ? 'bg-[#7380b6]/10 text-[#5f6ca3]' : 'text-zinc-500 hover:text-zinc-800 hover:bg-black/5'}`}
                   >
-                    <Icon className="w-5 h-5" /><span className="font-medium">{item.label}</span>
+                    <span className="font-medium">{item.label}</span>
                   </button>
                 );
               })}
@@ -324,7 +323,7 @@ export default function NetworkHeader({
                     onClick={() => setSidebarOpen(false)}
                     className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl ${active ? 'bg-[#7380b6]/10 text-[#5f6ca3]' : 'text-zinc-500 hover:text-zinc-800 hover:bg-black/5'}`}
                   >
-                    <Icon className="w-5 h-5" /><span className="font-medium">{item.label}</span>
+                    <span className="font-medium">{item.label}</span>
                   </Link>
                 );
               })}

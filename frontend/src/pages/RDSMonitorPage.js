@@ -5,16 +5,12 @@ import axios from 'axios';
 import {
   Radio,
   RefreshCw,
-  Wifi,
-  WifiOff,
   Music,
   Mic,
   Clock,
   AlertCircle,
-  AlertTriangle,
   CheckCircle,
   Calendar,
-  History,
   Volume2,
   Timer,
 } from 'lucide-react';
@@ -86,7 +82,7 @@ const TroubleshootButton = ({ station }) => {
         data-testid={`troubleshoot-btn-${station}`}
         className="border-[#7380b6]/40 text-[#7380b6] hover:bg-[#7380b6]/10 h-7 px-2 text-xs"
       >
-        <AlertTriangle className="w-3.5 h-3.5 mr-1" /> Troubleshoot
+        Troubleshoot
       </Button>
       {open && (
         <div
@@ -102,7 +98,7 @@ const TroubleshootButton = ({ station }) => {
               </div>
               <div className="flex items-center gap-2">
                 <Button size="sm" variant="outline" onClick={run} disabled={loading} className="h-8">
-                  <RefreshCw className={`w-3.5 h-3.5 mr-1 ${loading ? 'animate-spin' : ''}`} /> Retry
+                  Retry
                 </Button>
                 <Button size="sm" variant="ghost" onClick={() => setOpen(false)} className="h-8">Sluit</Button>
               </div>
@@ -203,7 +199,6 @@ const StationCard = memo(({ station, data, stationName, staleCountdown, showEndC
     <div className="bg-white rounded-xl p-6 space-y-4">
       {cacheStale && (
         <div className="bg-amber-500/20 border border-amber-500/50 rounded-lg p-3 flex items-center gap-2">
-          <AlertCircle className="w-5 h-5 text-amber-400" />
           <div className="flex-1">
             <p className="text-amber-400 text-sm font-medium">Cache out of sync!</p>
             <p className="text-amber-400/70 text-xs">{data?.cache_stale_reason}</p>
@@ -239,7 +234,7 @@ const StationCard = memo(({ station, data, stationName, staleCountdown, showEndC
               title="The RDS scheduler is pushing updates to the API endpoints"
               data-testid={`rds-status-online-${station}`}
             >
-              <Wifi className="w-4 h-4" /> Online
+              Online
             </span>
           ) : (
             <>
@@ -248,7 +243,7 @@ const StationCard = memo(({ station, data, stationName, staleCountdown, showEndC
                 title="The RDS scheduler has not written an update recently"
                 data-testid={`rds-status-offline-${station}`}
               >
-                <WifiOff className="w-4 h-4" /> Offline
+                Offline
               </span>
               <TroubleshootButton station={station} />
             </>
@@ -259,7 +254,7 @@ const StationCard = memo(({ station, data, stationName, staleCountdown, showEndC
               title="The audio stream is offline — Clara keeps sending show name / static text"
               data-testid={`stream-offline-badge-${station}`}
             >
-              <WifiOff className="w-3 h-3" /> Stream offline
+              Stream offline
             </span>
           )}
         </div>
@@ -288,7 +283,6 @@ const StationCard = memo(({ station, data, stationName, staleCountdown, showEndC
         </p>
         {isLive && data.live_show.presenters?.length > 0 && (
           <p className="text-sm text-zinc-400 mt-2">
-            <Mic className="w-4 h-4 inline mr-1" />
             {data.live_show.presenters.join(', ')}
           </p>
         )}
@@ -300,11 +294,10 @@ const StationCard = memo(({ station, data, stationName, staleCountdown, showEndC
         <div className="bg-white rounded-lg p-3 border border-zinc-200">
           <div className="flex items-center justify-between text-zinc-400 text-xs mb-1">
             <div className="flex items-center gap-2">
-              <Mic className="w-3 h-3" /> Live Show
+              Live Show
             </div>
             {showEndCountdown !== null && showEndCountdown > 0 && (
               <div className={`flex items-center gap-1 ${showEndCountdown < 300 ? 'text-amber-400' : 'text-zinc-500'}`}>
-                <Timer className="w-3 h-3" />
                 <span>ends in {formatCountdown(showEndCountdown)}</span>
               </div>
             )}
@@ -315,7 +308,7 @@ const StationCard = memo(({ station, data, stationName, staleCountdown, showEndC
               <p className="text-xs text-zinc-500">{calendarLive.start_time} - {calendarLive.end_time}</p>
               {!isLive && (
                 <p className="text-xs text-amber-400 mt-1">
-                  <AlertCircle className="w-3 h-3 inline mr-1" />Cache not updated
+                  Cache not updated
                 </p>
               )}
             </div>
@@ -324,7 +317,7 @@ const StationCard = memo(({ station, data, stationName, staleCountdown, showEndC
               <p className="text-sm font-medium text-zinc-900 truncate">{data.live_show.title}</p>
               <p className="text-xs text-zinc-500">{data.live_show.start_time} - {data.live_show.end_time}</p>
               <p className="text-xs text-amber-400 mt-1">
-                <AlertCircle className="w-3 h-3 inline mr-1" />Show ended (cache stale)
+                Show ended (cache stale)
               </p>
             </div>
           ) : (
@@ -336,7 +329,7 @@ const StationCard = memo(({ station, data, stationName, staleCountdown, showEndC
         <div className="bg-white rounded-lg p-3 border border-zinc-200">
           <div className="flex items-center justify-between text-zinc-400 text-xs mb-1">
             <div className="flex items-center gap-2">
-              <Music className="w-3 h-3" /> Now Playing
+              Now Playing
               {isStale && <span className="text-amber-400">(stale)</span>}
             </div>
             {!isStale && staleCountdown !== null && staleCountdown > 0 && (
@@ -353,11 +346,10 @@ const StationCard = memo(({ station, data, stationName, staleCountdown, showEndC
         <div className="bg-white rounded-lg p-3 border border-zinc-200">
           <div className="flex items-center justify-between text-zinc-400 text-xs mb-1">
             <div className="flex items-center gap-2">
-              <Calendar className="w-3 h-3" /> Scheduled Text
+              Scheduled Text
             </div>
             {scheduledTextCountdown !== null && scheduledTextCountdown > 0 && !data?.active_scheduled_text && (
               <div className={`flex items-center gap-1 ${scheduledTextCountdown < 60 ? 'text-purple-400 animate-pulse' : 'text-zinc-500'}`}>
-                <Timer className="w-3 h-3" />
                 <span>{formatCountdown(scheduledTextCountdown)}</span>
               </div>
             )}
@@ -380,15 +372,15 @@ const StationCard = memo(({ station, data, stationName, staleCountdown, showEndC
         {/* Sequence Status */}
         <div className="bg-white rounded-lg p-3 border border-zinc-200">
           <div className="flex items-center gap-2 text-zinc-400 text-xs mb-1">
-            <RefreshCw className="w-3 h-3" /> Sequence
+            Sequence
           </div>
           {data?.sequence_enabled ? (
             <span className="flex items-center gap-1 text-green-400 text-sm">
-              <CheckCircle className="w-4 h-4" /> Enabled
+              Enabled
             </span>
           ) : (
             <span className="flex items-center gap-1 text-zinc-500 text-sm">
-              <AlertCircle className="w-4 h-4" /> Disabled
+              Disabled
             </span>
           )}
         </div>
@@ -611,7 +603,6 @@ const RDSMonitorPage = () => {
         {/* Toolbar */}
         <div className="flex items-center justify-between flex-wrap gap-3">
           <div className="flex items-center gap-2 text-[13px] text-zinc-500">
-            <Clock className="w-4 h-4" />
             <span className="tabular-nums">{monitorData?.timestamp_formatted}</span>
             {lastAutoSync && <span className="text-zinc-400">· synced {lastAutoSync.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}</span>}
           </div>
@@ -620,13 +611,13 @@ const RDSMonitorPage = () => {
               <span className={`w-1.5 h-1.5 rounded-full ${autoRefresh ? 'bg-emerald-500 animate-pulse' : 'bg-zinc-400'}`} />{autoRefresh ? 'Live' : 'Paused'}
             </button>
             <button type="button" onClick={() => setAutoSync(!autoSync)} className={`h-8 px-3 rounded-full text-[12.5px] font-medium inline-flex items-center gap-1.5 ${autoSync ? 'bg-white text-zinc-900 shadow-sm' : 'text-zinc-500 hover:text-zinc-900'}`} data-testid="auto-sync-toggle" title="Rebuild a stale show cache automatically">
-              <CheckCircle className={`w-3.5 h-3.5 ${autoSync ? 'text-emerald-600' : ''} ${hasStaleCache && autoSync ? 'animate-pulse' : ''}`} />Auto-sync
+              Auto-sync
             </button>
             <button type="button" onClick={fetchMonitorData} className="h-8 w-8 rounded-full text-zinc-500 hover:text-zinc-900 hover:bg-white inline-flex items-center justify-center" data-testid="manual-refresh" title="Refresh now">
               <RefreshCw className="w-3.5 h-3.5" />
             </button>
             <button type="button" onClick={() => forceRefresh(false)} disabled={forceRefreshing} className="h-8 px-3 rounded-full text-[12.5px] font-medium text-zinc-600 hover:text-zinc-900 hover:bg-white inline-flex items-center gap-1.5 disabled:opacity-50" data-testid="force-refresh-btn" title="Rebuild the show cache and RDS text now">
-              <RefreshCw className={`w-3.5 h-3.5 ${forceRefreshing ? 'animate-spin' : ''}`} />Force refresh
+              Force refresh
             </button>
           </div>
         </div>
@@ -634,16 +625,14 @@ const RDSMonitorPage = () => {
         {/* Stale data warning */}
         {lastUpdate && ((Date.now() - lastUpdate.getTime()) > 30000) && (
           <div className="flex items-center gap-2 px-3 py-2 rounded-lg bg-amber-500/10 border border-amber-500/30 text-amber-400 text-sm" data-testid="stale-warning">
-            <AlertTriangle className="w-4 h-4 flex-shrink-0" />
             <span>Data not recently refreshed ({Math.round((Date.now() - lastUpdate.getTime()) / 1000)}s ago). Polling will restart...</span>
             <Button variant="outline" size="sm" onClick={() => { fetchingRef.current = false; fetchMonitorData(); }} className="ml-auto border-amber-500/30 text-amber-400 hover:text-amber-300 text-xs h-6 px-2">
-              <RefreshCw className="w-3 h-3 mr-1" /> Refresh Now
+              Refresh Now
             </Button>
           </div>
         )}
         {fetchErrors > 3 && (
           <div className="flex items-center gap-2 px-3 py-2 rounded-lg bg-[#7380b6]/10 border border-[#7380b6]/30 text-[#7380b6] text-sm">
-            <AlertTriangle className="w-4 h-4 flex-shrink-0" />
             <span>Connection issues — {fetchErrors} failed attempts</span>
           </div>
         )}
@@ -669,7 +658,6 @@ const RDSMonitorPage = () => {
         {/* History Section */}
         <div className="bg-white/80 backdrop-blur rounded-xl p-6">
           <div className="flex items-center gap-2 mb-4">
-            <History className="w-5 h-5 text-zinc-400" />
             <h2 className="text-lg font-semibold text-zinc-900">Recent Changes</h2>
             <span className="text-sm text-zinc-500">
               ({monitorData?.history?.filter(h => h.item_type !== 'custom_text')?.length || 0} entries)

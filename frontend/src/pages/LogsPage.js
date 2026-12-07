@@ -17,9 +17,6 @@ import {
   UserPlus,
   Pencil,
   Trash2,
-  Calendar as CalendarIcon,
-  Clock,
-  Globe,
   RefreshCw,
   ChevronLeft,
   ChevronRight,
@@ -274,9 +271,6 @@ const LogsPage = () => {
       <tr key={log.id} className="border-b border-zinc-200 hover:bg-zinc-100/70">
         <td className="px-4 py-3">
           <div className="flex items-center gap-3">
-            <div className="p-2 bg-zinc-50 rounded-lg">
-              <ActionIcon className="w-4 h-4 text-[#7380b6]" />
-            </div>
             <div>
               <p className="text-zinc-700 font-medium">{log.action}</p>
               {log.target_name && (
@@ -292,7 +286,6 @@ const LogsPage = () => {
         </td>
         <td className="px-4 py-3">
           <div className="flex items-center gap-2">
-            <User className="w-4 h-4 text-zinc-500" />
             <div>
               <p className="text-zinc-600 text-sm">{log.user_name || 'System'}</p>
               <p className="text-zinc-500 text-xs">{log.user_email}</p>
@@ -301,13 +294,11 @@ const LogsPage = () => {
         </td>
         <td className="px-4 py-3">
           <div className="flex items-center gap-2 text-zinc-400 text-sm">
-            <Clock className="w-4 h-4" />
             {showArchive ? formatTime(log.timestamp) : formatTimestamp(log.timestamp)}
           </div>
         </td>
         <td className="px-4 py-3">
           <div className="flex items-center gap-2 text-zinc-500 text-sm">
-            <Globe className="w-3 h-3" />
             {log.ip_address || '-'}
           </div>
         </td>
@@ -457,7 +448,6 @@ const LogsPage = () => {
                   </div>
                 ) : archiveLogs.length === 0 ? (
                   <div className="p-8 text-center">
-                    <Activity className="w-8 h-8 text-zinc-500 mx-auto mb-2" />
                     <p className="text-zinc-400">No logs for this date</p>
                   </div>
                 ) : (
@@ -472,7 +462,6 @@ const LogsPage = () => {
               </div>
             ) : (
               <div className="bg-white border border-zinc-200 rounded-xl p-8 text-center h-full flex flex-col items-center justify-center">
-                <CalendarIcon className="w-12 h-12 text-zinc-600 mb-4" />
                 <h3 className="text-lg font-semibold text-zinc-900 mb-2">Select a Date</h3>
                 <p className="text-zinc-400">Click on a date in the calendar to view logs from that day</p>
               </div>
@@ -536,7 +525,6 @@ const LogsPage = () => {
               <LoadingSkeleton rows={6} />
             ) : logs.length === 0 ? (
               <div className="p-8 text-center">
-                <Activity className="w-12 h-12 text-zinc-600 mx-auto mb-4" />
                 <h3 className="text-lg font-semibold text-zinc-900 mb-2">No Activity Logs</h3>
                 <p className="text-zinc-400">No logs match your current filters</p>
               </div>

@@ -4,8 +4,13 @@ import LoadingSkeleton from '../../components/shell/LoadingSkeleton';
 import { Button } from '../../components/ui/button';
 import { toast } from 'sonner';
 import {
-  X, Plus, Trash2, Save, Loader2, Shield, CheckSquare, Square,
-  ChevronDown, ChevronRight, Edit, UserCog, Minus, Check, AlertTriangle
+  X,
+  Trash2,
+  Loader2,
+  ChevronDown,
+  ChevronRight,
+  Minus,
+  Check,
 } from 'lucide-react';
 import { confirmAction, promptText } from '../../lib/dialogs';
 
@@ -209,7 +214,6 @@ export default function RolesManager({ mainSiteId, mainSiteName, token, onClose 
         {/* Header */}
         <div className="flex items-center justify-between px-6 py-4 border-b border-zinc-200">
           <div className="flex items-center gap-3">
-            <UserCog className="w-5 h-5 text-green-500" />
             <div>
               <h2 className="text-lg font-bold">Roles & Permissions</h2>
               <p className="text-xs text-zinc-500">{mainSiteName}</p>
@@ -230,7 +234,7 @@ export default function RolesManager({ mainSiteId, mainSiteName, token, onClose 
                 className="w-full bg-green-600 hover:bg-green-700 gap-1.5"
                 data-testid="add-role-btn"
               >
-                <Plus className="w-3.5 h-3.5" /> New Role
+                New Role
               </Button>
             </div>
 
@@ -274,7 +278,6 @@ export default function RolesManager({ mainSiteId, mainSiteName, token, onClose 
                   <div className="flex items-center gap-2">
                     <div className="w-3 h-3 rounded-full flex-shrink-0" style={{ backgroundColor: role.color }} />
                     <span className="truncate">{role.name}</span>
-                    {role.is_system && <Shield className="w-3 h-3 text-zinc-600 flex-shrink-0" />}
                   </div>
                   {!role.is_system && (
                     <button
@@ -332,7 +335,7 @@ export default function RolesManager({ mainSiteId, mainSiteName, token, onClose 
                     className="bg-green-600 hover:bg-green-700 gap-1.5"
                     data-testid="save-role-btn"
                   >
-                    {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
+                    {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : null}
                     Save
                   </Button>
                 </div>
@@ -383,7 +386,7 @@ export default function RolesManager({ mainSiteId, mainSiteName, token, onClose 
                             title={allGroupEnabled ? 'Deselect all in group' : 'Select all in group'}
                           >
                             {allGroupEnabled ? (
-                              <span className="flex items-center gap-1"><Minus className="w-3 h-3" /> Deselect all</span>
+                              <span className="flex items-center gap-1">Deselect all</span>
                             ) : (
                               <span className="flex items-center gap-1"><Check className="w-3 h-3" /> Select all</span>
                             )}

@@ -9,7 +9,7 @@ import {
   DialogFooter,
 } from './ui/dialog';
 import { Button } from './ui/button';
-import { AlertTriangle, ImageDown, Loader2, CheckCircle, XCircle } from 'lucide-react';
+import { Loader2 } from 'lucide-react';
 import { resizeImage, formatFileSize, MAX_FILE_SIZE } from '../utils/imageResize';
 
 const ImageResizeDialog = ({ file, open, onClose, onResized }) => {
@@ -52,7 +52,6 @@ const ImageResizeDialog = ({ file, open, onClose, onResized }) => {
       <DialogContent className="bg-white border-zinc-200 max-w-md" data-testid="image-resize-dialog">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
-            <AlertTriangle className="w-5 h-5 text-amber-400" />
             Image too large
           </DialogTitle>
           <DialogDescription>
@@ -88,11 +87,7 @@ const ImageResizeDialog = ({ file, open, onClose, onResized }) => {
             <div className="space-y-2" data-testid="resize-progress">
               <div className="flex items-center justify-between text-sm">
                 <span className="text-zinc-400 flex items-center gap-2">
-                  {result ? (
-                    <CheckCircle className="w-4 h-4 text-emerald-400" />
-                  ) : (
-                    <Loader2 className="w-4 h-4 animate-spin text-[#7380b6]" />
-                  )}
+                  {!result && <Loader2 className="w-4 h-4 animate-spin text-[#7380b6]" />}
                   {result ? 'Done!' : 'Resizing...'}
                 </span>
                 <span className="text-zinc-900 font-mono">{progress}%</span>
@@ -116,7 +111,6 @@ const ImageResizeDialog = ({ file, open, onClose, onResized }) => {
           {/* Error */}
           {error && (
             <div className="flex items-center gap-2 text-[#7380b6] text-sm bg-[#7380b6]/10 rounded-lg p-3" data-testid="resize-error">
-              <XCircle className="w-4 h-4 shrink-0" />
               {error}
             </div>
           )}
@@ -133,7 +127,6 @@ const ImageResizeDialog = ({ file, open, onClose, onResized }) => {
                 className="bg-[#7380b6] hover:bg-[#5f6ca3] !text-white [&_svg]:!text-white gap-2"
                 data-testid="resize-confirm-btn"
               >
-                <ImageDown className="w-4 h-4" />
                 Resize to under 5MB
               </Button>
             </>

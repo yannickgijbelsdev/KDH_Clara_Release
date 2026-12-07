@@ -3,11 +3,29 @@ import { useState, useEffect, useCallback, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useAuth } from '../../context/AuthContext';
 import {
-  Radio, HardDrive, Network, LayoutGrid, ExternalLink, Shield,
-  Check, ChevronRight, ChevronLeft, User, Lock, Zap, Loader2,
-  Upload, X, Disc3, Video, Palette, FileCode, Key, Podcast,
-  Plus, Trash2, GripVertical, Music, Globe, Eye, EyeOff,
-  CheckCircle2, XCircle, Plug, Image
+  Radio,
+  HardDrive,
+  Network,
+  LayoutGrid,
+  ExternalLink,
+  Shield,
+  Check,
+  ChevronRight,
+  ChevronLeft,
+  Lock,
+  Zap,
+  Loader2,
+  X,
+  Palette,
+  FileCode,
+  Key,
+  Podcast,
+  Trash2,
+  Globe,
+  Eye,
+  EyeOff,
+  Plug,
+  Image,
 } from 'lucide-react';
 import { Dialog, DialogContent } from '../../components/ui/dialog';
 import { Button } from '../../components/ui/button';
@@ -357,7 +375,6 @@ const StepStations = ({ stations, onStationsChange }) => {
         className="mt-3 w-full flex items-center justify-center gap-2 py-3 rounded-2xl border-2 border-dashed border-zinc-300 text-zinc-500 hover:border-zinc-400 hover:text-zinc-700 transition-colors"
         data-testid="add-station-btn"
       >
-        <Plus className="w-4 h-4" />
         <span className="text-sm font-medium">Add Station</span>
       </button>
     </div>
@@ -509,7 +526,7 @@ const StepWordPress = ({ wpConfig, onWpConfigChange }) => {
           className="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl bg-gradient-to-r from-violet-500 to-indigo-500 text-white text-sm font-medium hover:from-violet-600 hover:to-indigo-600 transition-all disabled:opacity-40 disabled:cursor-not-allowed"
           data-testid="clara-test-wp-btn"
         >
-          {testLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Zap className="w-4 h-4" />}
+          {testLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : null}
           Test Connection with Clara
         </button>
 
@@ -768,7 +785,6 @@ const StepDeploying = ({ siteName, siteType, require2FA, features, deployStatus,
           className="mt-6 p-4 bg-emerald-50 rounded-xl border border-emerald-200"
         >
           <div className="flex items-center justify-center gap-2 text-emerald-700 font-semibold">
-            <Zap className="w-5 h-5" />
             Your server is ready!
           </div>
         </motion.div>
@@ -835,9 +851,6 @@ const StepChooseMode = ({ onChooseNew, onChooseImport }) => (
         data-testid="mode-new"
         className="flex flex-col items-center gap-3 p-6 rounded-2xl border-2 border-zinc-200 hover:border-zinc-900 hover:shadow-lg transition-all text-center group"
       >
-        <div className="w-14 h-14 rounded-2xl bg-zinc-100 group-hover:bg-zinc-900 flex items-center justify-center transition-colors">
-          <Plus className="w-6 h-6 text-zinc-500 group-hover:text-white transition-colors" />
-        </div>
         <div>
           <div className="text-sm font-bold text-zinc-800">Create New</div>
           <div className="text-[11px] text-zinc-400 mt-0.5">Start from scratch</div>
@@ -848,9 +861,6 @@ const StepChooseMode = ({ onChooseNew, onChooseImport }) => (
         data-testid="mode-import"
         className="flex flex-col items-center gap-3 p-6 rounded-2xl border-2 border-zinc-200 hover:border-zinc-900 hover:shadow-lg transition-all text-center group"
       >
-        <div className="w-14 h-14 rounded-2xl bg-zinc-100 group-hover:bg-zinc-900 flex items-center justify-center transition-colors">
-          <Upload className="w-6 h-6 text-zinc-500 group-hover:text-white transition-colors" />
-        </div>
         <div>
           <div className="text-sm font-bold text-zinc-800">Import Dataset</div>
           <div className="text-[11px] text-zinc-400 mt-0.5">From Clara export file</div>
@@ -1011,7 +1021,6 @@ const StepImportDataset = ({ token, onDone, onBack }) => {
             className="bg-[#7380b6] hover:bg-[#5f6ca3] !text-white [&_svg]:!text-white rounded-full px-5 gap-2"
             data-testid="import-start-btn"
           >
-            <Upload className="w-4 h-4" />
             Import {selectedSites.size} site{selectedSites.size !== 1 ? 's' : ''}
           </Button>
         </div>
@@ -1037,11 +1046,6 @@ const StepImportDataset = ({ token, onDone, onBack }) => {
       <div className="space-y-1.5 max-h-[300px] overflow-y-auto">
         {importProgress.map((result, i) => (
           <div key={i} className="flex items-center gap-3 px-4 py-3 rounded-xl bg-zinc-50">
-            {result.status === 'success' ? (
-              <CheckCircle2 className="w-5 h-5 text-emerald-500 flex-shrink-0" />
-            ) : (
-              <XCircle className="w-5 h-5 text-[#7380b6] flex-shrink-0" />
-            )}
             <div className="flex-1 min-w-0">
               <div className="text-sm font-semibold text-zinc-800 truncate">{result.name}</div>
               <div className="text-[11px] text-zinc-400">

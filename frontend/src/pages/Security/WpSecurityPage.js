@@ -9,9 +9,18 @@ import { Input } from '../../components/ui/input';
 import { Label } from '../../components/ui/label';
 import { ConnectionStatus } from '../../components/ConnectionStatus';
 import {
-  Shield, Globe, Lock, Ban, Check, Loader2, Trash2, Cloud, Zap,
-  ShieldCheck, Copy, AlertTriangle, CheckCircle, XCircle, Bug, Search,
-  ExternalLink, Eye, EyeOff, RefreshCw
+  Globe,
+  Lock,
+  Ban,
+  Check,
+  Loader2,
+  Trash2,
+  Cloud,
+  ShieldCheck,
+  Bug,
+  Search,
+  Eye,
+  EyeOff,
 } from 'lucide-react';
 
 const API = process.env.REACT_APP_BACKEND_URL;
@@ -263,7 +272,7 @@ export default function WpSecurityPage() {
   return (
     <div className="space-y-4" data-testid="wp-security-page">
       <div>
-        <h2 className="text-lg font-semibold text-zinc-100 flex items-center gap-2"><Shield className="w-5 h-5 text-[#7380b6]" /> WordPress Security</h2>
+        <h2 className="text-lg font-semibold text-zinc-100 flex items-center gap-2">WordPress Security</h2>
         <p className="text-xs text-zinc-500">Firewall, WAF rules, IP blocklist & brute force protection</p>
       </div>
 
@@ -332,14 +341,13 @@ export default function WpSecurityPage() {
           </Button>
           {config?.cf_api_token_set && (
             <Button onClick={testCfConnection} disabled={cfTesting} variant="outline" className="border-zinc-300 text-zinc-600" data-testid="test-cf-btn">
-              {cfTesting ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : <Zap className="w-4 h-4 mr-2" />} Test Connection
+              {cfTesting ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : null} Test Connection
             </Button>
           )}
         </div>
         {cfTestResult && (
           <div className={`rounded-md border p-2.5 text-xs ${cfTestResult.status === 'ok' ? 'bg-emerald-500/5 border-emerald-500/20 text-emerald-400' : 'bg-[#7380b6]/5 border-[#7380b6]/20 text-[#7380b6]'}`} data-testid="cf-test-result">
             <div className="flex items-center gap-1.5">
-              {cfTestResult.status === 'ok' ? <CheckCircle className="w-3.5 h-3.5" /> : <XCircle className="w-3.5 h-3.5" />}
               <span>{cfTestResult.message}</span>
             </div>
             {cfTestResult.zone_name && <p className="mt-1 text-zinc-400">Zone: {cfTestResult.zone_name} | Plan: {cfTestResult.plan}</p>}
@@ -381,7 +389,7 @@ export default function WpSecurityPage() {
           ))}
         </div>
         <Button onClick={saveWafRules} disabled={wafSaving} className="bg-[#7380b6] hover:bg-[#5f6ca3]" data-testid="save-waf-rules-btn">
-          {wafSaving ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : <ShieldCheck className="w-4 h-4 mr-2" />}
+          {wafSaving ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : null}
           {hasCf ? 'Save & Sync to Cloudflare' : 'Save WAF Rules'}
         </Button>
       </WizardStep>
@@ -454,7 +462,7 @@ export default function WpSecurityPage() {
           )}
         </div>
         <Button onClick={saveLoginProtection} disabled={loginSaving} className="bg-[#7380b6] hover:bg-[#5f6ca3]" data-testid="save-login-protection-btn">
-          {loginSaving ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : <Lock className="w-4 h-4 mr-2" />}
+          {loginSaving ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : null}
           {hasCf ? 'Save & Sync to Cloudflare' : 'Save Login Protection'}
         </Button>
       </WizardStep>
@@ -481,7 +489,6 @@ export default function WpSecurityPage() {
             {/* Wordfence install status */}
             <div className={`rounded-md border p-3 ${wfStatus.wordfence.installed ? 'bg-emerald-500/5 border-emerald-500/20' : 'bg-amber-500/5 border-amber-500/20'}`}>
               <div className="flex items-center gap-2 mb-1">
-                {wfStatus.wordfence.installed ? <CheckCircle className="w-4 h-4 text-emerald-400" /> : <AlertTriangle className="w-4 h-4 text-amber-400" />}
                 <span className={`text-sm font-medium ${wfStatus.wordfence.installed ? 'text-emerald-400' : 'text-amber-400'}`}>{wfStatus.wordfence.message}</span>
               </div>
               {wfStatus.wordfence.indicators?.length > 0 && (
@@ -510,13 +517,12 @@ export default function WpSecurityPage() {
                 </div>
                 {wfStatus.vulnerability_scan.vulnerability_count === 0 && (
                   <div className="rounded-md bg-emerald-500/5 border border-emerald-500/20 p-2.5 text-xs text-emerald-400 flex items-center gap-2">
-                    <CheckCircle className="w-4 h-4" /> No known vulnerabilities found
+                    No known vulnerabilities found
                   </div>
                 )}
                 {wfStatus.vulnerability_scan.vulnerabilities?.map((vuln, i) => (
                   <div key={i} className="rounded-md bg-[#7380b6]/5 border border-[#7380b6]/20 p-2.5 text-xs">
                     <div className="flex items-center gap-2">
-                      <XCircle className="w-3.5 h-3.5 text-[#7380b6] flex-shrink-0" />
                       <span className="text-zinc-200 font-medium">{vuln.title}</span>
                       {vuln.cvss_score && <span className="text-[9px] px-1.5 py-0.5 rounded bg-[#7380b6]/20 text-[#7380b6]">{vuln.severity} ({vuln.cvss_score})</span>}
                     </div>
@@ -546,7 +552,7 @@ function WizardStep({ stepNum, title, icon, completed, summary, active, editStep
   return (
     <Card className={`border-zinc-200 ${active ? 'bg-gradient-to-r from-[#7380b6]/10 to-white ring-1 ring-[#7380b6]/30' : 'bg-white'}`}>
       <CardContent className="p-4">
-        <div className="flex items-center justify-between mb-3 cursor-pointer" onClick={() => setEditStep(editStep === stepNum ? null : stepNum)}>
+        <div className="flex items-center justify-between mb-3 cursor-pointer" onClick={() => setEditStep(!(editStep === stepNum) && stepNum)}>
           <div className="flex items-center gap-2">
             <div className={`w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold ${completed ? 'bg-emerald-500/20 text-emerald-400' : 'bg-zinc-100 text-zinc-500'}`}>
               {completed ? <Check className="w-3 h-3" /> : stepNum + 1}

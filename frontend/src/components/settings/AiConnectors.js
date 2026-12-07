@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import axios from 'axios';
 import { format, formatDistanceToNow, parseISO } from 'date-fns';
 import { toast } from 'sonner';
-import { Check, Copy, Loader2, Plus, Trash2 } from 'lucide-react';
+import { Check, Copy, Loader2, Trash2 } from 'lucide-react';
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from '../ui/dialog';
 import { Input } from '../ui/input';
 import { confirmAction } from '../../lib/dialogs';
@@ -178,7 +178,7 @@ export default function AiConnectors({ className = 'bg-white rounded-[28px] clar
           className="inline-flex items-center gap-2 h-10 px-4 rounded-full bg-[#7380b6] hover:bg-[#5f6ca3] text-white text-sm font-medium"
           data-testid="mcp-connect-btn"
         >
-          <Plus className="w-4 h-4" /> Connect an AI app
+          Connect an AI app
         </button>
       </div>
 

@@ -2,9 +2,14 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { useDevTools } from '../../context/DevToolsContext';
 import {
-  Activity, X, Trash2, Eye, EyeOff, ChevronDown, ChevronUp,
-  Maximize2, Minimize2, Code, Clock, ArrowRight, Camera,
-  Layers, FileCode,
+  Activity,
+  X,
+  Trash2,
+  Eye,
+  EyeOff,
+  Maximize2,
+  Minimize2,
+  Camera,
 } from 'lucide-react';
 import { getAuthToken } from '../../lib/authToken';
 
@@ -70,7 +75,6 @@ export default function DevToolsPanel() {
           {/* Header */}
           <div className="flex items-center justify-between px-3 py-2 border-b border-zinc-200 bg-white/60 rounded-t-2xl">
             <div className="flex items-center gap-2">
-              <Activity className="w-3.5 h-3.5 text-[#7380b6]" />
               <span className="text-xs font-bold text-[#7380b6]">DevTools</span>
               <span className="text-[10px] bg-[#7380b6]/20 text-[#7380b6] px-1.5 py-0.5 rounded-full">CLONE</span>
             </div>
@@ -122,7 +126,6 @@ export default function DevToolsPanel() {
                 }`}
                 data-testid={`devtools-tab-${tab.id}`}
               >
-                <tab.icon className="w-3 h-3" />
                 {tab.label}
                 {tab.count !== undefined && (
                   <span className="text-[10px] bg-zinc-800 px-1 py-0.5 rounded">{tab.count}</span>
@@ -183,7 +186,6 @@ export default function DevToolsPanel() {
                   }`}
                   data-testid="devtools-inspect-btn"
                 >
-                  <Eye className="w-3.5 h-3.5" />
                   {inspecting ? 'Inspecting... (click element)' : 'Start Inspect Mode'}
                 </button>
               </div>
@@ -345,7 +347,6 @@ function SnapshotsTabContent() {
         className="flex items-center gap-2 px-3 py-2 rounded-full text-xs font-medium bg-[#7380b6] hover:bg-[#5f6ca3] !text-white [&_svg]:!text-white mb-3 disabled:opacity-50"
         data-testid="devtools-create-snapshot"
       >
-        <Camera className="w-3.5 h-3.5" />
         {creating ? 'Creating...' : 'Create Snapshot'}
       </button>
       {loading ? (

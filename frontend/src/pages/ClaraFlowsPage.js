@@ -34,7 +34,6 @@ import {
   MessageSquare,
   Play,
   Plus,
-  Save,
   Send,
   Sparkles,
   Trash2,
@@ -171,7 +170,6 @@ const ClaraFlowsPage = () => {
                           }`}
                           data-testid={`flow-item-${f.id}`}
                         >
-                          <TrgIcon className={`w-4 h-4 mt-0.5 ${f.enabled ? 'text-violet-500' : 'text-zinc-300'}`} />
                           <div className="flex-1 min-w-0">
                             <div className="text-sm font-medium text-zinc-900 truncate">{f.name || '(untitled)'}</div>
                             <div className="text-[11px] text-zinc-500 truncate">
@@ -212,7 +210,6 @@ const ClaraFlowsPage = () => {
               />
             ) : (
               <Card className="p-10 bg-white border-zinc-200 text-center">
-                <Sparkles className="w-10 h-10 text-violet-300 mx-auto mb-2" />
                 <h2 className="text-zinc-700 font-medium">Select a flow on the left or create a new one</h2>
                 <p className="text-zinc-500 text-sm mt-1">A Clara Flow combines one trigger with a series of actions.</p>
               </Card>
@@ -381,11 +378,11 @@ const FlowEditor = ({ flow, catalog, onChange, onDelete }) => {
             <span className="text-xs text-zinc-600">{draft.enabled !== false ? 'Enabled' : 'Disabled'}</span>
           </div>
           <Button onClick={handleRunNow} disabled={running || dirty} variant="outline" className="border-zinc-300 text-zinc-700" data-testid="run-flow-btn">
-            {running ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Play className="w-4 h-4 mr-2" />}
+            {running ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : null}
             Run now
           </Button>
           <Button onClick={handleSave} disabled={!dirty || saving} className="bg-[#7380b6] hover:bg-[#5f6ca3] text-white" data-testid="save-flow-btn">
-            {saving ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Save className="w-4 h-4 mr-2" />}
+            {saving ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : null}
             Save
           </Button>
           <Button onClick={handleDelete} variant="ghost" className="text-[#7380b6] hover:text-[#5f6ca3] hover:bg-[#7380b6]/10" data-testid="delete-flow-btn">
@@ -410,7 +407,6 @@ const FlowEditor = ({ flow, catalog, onChange, onDelete }) => {
             }`}
             data-testid={`tab-${id}`}
           >
-            <Icon className="w-3.5 h-3.5" />
             {label}
           </button>
         ))}
@@ -438,7 +434,6 @@ const FlowEditor = ({ flow, catalog, onChange, onDelete }) => {
                       }`}
                       data-testid={`trigger-type-${t.type}`}
                     >
-                      <Icon className="w-3.5 h-3.5" />
                       {t.label}
                     </button>
                   );
@@ -514,7 +509,6 @@ const FlowEditor = ({ flow, catalog, onChange, onDelete }) => {
                       className="inline-flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-md border border-zinc-300 bg-white text-zinc-700 hover:bg-zinc-100"
                       data-testid={`add-step-${a.type}`}
                     >
-                      <Icon className="w-3.5 h-3.5" />
                       {a.label}
                     </button>
                   );
@@ -540,7 +534,6 @@ const StepCard = ({ step, index, catalog, onChange, onConfigChange, onRemove }) 
           <span className="inline-flex items-center justify-center w-6 h-6 rounded-full bg-violet-100 text-violet-700 text-[11px] font-medium">
             {index + 1}
           </span>
-          <Icon className="w-4 h-4 text-zinc-500" />
           <Input
             value={step.name || ''}
             onChange={(e) => onChange({ name: e.target.value })}

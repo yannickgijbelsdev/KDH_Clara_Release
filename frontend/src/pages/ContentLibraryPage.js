@@ -6,26 +6,16 @@ import { format, parseISO } from 'date-fns';
 import {
   Plus,
   Search,
-  Filter,
   FileText,
   Link,
   BookOpen,
   ChevronRight,
-  Globe,
-  Folder,
-  CheckCircle,
-  AlertCircle,
-  Clock,
-  User,
   Check,
   CalendarDays,
   CheckSquare,
   Square,
-  Send,
   Trash2,
   AlertTriangle,
-  Share2,
-  ImagePlus,
 } from 'lucide-react';
 import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';
@@ -479,7 +469,6 @@ const ContentLibraryPage = () => {
               data-testid="type-filter-btn"
               className="bg-zinc-100 border-zinc-200 text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900 gap-2"
             >
-              <Filter className="w-4 h-4" />
               {typeFilter ? typeLabels[typeFilter] : 'All Types'}
             </Button>
           </DropdownMenuTrigger>
@@ -494,19 +483,19 @@ const ContentLibraryPage = () => {
               onClick={() => setTypeFilter('text')}
               className="text-zinc-600 focus:text-zinc-900 focus:bg-zinc-100"
             >
-              <FileText className="w-4 h-4 mr-2" /> Text
+              Text
             </DropdownMenuItem>
             <DropdownMenuItem
               onClick={() => setTypeFilter('link')}
               className="text-zinc-600 focus:text-zinc-900 focus:bg-zinc-100"
             >
-              <Link className="w-4 h-4 mr-2" /> Link
+              Link
             </DropdownMenuItem>
             <DropdownMenuItem
               onClick={() => setTypeFilter('reference')}
               className="text-zinc-600 focus:text-zinc-900 focus:bg-zinc-100"
             >
-              <BookOpen className="w-4 h-4 mr-2" /> Reference
+              Reference
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
@@ -552,7 +541,6 @@ const ContentLibraryPage = () => {
                 data-testid="source-filter-btn"
                 className="bg-zinc-100 border-zinc-200 text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900 gap-2"
               >
-                <Globe className="w-4 h-4" />
                 {sourceFilter || 'All Sources'}
               </Button>
             </DropdownMenuTrigger>
@@ -586,7 +574,6 @@ const ContentLibraryPage = () => {
                 data-testid="category-filter-btn"
                 className="bg-zinc-100 border-zinc-200 text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900 gap-2"
               >
-                <Folder className="w-4 h-4" />
                 {categoryFilter ? categories.find(c => c.id === categoryFilter)?.name : 'All Categories'}
               </Button>
             </DropdownMenuTrigger>
@@ -624,7 +611,6 @@ const ContentLibraryPage = () => {
                   onSelect={(e) => { e.preventDefault(); createCategoryInline(); }}
                   className="text-[#5f6ca3] focus:text-[#4a5583] focus:bg-[#7380b6]/10 border-t border-zinc-100 mt-1 pt-2"
                 >
-                  <Plus className="w-3.5 h-3.5 mr-1.5" />
                   New category
                 </DropdownMenuItem>
               )}
@@ -656,9 +642,6 @@ const ContentLibraryPage = () => {
           className="mb-4 flex items-center justify-between gap-3 rounded-2xl bg-zinc-900 text-white px-4 py-3 shadow-[0_10px_40px_rgba(0,0,0,0.18)]"
         >
           <div className="flex items-center gap-3">
-            <div className="w-8 h-8 rounded-full bg-white/15 flex items-center justify-center">
-              <Globe className="w-4 h-4" />
-            </div>
             <div>
               <div className="text-sm font-semibold">
                 {selectedIds.size} article{selectedIds.size === 1 ? '' : 's'} selected
@@ -699,7 +682,6 @@ const ContentLibraryPage = () => {
                 className="text-[#7380b6] border border-[#7380b6]/16 hover:bg-[#7380b6]/20 gap-1.5"
                 title="Soft-delete the selected articles"
               >
-                <Trash2 className="w-3.5 h-3.5" />
                 Delete
               </Button>
             )}
@@ -710,7 +692,6 @@ const ContentLibraryPage = () => {
               data-testid="bulk-publish-clara-btn"
               className="bg-white text-zinc-900 hover:bg-zinc-100 gap-1.5"
             >
-              <Send className="w-3.5 h-3.5" />
               {bulkPublishing ? 'Publishing…' : 'Publish to News API'}
             </Button>
           </div>
@@ -726,7 +707,6 @@ const ContentLibraryPage = () => {
             data-testid="select-all-visible-btn"
             className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-zinc-100 hover:bg-zinc-200 transition-colors text-zinc-600"
           >
-            <CheckSquare className="w-3.5 h-3.5" />
             {filteredContent.every((c) => selectedIds.has(c.id)) ? 'Deselect all' : `Select all (${filteredContent.length})`}
           </button>
           <span className="text-zinc-400">Bulk push to News API instead of WordPress</span>
@@ -748,9 +728,6 @@ const ContentLibraryPage = () => {
         </div>
       ) : filteredContent.length === 0 ? (
         <div className="text-center py-16">
-          <div className="w-16 h-16 bg-zinc-100 rounded-full flex items-center justify-center mx-auto mb-4">
-            <FileText className="w-8 h-8 text-zinc-500" />
-          </div>
           <h3 className="text-lg font-semibold text-zinc-900 mb-2">
             {allContent.length === 0 ? 'No content yet' : 'No matching content'}
           </h3>
@@ -762,7 +739,6 @@ const ContentLibraryPage = () => {
               onClick={() => setIsCreateOpen(true)}
               className="bg-[#7380b6] hover:bg-[#5f6ca3] !text-white [&_svg]:!text-white"
             >
-              <Plus className="w-4 h-4 mr-2" />
               Create Content
             </Button>
           )}
@@ -825,7 +801,6 @@ const ContentLibraryPage = () => {
                       >
                         <img src="/show-placeholder.png" alt="" className="w-full h-full object-contain group-hover/stock:opacity-0 transition-opacity" />
                         <span className="absolute inset-0 rounded-lg border border-dashed border-[#7380b6]/50 bg-[#7380b6]/10 text-[#5f6ca3] flex flex-col items-center justify-center gap-0.5 text-[10px] font-medium opacity-0 group-hover/stock:opacity-100 transition-opacity">
-                          <ImagePlus className="w-4 h-4" />
                           Photo
                         </span>
                       </button>
@@ -891,13 +866,11 @@ const ContentLibraryPage = () => {
                       
                       <div className="flex items-center gap-3 text-xs text-zinc-500 flex-wrap">
                         <span className="flex items-center gap-1">
-                          <TypeIcon className="w-3 h-3" />
                           {typeLabels[item.type]}
                         </span>
                         
                         {item.category && (
                           <span className="flex items-center gap-1 text-[#7380b6]">
-                            <Folder className="w-3 h-3" />
                             {item.category.name}
                           </span>
                         )}
@@ -922,7 +895,6 @@ const ContentLibraryPage = () => {
 
                         {item.source && (
                           <span className="flex items-center gap-1 text-zinc-500">
-                            <Globe className="w-3 h-3" />
                             {item.source}
                           </span>
                         )}
@@ -987,7 +959,6 @@ const ContentLibraryPage = () => {
                         className="inline-flex items-center gap-1.5 h-8 px-3 rounded-full border border-zinc-200 text-xs font-medium text-zinc-600 hover:text-zinc-900 hover:bg-zinc-50 transition-colors"
                         title="Share to Facebook, Instagram or LinkedIn"
                       >
-                        <Share2 className="w-3.5 h-3.5" />
                         Share
                       </button>
                     )}

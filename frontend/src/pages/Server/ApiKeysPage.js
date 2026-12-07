@@ -6,7 +6,7 @@ import { Button } from '../../components/ui/button';
 import { Input } from '../../components/ui/input';
 import { Label } from '../../components/ui/label';
 import { toast } from 'sonner';
-import { Key, Plus, Trash2, Copy, CheckCircle2, Clock, Shield, Eye, EyeOff } from 'lucide-react';
+import { Plus, Trash2, Copy, Eye, EyeOff } from 'lucide-react';
 import { confirmAction, promptText } from '../../lib/dialogs';
 import { PageHeader, HeaderButton, PageTabs } from '../../components/shell/PageHeader';
 
@@ -78,7 +78,6 @@ export default function ApiKeysPage() {
       {newKey && (
         <div className="bg-[#7380b6]/5 border border-[#7380b6]/20 rounded-full p-5" data-testid="new-key-reveal">
           <div className="flex items-start gap-3">
-            <Shield className="w-5 h-5 text-[#7380b6] flex-shrink-0 mt-0.5" />
             <div className="flex-1">
               <p className="text-sm font-medium text-[#7380b6]">New API Key Created</p>
               <p className="text-xs text-zinc-400 mt-1">Copy this key now. It will not be shown again.</p>
@@ -131,7 +130,6 @@ export default function ApiKeysPage() {
       <div className="bg-white/60 border border-zinc-200 rounded-xl overflow-hidden">
         {keys.length === 0 ? (
           <div className="px-4 py-12 text-center">
-            <Key className="w-8 h-8 text-zinc-600 mx-auto mb-3" />
             <p className="text-zinc-500 text-sm">No API keys yet</p>
             <p className="text-zinc-600 text-xs mt-1">Create a key to allow sync agents to upload XML files</p>
           </div>
@@ -139,7 +137,6 @@ export default function ApiKeysPage() {
           <div className="divide-y divide-zinc-800">
             {keys.map(k => (
               <div key={k.id} className={`flex items-center px-4 py-3 gap-3 ${!k.active ? 'opacity-40' : ''}`} data-testid={`key-${k.id}`}>
-                <Key className={`w-4 h-4 flex-shrink-0 ${k.active ? 'text-[#7380b6]' : 'text-zinc-600'}`} />
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2">
                     <span className="text-sm text-zinc-700 font-medium">{k.name}</span>
@@ -150,7 +147,7 @@ export default function ApiKeysPage() {
                     <span className="text-[10px] text-zinc-600">Created {new Date(k.created_at).toLocaleDateString('en-GB')}</span>
                     {k.last_used && (
                       <span className="text-[10px] text-zinc-600 flex items-center gap-1">
-                        <Clock className="w-3 h-3" />Last used {new Date(k.last_used).toLocaleDateString('en-GB')}
+                        Last used {new Date(k.last_used).toLocaleDateString('en-GB')}
                       </span>
                     )}
                   </div>

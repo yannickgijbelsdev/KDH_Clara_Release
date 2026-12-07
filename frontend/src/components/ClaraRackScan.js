@@ -2,8 +2,15 @@
 import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
-  Shield, ShieldOff, AlertTriangle, CheckCircle, Info, X,
-  ChevronRight, Loader2, Globe, Radio, Key, Lock, Sparkles
+  Shield,
+  ShieldOff,
+  AlertTriangle,
+  Info,
+  X,
+  ChevronRight,
+  Loader2,
+  Globe,
+  Key,
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { getAuthToken } from '../lib/authToken';
@@ -82,9 +89,6 @@ export default function ClaraRackScan() {
           exit={{ opacity: 0, y: 20 }}
           className="fixed bottom-6 right-6 z-50 bg-white border border-emerald-200 rounded-2xl shadow-xl p-4 flex items-center gap-3 max-w-sm"
         >
-          <div className="w-9 h-9 rounded-xl bg-emerald-100 flex items-center justify-center">
-            <CheckCircle className="w-5 h-5 text-emerald-500" />
-          </div>
           <div>
             <p className="text-sm font-semibold text-zinc-900">All systems healthy</p>
             <p className="text-xs text-zinc-400">{result.summary.total_sites} sites, {result.summary.total_racks} racks scanned</p>
@@ -114,9 +118,6 @@ export default function ClaraRackScan() {
           {/* Header */}
           <div className="px-6 py-4 border-b border-zinc-100 flex items-center justify-between flex-shrink-0">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-[#7380b6] to-amber-500 flex items-center justify-center shadow-lg shadow-[#7380b6]/20">
-                <Sparkles className="w-5 h-5 text-white" />
-              </div>
               <div>
                 <h2 className="text-base font-bold text-zinc-900">Clara System Scan</h2>
                 <p className="text-xs text-zinc-400">
@@ -176,11 +177,10 @@ export default function ClaraRackScan() {
                     <div
                       key={idx}
                       className={`rounded-xl border transition-all cursor-pointer ${sev.border} ${isActive ? sev.bg : 'bg-white hover:' + sev.bg}`}
-                      onClick={() => setActiveIssue(isActive ? null : idx)}
+                      onClick={() => setActiveIssue(!isActive && idx)}
                       data-testid={`scan-issue-${idx}`}
                     >
                       <div className="flex items-center gap-3 px-4 py-3">
-                        <SevIcon className={`w-4 h-4 flex-shrink-0 ${sev.color}`} />
                         <div className="flex-1 min-w-0">
                           <div className="flex items-center gap-2">
                             <span className="text-sm font-medium text-zinc-800">{issue.title}</span>

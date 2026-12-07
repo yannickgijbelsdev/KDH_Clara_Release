@@ -2,7 +2,7 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Sparkles, X } from 'lucide-react';
+import { X } from 'lucide-react';
 
 /**
  * Element mapping: friendly names → CSS selectors.
@@ -251,7 +251,6 @@ export default function ClaraGuideOverlay() {
               style={{ left: Math.min(Math.max(20, rect.left + rect.width / 2 - Math.max(16, Math.min(rect.left + rect.width / 2 - 140, window.innerWidth - 296))), 256) }}
             />
             <div className="flex items-start gap-2">
-              <Sparkles className="w-4 h-4 text-[#7380b6] shrink-0 mt-0.5" />
               <p className="text-sm leading-relaxed">{description}</p>
             </div>
             <button

@@ -25,8 +25,13 @@ import {
   Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter,
 } from '../components/ui/dialog';
 import {
-  CalendarClock, DoorOpen, Plus, Trash2, Pencil, X, Users, Mail, User,
-  Repeat, Info,
+  CalendarClock,
+  DoorOpen,
+  Plus,
+  Trash2,
+  Pencil,
+  X,
+  Mail,
 } from 'lucide-react';
 import { useMainSite } from '../context/MainSiteContext';
 import { confirmAction, promptText } from '../lib/dialogs';
@@ -127,8 +132,7 @@ export default function RoomBookingsPage() {
       };
       if (isNew) {
         payload.recurrence_type = bookingDraft.recurrence_type || 'none';
-        payload.recurrence_end_date = payload.recurrence_type === 'none'
-          ? null : (bookingDraft.recurrence_end_date || null);
+        payload.recurrence_end_date = !(payload.recurrence_type === 'none') && bookingDraft.recurrence_end_date || null;
         await axios.post(`${API}/bookings`, payload, { headers });
       } else {
         // Preserve series propagation when editing a recurring booking
@@ -252,20 +256,19 @@ export default function RoomBookingsPage() {
                         {!b.blocks_room && <span className="text-xs bg-amber-50 text-amber-700 px-2 py-0.5 rounded-full">non-blocking</span>}
                         {seriesBadge && (
                           <span className="text-xs bg-sky-50 text-sky-700 px-2 py-0.5 rounded-full inline-flex items-center gap-1">
-                            <Repeat className="w-3 h-3" />
                             {RECURRENCE_OPTIONS.find(o => o.value === b.recurrence_type)?.label || 'Series'}
                           </span>
                         )}
                         {b.attendees > 0 && (
                           <span className="text-xs bg-zinc-50 text-zinc-600 px-2 py-0.5 rounded-full inline-flex items-center gap-1">
-                            <Users className="w-3 h-3" /> {b.attendees}
+                            {b.attendees}
                           </span>
                         )}
                       </div>
                       <div className="text-xs text-zinc-500">{fmt(b.start_at)} — {fmt(b.end_at)} · {b.created_by_name}</div>
                       {b.contact_person && (
                         <div className="text-xs text-zinc-500 mt-1 inline-flex items-center gap-1">
-                          <User className="w-3 h-3" /> {b.contact_person}
+                          {b.contact_person}
                           {b.contact_email ? <> · <Mail className="w-3 h-3" /> {b.contact_email}</> : null}
                         </div>
                       )}
@@ -312,10 +315,10 @@ export default function RoomBookingsPage() {
                   {isAdmin && (
                     <div className="flex gap-1 mt-3">
                       <Button size="sm" variant="outline" onClick={() => openEditRoom(r)} data-testid={`edit-room-${r.id}`}>
-                        <Pencil className="w-3 h-3 mr-1" /> Edit
+                        Edit
                       </Button>
                       <Button size="sm" variant="outline" onClick={() => removeRoom(r)} data-testid={`delete-room-${r.id}`}>
-                        <Trash2 className="w-3 h-3 mr-1 text-[#7380b6]" /> Delete
+                        Delete
                       </Button>
                     </div>
                   )}
@@ -433,7 +436,6 @@ export default function RoomBookingsPage() {
               </div>
               {bookingDraft.id && (bookingDraft.recurrence_type !== 'none' || bookingDraft.parent_booking_id) && (
                 <p className="text-xs text-zinc-400 inline-flex items-start gap-1">
-                  <Info className="w-3 h-3 mt-0.5" />
                   Series settings can&apos;t be changed after creation. Delete the series and create a new one to change the schedule.
                 </p>
               )}

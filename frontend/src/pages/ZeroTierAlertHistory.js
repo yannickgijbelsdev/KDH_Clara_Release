@@ -1,6 +1,6 @@
 /* eslint-disable */
 import { useState, useEffect, useCallback } from 'react';
-import { Bell, BellOff, Wifi, WifiOff, Clock, Server, RefreshCw, Filter } from 'lucide-react';
+import { Bell } from 'lucide-react';
 import { Button } from '../components/ui/button';
 import axios from 'axios';
 
@@ -53,7 +53,6 @@ export default function ZeroTierAlertHistory({ mainSiteId, token }) {
             <div key={s.member_id} className="bg-white border border-zinc-200 rounded-xl p-4">
               <div className="flex items-center justify-between mb-2">
                 <div className="flex items-center gap-2">
-                  <Server className="w-4 h-4 text-zinc-400" />
                   <span className="text-sm font-medium text-zinc-900 truncate">{s.member_id}</span>
                 </div>
                 <div className={`flex items-center gap-1 text-xs font-semibold px-2 py-0.5 rounded-full ${
@@ -63,7 +62,6 @@ export default function ZeroTierAlertHistory({ mainSiteId, token }) {
                     ? 'bg-[#7380b6]/15 text-[#7380b6]'
                     : 'bg-zinc-200 text-zinc-400'
                 }`}>
-                  {s.last_known_status === 'online' ? <Wifi className="w-3 h-3" /> : <WifiOff className="w-3 h-3" />}
                   {s.last_known_status || 'unknown'}
                 </div>
               </div>
@@ -94,7 +92,6 @@ export default function ZeroTierAlertHistory({ mainSiteId, token }) {
       {/* Filter + refresh */}
       <div className="flex items-center gap-3">
         <div className="flex items-center gap-2 text-sm text-zinc-400">
-          <Filter className="w-4 h-4" />
           <select
             value={filterMember}
             onChange={e => setFilterMember(e.target.value)}
@@ -108,7 +105,7 @@ export default function ZeroTierAlertHistory({ mainSiteId, token }) {
           </select>
         </div>
         <Button variant="ghost" size="sm" onClick={fetchHistory} className="text-zinc-400" data-testid="zt-history-refresh">
-          <RefreshCw className={`w-3.5 h-3.5 mr-1 ${loading ? 'animate-spin' : ''}`} /> Refresh
+          Refresh
         </Button>
         <span className="text-xs text-zinc-600 ml-auto">{events.length} events</span>
       </div>
@@ -116,7 +113,6 @@ export default function ZeroTierAlertHistory({ mainSiteId, token }) {
       {/* Timeline */}
       {events.length === 0 ? (
         <div className="text-center py-12">
-          <Bell className="w-10 h-10 text-zinc-700 mx-auto mb-3" />
           <p className="text-zinc-500 text-sm">No alert events yet</p>
           <p className="text-zinc-600 text-xs mt-1">Events will appear here when monitored clients change status</p>
         </div>
@@ -140,7 +136,6 @@ export default function ZeroTierAlertHistory({ mainSiteId, token }) {
                   <div className={`flex items-center gap-1.5 px-2 py-1 rounded text-xs font-medium ${
                     isOffline ? 'bg-[#7380b6]/10 text-[#7380b6]' : 'bg-emerald-500/10 text-emerald-400'
                   }`}>
-                    {isOffline ? <WifiOff className="w-3 h-3" /> : <Wifi className="w-3 h-3" />}
                     {isOffline ? 'OFFLINE' : 'ONLINE'}
                   </div>
 
@@ -151,7 +146,6 @@ export default function ZeroTierAlertHistory({ mainSiteId, token }) {
                   )}
 
                   <span className="text-xs text-zinc-600 ml-auto flex items-center gap-1">
-                    <Clock className="w-3 h-3" />
                     {formatTime(evt.timestamp)}
                   </span>
 

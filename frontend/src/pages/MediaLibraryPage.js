@@ -10,7 +10,6 @@ import { isImageFile, isOversized } from '../utils/imageResize';
 import { uploadLargeVideo, needsServerCompression } from '../utils/videoUpload';
 import { MediaUsageBadge } from '../components/MediaUsageBadge';
 import { MediaEditorDialog, EDITABLE_KINDS } from '../components/editor/MediaEditorDialog';
-import { Wand2 } from 'lucide-react';
 import {
   DndContext,
   DragOverlay,
@@ -25,32 +24,21 @@ import {
   Music,
   Upload,
   Search,
-  Trash2,
-  Download,
   Loader2,
   File,
   Filter,
   MoreVertical,
-  Pencil,
   X,
-  Eye,
   Image,
-  Play,
-  Pause,
-  Volume2,
-  Share2,
-  Link,
   Copy,
   Check,
   ExternalLink,
-  Folder,
   FolderPlus,
-  FolderOpen,
   ChevronRight,
   ChevronDown,
   Users,
   Tv,
-  GripVertical
+  GripVertical,
 } from 'lucide-react';
 import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';
@@ -892,7 +880,6 @@ const MediaLibraryPage = () => {
                     className="flex items-center gap-2 rounded-lg border border-zinc-200 bg-white px-3 py-2 text-left text-sm text-zinc-700 hover:border-[#7380b6]/40 hover:bg-[#7380b6]/5"
                     data-testid={`subfolder-tile-${f.id}`}
                   >
-                    <Folder className="w-4 h-4 shrink-0 text-[#7380b6]" />
                     <span className="truncate flex-1">{f.name}</span>
                     {f.asset_count > 0 && <span className="text-xs text-zinc-400">{f.asset_count}</span>}
                   </button>
@@ -903,7 +890,6 @@ const MediaLibraryPage = () => {
             {/* Assets Grid */}
         {filteredAssets.length === 0 && currentChildren.length === 0 ? (
           <div className="glass-card rounded-xl p-12 text-center">
-            <File className="w-12 h-12 text-zinc-600 mx-auto mb-4" />
             <h3 className="text-lg font-semibold text-zinc-900 mb-2">No media files</h3>
             <p className="text-zinc-400 mb-4">
               {searchQuery || kindFilter !== 'all'
@@ -915,7 +901,6 @@ const MediaLibraryPage = () => {
                 onClick={() => fileInputRef.current?.click()}
                 className="bg-[#7380b6] hover:bg-[#5f6ca3]"
               >
-                <Upload className="w-4 h-4 mr-2" />
                 Upload Files
               </Button>
             )}
@@ -986,7 +971,6 @@ const MediaLibraryPage = () => {
                             }}
                             className="text-zinc-600"
                           >
-                            <Eye className="w-4 h-4 mr-2" />
                             Preview
                           </DropdownMenuItem>
                         )}
@@ -997,7 +981,6 @@ const MediaLibraryPage = () => {
                           }}
                           className="text-zinc-600"
                         >
-                          <Download className="w-4 h-4 mr-2" />
                           Download
                         </DropdownMenuItem>
                         <DropdownMenuItem
@@ -1008,7 +991,6 @@ const MediaLibraryPage = () => {
                           }}
                           className="text-zinc-600"
                         >
-                          <Share2 className="w-4 h-4 mr-2" />
                           Share
                         </DropdownMenuItem>
                         {EDITABLE_KINDS.includes(asset.kind) && (
@@ -1017,7 +999,6 @@ const MediaLibraryPage = () => {
                             onClick={(e) => { e.stopPropagation(); setEditorAsset(asset); }}
                             className="text-zinc-600"
                           >
-                            <Wand2 className="w-4 h-4 mr-2" />
                             Edit {asset.kind}
                           </DropdownMenuItem>
                         )}
@@ -1031,7 +1012,6 @@ const MediaLibraryPage = () => {
                               }}
                               className="text-zinc-600"
                             >
-                              <Pencil className="w-4 h-4 mr-2" />
                               Rename
                             </DropdownMenuItem>
                             <DropdownMenuItem
@@ -1042,7 +1022,6 @@ const MediaLibraryPage = () => {
                               }}
                               className="text-[#7380b6] focus:text-[#7380b6]"
                             >
-                              <Trash2 className="w-4 h-4 mr-2" />
                               Delete
                             </DropdownMenuItem>
                           </>
@@ -1083,7 +1062,6 @@ const MediaLibraryPage = () => {
                   {/* Preview hint for PDF/text */}
                   {(asset.mime_type === 'application/pdf' || asset.mime_type === 'text/plain') && (
                     <div className="mt-3 flex items-center gap-2 text-xs text-zinc-500">
-                      <Eye className="w-3.5 h-3.5" />
                       <span>Click to preview</span>
                     </div>
                   )}
@@ -1123,7 +1101,6 @@ const MediaLibraryPage = () => {
         <DialogContent className="bg-white border-zinc-200">
           <DialogHeader>
             <DialogTitle className="text-zinc-900 flex items-center gap-2">
-              <FolderPlus className="w-5 h-5 text-[#7380b6]" />
               New Folder
             </DialogTitle>
           </DialogHeader>
@@ -1195,7 +1172,6 @@ const MediaLibraryPage = () => {
         <DialogContent className="bg-white border-zinc-200 sm:max-w-md">
           <DialogHeader>
             <DialogTitle className="text-zinc-900 flex items-center gap-2">
-              <Trash2 className="w-5 h-5 text-[#7380b6]" />
               Delete Folder
             </DialogTitle>
           </DialogHeader>
@@ -1222,7 +1198,6 @@ const MediaLibraryPage = () => {
               onClick={() => handleDeleteFolder(deletingFolder?.id)}
               className="bg-[#7380b6] hover:bg-[#5f6ca3] text-white"
             >
-              <Trash2 className="w-4 h-4 mr-2" />
               Delete Folder
             </Button>
           </DialogFooter>
@@ -1241,7 +1216,6 @@ const MediaLibraryPage = () => {
         <DialogContent className="bg-white border-zinc-200 sm:max-w-lg max-h-[80vh] overflow-hidden flex flex-col">
           <DialogHeader>
             <DialogTitle className="text-zinc-900 flex items-center gap-2">
-              <Share2 className="w-5 h-5 text-[#7380b6]" />
               Share &ldquo;{sharingFolder?.name}&rdquo;
             </DialogTitle>
           </DialogHeader>
@@ -1294,7 +1268,6 @@ const MediaLibraryPage = () => {
               {/* Share with Users */}
               <div>
                 <h4 className="text-sm font-medium text-zinc-400 mb-2 flex items-center gap-2">
-                  <Users className="w-4 h-4" />
                   Share with Team Members
                 </h4>
                 <div className="max-h-32 overflow-y-auto bg-white/5 rounded-lg p-2 space-y-1">
@@ -1335,7 +1308,6 @@ const MediaLibraryPage = () => {
               {showSeries.length > 0 && (
                 <div>
                   <h4 className="text-sm font-medium text-zinc-400 mb-2 flex items-center gap-2">
-                    <Tv className="w-4 h-4 text-green-400" />
                     Link to Series (Recurring Shows)
                   </h4>
                   <div className="max-h-32 overflow-y-auto bg-white/5 rounded-lg p-2 space-y-1">
@@ -1376,7 +1348,6 @@ const MediaLibraryPage = () => {
               {individualShows.length > 0 && (
                 <div>
                   <h4 className="text-sm font-medium text-zinc-400 mb-2 flex items-center gap-2">
-                    <Tv className="w-4 h-4 text-purple-400" />
                     Link to Individual Shows
                   </h4>
                   <div className="max-h-32 overflow-y-auto bg-white/5 rounded-lg p-2 space-y-1">
@@ -1511,9 +1482,6 @@ const MediaLibraryPage = () => {
               {getPreviewType(previewAsset) === 'audio' && (
                 <div className="p-8 bg-white/80 backdrop-blur rounded-lg">
                   <div className="flex flex-col items-center gap-6">
-                    <div className="w-32 h-32 rounded-full bg-amber-500/20 flex items-center justify-center">
-                      <Volume2 className="w-16 h-16 text-amber-500" />
-                    </div>
                     <div className="text-center">
                       <h3 className="text-lg font-medium text-zinc-900 mb-1">{previewAsset.title}</h3>
                       <p className="text-sm text-zinc-400">{previewAsset.original_filename}</p>
@@ -1554,7 +1522,6 @@ const MediaLibraryPage = () => {
               {/* Unsupported Preview */}
               {getPreviewType(previewAsset) === 'unsupported' && (
                 <div className="p-8 bg-white/80 backdrop-blur rounded-lg text-center">
-                  <File className="w-16 h-16 text-zinc-500 mx-auto mb-4" />
                   <h3 className="text-lg font-medium text-zinc-900 mb-2">Preview not available</h3>
                   <p className="text-zinc-400 mb-4">
                     This file type cannot be previewed. You can download it instead.
@@ -1576,7 +1543,6 @@ const MediaLibraryPage = () => {
               onClick={() => window.open(getFileUrl(previewAsset), '_blank')}
               className="bg-[#7380b6] hover:bg-[#5f6ca3]"
             >
-              <Download className="w-4 h-4 mr-2" />
               Download
             </Button>
           </DialogFooter>
@@ -1588,7 +1554,6 @@ const MediaLibraryPage = () => {
         <DialogContent className="bg-white border-zinc-200 sm:max-w-md">
           <DialogHeader>
             <DialogTitle className="text-zinc-900 flex items-center gap-2">
-              <Share2 className="w-5 h-5 text-[#7380b6]" />
               Share &ldquo;{shareAsset?.title}&rdquo;
             </DialogTitle>
           </DialogHeader>
@@ -1601,7 +1566,6 @@ const MediaLibraryPage = () => {
                 {/* Share link active */}
                 <div className="space-y-3">
                   <div className="flex items-center gap-2 text-sm text-green-500">
-                    <Link className="w-4 h-4" />
                     <span>Public link is active</span>
                   </div>
                   
@@ -1657,9 +1621,6 @@ const MediaLibraryPage = () => {
               <>
                 {/* No share link yet */}
                 <div className="text-center py-4">
-                  <div className="w-16 h-16 rounded-full bg-zinc-200 flex items-center justify-center mx-auto mb-4">
-                    <Link className="w-8 h-8 text-zinc-500" />
-                  </div>
                   <h3 className="text-zinc-900 font-medium mb-2">Create a public link</h3>
                   <p className="text-sm text-zinc-400 mb-4">
                     Generate a shareable URL that allows anyone to view and download this file.
@@ -1673,7 +1634,7 @@ const MediaLibraryPage = () => {
                     {shareLoading ? (
                       <Loader2 className="w-4 h-4 mr-2 animate-spin" />
                     ) : (
-                      <Link className="w-4 h-4 mr-2" />
+                      null
                     )}
                     Generate Share Link
                   </Button>
@@ -1749,7 +1710,6 @@ const DroppableAllFiles = ({ isSelected, assetCount, onSelect }) => {
       )}
       onClick={onSelect}
     >
-      <Folder className="w-4 h-4" />
       <span className="text-sm flex-1">All Files</span>
       <span className="text-xs text-zinc-500">{assetCount}</span>
     </div>
@@ -1797,7 +1757,6 @@ const DroppableFolderItem = ({
         ) : (
           <span className="w-4" />
         )}
-        {isSelected ? <FolderOpen className="w-4 h-4 flex-shrink-0" /> : <Folder className="w-4 h-4 flex-shrink-0" />}
         <span className="truncate flex-1 text-sm" title={folder.name} data-testid={`folder-tree-item-${folder.id}`}>{folder.name}</span>
         <span className="text-xs text-zinc-500">{folder.asset_count}</span>
         
@@ -1816,28 +1775,24 @@ const DroppableFolderItem = ({
                 onClick={(e) => { e.stopPropagation(); onNewSubfolder(); }}
                 className="text-zinc-600"
               >
-                <FolderPlus className="w-4 h-4 mr-2" />
                 New Subfolder
               </DropdownMenuItem>
               <DropdownMenuItem
                 onClick={(e) => { e.stopPropagation(); onRename(); }}
                 className="text-zinc-600"
               >
-                <Pencil className="w-4 h-4 mr-2" />
                 Rename
               </DropdownMenuItem>
               <DropdownMenuItem
                 onClick={(e) => { e.stopPropagation(); onShare(); }}
                 className="text-zinc-600"
               >
-                <Users className="w-4 h-4 mr-2" />
                 Share / Link
               </DropdownMenuItem>
               <DropdownMenuItem
                 onClick={(e) => { e.stopPropagation(); onDelete(); }}
                 className="text-[#7380b6]"
               >
-                <Trash2 className="w-4 h-4 mr-2" />
                 Delete
               </DropdownMenuItem>
             </DropdownMenuContent>

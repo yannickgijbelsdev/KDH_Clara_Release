@@ -17,10 +17,27 @@ import {
 import { toast } from 'sonner';
 import { ConnectionStatus } from '../../components/ConnectionStatus';
 import {
-  Globe, Plus, Edit, Trash2, Check, Loader2, Shield,
-  ExternalLink, AlertTriangle, CheckCircle, Clock, XCircle, Copy,
-  Link2, RefreshCw, Settings, ArrowRight, Lock, Eye, EyeOff, Layers,
-  ChevronRight, Code, Zap, Terminal
+  Globe,
+  Plus,
+  Edit,
+  Trash2,
+  Check,
+  Loader2,
+  Shield,
+  ExternalLink,
+  AlertTriangle,
+  CheckCircle,
+  Clock,
+  XCircle,
+  Copy,
+  Link2,
+  RefreshCw,
+  ArrowRight,
+  Lock,
+  Eye,
+  EyeOff,
+  ChevronRight,
+  Zap,
 } from 'lucide-react';
 
 const API = process.env.REACT_APP_BACKEND_URL;
@@ -543,11 +560,11 @@ export default function DomainManager() {
             <div className="flex items-center gap-2">
               {cfConfig?.configured && (
                 <Button variant="outline" size="sm" onClick={() => { setCfSyncDialog(true); syncWithCloudflare(); }} disabled={cfSyncing} data-testid="routing-sync-dns-btn">
-                  {cfSyncing ? <Loader2 className="w-3.5 h-3.5 animate-spin mr-1" /> : <RefreshCw className="w-3.5 h-3.5 mr-1" />}
+                  {cfSyncing ? <Loader2 className="w-3.5 h-3.5 animate-spin mr-1" /> : null}
                   Sync DNS
                 </Button>
               )}
-              <Button onClick={openCreateRoute} size="sm" data-testid="create-route-btn"><Plus className="w-4 h-4 mr-1" /> New Route</Button>
+              <Button onClick={openCreateRoute} size="sm" data-testid="create-route-btn">New Route</Button>
             </div>
           </div>
 
@@ -555,7 +572,6 @@ export default function DomainManager() {
           {cfConfig?.configured && cfDnsRecords.length > 0 && routesMissingDns.length > 0 && (
             <div className="rounded-lg border border-amber-500/30 bg-amber-500/5 p-3" data-testid="dns-missing-warning">
               <div className="flex items-start gap-2">
-                <AlertTriangle className="w-4 h-4 text-amber-400 mt-0.5 flex-shrink-0" />
                 <div className="flex-1 min-w-0">
                   <p className="text-sm font-medium text-amber-300">{routesMissingDns.length} active route(s) without DNS record</p>
                   <p className="text-xs text-zinc-400 mt-0.5">
@@ -571,7 +587,7 @@ export default function DomainManager() {
                   </div>
                 </div>
                 <Button variant="outline" size="sm" onClick={() => { setCfSyncDialog(true); syncWithCloudflare(); }} disabled={cfSyncing} className="flex-shrink-0 border-amber-500/30 text-amber-400 hover:bg-amber-500/10">
-                  {cfSyncing ? <Loader2 className="w-3.5 h-3.5 animate-spin mr-1" /> : <RefreshCw className="w-3.5 h-3.5 mr-1" />}
+                  {cfSyncing ? <Loader2 className="w-3.5 h-3.5 animate-spin mr-1" /> : null}
                   Fix now
                 </Button>
               </div>
@@ -582,7 +598,6 @@ export default function DomainManager() {
           {!cfConfig?.configured && routes.length > 0 && (
             <div className="rounded-lg border border-[#7380b6]/30 bg-[#7380b6]/5 p-3" data-testid="cf-not-configured-warning">
               <div className="flex items-start gap-2">
-                <XCircle className="w-4 h-4 text-[#7380b6] mt-0.5 flex-shrink-0" />
                 <div>
                   <p className="text-sm font-medium text-[#7380b6]">Cloudflare not configured</p>
                   <p className="text-xs text-zinc-400 mt-0.5">
@@ -648,7 +663,7 @@ export default function DomainManager() {
           {/* Step 1: API Token */}
           <Card className={`border-zinc-200 ${(setupStep === 0 || editStep === 0) ? 'bg-white ring-1 ring-[#7380b6]/30' : 'bg-white'}`}>
             <CardContent className="p-4">
-              <div className="flex items-center justify-between mb-3 cursor-pointer" onClick={() => setEditStep(editStep === 0 ? null : 0)}>
+              <div className="flex items-center justify-between mb-3 cursor-pointer" onClick={() => setEditStep(!(editStep === 0) && 0)}>
                 <div className="flex items-center gap-2">
                   <div className={`w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold ${cfConfig?.api_token_set ? 'bg-emerald-500/20 text-emerald-400' : 'bg-zinc-100 text-zinc-500'}`}>
                     {cfConfig?.api_token_set ? <Check className="w-3.5 h-3.5" /> : '1'}
@@ -660,7 +675,7 @@ export default function DomainManager() {
                 <a href="https://dash.cloudflare.com/profile/api-tokens" target="_blank" rel="noopener noreferrer"
                   className="text-xs text-[#7380b6] hover:text-[#7380b6] flex items-center gap-1" data-testid="cf-token-link"
                   onClick={e => e.stopPropagation()}>
-                  Open Cloudflare <ExternalLink className="w-3 h-3" />
+                  Open Cloudflare 
                 </a>
               </div>
               {(setupStep === 0 || editStep === 0) && (
@@ -715,7 +730,7 @@ export default function DomainManager() {
           {/* Step 2: Zone ID */}
           <Card className={`border-zinc-200 ${(setupStep === 1 || editStep === 1) ? 'bg-white ring-1 ring-[#7380b6]/30' : 'bg-white'}`}>
             <CardContent className="p-4">
-              <div className="flex items-center justify-between mb-3 cursor-pointer" onClick={() => setEditStep(editStep === 1 ? null : 1)}>
+              <div className="flex items-center justify-between mb-3 cursor-pointer" onClick={() => setEditStep(!(editStep === 1) && 1)}>
                 <div className="flex items-center gap-2">
                   <div className={`w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold ${cfConfig?.zone_id ? 'bg-emerald-500/20 text-emerald-400' : 'bg-zinc-100 text-zinc-500'}`}>
                     {cfConfig?.zone_id ? <Check className="w-3.5 h-3.5" /> : '2'}
@@ -727,7 +742,7 @@ export default function DomainManager() {
                 <a href={cfZoneUrl} target="_blank" rel="noopener noreferrer"
                   className="text-xs text-[#7380b6] hover:text-[#7380b6] flex items-center gap-1" data-testid="cf-zone-link"
                   onClick={e => e.stopPropagation()}>
-                  Open Zone <ExternalLink className="w-3 h-3" />
+                  Open Zone 
                 </a>
               </div>
               {(setupStep === 1 || editStep === 1) && (
@@ -797,7 +812,6 @@ export default function DomainManager() {
                   {cfVerifyResult && (
                     <div className={`p-3 rounded-lg border ${cfVerifyResult.valid ? 'bg-emerald-50 border-emerald-200' : 'bg-[#7380b6]/10 border-[#7380b6]/30'}`}>
                       <div className="flex items-center gap-2">
-                        {cfVerifyResult.valid ? <CheckCircle className="w-4 h-4 text-emerald-400" /> : <XCircle className="w-4 h-4 text-[#7380b6]" />}
                         <span className={`text-sm font-medium ${cfVerifyResult.valid ? 'text-emerald-600' : 'text-[#7380b6]'}`}>
                           {cfVerifyResult.valid ? `Connected — Zone: ${cfVerifyResult.zone_name} (${cfVerifyResult.zone_status})` : (cfVerifyResult.message || `Token status: ${cfVerifyResult.token_status}`)}
                         </span>
@@ -817,7 +831,6 @@ export default function DomainManager() {
                           {cfVerifyResult.link && (
                             <a href={cfVerifyResult.link} target="_blank" rel="noopener noreferrer"
                               className="mt-2 inline-flex items-center gap-1 text-xs text-[#7380b6] hover:text-[#7380b6] transition-colors">
-                              <ExternalLink className="w-3 h-3" />
                               {cfVerifyResult.link_label || 'Open link'}
                             </a>
                           )}
@@ -843,7 +856,7 @@ export default function DomainManager() {
                 </div>
                 <a href={cfDnsUrl} target="_blank" rel="noopener noreferrer"
                   className="text-xs text-[#7380b6] hover:text-[#7380b6] flex items-center gap-1" data-testid="cf-dns-link">
-                  View in Cloudflare <ExternalLink className="w-3 h-3" />
+                  View in Cloudflare 
                 </a>
               </div>
               {setupStep >= 2 && cfConfig?.configured && (
@@ -867,7 +880,7 @@ export default function DomainManager() {
           {cfDnsRecords.length > 0 && (
             <Card className="bg-white border-zinc-200">
               <CardHeader className="pb-2">
-                <CardTitle className="text-sm text-zinc-400 flex items-center gap-2"><Layers className="w-4 h-4" />DNS Records ({cfDnsRecords.length})</CardTitle>
+                <CardTitle className="text-sm text-zinc-400 flex items-center gap-2">DNS Records ({cfDnsRecords.length})</CardTitle>
               </CardHeader>
               <CardContent>
                 <div className="space-y-1.5 max-h-[400px] overflow-y-auto">
@@ -879,7 +892,6 @@ export default function DomainManager() {
                           record.type === 'MX' ? 'bg-purple-500/20 text-purple-400' : record.type === 'TXT' ? 'bg-amber-500/20 text-amber-400' : 'bg-zinc-200 text-zinc-400'
                         }`}>{record.type}</span>
                         <span className="text-sm font-mono text-zinc-700">{record.name}</span>
-                        <ArrowRight className="w-3 h-3 text-zinc-600" />
                         <span className="text-xs text-zinc-400 font-mono truncate max-w-[200px]">{record.content}</span>
                         {record.proxied && <span className="px-1.5 py-0.5 rounded text-[10px] bg-[#7380b6]/15 text-[#7380b6]">Proxied</span>}
                       </div>
@@ -896,7 +908,7 @@ export default function DomainManager() {
           {/* Step 5: Cloudflare Worker */}
           <Card className={`border-zinc-200 ${setupStep === 4 ? 'bg-gradient-to-r from-[#7380b6]/10 to-white ring-1 ring-[#7380b6]/30' : 'bg-white'}`}>
             <CardContent className="p-4">
-              <div className="flex items-center justify-between mb-3 cursor-pointer" onClick={() => setEditStep(editStep === 4 ? null : 4)}>
+              <div className="flex items-center justify-between mb-3 cursor-pointer" onClick={() => setEditStep(!(editStep === 4) && 4)}>
                 <div className="flex items-center gap-2">
                   <div className={`w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold ${workerResult?.status === 'ok' ? 'bg-emerald-500/20 text-emerald-400' : 'bg-zinc-100 text-zinc-500'}`}>
                     {workerResult?.status === 'ok' ? <Check className="w-3 h-3" /> : '5'}
@@ -904,7 +916,7 @@ export default function DomainManager() {
                   <span className="text-sm font-medium text-zinc-700">Cloudflare Worker</span>
                   <span className="text-[10px] px-2 py-0.5 rounded bg-[#7380b6]/10 text-[#7380b6] border border-[#7380b6]/20">Required for subdomains</span>
                 </div>
-                {workerResult?.status === 'ok' && <span className="text-xs text-emerald-400 flex items-center gap-1"><CheckCircle className="w-3 h-3" /> Worker active</span>}
+                {workerResult?.status === 'ok' && <span className="text-xs text-emerald-400 flex items-center gap-1">Worker active</span>}
               </div>
               {(setupStep >= 2 || editStep === 4) && (
                 <div className="space-y-4">
@@ -934,7 +946,6 @@ export default function DomainManager() {
                   <div className="space-y-2">
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-2">
-                        <Code className="w-3.5 h-3.5 text-zinc-500" />
                         <span className="text-xs font-medium text-zinc-600">Worker Script</span>
                       </div>
                       <Button size="sm" variant="outline" onClick={copyWorkerScript} className="h-7 text-xs" data-testid="copy-worker-script-btn">
@@ -960,9 +971,6 @@ export default function DomainManager() {
                         'bg-[#7380b6]/10 border-[#7380b6]/30'
                       }`} data-testid="worker-test-result">
                         <div className="flex items-center gap-2 p-3 pb-2">
-                          {workerResult.status === 'ok' ? <CheckCircle className="w-4 h-4 text-emerald-400" /> :
-                           workerResult.status === 'warning' ? <AlertTriangle className="w-4 h-4 text-amber-400" /> :
-                           <XCircle className="w-4 h-4 text-[#7380b6]" />}
                           <span className={`text-sm font-medium ${
                             workerResult.status === 'ok' ? 'text-emerald-600' :
                             workerResult.status === 'warning' ? 'text-amber-300' : 'text-[#7380b6]'
@@ -1076,11 +1084,11 @@ export default function DomainManager() {
               <div className="grid grid-cols-2 gap-2">
                 <button onClick={() => setDomainForm(p => ({ ...p, domain_type: 'koodh' }))} data-testid="domain-type-koodh"
                   className={`flex flex-col items-center gap-1.5 p-4 rounded-lg border transition-colors ${domainForm.domain_type === 'koodh' ? 'bg-blue-600/15 border-blue-500/40 text-blue-400' : 'bg-zinc-100 border-zinc-200 text-zinc-400 hover:border-zinc-600'}`}>
-                  <Globe className="w-5 h-5" /><span className="text-sm font-medium">{baseDomain} Subdomain</span><span className="text-[10px] opacity-70">*.{baseDomain}</span>
+                  <span className="text-sm font-medium">{baseDomain} Subdomain</span><span className="text-[10px] opacity-70">*.{baseDomain}</span>
                 </button>
                 <button onClick={() => setDomainForm(p => ({ ...p, domain_type: 'custom' }))} data-testid="domain-type-custom"
                   className={`flex flex-col items-center gap-1.5 p-4 rounded-lg border transition-colors ${domainForm.domain_type === 'custom' ? 'bg-purple-600/15 border-purple-500/40 text-purple-400' : 'bg-zinc-100 border-zinc-200 text-zinc-400 hover:border-zinc-600'}`}>
-                  <ExternalLink className="w-5 h-5" /><span className="text-sm font-medium">Custom Domain</span><span className="text-[10px] opacity-70">your-domain.com</span>
+                  <span className="text-sm font-medium">Custom Domain</span><span className="text-[10px] opacity-70">your-domain.com</span>
                 </button>
               </div>
               <Button onClick={() => setDomainStep(1)} className="w-full">Next</Button>
@@ -1129,7 +1137,6 @@ export default function DomainManager() {
 
               {isApex && (
                 <div className="bg-amber-50 border border-amber-200 rounded-lg p-3 flex gap-2" data-testid="apex-domain-warning">
-                  <AlertTriangle className="w-4 h-4 text-amber-500 flex-shrink-0 mt-0.5" />
                   <div className="text-[11px] text-amber-700 leading-relaxed">
                     <div className="font-semibold mb-1">Apex/root domain detected</div>
                     <p>DNS standards don&apos;t allow a CNAME on an apex domain (<code className="font-mono">{domainForm.custom_domain}</code>). Pick one of these options:</p>
@@ -1159,7 +1166,7 @@ export default function DomainManager() {
                 </div>
               </div>
               <a href={cfDnsUrl} target="_blank" rel="noopener noreferrer" className="flex items-center justify-center gap-2 w-full py-2 px-4 rounded-full bg-[#7380b6]/15 border border-[#5f6ca3]/30 text-[#7380b6] text-sm hover:bg-[#7380b6]/25 transition-colors">
-                <ExternalLink className="w-4 h-4" /> Add records in Cloudflare
+                Add records in Cloudflare
               </a>
               <div className="flex gap-2">
                 <Button variant="outline" onClick={() => setDomainStep(1)} className="flex-1">Back</Button>
@@ -1174,7 +1181,6 @@ export default function DomainManager() {
             <div className="space-y-4">
               {!verifyResult ? (
                 <div className="flex flex-col items-center py-4">
-                  <Clock className="w-8 h-8 text-amber-400 mb-2" />
                   <p className="text-sm text-zinc-700 font-medium">Waiting for DNS propagation</p>
                   <p className="text-xs text-zinc-400 mt-1 text-center">DNS changes can take up to 24 hours to propagate. You can verify the connection at any time.</p>
                 </div>
@@ -1182,7 +1188,6 @@ export default function DomainManager() {
                 <div className="space-y-2" data-testid="verify-result-details">
                   {/* Verification CNAME */}
                   <div className={`rounded-lg border p-2.5 flex items-start gap-2 ${verifyResult.verified ? 'bg-emerald-50 border-emerald-200' : 'bg-[#7380b6]/10 border-[#7380b6]/30'}`}>
-                    {verifyResult.verified ? <CheckCircle className="w-4 h-4 text-emerald-500 flex-shrink-0 mt-0.5" /> : <XCircle className="w-4 h-4 text-[#7380b6] flex-shrink-0 mt-0.5" />}
                     <div className="text-[11px] leading-relaxed">
                       <div className="font-semibold text-zinc-700">Verification CNAME</div>
                       <p className="text-zinc-600">{verifyResult.verified ? `Verified: _clara-verify → ${verifyResult.expected_target}` : (verifyResult.error || 'CNAME not found or does not match')}</p>
@@ -1190,7 +1195,6 @@ export default function DomainManager() {
                   </div>
                   {/* Main CNAME / A */}
                   <div className={`rounded-lg border p-2.5 flex items-start gap-2 ${verifyResult.main_cname_ok ? 'bg-emerald-50 border-emerald-200' : 'bg-amber-50 border-amber-200'}`}>
-                    {verifyResult.main_cname_ok ? <CheckCircle className="w-4 h-4 text-emerald-500 flex-shrink-0 mt-0.5" /> : <AlertTriangle className="w-4 h-4 text-amber-500 flex-shrink-0 mt-0.5" />}
                     <div className="text-[11px] leading-relaxed">
                       <div className="font-semibold text-zinc-700">Main {verifyResult.main_dns_mode === 'a' ? 'A Record' : 'CNAME'} {verifyResult.is_apex ? '(apex)' : ''}</div>
                       <p className="text-zinc-600">{verifyResult.main_cname_target ? `→ ${verifyResult.main_cname_target}` : 'No record found — add the main CNAME (or ALIAS/ANAME for apex)'}</p>
@@ -1198,7 +1202,6 @@ export default function DomainManager() {
                   </div>
                   {/* Worker routing */}
                   <div className={`rounded-lg border p-2.5 flex items-start gap-2 ${verifyResult.worker_status === 'ok' ? 'bg-emerald-50 border-emerald-200' : verifyResult.worker_status === 'missing' ? 'bg-[#7380b6]/10 border-[#7380b6]/30' : 'bg-zinc-50 border-zinc-200'}`}>
-                    {verifyResult.worker_status === 'ok' ? <CheckCircle className="w-4 h-4 text-emerald-500 flex-shrink-0 mt-0.5" /> : verifyResult.worker_status === 'missing' ? <XCircle className="w-4 h-4 text-[#7380b6] flex-shrink-0 mt-0.5" /> : <Clock className="w-4 h-4 text-zinc-400 flex-shrink-0 mt-0.5" />}
                     <div className="text-[11px] leading-relaxed">
                       <div className="font-semibold text-zinc-700">Cloudflare Worker &amp; HTTP</div>
                       <p className="text-zinc-600">
@@ -1223,7 +1226,6 @@ export default function DomainManager() {
           {domainStep === 3 && domainForm.domain_type === 'koodh' && (
             <div className="space-y-4">
               <div className="flex flex-col items-center py-4">
-                <CheckCircle className="w-8 h-8 text-emerald-400 mb-2" />
                 <p className="text-sm text-zinc-700 font-medium">Domain configured</p>
                 <p className="text-xs text-zinc-400 mt-1"><span className="font-mono text-zinc-600">{domainForm.subdomain}.{baseDomain}</span> is ready to use.</p>
                 {cfConfig?.configured && <p className="text-xs text-zinc-500 mt-2">Use "Sync with Cloudflare" to push DNS records automatically.</p>}
@@ -1269,7 +1271,7 @@ export default function DomainManager() {
         <DialogContent className="bg-white border-zinc-200 max-w-lg">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
-              <RefreshCw className={`w-5 h-5 text-[#7380b6] ${cfSyncing ? 'animate-spin' : ''}`} />Cloudflare DNS Sync
+              Cloudflare DNS Sync
             </DialogTitle>
           </DialogHeader>
           <div className="space-y-4">
@@ -1296,10 +1298,10 @@ export default function DomainManager() {
                   </div>
                 </div>
                 <div className="max-h-[300px] overflow-y-auto space-y-1.5">
-                  {cfSyncResult.created?.map((r, i) => <div key={`c-${i}`} className="flex items-center gap-2 bg-emerald-50 rounded px-3 py-1.5"><Plus className="w-3 h-3 text-emerald-400 flex-shrink-0" /><span className="text-xs font-mono text-emerald-600">{r.fqdn}</span><span className="text-[10px] text-zinc-500 ml-auto">{r.label}</span></div>)}
-                  {cfSyncResult.updated?.map((r, i) => <div key={`u-${i}`} className="flex items-center gap-2 bg-blue-950/20 rounded px-3 py-1.5"><Edit className="w-3 h-3 text-blue-400 flex-shrink-0" /><span className="text-xs font-mono text-blue-300">{r.fqdn}</span><span className="text-[10px] text-zinc-500 ml-auto">{r.label}</span></div>)}
+                  {cfSyncResult.created?.map((r, i) => <div key={`c-${i}`} className="flex items-center gap-2 bg-emerald-50 rounded px-3 py-1.5"><span className="text-xs font-mono text-emerald-600">{r.fqdn}</span><span className="text-[10px] text-zinc-500 ml-auto">{r.label}</span></div>)}
+                  {cfSyncResult.updated?.map((r, i) => <div key={`u-${i}`} className="flex items-center gap-2 bg-blue-950/20 rounded px-3 py-1.5"><span className="text-xs font-mono text-blue-300">{r.fqdn}</span><span className="text-[10px] text-zinc-500 ml-auto">{r.label}</span></div>)}
                   {cfSyncResult.unchanged?.map((r, i) => <div key={`nc-${i}`} className="flex items-center gap-2 bg-zinc-100/30 rounded px-3 py-1.5"><Check className="w-3 h-3 text-zinc-500 flex-shrink-0" /><span className="text-xs font-mono text-zinc-400">{r.fqdn}</span><span className="text-[10px] text-zinc-600 ml-auto">{r.label}</span></div>)}
-                  {cfSyncResult.errors?.map((r, i) => <div key={`e-${i}`} className="flex items-center gap-2 bg-[#7380b6]/10 rounded px-3 py-1.5"><XCircle className="w-3 h-3 text-[#7380b6] flex-shrink-0" /><span className="text-xs font-mono text-[#7380b6]">{r.fqdn}</span><span className="text-[10px] text-[#7380b6]/70 ml-auto">{r.error}</span></div>)}
+                  {cfSyncResult.errors?.map((r, i) => <div key={`e-${i}`} className="flex items-center gap-2 bg-[#7380b6]/10 rounded px-3 py-1.5"><span className="text-xs font-mono text-[#7380b6]">{r.fqdn}</span><span className="text-[10px] text-[#7380b6]/70 ml-auto">{r.error}</span></div>)}
                 </div>
               </>
             )}
@@ -1330,7 +1332,7 @@ export default function DomainManager() {
 function StatCard({ label, value, total, icon: Icon, color }) {
   return (
     <div className="bg-white border border-zinc-200 rounded-lg p-3">
-      <div className="flex items-center gap-2 mb-1"><Icon className={`w-4 h-4 ${color}`} /><span className="text-xs text-zinc-500">{label}</span></div>
+      <div className="flex items-center gap-2 mb-1"><span className="text-xs text-zinc-500">{label}</span></div>
       <p className="text-2xl font-bold text-zinc-100">{value}{total !== undefined && <span className="text-sm text-zinc-500 font-normal">/{total}</span>}</p>
     </div>
   );

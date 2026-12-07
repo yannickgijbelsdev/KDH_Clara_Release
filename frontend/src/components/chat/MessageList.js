@@ -1,5 +1,5 @@
 import { Fragment } from 'react';
-import { FileText, Trash2 } from 'lucide-react';
+import { Trash2 } from 'lucide-react';
 import { Avatar } from './ChatAvatar';
 import { attachmentUrl, isAutoBody } from './chatShared';
 
@@ -32,7 +32,6 @@ function Attachment({ m, mine }) {
       rel="noreferrer"
       className={`mt-1 flex items-center gap-2 px-3 py-2 rounded-2xl text-sm ${mine ? 'bg-white/15 text-white' : 'bg-zinc-100 text-zinc-800'}`}
     >
-      <FileText className="w-4 h-4 shrink-0" />
       <span className="truncate max-w-[200px]">{m.attachment_name || 'File'}</span>
     </a>
   );
