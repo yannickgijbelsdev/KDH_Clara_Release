@@ -108,7 +108,7 @@ function InternetSignal({ member }) {
   return (
     <span className="relative inline-flex w-5 h-5 shrink-0 items-center justify-center" title={tip} data-testid={`zt-internet-${member.id}`}>
       {live && <span className="absolute inset-1 rounded-full bg-emerald-400/40 clara-ping" />}
-      <Globe className={`relative w-4 h-4 ${live ? 'text-emerald-500 zt-blink' : member.authorized ? 'text-rose-500' : 'text-zinc-300'}`} />
+      <Globe className={`relative w-4 h-4 ${live ? 'text-emerald-500 zt-blink' : member.authorized ? 'text-rose-500' : 'text-[#c4c4cc]'}`} />
     </span>
   );
 }
