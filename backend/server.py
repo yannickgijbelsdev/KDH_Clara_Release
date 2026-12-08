@@ -17,6 +17,7 @@ from fastapi import FastAPI, APIRouter, WebSocket, WebSocketDisconnect, Depends,
 from fastapi.responses import PlainTextResponse, FileResponse, Response
 from starlette.middleware.cors import CORSMiddleware
 import os
+import re
 import logging
 import asyncio
 from datetime import datetime, timezone
@@ -130,6 +131,21 @@ logging.basicConfig(
 )
 from routers.team_calls import team_calls_router
 logger = logging.getLogger(__name__)
+
+
+class _HideConnectorTokens(logging.Filter):
+    """Access logs print the URL; an AI connector link carries its token in it."""
+    _token = re.compile(r"(/api/mcp/c/clr_)[A-Za-z0-9_-]+")
+
+    def filter(self, record):
+        if record.args:
+            record.args = tuple(self._token.sub(r"\1…", a) if isinstance(a, str) else a for a in record.args)
+        if isinstance(record.msg, str):
+            record.msg = self._token.sub(r"\1…", record.msg)
+        return True
+
+
+logging.getLogger("uvicorn.access").addFilter(_HideConnectorTokens())
 
 
 # ============== INCLUDE ROUTERS ==============

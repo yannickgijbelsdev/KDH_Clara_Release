@@ -9,6 +9,14 @@ import { confirmAction } from '../../lib/dialogs';
 
 const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
 
+const LIFETIMES = [[30, '30 days'], [90, '90 days'], [365, '1 year']];
+
+function expiryLabel(iso) {
+  if (!iso) return null;
+  const at = parseISO(iso);
+  return at < new Date() ? 'expired' : `works until ${format(at, 'd MMM yyyy')}`;
+}
+
 const CLIENTS = [
   {
     id: 'claude',
@@ -35,17 +43,18 @@ const CLIENTS = [
   {
     id: 'code',
     label: 'Claude Code',
-    command: (url) => `claude mcp add --transport http clara "${url}"`,
+    command: ({ endpoint, token }) => `claude mcp add --transport http clara "${endpoint}" --header "Authorization: Bearer ${token}"`,
     steps: ['Run this in a terminal:', 'Then start Claude Code and type /mcp to check that Clara is connected.'],
   },
   {
     id: 'other',
     label: 'Other apps',
-    config: (url) => JSON.stringify({ mcpServers: { clara: { url } } }, null, 2),
+    config: ({ endpoint, token }) => JSON.stringify({ mcpServers: { clara: { url: endpoint, headers: { Authorization: `Bearer ${token}` } } } }, null, 2),
     steps: [
-      'Cursor, Windsurf, VS Code and most other MCP apps accept a remote server URL.',
+      'Cursor, Windsurf, VS Code and most other MCP apps accept a server address with a header.',
       'Add Clara to the app\'s MCP settings, for example:',
     ],
+    note: 'The key goes in a header, so it stays out of URLs and server logs. Only use the link if the app can\'t set headers.',
   },
 ];
 
@@ -75,7 +84,7 @@ function CopyField({ value, mono = true, multiline = false }) {
   );
 }
 
-function Instructions({ url }) {
+function Instructions({ connector }) {
   const [client, setClient] = useState('claude');
   const c = CLIENTS.find((x) => x.id === client);
   return (
@@ -100,8 +109,8 @@ function Instructions({ url }) {
           </li>
         ))}
       </ol>
-      {c.command && <div className="mt-3"><CopyField value={c.command(url)} multiline /></div>}
-      {c.config && <div className="mt-3"><CopyField value={c.config(url)} multiline /></div>}
+      {c.command && <div className="mt-3"><CopyField value={c.command(connector)} multiline /></div>}
+      {c.config && <div className="mt-3"><CopyField value={c.config(connector)} multiline /></div>}
       {c.note && <p className="text-xs text-zinc-400 mt-3">{c.note}</p>}
     </div>
   );
@@ -112,6 +121,7 @@ export default function AiConnectors({ className = 'bg-white rounded-[28px] clar
   const [open, setOpen] = useState(false);
   const [step, setStep] = useState(1);
   const [name, setName] = useState('Claude');
+  const [days, setDays] = useState(90);
   const [created, setCreated] = useState(null);
   const [busy, setBusy] = useState(false);
 
@@ -128,6 +138,7 @@ export default function AiConnectors({ className = 'bg-white rounded-[28px] clar
   const start = () => {
     setStep(1);
     setName('Claude');
+    setDays(90);
     setCreated(null);
     setOpen(true);
   };
@@ -135,7 +146,7 @@ export default function AiConnectors({ className = 'bg-white rounded-[28px] clar
   const create = async () => {
     setBusy(true);
     try {
-      const { data } = await axios.post(`${API}/mcp/tokens`, { name });
+      const { data } = await axios.post(`${API}/mcp/tokens`, { name, days });
       setCreated(data);
       setStep(2);
       load();
@@ -194,6 +205,7 @@ export default function AiConnectors({ className = 'bg-white rounded-[28px] clar
                   Link ending in …{t.hint} · added {format(parseISO(t.created_at), 'd MMM yyyy')}
                   {' · '}
                   {t.last_used_at ? `last used ${formatDistanceToNow(parseISO(t.last_used_at), { addSuffix: true })}` : 'not used yet'}
+                  {t.expires_at && <span className={parseISO(t.expires_at) < new Date() ? 'text-rose-600' : ''}>{' · '}{expiryLabel(t.expires_at)}</span>}
                 </div>
               </div>
               <button
@@ -226,6 +238,22 @@ export default function AiConnectors({ className = 'bg-white rounded-[28px] clar
                 Just a name so you recognise the link later. Every app gets its own link, so you can switch one off without touching the others.
               </DialogDescription>
               <Input value={name} onChange={(e) => setName(e.target.value)} className="mt-4 h-11 rounded-2xl" autoFocus />
+              <p className="mt-5 text-sm text-zinc-700">Works for</p>
+              <div className="mt-2 flex gap-1 p-1 rounded-full bg-zinc-100 w-fit" role="radiogroup" aria-label="How long the connector works">
+                {LIFETIMES.map(([value, label]) => (
+                  <button
+                    key={value}
+                    type="button"
+                    role="radio"
+                    aria-checked={days === value}
+                    onClick={() => setDays(value)}
+                    className={`h-8 px-3 rounded-full text-sm ${days === value ? 'bg-white text-zinc-900 clara-soft' : 'text-zinc-500 hover:text-zinc-800'}`}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
+              <p className="mt-2 text-xs text-zinc-400">After that the app loses access and you make a new link.</p>
               <div className="flex justify-end gap-2 mt-6">
                 <button type="button" onClick={() => setOpen(false)} className="h-10 px-4 rounded-full text-sm text-zinc-600 hover:bg-zinc-100">Cancel</button>
                 <button type="button" onClick={create} disabled={busy || !name.trim()} className="inline-flex items-center gap-2 h-10 px-5 rounded-full bg-[#7380b6] hover:bg-[#5f6ca3] text-white text-sm font-medium disabled:opacity-50">
@@ -240,6 +268,7 @@ export default function AiConnectors({ className = 'bg-white rounded-[28px] clar
               <DialogTitle className="text-lg text-zinc-900">Your connector link</DialogTitle>
               <DialogDescription className="text-sm text-zinc-500">
                 Copy it now: for your safety Clara shows it only once. Treat it like a password.
+                Claude and ChatGPT need this link; for Claude Code and other apps the next step uses a header instead.
               </DialogDescription>
               <div className="mt-4"><CopyField value={created.url} /></div>
               <div className="flex justify-end mt-6">
@@ -254,7 +283,7 @@ export default function AiConnectors({ className = 'bg-white rounded-[28px] clar
             <>
               <DialogTitle className="text-lg text-zinc-900 mb-1">Add Clara to your app</DialogTitle>
               <DialogDescription className="sr-only">Steps per app</DialogDescription>
-              <Instructions url={created.url} />
+              <Instructions connector={created} />
               <div className="flex justify-between items-center mt-6">
                 <button type="button" onClick={() => setStep(2)} className="text-sm text-zinc-500 hover:text-zinc-900">Show link again</button>
                 <button type="button" onClick={() => setOpen(false)} className="h-10 px-5 rounded-full bg-zinc-900 text-white text-sm">Done</button>

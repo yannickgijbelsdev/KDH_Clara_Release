@@ -7,11 +7,10 @@ from datetime import datetime, timezone, timedelta
 from pathlib import Path
 import uuid
 import re
-import jwt
 import mimetypes
 import logging
 
-from database import db, JWT_SECRET, UPLOADS_DIR
+from database import db, UPLOADS_DIR
 from models.shows import (
     ShowCreate, ShowUpdate, ShowResponse,
     RundownItemCreate, RundownItemUpdate, RundownItemResponse,
@@ -1935,19 +1934,9 @@ async def get_show_rundown_print_view(
     When ?pdf=1 is passed, the page auto-triggers window.print() on load so the user
     lands directly on the browser's "Save as PDF" dialog.
     """
-    if token:
-        try:
-            payload = jwt.decode(token, JWT_SECRET, algorithms=["HS256"])
-            user_id = payload.get("user_id")
-            current_user = await db.users.find_one({"id": user_id}, {"_id": 0, "password_hash": 0})
-            if not current_user:
-                raise HTTPException(status_code=401, detail="Invalid token")
-        except jwt.ExpiredSignatureError:
-            raise HTTPException(status_code=401, detail="Token expired")
-        except jwt.InvalidTokenError:
-            raise HTTPException(status_code=401, detail="Invalid token")
-    else:
-        raise HTTPException(status_code=401, detail="Authentication required")
+    # The token comes in the URL (a print tab can't send headers); same checks as any API call.
+    from services.auth import validate_query_token
+    current_user = await validate_query_token(token)
 
     show = await db.shows.find_one(
         {"id": show_id, "team_id": current_user.get('team_id')},

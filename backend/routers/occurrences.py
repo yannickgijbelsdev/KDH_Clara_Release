@@ -4,9 +4,8 @@ from fastapi.responses import HTMLResponse
 from typing import Optional, List
 from datetime import datetime, timezone
 import uuid
-import jwt
 
-from database import db, JWT_SECRET
+from database import db
 from models.series import (
     ShowOccurrenceCreate, ShowOccurrenceUpdate, ShowOccurrenceResponse
 )
@@ -374,19 +373,9 @@ async def get_rundown_print_view(
     token: Optional[str] = None
 ):
     """Get print-friendly HTML view of a rundown."""
-    if token:
-        try:
-            payload = jwt.decode(token, JWT_SECRET, algorithms=["HS256"])
-            user_id = payload.get("user_id")
-            current_user = await db.users.find_one({"id": user_id}, {"_id": 0, "password_hash": 0})
-            if not current_user:
-                raise HTTPException(status_code=401, detail="Invalid token")
-        except jwt.ExpiredSignatureError:
-            raise HTTPException(status_code=401, detail="Token expired")
-        except jwt.InvalidTokenError:
-            raise HTTPException(status_code=401, detail="Invalid token")
-    else:
-        raise HTTPException(status_code=401, detail="Authentication required")
+    # The token comes in the URL (a print tab can't send headers); same checks as any API call.
+    from services.auth import validate_query_token
+    current_user = await validate_query_token(token)
     
     occurrence = await db.show_occurrences.find_one(
         {"id": occurrence_id, "team_id": current_user.get('team_id')},

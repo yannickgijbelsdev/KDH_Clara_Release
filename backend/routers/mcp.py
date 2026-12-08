@@ -1,8 +1,10 @@
 """MCP server for Clara.
 
 Each user creates a personal connector token in their profile. AI clients
-(Claude, ChatGPT, Cursor, ...) connect to `/api/mcp/c/<token>` or to `/api/mcp`
-with `Authorization: Bearer <token>`, and act with that user's own rights.
+connect to `/api/mcp` with `Authorization: Bearer <token>` and act with that
+user's own rights. Apps that can only take a URL (Claude.ai, ChatGPT) use
+`/api/mcp/c/<token>`; the token is masked in the access log. Tokens expire
+after 30, 90 or 365 days.
 
 Transport: MCP Streamable HTTP, JSON responses only (no server-initiated stream).
 """
@@ -55,6 +57,12 @@ def _public_base(request: Request) -> str:
 
 class TokenCreate(BaseModel):
     name: Optional[str] = None
+    days: Optional[int] = None  # how long the connector works; see TOKEN_DAYS
+
+
+# A connector works for a limited time; afterwards the user makes a new one.
+TOKEN_DAYS = (30, 90, 365)
+DEFAULT_TOKEN_DAYS = 90
 
 
 @mcp_router.get("/tokens")
@@ -70,6 +78,8 @@ async def create_token(data: TokenCreate, request: Request, current_user: dict =
     count = await db.mcp_tokens.count_documents({"user_id": current_user["id"]})
     if count >= MAX_TOKENS_PER_USER:
         raise HTTPException(status_code=400, detail="You already have 10 connectors. Remove one first.")
+    days = data.days if data.days in TOKEN_DAYS else DEFAULT_TOKEN_DAYS
+    now = datetime.now(timezone.utc)
     token = "clr_" + secrets.token_urlsafe(32)
     doc = {
         "id": str(uuid.uuid4()),
@@ -77,7 +87,8 @@ async def create_token(data: TokenCreate, request: Request, current_user: dict =
         "name": (data.name or "").strip()[:60] or "AI connector",
         "token_hash": _hash(token),
         "hint": token[-4:],
-        "created_at": datetime.now(timezone.utc).isoformat(),
+        "created_at": now.isoformat(),
+        "expires_at": (now + timedelta(days=days)).isoformat(),
         "last_used_at": None,
     }
     await db.mcp_tokens.insert_one(dict(doc))
@@ -100,6 +111,13 @@ async def _user_for_token(token: str) -> Optional[dict]:
         return None
     doc = await db.mcp_tokens.find_one({"token_hash": _hash(token)})
     if not doc:
+        return None
+    now = datetime.now(timezone.utc)
+    if not doc.get("expires_at"):
+        # Connectors made before tokens expired get the default lifetime from now on.
+        doc["expires_at"] = (now + timedelta(days=DEFAULT_TOKEN_DAYS)).isoformat()
+        await db.mcp_tokens.update_one({"id": doc["id"]}, {"$set": {"expires_at": doc["expires_at"]}})
+    if doc["expires_at"] <= now.isoformat():
         return None
     user = await db.users.find_one({"id": doc["user_id"]}, {"_id": 0, "password_hash": 0})
     if not user or user.get("is_blocked"):
