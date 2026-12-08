@@ -8,7 +8,7 @@ from typing import Optional
 from defusedxml import DefusedXmlException, ElementTree  # no entity expansion or external entities
 from fastapi import APIRouter, Depends, HTTPException, UploadFile, File, Query, Header, Request
 from pydantic import BaseModel
-from database import db
+from database import db, ROOT_DIR
 from services.auth import get_current_user
 from services.main_site_context import get_main_site_id_from_header
 from services.s3_storage import upload_file_to_s3, delete_file_from_s3, get_file_from_s3, is_s3_configured
@@ -18,6 +18,9 @@ import logging
 logger = logging.getLogger(__name__)
 
 xml_imports_router = APIRouter(prefix="/xml-imports", tags=["xml-imports"])
+
+# Local fallback when S3 is not configured, next to the backend folder.
+XML_STORAGE_DIR = ROOT_DIR.parent / "storage" / "xml_imports"
 
 MAX_XML_SIZE = 50 * 1024 * 1024  # 50MB default
 
@@ -238,7 +241,7 @@ async def _process_xml_background(import_id: str, content: bytes, s3_key: str, d
         else:
             # Fallback: store locally
             import os
-            local_dir = "/app/storage/xml_imports"
+            local_dir = str(XML_STORAGE_DIR)
             os.makedirs(local_dir, exist_ok=True)
             with open(f"{local_dir}/{import_id}.xml", "wb") as f:
                 f.write(content)
@@ -369,7 +372,7 @@ async def download_xml(import_id: str, current_user: dict = Depends(get_current_
         if is_s3_configured():
             content = await get_file_from_s3(doc["xml_path"])
         else:
-            with open(f"/app/storage/xml_imports/{import_id}.xml", "rb") as f:
+            with open(XML_STORAGE_DIR / f"{import_id}.xml", "rb") as f:
                 content = f.read()
     except Exception:
         raise HTTPException(status_code=404, detail="XML file not found in storage")
@@ -394,7 +397,7 @@ async def preview_xml(import_id: str, current_user: dict = Depends(get_current_u
         if is_s3_configured():
             content = await get_file_from_s3(doc["xml_path"])
         else:
-            with open(f"/app/storage/xml_imports/{import_id}.xml", "rb") as f:
+            with open(XML_STORAGE_DIR / f"{import_id}.xml", "rb") as f:
                 content = f.read()
         return {"xml_content": content.decode("utf-8", errors="replace")}
     except Exception:
@@ -416,7 +419,7 @@ async def delete_import(import_id: str, current_user: dict = Depends(get_current
             await delete_file_from_s3(doc["xml_path"])
         else:
             import os
-            local_path = f"/app/storage/xml_imports/{import_id}.xml"
+            local_path = str(XML_STORAGE_DIR / f"{import_id}.xml")
             if os.path.exists(local_path):
                 os.remove(local_path)
     except Exception as e:

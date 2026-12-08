@@ -7,7 +7,7 @@ from typing import Optional
 from pydantic import BaseModel
 from fastapi import APIRouter, Depends, HTTPException, UploadFile, File, Request
 
-from database import db
+from database import db, ROOT_DIR
 from models.main_sites import (
     MainSiteCreate, MainSiteUpdate, MainSiteResponse, MainSiteListResponse,
     MainSiteUserCreate, MainSiteUserUpdate, MainSiteUserResponse,
@@ -22,7 +22,7 @@ from routers.shows import resolve_avatar_url
 import logging
 logger = logging.getLogger(__name__)
 
-SITE_LOGOS_DIR = pathlib.Path("/app/backend/uploads/site_logos")
+SITE_LOGOS_DIR = ROOT_DIR / "uploads" / "site_logos"
 SITE_LOGOS_DIR.mkdir(parents=True, exist_ok=True)
 
 main_sites_router = APIRouter(prefix="/main-sites", tags=["main-sites"])

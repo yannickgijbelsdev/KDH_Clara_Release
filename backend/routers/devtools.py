@@ -1,4 +1,5 @@
 """DevTools Router — Source code viewer for clone debugging."""
+from database import ROOT_DIR
 import os
 from fastapi import APIRouter, Depends, HTTPException, Query
 from services.auth import get_current_user
@@ -12,7 +13,7 @@ ALLOWED_PREFIXES = [
     "src/context/",
     "src/utils/",
 ]
-FRONTEND_BASE = "/app/frontend"
+FRONTEND_BASE = str(ROOT_DIR.parent / "frontend")
 
 
 @devtools_router.get("/source")

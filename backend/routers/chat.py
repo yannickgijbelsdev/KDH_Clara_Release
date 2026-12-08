@@ -6,7 +6,7 @@ import uuid
 import os
 import re
 
-from database import db
+from database import db, ROOT_DIR
 from models.chat import (
     ChatThreadCreate, ChatThreadResponse, ChatThreadUpdate, ChatThreadMemberUpdate,
     ChatMessageCreate, ChatMessageResponse,
@@ -19,7 +19,7 @@ from services.main_site_context import get_main_site_id_from_header
 
 chat_router = APIRouter(prefix="/chat", tags=["Chat"])
 
-UPLOAD_DIR = "/app/backend/uploads/chat"
+UPLOAD_DIR = str(ROOT_DIR / "uploads" / "chat")
 os.makedirs(UPLOAD_DIR, exist_ok=True)
 
 

@@ -17,7 +17,7 @@ MAIN_SITE_ID = "db23c31a-7776-4805-a4a5-bd019dd7c2be"
 NETWORK_ADMIN_EMAIL = os.environ.get("TEST_ADMIN_EMAIL", "")
 NETWORK_ADMIN_PASSWORD = os.environ.get("TEST_ADMIN_PASSWORD", "")
 PRESENTER_EMAIL = "testpresenter@test.com"
-PRESENTER_PASSWORD = "cWqapknVwbChAw3-"
+PRESENTER_PASSWORD = os.environ.get("TEST_PRESENTER_PASSWORD", "")
 
 
 @pytest.fixture(scope="module")

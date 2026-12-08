@@ -22,7 +22,7 @@ PRESENTER_PASSWORD = "TestPassword123!"
 
 # Test Viewer - has ONLY view permissions
 VIEWER_EMAIL = "testviewer@test.com"
-VIEWER_PASSWORD = "ViewerPass123!"
+VIEWER_PASSWORD = os.environ.get("TEST_VIEWER_PASSWORD", "")
 
 FAKE_SHOW_ID = "fake-show-id-for-testing"
 

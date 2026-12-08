@@ -8,7 +8,7 @@ import os
 
 from services.auth import get_current_user
 from services.s3_storage import upload_file_to_s3, delete_file_from_s3, is_s3_configured
-from database import db
+from database import db, ROOT_DIR
 
 branding_router = APIRouter(prefix="/branding", tags=["branding"])
 
@@ -21,7 +21,7 @@ class BrandingUpdate(BaseModel):
     login_images: Optional[List[str]] = None
 
 
-LOCAL_UPLOAD_DIR = "/app/backend/uploads/branding"
+LOCAL_UPLOAD_DIR = str(ROOT_DIR / "uploads" / "branding")
 os.makedirs(LOCAL_UPLOAD_DIR, exist_ok=True)
 
 DEFAULT_BRANDING = {

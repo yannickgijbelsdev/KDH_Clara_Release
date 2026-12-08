@@ -10,6 +10,7 @@ ROOT = Path(__file__).resolve().parents[3]
 LEAKED = {
     "a3d77b1b41209e095518de6e0f6a3cfb02dcd2b08391335d911e47759faa1689",  # old System Administrator password
     "26aeef8033e8e5c78f760e597730311813f5cdc15c2410ac1e0cb16a4e5378f5",  # old presenter test password
+    "82ebd6020392cf7030e7befe9b53d8d550f734ed2ca67381f7aaee59af0d3425",  # old permissions-test presenter password
 }
 # API keys of the old deploy service started with this prefix.
 API_KEY = re.compile(r"\bclara_[A-Za-z0-9_-]{24,}")

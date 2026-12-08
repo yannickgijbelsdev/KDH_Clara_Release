@@ -1,5 +1,5 @@
 import asyncio,os,sys,pyotp
-from dotenv import load_dotenv; load_dotenv('/app/backend/.env')
+from dotenv import load_dotenv; load_dotenv(__import__('pathlib').Path(__file__).resolve().parents[1] / '.env')
 from motor.motor_asyncio import AsyncIOMotorClient
 db=AsyncIOMotorClient(os.environ['MONGO_URL'])[os.environ['DB_NAME']]
 async def m():

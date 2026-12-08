@@ -22,7 +22,7 @@ BASE_URL = os.environ.get('REACT_APP_BACKEND_URL', '').rstrip('/')
 ADMIN_EMAIL = "yannick.gijbels@koodh.com"
 ADMIN_PASSWORD = os.environ.get("TEST_USER_PASSWORD", "")
 PRESENTER_EMAIL = "test.presenter@koodh.com"
-PRESENTER_PASSWORD = "presenter123"
+PRESENTER_PASSWORD = os.environ.get("TEST_PRESENTER_PASSWORD", "")
 
 
 class TestSessionTimeout:
