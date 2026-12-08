@@ -96,6 +96,16 @@ h1, h2, h3, h4, h5, h6, .font-display {
 }
 .clara-ping { animation: clara-ping 1.8s cubic-bezier(0, 0, 0.2, 1) infinite; }
 
+/* ZeroTier: the globe blinks while a device has internet */
+@keyframes zt-blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.35; }
+}
+.zt-blink { animation: zt-blink 1.8s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .zt-blink { animation: none; }
+}
+
 /* Empty state: three soft rings that breathe in turn */
 .clara-orbit { position: relative; width: 56px; height: 56px; display: inline-block; }
 .clara-orbit > span {

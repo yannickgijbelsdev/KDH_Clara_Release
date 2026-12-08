@@ -6,6 +6,7 @@ import { toast } from 'sonner';
 import { Area, AreaChart, CartesianGrid, Line, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import {
   Check,
+  Globe,
   Loader2,
   MoreHorizontal,
   Search,
@@ -98,6 +99,17 @@ function OnlineChart({ siteId }) {
         )}
       </div>
     </section>
+  );
+}
+
+function InternetSignal({ member }) {
+  const live = member.authorized && member.online;
+  const tip = !member.authorized ? 'Not authorized on the network' : live ? 'Internet' : 'No internet';
+  return (
+    <span className="relative inline-flex w-5 h-5 shrink-0 items-center justify-center" title={tip} data-testid={`zt-internet-${member.id}`}>
+      {live && <span className="absolute inset-1 rounded-full bg-emerald-400/40 clara-ping" />}
+      <Globe className={`relative w-4 h-4 ${live ? 'text-emerald-500 zt-blink' : member.authorized ? 'text-rose-500' : 'text-zinc-300'}`} />
+    </span>
   );
 }
 
@@ -402,20 +414,15 @@ export default function ZeroTierPage() {
                 ))}
               </div>
             </div>
-            <div className="hidden md:grid grid-cols-[10px_minmax(200px,2fr)_minmax(150px,1fr)_minmax(140px,1fr)_110px_44px] gap-4 px-5 py-2 text-[11px] font-medium text-zinc-400 border-b border-zinc-100">
-              <span /><span>Device</span><span>IP address</span><span>Internet</span><span>Uptime 24 h</span><span />
+            <div className="hidden md:grid grid-cols-[minmax(200px,2fr)_minmax(150px,1fr)_minmax(140px,1fr)_110px_44px] gap-4 px-5 py-2 text-[11px] font-medium text-zinc-400 border-b border-zinc-100">
+              <span>Device</span><span>IP address</span><span>Internet</span><span>Uptime 24 h</span><span />
             </div>
             {list.length === 0 ? (
               <p className="px-5 py-10 text-center text-sm text-zinc-500">{members ? 'No devices match.' : 'Loading devices…'}</p>
             ) : list.map((m) => {
               const watching = alerts[m.id]?.enabled;
               return (
-                <div key={m.id} className="grid grid-cols-[10px_1fr_auto] md:grid-cols-[10px_minmax(200px,2fr)_minmax(150px,1fr)_minmax(140px,1fr)_110px_44px] gap-x-4 gap-y-1 items-center px-5 py-3 border-b border-zinc-100 last:border-0 hover:bg-zinc-50/60" data-testid={`zt-member-${m.id}`}>
-                  <span
-                    className={`w-2.5 h-2.5 rounded-full ${!m.authorized ? 'bg-zinc-300' : m.online ? 'bg-emerald-500' : 'bg-rose-500'}`}
-                    title={!m.authorized ? 'Not authorized on the network' : m.online ? 'Online' : `No connection · last seen ${ago(m.last_seen)}`}
-                    data-testid={`zt-internet-${m.id}`}
-                  />
+                <div key={m.id} className="grid grid-cols-[1fr_auto] md:grid-cols-[minmax(200px,2fr)_minmax(150px,1fr)_minmax(140px,1fr)_110px_44px] gap-x-4 gap-y-1 items-center px-5 py-3 border-b border-zinc-100 last:border-0 hover:bg-zinc-50/60" data-testid={`zt-member-${m.id}`}>
                   <div className="min-w-0">
                     <div className="flex items-center gap-2 min-w-0">
                       <span className="text-sm font-medium text-zinc-900 truncate">{m.name || 'Unnamed device'}</span>
@@ -429,11 +436,12 @@ export default function ZeroTierPage() {
                     {(m.ip_assignments || []).length ? m.ip_assignments.map((ip) => <div key={ip}><CopyIp ip={ip} /></div>) : <span className="text-xs text-zinc-400">No IP</span>}
                   </div>
                   <div className="hidden md:block min-w-0 text-[12px]">
-                    {m.online ? (
-                      <><span className="block text-emerald-700 font-medium">Connected</span>{m.public_ip && <span className="block font-mono text-zinc-500 truncate">{m.public_ip}</span>}</>
-                    ) : (
-                      <><span className="block text-rose-600 font-medium">No connection</span><span className="block text-zinc-500">seen {ago(m.last_seen)}</span></>
-                    )}
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      <InternetSignal member={m} />
+                      <span className="min-w-0 truncate text-zinc-500">
+                        {m.online ? <span className="font-mono">{m.public_ip || ''}</span> : `seen ${ago(m.last_seen)}`}
+                      </span>
+                    </div>
                   </div>
                   <div className="hidden md:block">
                     {m.uptime_24h != null ? (
