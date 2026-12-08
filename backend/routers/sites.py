@@ -17,6 +17,35 @@ logger = logging.getLogger(__name__)
 
 sites_router = APIRouter(prefix="/sites", tags=["sites"])
 
+# Public form uploads: the extension comes from the checked content type,
+# never from the name the visitor's browser sent.
+IMAGE_EXTENSIONS = {
+    "image/png": "png", "image/jpeg": "jpg", "image/gif": "gif", "image/webp": "webp", "image/svg+xml": "svg",
+}
+UPLOAD_EXTENSIONS = {
+    "image/png": "png", "image/jpeg": "jpg", "image/gif": "gif", "image/webp": "webp",
+    "audio/mpeg": "mp3", "audio/mp3": "mp3", "audio/wav": "wav", "audio/ogg": "ogg",
+    "audio/aac": "aac", "audio/x-aac": "aac",
+    "video/mp4": "mp4", "video/webm": "webm", "video/quicktime": "mov", "video/x-msvideo": "avi",
+}
+
+
+def _checked_extension(content_type: str, content: bytes) -> str:
+    """The extension for an upload whose declared type is allowed and whose
+    bytes look like that kind of file (image, audio or video)."""
+    ext = UPLOAD_EXTENSIONS.get(content_type)
+    if not ext:
+        raise HTTPException(status_code=400, detail="Only images, audio and video files allowed")
+    try:
+        import magic
+        sniffed = magic.from_buffer(content[:4096], mime=True) or ""
+    except Exception:
+        sniffed = ""
+    kind = content_type.split("/")[0]
+    if sniffed and not sniffed.startswith(kind + "/") and sniffed != "application/octet-stream":
+        raise HTTPException(status_code=400, detail="The file does not match its type")
+    return ext
+
 
 def hash_password(password: str) -> str:
     """Hash a password for storage."""
@@ -322,7 +351,7 @@ async def upload_site_logo(
         raise HTTPException(status_code=400, detail="Only images allowed")
     
     content = await file.read()
-    ext = file.filename.split(".")[-1] if "." in file.filename else "png"
+    ext = IMAGE_EXTENSIONS[file.content_type]
     
     # Clara Global Protect: scan before upload
     from services.global_protect import check_and_raise
@@ -372,7 +401,7 @@ async def upload_site_header(
         raise HTTPException(status_code=400, detail="Only images allowed")
     
     content = await file.read()
-    ext = file.filename.split(".")[-1] if "." in file.filename else "jpg"
+    ext = IMAGE_EXTENSIONS[file.content_type]
     
     # Clara Global Protect: scan before upload
     from services.global_protect import check_and_raise
@@ -422,7 +451,7 @@ async def upload_site_audio(
         raise HTTPException(status_code=400, detail="Only MP3 or AAC files allowed")
     
     content = await file.read()
-    ext = file.filename.split(".")[-1] if "." in file.filename else "mp3"
+    ext = UPLOAD_EXTENSIONS[file.content_type]
     audio_format = "aac" if ext.lower() == "aac" else "mp3"
     
     # Clara Global Protect: scan before upload
@@ -741,7 +770,7 @@ async def upload_form_file(
     if len(content) > 50 * 1024 * 1024:
         raise HTTPException(status_code=400, detail="File is too large (max 50MB)")
     
-    ext = file.filename.split(".")[-1] if "." in file.filename else "bin"
+    ext = _checked_extension(file.content_type, content)
     file_id = str(uuid.uuid4())
     
     if is_s3_configured():
@@ -892,7 +921,7 @@ async def upload_form_file_multisite(
     if len(content) > 50 * 1024 * 1024:
         raise HTTPException(status_code=400, detail="File too large (max 50MB)")
     
-    ext = file.filename.split(".")[-1] if "." in file.filename else "bin"
+    ext = _checked_extension(file.content_type, content)
     file_id = str(uuid.uuid4())
     
     if is_s3_configured():

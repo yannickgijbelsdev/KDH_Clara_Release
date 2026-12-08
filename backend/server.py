@@ -98,7 +98,15 @@ from services.call_signaling import call_signaling
 from routers.shows import resolve_avatar_url
 
 # Create the main app
-app = FastAPI(title="Radio Show Planner API")
+# /docs, /redoc and /openapi.json describe every route; only switch them on
+# where nobody outside can reach them (ENABLE_API_DOCS=true).
+_api_docs = os.environ.get("ENABLE_API_DOCS", "").lower() in ("1", "true", "yes")
+app = FastAPI(
+    title="Radio Show Planner API",
+    docs_url="/docs" if _api_docs else None,
+    redoc_url="/redoc" if _api_docs else None,
+    openapi_url="/openapi.json" if _api_docs else None,
+)
 
 # ============== HEALTH CHECK ENDPOINT (root level for Kubernetes) ==============
 @app.get("/health")
@@ -1213,10 +1221,15 @@ app.include_router(clara_flows_router)
 # CORS Middleware — Zero Trust strict allow-list with regex for *.koodh.com subdomains
 _cors_origins = [o.strip() for o in os.environ.get('CORS_ORIGINS', '').split(',') if o.strip()]
 _cors_regex = os.environ.get('CORS_ORIGIN_REGEX') or None
+if not _cors_origins and not _cors_regex:
+    # Credentials with a wildcard origin would let any site call the API as the user.
+    raise RuntimeError("CORS_ORIGINS is empty: set the origins that may call the API (comma-separated).")
+if "*" in _cors_origins:
+    raise RuntimeError("CORS_ORIGINS may not contain '*' while credentials are allowed.")
 app.add_middleware(
     CORSMiddleware,
     allow_credentials=True,
-    allow_origins=_cors_origins or ["*"],
+    allow_origins=_cors_origins,
     allow_origin_regex=_cors_regex,
     allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
     allow_headers=["Authorization", "Content-Type", "X-Main-Site-ID", "X-Requested-With", "Accept", "Origin"],

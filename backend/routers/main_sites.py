@@ -1197,7 +1197,8 @@ async def get_api_endpoints(current_user: dict = Depends(require_network_admin))
     
     endpoints_by_category = {}
     
-    for route in app.routes:
+    from services.app_routes import iter_app_routes
+    for route in iter_app_routes(app):
         # Skip internal routes
         if hasattr(route, 'path'):
             path = route.path
@@ -1208,10 +1209,10 @@ async def get_api_endpoints(current_user: dict = Depends(require_network_admin))
             
             # Get methods
             methods = []
-            if hasattr(route, 'methods'):
-                methods = list(route.methods - {'HEAD', 'OPTIONS'})
-            elif 'websocket' in str(type(route)).lower():
+            if 'websocket' in str(type(route.route)).lower():
                 methods = ['WEBSOCKET']
+            elif route.methods:
+                methods = list(route.methods - {'HEAD', 'OPTIONS'})
             
             if not methods:
                 continue
@@ -1864,8 +1865,9 @@ def _build_extra_public_endpoint_groups(base_url: str, site: dict, existing_grou
     # The curated groups already added these implicit features, so respect them too
     extra_endpoints = []
 
-    for route in app.routes:
-        if not isinstance(route, APIRoute):
+    from services.app_routes import iter_app_routes
+    for route in iter_app_routes(app):
+        if not isinstance(route.route, APIRoute):
             continue
         path = getattr(route, "path", "") or ""
         if not path.startswith("/api/"):

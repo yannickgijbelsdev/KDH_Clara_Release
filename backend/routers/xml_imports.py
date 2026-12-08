@@ -5,7 +5,7 @@ import hashlib
 import asyncio
 from datetime import datetime, timezone
 from typing import Optional
-from xml.etree import ElementTree
+from defusedxml import DefusedXmlException, ElementTree  # no entity expansion or external entities
 from fastapi import APIRouter, Depends, HTTPException, UploadFile, File, Query, Header, Request
 from pydantic import BaseModel
 from database import db
@@ -88,8 +88,8 @@ def _parse_xml(content: bytes) -> dict:
             "element_count": sum(1 for _ in root.iter()),
             "error": None,
         }
-    except ElementTree.ParseError as e:
-        return {"project_name": "", "version": "", "date": "", "root_tag": "", "element_count": 0, "error": str(e)}
+    except (ElementTree.ParseError, DefusedXmlException) as e:
+        return {"project_name": "", "version": "", "date": "", "root_tag": "", "element_count": 0, "error": str(e) or type(e).__name__}
 
 
 async def _verify_api_key(authorization: str = Header(None)):

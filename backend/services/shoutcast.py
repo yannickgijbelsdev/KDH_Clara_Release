@@ -2,7 +2,7 @@
 import asyncio
 import re
 import httpx
-import xml.etree.ElementTree as ET
+import defusedxml.ElementTree as ET  # stream servers are not trusted input
 import logging
 import uuid
 from typing import Optional, Dict, List, Tuple
