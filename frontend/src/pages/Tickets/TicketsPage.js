@@ -76,7 +76,7 @@ function TicketList() {
       <div className="flex items-center justify-between mb-8">
         <div>
           <h1 className="text-2xl font-bold">Support Tickets</h1>
-          <p className="text-sm text-zinc-500 mt-1">{tickets.length} tickets</p>
+          <p className="text-sm text-zinc-500 mt-1">Questions and problems from your team · {tickets.length} ticket{tickets.length === 1 ? '' : 's'}</p>
         </div>
       </div>
 

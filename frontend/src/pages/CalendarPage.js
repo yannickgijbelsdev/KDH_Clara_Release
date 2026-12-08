@@ -206,7 +206,7 @@ const CalendarPage = () => {
       <div className="flex-1 min-w-0">
         <PageHeader
           title="Schedule"
-          subtitle="Plan your radio shows"
+          subtitle="When every show is on air, week by week"
           actions={<HeaderButton primary icon={Plus} onClick={() => setIsCreateOpen(true)} data-testid="create-show-calendar-btn">New show</HeaderButton>}
         />
 

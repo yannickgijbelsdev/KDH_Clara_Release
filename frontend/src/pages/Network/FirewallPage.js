@@ -56,7 +56,7 @@ export default function FirewallPage() {
       <div className="flex items-center gap-3 mb-8">
         <div>
           <h1 className="text-2xl font-bold">Firewall</h1>
-          <p className="text-sm text-zinc-500">{mainSite?.name} — Security & Access Control</p>
+          <p className="text-sm text-zinc-500">Who can reach {mainSite?.name || 'this site'}, and from where</p>
         </div>
       </div>
 

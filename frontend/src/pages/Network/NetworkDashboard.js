@@ -840,7 +840,7 @@ export default function NetworkDashboard() {
           {/* ═══════════ NETWORK ADMINS ═══════════ */}
           {activeSection === 'admins' && (
             <div className="flex flex-col h-full gap-4">
-              <PageHeader className="!mb-0 flex-shrink-0" title="Admins" subtitle="Manage network administrator access and permissions" />
+              <PageHeader className="!mb-0 flex-shrink-0" title="Admins" subtitle="Who can manage the whole network, and what they may do" />
               <div className="flex-1 min-h-0">
                 <NetworkAdminManager open={true} onClose={() => setActiveSection('sites')} inline />
               </div>
@@ -850,7 +850,7 @@ export default function NetworkDashboard() {
           {/* ═══════════ NOTIFICATIONS ═══════════ */}
           {activeSection === 'notifications' && (
             <div className="flex flex-col h-full gap-4">
-              <PageHeader className="!mb-0 flex-shrink-0" title="Notifications" subtitle="Configure email notifications per site and role" />
+              <PageHeader className="!mb-0 flex-shrink-0" title="Notifications" subtitle="Which emails go out, per site and per role" />
               <div className="flex-1 min-h-0">
                 <NotificationSettings open={true} onClose={() => setActiveSection('sites')} inline mainSites={mainSites} />
               </div>
@@ -860,7 +860,7 @@ export default function NetworkDashboard() {
           {/* ═══════════ BRANDING ═══════════ */}
           {activeSection === 'branding' && (
             <div className="flex flex-col h-full gap-4">
-              <PageHeader className="!mb-0 flex-shrink-0" title="Branding" subtitle="Customize platform name, logo, favicon, and login page" />
+              <PageHeader className="!mb-0 flex-shrink-0" title="Branding" subtitle="How Clara looks: name, logo, favicon and login page" />
               <div className="flex-1 min-h-0">
                 <BrandingSettings />
               </div>
@@ -871,7 +871,7 @@ export default function NetworkDashboard() {
           {/* ═══════════ LICENSE MANAGER ═══════════ */}
           {activeSection === 'licenses' && (
             <div className="flex flex-col h-full gap-4">
-              <PageHeader className="!mb-0 flex-shrink-0" title="License Manager" subtitle="Manage license packages and site assignments" />
+              <PageHeader className="!mb-0 flex-shrink-0" title="License Manager" subtitle="Which site has which package, and for how long" />
               <div className="flex-1 min-h-0">
                 <LicenseManager />
               </div>
@@ -881,7 +881,7 @@ export default function NetworkDashboard() {
           {/* ═══════════ DOMAIN MANAGER ═══════════ */}
           {activeSection === 'domains' && (
             <div className="flex flex-col h-full gap-4">
-              <PageHeader className="!mb-0 flex-shrink-0" title="Domain Manager" subtitle="Manage domains, subdomain routing, and Cloudflare integration" />
+              <PageHeader className="!mb-0 flex-shrink-0" title="Domain Manager" subtitle="Your domains, where they point, and Cloudflare" />
               <div className="flex-1 min-h-0">
                 <DomainManager />
               </div>
@@ -891,7 +891,7 @@ export default function NetworkDashboard() {
           {/* ═══════════ ENVIRONMENTS ═══════════ */}
           {activeSection === 'environments' && (
             <div className="flex flex-col h-full gap-4">
-              <PageHeader className="!mb-0 flex-shrink-0" title="Environments" subtitle="Clara environments, their admins and site assignments" />
+              <PageHeader className="!mb-0 flex-shrink-0" title="Environments" subtitle="Groups of sites, each with their own admins" />
               <div className="flex-1 min-h-0">
                 <EnvironmentManager />
               </div>
@@ -902,7 +902,7 @@ export default function NetworkDashboard() {
           {/* ═══════════ PERMISSION AUDIT ═══════════ */}
           {activeSection === 'audit' && (
             <div className="flex flex-col h-full gap-4">
-              <PageHeader className="!mb-0 flex-shrink-0" title="Permission Audit" subtitle="Audit and verify role permissions across all sites" />
+              <PageHeader className="!mb-0 flex-shrink-0" title="Permission Audit" subtitle="What each role can do, on every site" />
               <div className="flex-1 min-h-0">
                 <PermissionAuditPanel token={token} onClose={() => setActiveSection('sites')} inline />
               </div>
@@ -912,7 +912,7 @@ export default function NetworkDashboard() {
           {/* ═══════════ USER ACCESS DEBUG ═══════════ */}
           {activeSection === 'user-access' && (
             <div className="flex flex-col h-full gap-4">
-              <PageHeader className="!mb-0 flex-shrink-0" title="User Access" subtitle="Debug and manage user access across all sites" />
+              <PageHeader className="!mb-0 flex-shrink-0" title="User Access" subtitle="Why someone can or cannot open a site" />
               <div className="flex-1 min-h-0">
                 <UserAccessSection token={token} API={API} openUserAccessPanel={openUserAccessPanel} userAccessPanel={userAccessPanel} mainSites={mainSites} roleIcons={roleIcons} roleLabels={roleLabels} />
               </div>
@@ -927,7 +927,7 @@ export default function NetworkDashboard() {
           {/* ═══════════ ACCOUNT SECURITY ═══════════ */}
           {activeSection === 'security' && (
             <div className="flex flex-col h-full gap-4">
-              <PageHeader className="!mb-0 flex-shrink-0" title="Account security" subtitle="Manage your two-factor authentication settings"
+              <PageHeader className="!mb-0 flex-shrink-0" title="Account security" subtitle="Two-factor sign-in for your own account"
                 actions={user?.totp_enabled && (
                       <span className="flex items-center gap-1.5 text-xs text-emerald-600 bg-emerald-50 px-3 py-1.5 rounded-full border border-emerald-200">
                         2FA Active

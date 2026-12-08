@@ -435,7 +435,7 @@ const ContentLibraryPage = () => {
     <div data-testid="content-library-page">
       <PageHeader
         title="Content library"
-        subtitle={<span data-testid="panel-content-count">{loading ? 'Loading…' : filteredContent.length === allContent.length ? `${allContent.length} article${allContent.length === 1 ? '' : 's'}` : `${filteredContent.length} of ${allContent.length} articles`}</span>}
+        subtitle={<span data-testid="panel-content-count">Everything your team writes, in one place{loading ? '' : filteredContent.length === allContent.length ? ` · ${allContent.length} article${allContent.length === 1 ? '' : 's'}` : ` · ${filteredContent.length} of ${allContent.length} articles`}</span>}
         tabs={[{ id: 'list', label: 'List' }, { id: 'calendar', label: 'Calendar', icon: CalendarDays, testId: 'content-calendar-btn' }]}
         tab="list"
         onTab={(id) => id === 'calendar' && navigate(buildPath('/content/calendar'))}

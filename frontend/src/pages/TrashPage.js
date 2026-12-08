@@ -134,7 +134,7 @@ const TrashPage = () => {
       {/* Header */}
       <PageHeader
         title="Trash"
-        subtitle={deletedContent.length > 0 ? `${deletedContent.length} deleted item${deletedContent.length !== 1 ? 's' : ''}` : 'No deleted content'}
+        subtitle={`Deleted articles wait here until you restore them or remove them for good${deletedContent.length > 0 ? ` · ${deletedContent.length} item${deletedContent.length !== 1 ? 's' : ''}` : ''}`}
         actions={<HeaderButton icon={RefreshCw} onClick={fetchDeletedContent}>Refresh</HeaderButton>}
       />
 

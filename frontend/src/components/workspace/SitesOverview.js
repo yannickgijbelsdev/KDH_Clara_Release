@@ -91,7 +91,7 @@ export default function SitesOverview({ sites = [], onCreateSite, onEditSite, on
           <div className="pt-4">
             <PageHeader
               title="Sites"
-              subtitle={env?.name || 'All environments'}
+              subtitle={env?.name ? `Every site in ${env.name}, at a glance` : 'Every site on the network, at a glance'}
               actions={
                 <>
                   <HeaderButton onClick={() => setFirewallPanel(true)} disabled={!sites.length} data-testid="rack-firewall-manage-btn">Firewall</HeaderButton>

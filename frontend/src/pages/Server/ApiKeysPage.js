@@ -70,7 +70,7 @@ export default function ApiKeysPage() {
       <PageHeader
         className="!mb-0"
         title="API keys"
-        subtitle="Keys for external sync agents"
+        subtitle="Keys that let outside sync agents talk to Clara"
         actions={<HeaderButton primary icon={Plus} onClick={() => { setShowCreate(true); setNewKey(null); }} data-testid="create-key-btn">New API key</HeaderButton>}
       />
 

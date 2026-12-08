@@ -368,7 +368,7 @@ export default function ZeroTierPage() {
     <div data-testid="zerotier-page">
       <PageHeader
         title="ZeroTier"
-        subtitle={<span className="inline-flex items-center gap-1.5">{network?.name || config.network_id} <span className="font-mono text-zinc-400">{config.network_id}</span></span>}
+        subtitle={<span className="inline-flex flex-wrap items-center gap-1.5">Who is connected to {network?.name || 'your network'}, and who is not <span className="font-mono text-zinc-400">· {config.network_id}</span></span>}
         tabs={[{ id: 'devices', label: 'Devices', testId: 'zt-tab-members' }, { id: 'history', label: 'Alert history', testId: 'zt-tab-history' }]}
         tab={tab}
         onTab={setTab}

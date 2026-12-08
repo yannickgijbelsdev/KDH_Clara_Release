@@ -366,7 +366,7 @@ const ShowManagementPage = () => {
         <PageHeader
           className="!mb-0"
           title="Show management"
-          subtitle="Show titles and studios for your team"
+          subtitle="The show titles and studios your team picks from"
           tabs={[
             { id: 'titles', label: 'Show titles', icon: Radio, count: showTitles.length },
             { id: 'studios', label: 'Studios', icon: Building2, count: studios.length },

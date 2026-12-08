@@ -261,7 +261,7 @@ const WordPressSettingsPage = () => {
     <div data-testid="wordpress-settings-page">
       <PageHeader
         title="WordPress"
-        subtitle="Connect WordPress sites to publish content"
+        subtitle="The WordPress sites Clara publishes your articles to"
         actions={<HeaderButton primary icon={Plus} onClick={openAddDialog} data-testid="add-wp-site-btn">Add site</HeaderButton>}
       />
 

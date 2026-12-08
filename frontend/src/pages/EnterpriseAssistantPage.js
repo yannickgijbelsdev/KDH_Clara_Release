@@ -142,7 +142,7 @@ export default function EnterpriseAssistantPage() {
       <div className="h-full flex flex-col bg-white" data-testid="enterprise-assistant-page">
         <div className="px-6 py-4 border-b border-zinc-100">
           <h1 className="text-lg font-bold text-zinc-900 tracking-tight">Clara Enterprise Assistant</h1>
-          <p className="text-xs text-zinc-400 mt-0.5">{mainSite?.name}</p>
+          <p className="text-xs text-zinc-400 mt-0.5">Ask Clara anything about {mainSite?.name || 'this site'}</p>
         </div>
         <div className="flex-1 flex items-center justify-center p-6">
           <div className="max-w-2xl w-full">

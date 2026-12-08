@@ -244,7 +244,7 @@ const AdminApprovalPage = () => {
     <div data-testid="admin-approval-page">
       <PageHeader
         title="Approvals"
-        subtitle={pendingCount > 0 ? `${pendingCount} item${pendingCount !== 1 ? 's' : ''} waiting for your approval` : 'Review content before it is published'}
+        subtitle={pendingCount > 0 ? `${pendingCount} item${pendingCount !== 1 ? 's' : ''} waiting for your approval` : 'Check what your team wrote before it goes live.'}
         actions={<HeaderButton icon={RefreshCw} onClick={fetchContent}>Refresh</HeaderButton>}
       />
 

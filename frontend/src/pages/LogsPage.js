@@ -313,7 +313,7 @@ const LogsPage = () => {
     <div data-testid="logs-page">
       <PageHeader
         title="Activity logs"
-        subtitle="Every user action and system event"
+        subtitle="Every action by your team and every system event, as it happened"
         actions={(
           <>
             {shouldShowArchiveOption && (

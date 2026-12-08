@@ -360,7 +360,7 @@ const ShowsPage = () => {
     <div data-testid="shows-page">
       <PageHeader
         title="Shows"
-        subtitle={<span data-testid="panel-show-count">{loading ? '…' : `${shows.length} show${shows.length === 1 ? '' : 's'}`}</span>}
+        subtitle={<span data-testid="panel-show-count">Your programmes, who presents them and when they air{loading ? '' : ` · ${shows.length} show${shows.length === 1 ? '' : 's'}`}</span>}
         actions={canCreateShows && (
           <HeaderButton primary icon={Plus} onClick={() => setIsCreateOpen(true)} data-testid="create-show-btn">New show</HeaderButton>
         )}

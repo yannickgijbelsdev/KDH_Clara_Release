@@ -133,7 +133,7 @@ export default function SitesListPage() {
       <PageHeader
         className="!mb-0"
         title="Sites"
-        subtitle="Your public landing pages"
+        subtitle="Your public landing pages and what is on them"
         actions={<HeaderButton primary icon={Plus} onClick={() => setShowCreateDialog(true)}>New site</HeaderButton>}
       />
 

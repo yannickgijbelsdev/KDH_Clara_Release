@@ -88,7 +88,7 @@ export default function XmlDashboard() {
       <PageHeader
         className="!mb-0"
         title="XML imports"
-        subtitle={`${total} import${total === 1 ? '' : 's'}`}
+        subtitle={`XML files you uploaded and what Clara read from them · ${total} import${total === 1 ? '' : 's'}`}
         actions={<HeaderButton primary icon={Upload} onClick={() => navigate('xml-upload')} data-testid="upload-xml-btn">Upload XML</HeaderButton>}
       />
 

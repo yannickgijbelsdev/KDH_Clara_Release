@@ -154,7 +154,7 @@ export default function StatisticsPage() {
               <h1 className="text-lg font-bold" data-testid="stats-title">
                 {overview?.main_site_name || 'Statistics'}
               </h1>
-              <p className="text-xs text-zinc-500">Content Statistics & Analytics</p>
+              <p className="text-xs text-zinc-500">What your team published and how it is doing</p>
             </div>
           </div>
           <Button

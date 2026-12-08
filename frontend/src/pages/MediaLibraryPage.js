@@ -770,7 +770,7 @@ const MediaLibraryPage = () => {
     <div data-testid="media-library-page">
       <PageHeader
         title="Media library"
-        subtitle={currentFolder ? currentNode?.name || 'Folder' : 'All files and folders'}
+        subtitle={currentFolder ? currentNode?.name || 'Folder' : 'Photos, audio and video your team can use anywhere in Clara'}
         actions={(
           <>
             {canEdit && <HeaderButton icon={FolderPlus} onClick={() => setShowNewFolderDialog(true)} data-testid="new-folder-btn">New folder</HeaderButton>}

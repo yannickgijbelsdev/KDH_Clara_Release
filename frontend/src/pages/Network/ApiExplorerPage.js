@@ -282,7 +282,7 @@ const ApiExplorerPage = () => {
           <PageHeader
             className="flex-1 !mb-2"
             title="API Explorer"
-            subtitle={`${totalEndpoints} endpoints in ${categoryEntries.length} groups. Pick a group to see its endpoints.`}
+            subtitle={`Every endpoint Clara offers, ready to try · ${totalEndpoints} in ${categoryEntries.length} groups`}
             actions={<HeaderButton onClick={fetchEndpoints} data-testid="refresh-endpoints-btn">Refresh</HeaderButton>}
           />
         </div>
