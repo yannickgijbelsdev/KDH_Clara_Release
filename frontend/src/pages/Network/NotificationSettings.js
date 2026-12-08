@@ -268,96 +268,98 @@ export default function NotificationSettings({ open, onClose, inline = false, ma
               <span className="text-xs text-zinc-400">or send through an SMTP server</span>
               <span className="h-px flex-1 bg-zinc-200" />
             </div>
-            {/* Provider Selector */}
-            <div className="space-y-2">
-              <Label>Email Provider</Label>
-              <div className="relative">
-                <button
-                  onClick={() => setProviderOpen(!providerOpen)}
-                  className="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-white border border-black/[0.08] hover:border-black/[0.14] text-left"
-                  data-testid="smtp-provider-select"
-                >
-                  <div>
-                    <span className="text-sm font-medium text-zinc-900">{selectedProvider?.name || 'Select provider'}</span>
-                    {selectedProvider?.help_text && (
-                      <p className="text-xs text-zinc-500 mt-0.5">{selectedProvider.help_text}</p>
-                    )}
-                  </div>
-                  <ChevronDown className={`w-4 h-4 text-zinc-400 transition-transform ${providerOpen ? 'rotate-180' : ''}`} />
-                </button>
-                {providerOpen && (
-                  <div className="absolute z-50 mt-1 w-full bg-white border border-black/[0.06] rounded-2xl shadow-[0_16px_40px_-12px_rgba(15,23,42,0.25)] p-1 overflow-hidden">
-                    {providers.map(p => (
-                      <button
-                        key={p.id}
-                        onClick={() => selectProvider(p.id)}
-                        className={`w-full flex items-center gap-3 p-3 text-left hover:bg-zinc-50 rounded-xl transition-colors ${smtpForm.provider === p.id ? 'bg-zinc-100' : ''}`}
-                        data-testid={`smtp-provider-${p.id}`}
-                      >
-                        <div>
-                          <span className="text-sm font-medium text-zinc-900 block">{p.name}</span>
-                          <span className="text-xs text-zinc-500">{p.host}:{p.port}</span>
-                        </div>
-                        {smtpForm.provider === p.id && <Check className="w-4 h-4 text-[#7380b6] ml-auto" />}
-                      </button>
-                    ))}
-                  </div>
-                )}
+            <div className="clara-card p-5 space-y-4">
+              {/* Provider Selector */}
+              <div className="space-y-2">
+                <Label>Email Provider</Label>
+                <div className="relative">
+                  <button
+                    onClick={() => setProviderOpen(!providerOpen)}
+                    className="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-white border border-black/[0.08] hover:border-black/[0.14] text-left"
+                    data-testid="smtp-provider-select"
+                  >
+                    <div>
+                      <span className="text-sm font-medium text-zinc-900">{selectedProvider?.name || 'Select provider'}</span>
+                      {selectedProvider?.help_text && (
+                        <p className="text-xs text-zinc-500 mt-0.5">{selectedProvider.help_text}</p>
+                      )}
+                    </div>
+                    <ChevronDown className={`w-4 h-4 text-zinc-400 transition-transform ${providerOpen ? 'rotate-180' : ''}`} />
+                  </button>
+                  {providerOpen && (
+                    <div className="absolute z-50 mt-1 w-full bg-white border border-black/[0.06] rounded-2xl shadow-[0_16px_40px_-12px_rgba(15,23,42,0.25)] p-1 overflow-hidden">
+                      {providers.map(p => (
+                        <button
+                          key={p.id}
+                          onClick={() => selectProvider(p.id)}
+                          className={`w-full flex items-center gap-3 p-3 text-left hover:bg-zinc-50 rounded-xl transition-colors ${smtpForm.provider === p.id ? 'bg-zinc-100' : ''}`}
+                          data-testid={`smtp-provider-${p.id}`}
+                        >
+                          <div>
+                            <span className="text-sm font-medium text-zinc-900 block">{p.name}</span>
+                            <span className="text-xs text-zinc-500">{p.host}:{p.port}</span>
+                          </div>
+                          {smtpForm.provider === p.id && <Check className="w-4 h-4 text-[#7380b6] ml-auto" />}
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </div>
               </div>
-            </div>
 
-            {/* SMTP Fields */}
-            {smtpForm.provider === 'custom' && (
+              {/* SMTP Fields */}
+              {smtpForm.provider === 'custom' && (
+                <div className="grid grid-cols-2 gap-3">
+                  <div>
+                    <Label>SMTP Host</Label>
+                    <Input value={smtpForm.host} onChange={e => setSmtpForm(p => ({ ...p, host: e.target.value }))}  placeholder="smtp.example.com" data-testid="smtp-host" />
+                  </div>
+                  <div>
+                    <Label>Port</Label>
+                    <Input type="number" value={smtpForm.port} onChange={e => setSmtpForm(p => ({ ...p, port: parseInt(e.target.value) || 587 }))}  data-testid="smtp-port" />
+                  </div>
+                </div>
+              )}
+
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <Label>SMTP Host</Label>
-                  <Input value={smtpForm.host} onChange={e => setSmtpForm(p => ({ ...p, host: e.target.value }))}  placeholder="smtp.example.com" data-testid="smtp-host" />
+                  <Label>Username / Email</Label>
+                  <Input value={smtpForm.username} onChange={e => setSmtpForm(p => ({ ...p, username: e.target.value }))}  placeholder="user@example.com" data-testid="smtp-username" />
                 </div>
                 <div>
-                  <Label>Port</Label>
-                  <Input type="number" value={smtpForm.port} onChange={e => setSmtpForm(p => ({ ...p, port: parseInt(e.target.value) || 587 }))}  data-testid="smtp-port" />
+                  <Label>Password / App Password</Label>
+                  <Input type="password" value={smtpForm.password} onChange={e => setSmtpForm(p => ({ ...p, password: e.target.value }))}  placeholder="••••••••" data-testid="smtp-password" />
                 </div>
               </div>
-            )}
 
-            <div className="grid grid-cols-2 gap-3">
-              <div>
-                <Label>Username / Email</Label>
-                <Input value={smtpForm.username} onChange={e => setSmtpForm(p => ({ ...p, username: e.target.value }))}  placeholder="user@example.com" data-testid="smtp-username" />
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <Label>Sender Email</Label>
+                  <Input value={smtpForm.from_email} onChange={e => setSmtpForm(p => ({ ...p, from_email: e.target.value }))}  placeholder="noreply@example.com" data-testid="smtp-from-email" />
+                </div>
+                <div>
+                  <Label>Sender Name</Label>
+                  <Input value={smtpForm.from_name} onChange={e => setSmtpForm(p => ({ ...p, from_name: e.target.value }))}  placeholder="Clara Radio Dashboard" data-testid="smtp-from-name" />
+                </div>
               </div>
-              <div>
-                <Label>Password / App Password</Label>
-                <Input type="password" value={smtpForm.password} onChange={e => setSmtpForm(p => ({ ...p, password: e.target.value }))}  placeholder="••••••••" data-testid="smtp-password" />
-              </div>
-            </div>
 
-            <div className="grid grid-cols-2 gap-3">
-              <div>
-                <Label>Sender Email</Label>
-                <Input value={smtpForm.from_email} onChange={e => setSmtpForm(p => ({ ...p, from_email: e.target.value }))}  placeholder="noreply@example.com" data-testid="smtp-from-email" />
+              {/* Status & Actions */}
+              <div className="flex items-center gap-2 pt-2">
+                {smtpConfig?.configured && (
+                  <span className="flex items-center gap-1.5 text-xs text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full">
+                    <Check className="w-3 h-3" /> Configured
+                  </span>
+                )}
+                <div className="flex-1" />
+                <Button variant="outline" onClick={testConnection} disabled={testing} className="gap-2" data-testid="smtp-test-btn">
+                  {testing ? <Loader2 className="w-4 h-4 animate-spin" /> : null}
+                  Test Connection
+                </Button>
+                <Button onClick={saveSMTP} disabled={saving} className="gap-2" data-testid="smtp-save-btn">
+                  {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Check className="w-4 h-4" />}
+                  Save
+                </Button>
               </div>
-              <div>
-                <Label>Sender Name</Label>
-                <Input value={smtpForm.from_name} onChange={e => setSmtpForm(p => ({ ...p, from_name: e.target.value }))}  placeholder="Clara Radio Dashboard" data-testid="smtp-from-name" />
-              </div>
-            </div>
-
-            {/* Status & Actions */}
-            <div className="flex items-center gap-2 pt-2">
-              {smtpConfig?.configured && (
-                <span className="flex items-center gap-1.5 text-xs text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full">
-                  <Check className="w-3 h-3" /> Configured
-                </span>
-              )}
-              <div className="flex-1" />
-              <Button variant="outline" onClick={testConnection} disabled={testing} className="gap-2" data-testid="smtp-test-btn">
-                {testing ? <Loader2 className="w-4 h-4 animate-spin" /> : null}
-                Test Connection
-              </Button>
-              <Button onClick={saveSMTP} disabled={saving} className="gap-2" data-testid="smtp-save-btn">
-                {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Check className="w-4 h-4" />}
-                Save
-              </Button>
             </div>
 
             {/* Test Email */}

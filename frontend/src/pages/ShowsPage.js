@@ -437,7 +437,7 @@ const ShowsPage = () => {
           ))}
         </div>
       ) : shows.length === 0 ? (
-        <div className="text-center py-16">
+        <div className="clara-card text-center py-16 px-6">
           <h3 className="text-lg font-semibold text-zinc-900 mb-2">No shows yet</h3>
           <p className="text-zinc-400 mb-6">Get started by creating your first show</p>
           <Button

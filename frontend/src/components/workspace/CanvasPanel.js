@@ -39,6 +39,7 @@ export const CanvasPanel = ({
   height,
   maxHeight,
   scrollable = true,
+  bare = false,
   testId,
 }) => {
   const posClass = POSITION_CLASSES[position] || POSITION_CLASSES.main;
@@ -52,10 +53,8 @@ export const CanvasPanel = ({
       animate={{ opacity: 1, scale: 1, y: 0 }}
       transition={{ duration: 0.4, delay, ease: [0.22, 1, 0.36, 1] }}
       className={cn(
-        'absolute z-10',
-        'bg-white',
-        'shadow-[0_0_0_1px_rgba(15,23,42,0.04),0_20px_50px_-24px_rgba(15,23,42,0.18)]',
-        'rounded-[28px] flex flex-col',
+        'absolute z-10 flex flex-col',
+        !bare && 'bg-white rounded-[28px] shadow-[0_0_0_1px_rgba(15,23,42,0.04),0_20px_50px_-24px_rgba(15,23,42,0.18)]',
         posClass,
         widthClass,
         className
@@ -77,7 +76,7 @@ export const CanvasPanel = ({
       <div
         className={cn(
           'flex-1 min-h-0',
-          title ? 'px-6 pb-5' : 'p-6 sm:p-8',
+          title ? 'px-6 pb-5' : bare ? 'px-3 pt-2 pb-8 sm:px-5' : 'p-6 sm:p-8',
           scrollable && 'overflow-y-auto overflow-x-hidden panel-scroll'
         )}
       >

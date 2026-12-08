@@ -81,7 +81,7 @@ export function ShellSkeleton() {
         <Bone className="w-10 h-10 rounded-full" />
       </div>
       <div className="flex-1 min-h-0 px-3 pb-3">
-        <div className="h-full rounded-[28px] bg-white/80 shadow-[0_0_0_1px_rgba(15,23,42,0.04)] p-6 sm:p-8 overflow-hidden">
+        <div className="h-full px-3 pt-2 sm:px-5 overflow-hidden">
           <LoadingSkeleton variant="page" rows={5} />
         </div>
       </div>

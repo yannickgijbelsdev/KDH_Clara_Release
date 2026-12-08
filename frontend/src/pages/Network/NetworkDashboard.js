@@ -833,7 +833,7 @@ export default function NetworkDashboard() {
               />
             </>
           ) : (
-          <CanvasPanel position="main" scrollable testId="main-content-panel">
+          <CanvasPanel position="main" scrollable bare testId="main-content-panel">
             <div key={activeSection} className="clara-page-in h-full">
 
 

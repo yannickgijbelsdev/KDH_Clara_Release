@@ -727,7 +727,7 @@ const ContentLibraryPage = () => {
           ))}
         </div>
       ) : filteredContent.length === 0 ? (
-        <div className="text-center py-16">
+        <div className="clara-card text-center py-16 px-6">
           <h3 className="text-lg font-semibold text-zinc-900 mb-2">
             {allContent.length === 0 ? 'No content yet' : 'No matching content'}
           </h3>

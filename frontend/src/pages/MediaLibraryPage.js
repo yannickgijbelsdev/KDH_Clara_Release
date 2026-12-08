@@ -798,7 +798,7 @@ const MediaLibraryPage = () => {
         <div className="flex gap-6">
           {/* Folder Sidebar */}
           <div className="w-64 flex-shrink-0 hidden lg:block">
-            <div className="bg-white/5 rounded-xl p-3 border border-white/10">
+            <div className="clara-card p-3">
               <h3 className="text-sm font-semibold text-zinc-400 mb-3 px-2">Folders</h3>
               
               {/* All Files option (droppable) */}

@@ -167,7 +167,7 @@ const TrashPage = () => {
           ))}
         </div>
       ) : filteredContent.length === 0 ? (
-        <div className="text-center py-16">
+        <div className="clara-card text-center py-16 px-6">
           <h3 className="text-lg font-semibold text-zinc-900 mb-2">
             {deletedContent.length === 0 ? 'Trash is empty' : 'No matching content'}
           </h3>

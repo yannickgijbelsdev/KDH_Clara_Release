@@ -1592,7 +1592,7 @@ const MainSiteDashboardContent = () => {
               <Outlet />
             </div>
           ) : (
-            <CanvasPanel position="main" scrollable testId="main-content-panel">
+            <CanvasPanel position="main" scrollable bare testId="main-content-panel">
               <div key={location.pathname} className="clara-page-in h-full">
                 {isInSiteContext && currentSite ? (
                   <Outlet context={{ siteTab, setSiteTab, currentSite, fetchCurrentSite }} />

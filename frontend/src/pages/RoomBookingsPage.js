@@ -239,7 +239,7 @@ export default function RoomBookingsPage() {
       {tab === 'bookings' && (
         <div>
           {bookings.length === 0 ? (
-            <div className="border border-dashed border-zinc-200 rounded-xl p-12 text-center text-zinc-400" data-testid="bookings-empty">
+            <div className="clara-card p-12 text-center text-sm text-zinc-500" data-testid="bookings-empty">
               No bookings yet — click &ldquo;New booking&rdquo; to get started.
             </div>
           ) : (
@@ -301,11 +301,11 @@ export default function RoomBookingsPage() {
 
           </div>
           {rooms.length === 0 ? (
-            <div className="border border-dashed border-zinc-200 rounded-xl p-12 text-center text-zinc-400">No rooms yet.</div>
+            <div className="clara-card p-12 text-center text-sm text-zinc-500">No rooms yet.</div>
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
               {rooms.map((r) => (
-                <div key={r.id} className="bg-white border border-zinc-200 rounded-lg p-4" data-testid={`room-card-${r.id}`}>
+                <div key={r.id} className="clara-card p-4" data-testid={`room-card-${r.id}`}>
                   <div className="flex items-center gap-2 mb-2">
                     <span className="w-3 h-3 rounded-full" style={{ backgroundColor: r.color || '#71717a' }} />
                     <span className="font-semibold text-zinc-900">{r.name}</span>
