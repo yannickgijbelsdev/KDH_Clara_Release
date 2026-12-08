@@ -16,6 +16,7 @@ from __future__ import annotations
 import io
 import json
 import os
+import secrets
 import sys
 import time
 import uuid
@@ -39,7 +40,7 @@ JWT_SECRET = os.environ["JWT_SECRET"]
 
 RUN_ID = f"qa-cover-{int(time.time())}-{uuid.uuid4().hex[:6]}"
 STATION = f"qa{uuid.uuid4().hex[:6]}"
-PASSWORD = "QAcover123!"
+PASSWORD = os.environ.get("TEST_QA_PASSWORD") or secrets.token_urlsafe(16)  # throwaway user this script creates
 
 TINY_PNG = (
     b"\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR\x00\x00\x00\x01"
