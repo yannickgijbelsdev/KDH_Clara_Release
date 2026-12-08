@@ -81,11 +81,14 @@ class RDSSyncWatchdog:
         if now - self._since < self._next_try_after:
             return False
 
-        from routers.rds_builder import force_refresh_rds
+        from routers.rds_builder import run_force_refresh
+        from services.audit import log_action
 
         logger.info("RDS cache out of sync for %ss (%s), forcing a refresh",
                     int(now - self._since), ", ".join(f"{k}: {v}" for k, v in stale.items()))
-        await force_refresh_rds()
+        await run_force_refresh()
+        await log_action(action="rds_force_refresh", category="rds", user_name="RDS sync watchdog",
+                         details={"out_of_sync": stale})
         # Start the clock again; if this did not settle it, wait longer next time.
         self._since = now
         self._next_try_after = min(self._next_try_after * 2, MAX_BACKOFF_SECONDS)

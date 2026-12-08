@@ -1,4 +1,5 @@
 """Support Tickets — Full CRUD with messenger-style messages, status tracking, and email notifications."""
+import re
 import uuid
 import asyncio
 import logging
@@ -418,25 +419,32 @@ async def upload_recording(
     return {"attachment": attachment}
 
 
+TICKET_FILE_PREFIXES = ("clara-radio/tickets/", "clara-radio/recordings/")
+_SAFE_PATH = re.compile(r"^[A-Za-z0-9/_.-]+$")
+
+
 @support_router.get("/files/{storage_path:path}")
-async def serve_file(storage_path: str, auth: Optional[str] = Query(None)):
-    """Proxy endpoint to serve files from S3 storage. Supports ?auth=token for img/video tags."""
-    if not auth:
-        raise HTTPException(status_code=401, detail="Authentication required")
-    # Validate token
-    from services.auth import decode_token
-    try:
-        payload = decode_token(auth)
-    except Exception:
-        raise HTTPException(status_code=401, detail="Invalid token")
-    viewer = await db.users.find_one({"id": (payload or {}).get("user_id")}, {"_id": 0, "id": 1, "is_network_admin": 1, "is_system_admin": 1})
-    if not viewer:
-        raise HTTPException(status_code=401, detail="Invalid token")
+async def serve_file(storage_path: str, request: Request, auth: Optional[str] = Query(None)):
+    """Serve a ticket attachment or recording. The token may come as ?auth=
+    for <img>/<video> tags; it gets the same checks as any API call. Only
+    files that belong to a ticket can be read, and only by the ticket's
+    owner or a network admin."""
+    from services.auth import validate_query_token
+    header = request.headers.get("authorization", "").removeprefix("Bearer ").strip()
+    viewer = await validate_query_token(auth or header)
+
+    if (
+        not storage_path.startswith(TICKET_FILE_PREFIXES)
+        or ".." in storage_path
+        or not _SAFE_PATH.match(storage_path)
+    ):
+        raise HTTPException(status_code=404, detail="File not found")
+
+    query = {"messages.attachments.storage_path": storage_path}
     if not (viewer.get("is_network_admin") or viewer.get("is_system_admin")):
-        owner = await db.support_tickets.find_one(
-            {"user_id": viewer["id"], "messages.attachments.storage_path": storage_path}, {"_id": 0, "id": 1})
-        if not owner:
-            raise HTTPException(status_code=403, detail="Access denied")
+        query["user_id"] = viewer["id"]
+    if not await db.support_tickets.find_one(query, {"_id": 0, "id": 1}):
+        raise HTTPException(status_code=403, detail="Access denied")
 
     try:
         data, content_type = await asyncio.to_thread(s3_get_object, storage_path)

@@ -1,5 +1,5 @@
 """RDS Builder models and routes."""
-from fastapi import APIRouter, HTTPException, Depends
+from fastapi import APIRouter, HTTPException, Depends, Request
 from typing import List, Optional, Literal
 from datetime import datetime, timezone, timedelta
 from pydantic import BaseModel
@@ -238,7 +238,7 @@ async def rtplus_named_json(station: str, slug: str):
 
 
 @rds_builder_router.get("/debug/{station}")
-async def debug_output(station: str):
+async def debug_output(station: str, current_user: dict = Depends(require_admin)):
     """Debug endpoint to check output data."""
     output = await db.rds_builder_output.find_one(
         {"station": station},
@@ -380,7 +380,22 @@ async def check_live_shows_from_calendar():
 
 
 @rds_builder_router.post("/monitor/force-refresh")
-async def force_refresh_rds():
+async def force_refresh_rds(request: Request, current_user: dict = Depends(require_admin)):
+    """Force refresh from the RDS monitor. Admins only, and it is logged:
+    it wipes the RDS text that is on air."""
+    from services.audit import log_action
+    result = await run_force_refresh()
+    await log_action(
+        action="rds_force_refresh", category="rds",
+        user_id=current_user.get("id"), user_name=current_user.get("name"), user_email=current_user.get("email"),
+        main_site_id=request.headers.get("X-Main-Site-ID"),
+        ip_address=request.client.host if request.client else None,
+        details={"cleared_stale_caches": result.get("cleared_stale_caches")},
+    )
+    return result
+
+
+async def run_force_refresh():
     """NUCLEAR force refresh: clears ALL stale data everywhere.
     
     This is the "fix everything" button. It:
@@ -493,8 +508,8 @@ async def force_refresh_rds():
         "timestamp": timestamp,
         "live_shows": live_shows,
         "cleared_stale_caches": cleared_count,
-        "mfy_output": default_names["mfy"] if not live_shows.get("mfy") else live_shows["mfy"]["title"],
-        "grk_output": default_names["grk"] if not live_shows.get("grk") else live_shows["grk"]["title"],
+        "mfy_output": default_names.get("mfy") if not live_shows.get("mfy") else live_shows["mfy"]["title"],
+        "grk_output": default_names.get("grk") if not live_shows.get("grk") else live_shows["grk"]["title"],
         "message": f"All cleared and rebuilt. {cleared_count} stale cache(s) removed."
     }
 

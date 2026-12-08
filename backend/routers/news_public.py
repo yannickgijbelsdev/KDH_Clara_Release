@@ -182,7 +182,6 @@ def _build_image_url(item: dict) -> Optional[str]:
         candidate = _clean(
             fi.get("s3_url")
             or fi.get("url")
-            or (f"/api/files/{fi['file_storage_key']}" if fi.get("file_storage_key") else None)
         )
         if candidate:
             return candidate

@@ -200,27 +200,6 @@ async def health():
     return {"status": "healthy"}
 
 
-@api_router.get("/files/{path:path}")
-async def serve_file(path: str, auth: str = None, request: Request = None):
-    """Serve a file from object storage. Requires a session token (?auth= for img src usage)."""
-    from fastapi import Response
-    from services.object_storage import get_object
-    from services.auth import decode_token
-    header = (request.headers.get("authorization", "") if request else "").removeprefix("Bearer ").strip()
-    token = auth or header
-    if not token:
-        raise HTTPException(status_code=401, detail="Authentication required")
-    if decode_token(token).get("purpose"):
-        raise HTTPException(status_code=401, detail="Invalid token")
-    if not path.startswith("clara-radio/") or ".." in path:
-        raise HTTPException(status_code=404, detail="File not found")
-    try:
-        data, content_type = await asyncio.to_thread(get_object, path)
-        return Response(content=data, media_type=content_type)
-    except Exception:
-        raise HTTPException(status_code=404, detail="File not found")
-
-
 @api_router.get("/config")
 async def get_config():
     """Get public configuration for the frontend."""
@@ -922,28 +901,17 @@ async def get_rds_live_text():
 
 # ============== WEBSOCKET ENDPOINTS ==============
 
+from services.auth import authenticate_websocket  # noqa: E402
+
+
 @app.websocket("/ws/rundown/{occurrence_id}")
 async def rundown_websocket(
     websocket: WebSocket,
     occurrence_id: str
 ):
     """WebSocket endpoint for real-time rundown collaboration (occurrences)."""
-    token = websocket.query_params.get("token")
-    if not token:
-        await websocket.close(code=4001, reason="Missing authentication token")
-        return
-    
-    try:
-        payload = jwt.decode(token, JWT_SECRET, algorithms=["HS256"])
-        user_id = payload.get("user_id")
-        user = await db.users.find_one({"id": user_id}, {"_id": 0, "password_hash": 0})
-        if not user:
-            await websocket.close(code=4001, reason="Invalid token")
-            return
-    except jwt.ExpiredSignatureError:
-        await websocket.close(code=4001, reason="Token expired")
-        return
-    except jwt.InvalidTokenError:
+    user = await authenticate_websocket(websocket.query_params.get("token"))
+    if not user:
         await websocket.close(code=4001, reason="Invalid token")
         return
     
@@ -993,22 +961,8 @@ async def show_rundown_websocket(
     show_id: str
 ):
     """WebSocket endpoint for real-time show rundown collaboration (legacy shows)."""
-    token = websocket.query_params.get("token")
-    if not token:
-        await websocket.close(code=4001, reason="Missing authentication token")
-        return
-    
-    try:
-        payload = jwt.decode(token, JWT_SECRET, algorithms=["HS256"])
-        user_id = payload.get("user_id")
-        user = await db.users.find_one({"id": user_id}, {"_id": 0, "password_hash": 0})
-        if not user:
-            await websocket.close(code=4001, reason="Invalid token")
-            return
-    except jwt.ExpiredSignatureError:
-        await websocket.close(code=4001, reason="Token expired")
-        return
-    except jwt.InvalidTokenError:
+    user = await authenticate_websocket(websocket.query_params.get("token"))
+    if not user:
         await websocket.close(code=4001, reason="Invalid token")
         return
     
@@ -1063,21 +1017,8 @@ async def liveblog_websocket(websocket: WebSocket, content_id: str):
     while editing; the ``liveblog`` router broadcasts entry_created /
     entry_updated / entry_deleted / entry_published / entry_unpublished
     events to every subscriber via this socket."""
-    token = websocket.query_params.get("token")
-    if not token:
-        await websocket.close(code=4001, reason="Missing authentication token")
-        return
-    try:
-        payload = jwt.decode(token, JWT_SECRET, algorithms=["HS256"])
-        user_id = payload.get("user_id")
-        user = await db.users.find_one({"id": user_id}, {"_id": 0, "password_hash": 0})
-        if not user:
-            await websocket.close(code=4001, reason="Invalid token")
-            return
-    except jwt.ExpiredSignatureError:
-        await websocket.close(code=4001, reason="Token expired")
-        return
-    except Exception:
+    user = await authenticate_websocket(websocket.query_params.get("token"))
+    if not user:
         await websocket.close(code=4001, reason="Invalid token")
         return
 
@@ -1116,12 +1057,7 @@ async def inbox_websocket(websocket: WebSocket):
     ends up in the "while you were away" bundle.
     """
     from services import inbox as inbox_svc
-    token = websocket.query_params.get("token")
-    try:
-        payload = jwt.decode(token or "", JWT_SECRET, algorithms=["HS256"])
-        user = await db.users.find_one({"id": payload.get("user_id")}, {"_id": 0, "id": 1})
-    except Exception:
-        user = None
+    user = await authenticate_websocket(websocket.query_params.get("token"))
     if not user:
         await websocket.close(code=4001, reason="Invalid token")
         return
@@ -1172,12 +1108,7 @@ async def inbox_websocket(websocket: WebSocket):
 async def team_calls_websocket(websocket: WebSocket):
     """Ringing, joining and the WebRTC handshake for internal calls."""
     from services import team_calls
-    token = websocket.query_params.get("token")
-    try:
-        payload = jwt.decode(token or "", JWT_SECRET, algorithms=["HS256"])
-        user = await db.users.find_one({"id": payload.get("user_id")}, {"_id": 0, "password": 0, "password_hash": 0})
-    except Exception:
-        user = None
+    user = await authenticate_websocket(websocket.query_params.get("token"))
     if not user:
         await websocket.close(code=4001, reason="Invalid token")
         return
@@ -1235,16 +1166,7 @@ async def call_signaling_websocket(websocket: WebSocket, room_id: str):
 
     # Validate host via JWT
     if role == "host":
-        if not token:
-            await websocket.close(code=4001, reason="Missing token")
-            return
-        try:
-            payload = jwt.decode(token, JWT_SECRET, algorithms=["HS256"])
-            user_id = payload.get("user_id")
-            if not user_id:
-                await websocket.close(code=4001, reason="Invalid token")
-                return
-        except Exception:
+        if not await authenticate_websocket(token):
             await websocket.close(code=4001, reason="Invalid token")
             return
     elif role == "caller":

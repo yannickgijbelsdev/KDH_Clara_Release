@@ -10,7 +10,7 @@ from argon2.exceptions import VerificationError, InvalidHashError
 
 from database import db, JWT_SECRET, JWT_ALGORITHM, JWT_EXPIRATION_HOURS
 
-security = HTTPBearer()
+security = HTTPBearer(auto_error=False)
 
 
 _ph = PasswordHasher()  # Argon2id, random 16-byte salt per hash
@@ -105,20 +105,25 @@ def generate_temp_password() -> str:
     return secrets.token_urlsafe(12)
 
 
-async def get_current_user(request: Request, credentials: HTTPAuthorizationCredentials = Depends(security)):
-    payload = decode_token(credentials.credentials)
+async def resolve_access_token(token: str) -> dict:
+    """The user behind a session access token, or HTTPException.
+
+    The same rules apply everywhere a token comes in (header, websocket,
+    signed file link): only `access` tokens bound to a live session, not the
+    temporary 2FA or purpose tokens, and not for a blocked user. 2FA
+    enrolment is checked by the callers, because the setup flow itself is
+    allowed without it.
+    """
+    payload = decode_token(token)
     if payload.get('purpose') or payload.get('type') != 'access' or not payload.get('session_id'):
         # Only session-bound access tokens are accepted (2FA step-up / refresh / legacy tokens are not)
         raise HTTPException(status_code=401, detail="Invalid token")
     user = await db.users.find_one({"id": payload['user_id']}, {"_id": 0})
     if not user:
         raise HTTPException(status_code=401, detail="User not found")
-    # Check if user is blocked
     if user.get('is_blocked'):
         raise HTTPException(status_code=403, detail="Account is blocked. Contact your administrator.")
-    # Check if session was terminated
-    session_id = payload.get('session_id')
-    session = await db.sessions.find_one({"id": session_id}, {"_id": 0, "active": 1, "expires_at": 1})
+    session = await db.sessions.find_one({"id": payload['session_id']}, {"_id": 0, "active": 1, "expires_at": 1})
     if not session or not session.get("active", True) or session.get("expires_at", "") < datetime.now(timezone.utc).isoformat():
         raise HTTPException(status_code=401, detail="Session expired or terminated")
     # Check impersonation: verify the impersonating admin still has an active session.
@@ -134,12 +139,8 @@ async def get_current_user(request: Request, credentials: HTTPAuthorizationCrede
         )
         if admin_user is None or admin_user.get('is_blocked'):
             raise HTTPException(status_code=401, detail="Impersonation session expired")
-    # Mandatory 2FA: block everything except the 2FA setup flow until enrolled
     user['totp_enabled'] = bool(user.get('totp_enabled') and user.get('totp_secret'))
-    if not user['totp_enabled'] and not impersonated_by:
-        path = request.url.path
-        if not any(path.startswith(p) for p in MFA_SETUP_ALLOWED_PREFIXES):
-            raise HTTPException(status_code=403, detail="2FA_SETUP_REQUIRED: set up two-factor authentication first.")
+    user['_impersonated'] = bool(impersonated_by)
     for field in SENSITIVE_USER_FIELDS:
         user.pop(field, None)
     # Ensure is_network_admin field exists (defaults to False)
@@ -155,6 +156,43 @@ async def get_current_user(request: Request, credentials: HTTPAuthorizationCrede
     if user.get('is_system_admin'):
         user['is_network_admin'] = True
     return user
+
+
+def _two_factor_done(user: dict) -> bool:
+    return user['totp_enabled'] or user['_impersonated']
+
+
+async def get_current_user(request: Request, credentials: HTTPAuthorizationCredentials = Depends(security)):
+    if not credentials or not credentials.credentials:
+        raise HTTPException(status_code=401, detail="Not authenticated", headers={"WWW-Authenticate": "Bearer"})
+    user = await resolve_access_token(credentials.credentials)
+    # Mandatory 2FA: block everything except the 2FA setup flow until enrolled
+    if not _two_factor_done(user):
+        path = request.url.path
+        if not any(path.startswith(p) for p in MFA_SETUP_ALLOWED_PREFIXES):
+            raise HTTPException(status_code=403, detail="2FA_SETUP_REQUIRED: set up two-factor authentication first.")
+    user.pop('_impersonated', None)
+    return user
+
+
+async def validate_query_token(token: str) -> dict:
+    """For links that carry the token in the URL (?auth=, ?token=): same rules
+    as get_current_user, and 2FA must be set up. Raises HTTPException."""
+    if not token:
+        raise HTTPException(status_code=401, detail="Authentication required")
+    user = await resolve_access_token(token)
+    if not _two_factor_done(user):
+        raise HTTPException(status_code=403, detail="2FA_SETUP_REQUIRED: set up two-factor authentication first.")
+    user.pop('_impersonated', None)
+    return user
+
+
+async def authenticate_websocket(token: str):
+    """The user for a websocket token, or None (close the socket with 4001)."""
+    try:
+        return await validate_query_token(token)
+    except HTTPException:
+        return None
 
 
 async def require_network_admin(current_user: dict = Depends(get_current_user)):

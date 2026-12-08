@@ -69,7 +69,7 @@ class SecurityHeadersMiddleware(BaseHTTPMiddleware):
 
         # Skip CSP on file streaming endpoints — they often need cross-origin
         path = request.url.path
-        is_file = path.startswith("/api/files/") or path.startswith("/uploads/")
+        is_file = path.startswith("/uploads/")
 
         # Public embed endpoints — external sites (grk.fm, mfy.fm, WordPress
         # widgets) load these as <img src>/<script>/<fetch> from a different
