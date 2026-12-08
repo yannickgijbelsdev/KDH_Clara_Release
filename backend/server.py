@@ -35,6 +35,7 @@ from services.rds_scheduler import rds_scheduler
 from services.radioplayer_scheduler import radioplayer_scheduler
 from services.shoutcast import ShoutcastScheduler
 from services.rds_builder_scheduler import RDSBuilderScheduler
+from services.rds_sync_watchdog import rds_sync_watchdog
 from routers import (
     auth_router, teams_router, users_router, shows_router,
     content_router, wordpress_router, series_router,
@@ -1473,6 +1474,9 @@ async def startup_db_client():
     # Start the RDS Builder scheduler for text rotation
     await rds_builder_scheduler.start()
     logger.info("RDS Builder scheduler started (1s interval)")
+
+    # Force a refresh when the show cache stays out of sync with the calendar
+    await rds_sync_watchdog.start()
     
     # Start the Radioplayer auto-sync scheduler
     await radioplayer_scheduler.start()
@@ -1698,6 +1702,7 @@ async def shutdown_db_client():
     # Stop the RDS Builder scheduler
     await rds_builder_scheduler.stop()
     logger.info("RDS Builder scheduler stopped")
+    await rds_sync_watchdog.stop()
     
     # Stop the Radioplayer scheduler
     await radioplayer_scheduler.stop()

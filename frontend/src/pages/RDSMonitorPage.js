@@ -185,7 +185,7 @@ const Fact = ({ label, aside, children, testId }) => (
 );
 
 // Moved outside parent — React can now properly memo & diff
-const StationCard = memo(({ station, data, stationName, staleCountdown, showEndCountdown, scheduledTextCountdown }) => {
+const StationCard = memo(({ station, data, stationName, staleCountdown, showEndCountdown, scheduledTextCountdown, autoFixIn, fixing }) => {
   const isLive = data?.live_show?.title;
   const calendarLive = data?.calendar_live_show;
   const streamOnline = data?.now_playing?.online;
@@ -283,12 +283,18 @@ const StationCard = memo(({ station, data, stationName, staleCountdown, showEndC
         <div className="flex items-center gap-3 px-6 py-3 bg-amber-50 border-b border-amber-100">
           <div className="min-w-0 flex-1">
             <p className="text-[13px] font-medium text-amber-800">Cache out of sync</p>
-            {data?.cache_stale_reason && <p className="text-xs text-amber-700 truncate">{data.cache_stale_reason}</p>}
+            <p className="text-xs text-amber-700 truncate">
+              {[
+                data?.cache_stale_reason,
+                fixing ? 'Fixing…' : autoFixIn != null && (autoFixIn > 0 ? `fixing automatically in ${autoFixIn}s` : 'fixing…'),
+              ].filter(Boolean).join(' · ')}
+            </p>
           </div>
           <button
             type="button"
             onClick={() => window.dispatchEvent(new CustomEvent('force-refresh'))}
-            className="h-8 px-3.5 rounded-full bg-amber-500 text-white text-xs font-semibold hover:bg-amber-600"
+            disabled={fixing}
+            className="h-8 px-3.5 rounded-full bg-amber-500 text-white text-xs font-semibold hover:bg-amber-600 disabled:opacity-60"
           >
             Fix now
           </button>
@@ -528,21 +534,27 @@ const RDSMonitorPage = () => {
     }
   }, [fetchMonitorData, forceRefreshing]);
 
-  // Auto-sync: force refresh when cache is stale (throttled to 60s)
-  const lastAutoSyncRef = useRef(0);
+  // Auto-sync: when the cache stays out of sync for 15 seconds, force a refresh.
+  // The server runs the same check, so this mostly shows the countdown.
+  const AUTO_FIX_AFTER = 15000;
+  const [autoFixAt, setAutoFixAt] = useState(null);
+  const autoFixDelayRef = useRef(AUTO_FIX_AFTER);
+  const anyStale = !!monitorData?.stations && Object.values(monitorData.stations).some(s => s?.cache_stale);
   useEffect(() => {
-    if (!autoSync || !monitorData?.stations) return;
-
-    const anyStale = Object.values(monitorData.stations).some(s => s?.cache_stale);
-
-    if (anyStale && !forceRefreshing) {
-      const ts = Date.now();
-      if (ts - lastAutoSyncRef.current > 60000) {
-        lastAutoSyncRef.current = ts;
-        forceRefresh(true);
-      }
-    }
-  }, [monitorData, forceRefreshing, forceRefresh, autoSync]);
+    if (!autoSync || !anyStale) { setAutoFixAt(null); autoFixDelayRef.current = AUTO_FIX_AFTER; return; }
+    setAutoFixAt((at) => at || Date.now() + AUTO_FIX_AFTER);
+  }, [anyStale, autoSync]);
+  useEffect(() => {
+    if (!autoFixAt || forceRefreshing) return;
+    const t = setTimeout(() => {
+      // Still out of sync after this one? Wait twice as long, up to 5 minutes.
+      autoFixDelayRef.current = Math.min(autoFixDelayRef.current * 2, 5 * 60 * 1000);
+      setAutoFixAt(Date.now() + autoFixDelayRef.current);
+      forceRefresh(true);
+    }, Math.max(0, autoFixAt - Date.now()));
+    return () => clearTimeout(t);
+  }, [autoFixAt, forceRefreshing, forceRefresh]);
+  const autoFixIn = autoFixAt ? Math.max(0, Math.ceil((autoFixAt - Date.now()) / 1000)) : null;
 
   // Data refresh every 5 seconds (was 10s)
   useEffect(() => {
@@ -602,7 +614,7 @@ const RDSMonitorPage = () => {
             <button type="button" onClick={() => setAutoRefresh(!autoRefresh)} className={`h-8 px-3 rounded-full text-[12.5px] font-medium inline-flex items-center gap-1.5 ${autoRefresh ? 'bg-white text-zinc-900 shadow-sm' : 'text-zinc-500 hover:text-zinc-900'}`} data-testid="auto-refresh-toggle" title="Refresh every 5 seconds">
               <span className={`w-1.5 h-1.5 rounded-full ${autoRefresh ? 'bg-emerald-500 animate-pulse' : 'bg-zinc-400'}`} />{autoRefresh ? 'Live' : 'Paused'}
             </button>
-            <button type="button" onClick={() => setAutoSync(!autoSync)} className={`h-8 px-3 rounded-full text-[12.5px] font-medium inline-flex items-center gap-1.5 ${autoSync ? 'bg-white text-zinc-900 shadow-sm' : 'text-zinc-500 hover:text-zinc-900'}`} data-testid="auto-sync-toggle" title="Rebuild a stale show cache automatically">
+            <button type="button" onClick={() => setAutoSync(!autoSync)} className={`h-8 px-3 rounded-full text-[12.5px] font-medium inline-flex items-center gap-1.5 ${autoSync ? 'bg-white text-zinc-900 shadow-sm' : 'text-zinc-500 hover:text-zinc-900'}`} data-testid="auto-sync-toggle" title="Fix an out-of-sync show cache after 15 seconds">
               Auto-sync
             </button>
             <button type="button" onClick={fetchMonitorData} className="h-8 px-3 rounded-full text-[12.5px] font-medium text-zinc-600 hover:text-zinc-900 hover:bg-white" data-testid="manual-refresh" title="Refresh now">
@@ -643,6 +655,8 @@ const RDSMonitorPage = () => {
               staleCountdown={countdowns[st.code]}
               showEndCountdown={showEndCountdowns[st.code]}
               scheduledTextCountdown={scheduledTextCountdowns[st.code]}
+              autoFixIn={autoFixIn}
+              fixing={forceRefreshing}
             />
           ))}
         </div>
