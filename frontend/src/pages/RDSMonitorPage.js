@@ -3,19 +3,14 @@ import { useState, useEffect, useCallback, useRef, useMemo, memo } from 'react';
 import { useParams } from 'react-router-dom';
 import axios from 'axios';
 import {
-  Radio,
   RefreshCw,
-  Music,
-  Mic,
   Clock,
   AlertCircle,
   CheckCircle,
-  Calendar,
-  Volume2,
-  Timer,
 } from 'lucide-react';
 import { Button } from '../components/ui/button';
 import { getAuthToken } from '../lib/authToken';
+import LoadingSkeleton from '../components/shell/LoadingSkeleton';
 
 const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
 
@@ -25,17 +20,6 @@ const formatCountdown = (seconds) => {
   const mins = Math.floor(seconds / 60);
   const secs = Math.floor(seconds % 60);
   return `${mins}:${secs.toString().padStart(2, '0')}`;
-};
-
-const getItemTypeIcon = (type) => {
-  switch (type) {
-    case 'show_name': return <Radio className="w-4 h-4" />;
-    case 'now_playing': return <Music className="w-4 h-4" />;
-    case 'presenter_name': return <Mic className="w-4 h-4" />;
-    case 'scheduled_text': return <Calendar className="w-4 h-4" />;
-    case 'audio_trigger': return <Volume2 className="w-4 h-4" />;
-    default: return <Radio className="w-4 h-4" />;
-  }
 };
 
 const getItemTypeLabel = (type) => {
@@ -80,7 +64,7 @@ const TroubleshootButton = ({ station }) => {
         variant="outline"
         onClick={run}
         data-testid={`troubleshoot-btn-${station}`}
-        className="border-[#7380b6]/40 text-[#7380b6] hover:bg-[#7380b6]/10 h-7 px-2 text-xs"
+        className="h-6 px-2.5 rounded-full border-white/20 bg-transparent text-[11px] text-[#c3c9da] hover:bg-white/10 hover:text-white"
       >
         Troubleshoot
       </Button>
@@ -166,6 +150,40 @@ const TroubleshootButton = ({ station }) => {
   );
 };
 
+/** "HH:MM" today as a timestamp; an end before the start rolls over to tomorrow. */
+const clockToday = (hhmm, after) => {
+  if (!hhmm || !/^\d{1,2}:\d{2}/.test(hhmm)) return null;
+  const [h, m] = hhmm.split(':').map(Number);
+  const d = new Date();
+  d.setHours(h, m, 0, 0);
+  if (after && d.getTime() <= after) d.setDate(d.getDate() + 1);
+  return d.getTime();
+};
+
+const showProgress = (show) => {
+  const start = clockToday(show?.start_time);
+  const end = clockToday(show?.end_time, start);
+  if (!start || !end) return null;
+  return Math.min(1, Math.max(0, (Date.now() - start) / (end - start)));
+};
+
+/** Small level meter that moves while the stream is up. */
+const LevelMeter = ({ active }) => (
+  <span className={`rds-eq ${active ? '' : 'rds-eq-off'}`} aria-hidden="true">
+    <span /><span /><span /><span />
+  </span>
+);
+
+const Fact = ({ label, aside, children, testId }) => (
+  <div className="min-w-0 px-6 py-4" data-testid={testId}>
+    <div className="flex items-center justify-between gap-2 text-[11px] font-medium uppercase tracking-wider text-zinc-400">
+      <span>{label}</span>
+      {aside}
+    </div>
+    <div className="mt-1.5 text-[13.5px] text-zinc-800 min-w-0">{children}</div>
+  </div>
+);
+
 // Moved outside parent — React can now properly memo & diff
 const StationCard = memo(({ station, data, stationName, staleCountdown, showEndCountdown, scheduledTextCountdown }) => {
   const isLive = data?.live_show?.title;
@@ -195,194 +213,165 @@ const StationCard = memo(({ station, data, stationName, staleCountdown, showEndC
     ? (isLive ? data.live_show.title : (data?.now_playing?.song || '-'))
     : data?.current_text;
 
+  const show = calendarLive || (isLive ? data.live_show : null);
+  const progress = show ? showProgress(show) : null;
+  const presenters = isLive ? data.live_show.presenters || [] : [];
+
   return (
-    <div className="bg-white rounded-xl p-6 space-y-4">
-      {cacheStale && (
-        <div className="bg-amber-500/20 border border-amber-500/50 rounded-lg p-3 flex items-center gap-2">
-          <div className="flex-1">
-            <p className="text-amber-400 text-sm font-medium">Cache out of sync!</p>
-            <p className="text-amber-400/70 text-xs">{data?.cache_stale_reason}</p>
+    <div className="clara-card overflow-hidden flex flex-col" data-testid={`rds-station-${station}`}>
+      {/* What the receiver shows */}
+      <div className="rds-lcd relative px-6 pt-5 pb-6 text-[#e8ecf6]">
+        <div className="relative flex items-center gap-3">
+          <div className="min-w-0">
+            <p className="text-[15px] font-semibold truncate">{stationName}</p>
+            <p className="text-[10.5px] uppercase tracking-[0.16em] text-[#8a93ad]">{station}</p>
           </div>
-          <Button
-            size="sm"
-            variant="outline"
-            className="border-amber-500/50 text-amber-400 hover:bg-amber-500/20"
+          <div className="ml-auto flex items-center gap-2">
+            {rdsActive && !streamOnline && (
+              <span
+                className="h-6 px-2.5 rounded-full bg-amber-400/15 text-amber-300 text-[11px] font-medium inline-flex items-center"
+                title="The audio stream is offline — Clara keeps sending show name / static text"
+                data-testid={`stream-offline-badge-${station}`}
+              >
+                Stream offline
+              </span>
+            )}
+            {rdsActive ? (
+              <span
+                className="h-6 pl-2 pr-2.5 rounded-full bg-emerald-400/15 text-emerald-300 text-[11px] font-semibold inline-flex items-center gap-1.5"
+                title="The RDS scheduler is pushing updates to the API endpoints"
+                data-testid={`rds-status-online-${station}`}
+              >
+                <span className="relative inline-flex w-1.5 h-1.5">
+                  <span className="absolute inset-0 rounded-full bg-emerald-400 clara-ping" />
+                  <span className="relative w-1.5 h-1.5 rounded-full bg-emerald-400" />
+                </span>
+                On air
+              </span>
+            ) : (
+              <>
+                <span
+                  className="h-6 px-2.5 rounded-full bg-white/10 text-[#c3c9da] text-[11px] font-semibold inline-flex items-center"
+                  title="The RDS scheduler has not written an update recently"
+                  data-testid={`rds-status-offline-${station}`}
+                >
+                  Offline
+                </span>
+                <TroubleshootButton station={station} />
+              </>
+            )}
+          </div>
+        </div>
+
+        <div className="relative mt-6 flex items-end gap-4">
+          <div className="min-w-0 flex-1">
+            <div className="flex items-center gap-2 text-[10.5px] uppercase tracking-[0.16em] text-[#8a93ad]">
+              <span>{getItemTypeLabel(displayType)}</span>
+              {data?.scheduled_text_active && <span className="text-amber-300">· Scheduled text</span>}
+              {data?.audio_trigger_active && <span className="text-violet-300">· Audio trigger</span>}
+            </div>
+            <p key={displayText} className="rds-text-in mt-1.5 font-mono text-[22px] sm:text-[26px] font-semibold leading-tight truncate" data-testid={`${station}-current-text`}>
+              {displayText || '-'}
+            </p>
+            {presenters.length > 0 && <p className="mt-1 text-[13px] text-[#a3abc2] truncate">{presenters.join(', ')}</p>}
+          </div>
+          <LevelMeter active={streamOnline && rdsActive} />
+        </div>
+      </div>
+
+      {cacheStale && (
+        <div className="flex items-center gap-3 px-6 py-3 bg-amber-50 border-b border-amber-100">
+          <div className="min-w-0 flex-1">
+            <p className="text-[13px] font-medium text-amber-800">Cache out of sync</p>
+            {data?.cache_stale_reason && <p className="text-xs text-amber-700 truncate">{data.cache_stale_reason}</p>}
+          </div>
+          <button
+            type="button"
             onClick={() => window.dispatchEvent(new CustomEvent('force-refresh'))}
+            className="h-8 px-3.5 rounded-full bg-amber-500 text-white text-xs font-semibold hover:bg-amber-600"
           >
-            Fix
-          </Button>
+            Fix now
+          </button>
         </div>
       )}
 
-      {/* Station Header */}
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-3">
-          <div className={`w-12 h-12 rounded-xl flex items-center justify-center ${
-            station === 'mfy' ? 'bg-blue-500/20 text-blue-400' : 'bg-green-500/20 text-green-400'
-          }`}>
-            <Radio className="w-6 h-6" />
-          </div>
-          <div>
-            <h3 className="text-lg font-semibold text-zinc-900">{stationName}</h3>
-            <p className="text-sm text-zinc-400 uppercase">{station}</p>
-          </div>
-        </div>
-        <div className="flex items-center gap-2">
-          {rdsActive ? (
-            <span
-              className="flex items-center gap-1 text-green-400 text-sm"
-              title="The RDS scheduler is pushing updates to the API endpoints"
-              data-testid={`rds-status-online-${station}`}
-            >
-              Online
-            </span>
-          ) : (
-            <>
-              <span
-                className="flex items-center gap-1 text-[#7380b6] text-sm"
-                title="The RDS scheduler has not written an update recently"
-                data-testid={`rds-status-offline-${station}`}
-              >
-                Offline
-              </span>
-              <TroubleshootButton station={station} />
-            </>
-          )}
-          {rdsActive && !streamOnline && (
-            <span
-              className="flex items-center gap-1 text-amber-500 text-xs px-2 py-0.5 rounded-full bg-amber-500/10"
-              title="The audio stream is offline — Clara keeps sending show name / static text"
-              data-testid={`stream-offline-badge-${station}`}
-            >
-              Stream offline
+      {/* Live show with how far along it is */}
+      <div className="px-6 pt-5 pb-4 border-b border-zinc-100">
+        <div className="flex items-baseline justify-between gap-3">
+          <p className="text-[11px] font-medium uppercase tracking-wider text-zinc-400">Live show</p>
+          {showEndCountdown !== null && showEndCountdown > 0 && (
+            <span className={`text-xs tabular-nums ${showEndCountdown < 300 ? 'text-amber-600 font-medium' : 'text-zinc-500'}`}>
+              ends in {formatCountdown(showEndCountdown)}
             </span>
           )}
         </div>
-      </div>
-
-      {/* Current Output */}
-      <div className="bg-white rounded-lg p-4 border border-zinc-200">
-        <div className="flex items-center gap-2 mb-2">
-          {getItemTypeIcon(displayType)}
-          <span className="text-xs text-zinc-400 uppercase tracking-wider">
-            {getItemTypeLabel(displayType)}
-          </span>
-          {data?.scheduled_text_active && (
-            <span className="ml-auto px-2 py-0.5 bg-amber-500/20 text-amber-400 text-xs rounded">
-              Scheduled Active
-            </span>
-          )}
-          {data?.audio_trigger_active && (
-            <span className="ml-auto px-2 py-0.5 bg-purple-500/20 text-purple-400 text-xs rounded">
-              Audio Trigger
-            </span>
-          )}
-        </div>
-        <p className="text-2xl font-bold text-zinc-900 leading-tight" data-testid={`${station}-current-text`}>
-          {displayText || '-'}
-        </p>
-        {isLive && data.live_show.presenters?.length > 0 && (
-          <p className="text-sm text-zinc-400 mt-2">
-            {data.live_show.presenters.join(', ')}
-          </p>
+        {show ? (
+          <>
+            <div className="mt-1.5 flex items-baseline justify-between gap-3">
+              <p className="text-[15px] font-semibold text-zinc-900 truncate">{show.title}</p>
+              <p className="text-xs text-zinc-500 tabular-nums shrink-0">{show.start_time} – {show.end_time}</p>
+            </div>
+            {progress !== null && (
+              <div className="mt-3 h-1.5 rounded-full bg-zinc-100 overflow-hidden">
+                <div className="h-full rounded-full bg-[#7380b6] transition-[width] duration-700" style={{ width: `${Math.round(progress * 100)}%` }} />
+              </div>
+            )}
+            {calendarLive && !isLive && <p className="mt-2 text-xs text-amber-600">Cache not updated</p>}
+            {!calendarLive && isLive && <p className="mt-2 text-xs text-amber-600">Show ended (cache stale)</p>}
+          </>
+        ) : (
+          <p className="mt-1.5 text-sm text-zinc-500">No live show right now</p>
         )}
       </div>
 
-      {/* Status Grid */}
-      <div className="grid grid-cols-2 gap-3">
-        {/* Live Show */}
-        <div className="bg-white rounded-lg p-3 border border-zinc-200">
-          <div className="flex items-center justify-between text-zinc-400 text-xs mb-1">
-            <div className="flex items-center gap-2">
-              Live Show
-            </div>
-            {showEndCountdown !== null && showEndCountdown > 0 && (
-              <div className={`flex items-center gap-1 ${showEndCountdown < 300 ? 'text-amber-400' : 'text-zinc-500'}`}>
-                <span>ends in {formatCountdown(showEndCountdown)}</span>
-              </div>
-            )}
-          </div>
-          {calendarLive ? (
-            <div>
-              <p className="text-sm font-medium text-zinc-900 truncate">{calendarLive.title}</p>
-              <p className="text-xs text-zinc-500">{calendarLive.start_time} - {calendarLive.end_time}</p>
-              {!isLive && (
-                <p className="text-xs text-amber-400 mt-1">
-                  Cache not updated
-                </p>
+      <div className="flex-1 flex flex-col">
+        <div className="flex-1 grid grid-cols-2 divide-x divide-zinc-100">
+          <Fact
+            label="Now playing"
+            testId={`${station}-now-playing`}
+            aside={isStale
+              ? <span className="normal-case tracking-normal text-amber-600">stale</span>
+              : staleCountdown !== null && staleCountdown > 0 && (
+                <span className={`normal-case tracking-normal tabular-nums ${staleCountdown < 120 ? 'text-amber-600' : ''}`}>{formatCountdown(staleCountdown)}</span>
               )}
-            </div>
-          ) : isLive ? (
-            <div>
-              <p className="text-sm font-medium text-zinc-900 truncate">{data.live_show.title}</p>
-              <p className="text-xs text-zinc-500">{data.live_show.start_time} - {data.live_show.end_time}</p>
-              <p className="text-xs text-amber-400 mt-1">
-                Show ended (cache stale)
-              </p>
-            </div>
-          ) : (
-            <p className="text-sm text-zinc-500">No live show</p>
-          )}
+          >
+            <p className="truncate">{data?.now_playing?.song || '—'}</p>
+          </Fact>
+          <Fact label="Stream">
+            <p className={streamOnline ? 'text-emerald-700' : 'text-zinc-500'}>
+              {streamOnline ? 'Online' : 'Offline'}
+              {streamOnline && data?.now_playing?.listeners != null && (
+                <span className="text-zinc-500"> · {data.now_playing.listeners} listening</span>
+              )}
+            </p>
+          </Fact>
         </div>
-
-        {/* Now Playing */}
-        <div className="bg-white rounded-lg p-3 border border-zinc-200">
-          <div className="flex items-center justify-between text-zinc-400 text-xs mb-1">
-            <div className="flex items-center gap-2">
-              Now Playing
-              {isStale && <span className="text-amber-400">(stale)</span>}
-            </div>
-            {!isStale && staleCountdown !== null && staleCountdown > 0 && (
-              <div className={`flex items-center gap-1 ${staleCountdown < 120 ? 'text-amber-400' : 'text-zinc-500'}`}>
-                <Timer className="w-3 h-3" />
-                <span>{formatCountdown(staleCountdown)}</span>
-              </div>
+        <div className="flex-1 grid grid-cols-2 divide-x divide-zinc-100 border-t border-zinc-100">
+          <Fact
+            label="Scheduled text"
+            aside={scheduledTextCountdown !== null && scheduledTextCountdown > 0 && !data?.active_scheduled_text && (
+              <span className={`normal-case tracking-normal tabular-nums ${scheduledTextCountdown < 60 ? 'text-violet-600' : ''}`}>{formatCountdown(scheduledTextCountdown)}</span>
             )}
-          </div>
-          <p className="text-sm text-zinc-700 truncate">{data?.now_playing?.song || '-'}</p>
-        </div>
-
-        {/* Scheduled Text */}
-        <div className="bg-white rounded-lg p-3 border border-zinc-200">
-          <div className="flex items-center justify-between text-zinc-400 text-xs mb-1">
-            <div className="flex items-center gap-2">
-              Scheduled Text
-            </div>
-            {scheduledTextCountdown !== null && scheduledTextCountdown > 0 && !data?.active_scheduled_text && (
-              <div className={`flex items-center gap-1 ${scheduledTextCountdown < 60 ? 'text-purple-400 animate-pulse' : 'text-zinc-500'}`}>
-                <span>{formatCountdown(scheduledTextCountdown)}</span>
-              </div>
+          >
+            {data?.active_scheduled_text ? (
+              <>
+                <p className="truncate font-medium text-violet-700">{data.active_scheduled_text.text}</p>
+                <p className="text-xs text-emerald-600 mt-0.5">On air now</p>
+              </>
+            ) : data?.next_scheduled_text ? (
+              <>
+                <p className="truncate">{data.next_scheduled_text.text}</p>
+                <p className="text-xs text-zinc-500 mt-0.5">{data.next_scheduled_text.recurrence}</p>
+              </>
+            ) : (
+              <p className="text-zinc-500">None scheduled</p>
             )}
-          </div>
-          {data?.active_scheduled_text ? (
-            <div>
-              <p className="text-sm font-medium text-purple-400 truncate animate-pulse">{data.active_scheduled_text.text}</p>
-              <p className="text-xs text-green-400">LIVE NOW</p>
-            </div>
-          ) : data?.next_scheduled_text ? (
-            <div>
-              <p className="text-sm text-zinc-400 truncate">{data.next_scheduled_text.text}</p>
-              <p className="text-xs text-zinc-500">{data.next_scheduled_text.recurrence}</p>
-            </div>
-          ) : (
-            <p className="text-sm text-zinc-500">None scheduled</p>
-          )}
-        </div>
-
-        {/* Sequence Status */}
-        <div className="bg-white rounded-lg p-3 border border-zinc-200">
-          <div className="flex items-center gap-2 text-zinc-400 text-xs mb-1">
-            Sequence
-          </div>
-          {data?.sequence_enabled ? (
-            <span className="flex items-center gap-1 text-green-400 text-sm">
-              Enabled
-            </span>
-          ) : (
-            <span className="flex items-center gap-1 text-zinc-500 text-sm">
-              Disabled
-            </span>
-          )}
+          </Fact>
+          <Fact label="Sequence">
+            <p className={data?.sequence_enabled ? 'text-emerald-700' : 'text-zinc-500'}>
+              {data?.sequence_enabled ? 'Rotating' : 'Off'}
+            </p>
+          </Fact>
         </div>
       </div>
     </div>
@@ -589,13 +578,12 @@ const RDSMonitorPage = () => {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-white flex items-center justify-center">
-        <RefreshCw className="w-8 h-8 text-zinc-400 animate-spin" />
-      </div>
+      <LoadingSkeleton variant="cards" rows={2} />
     );
   }
 
   const hasStaleCache = monitorData?.stations && Object.values(monitorData.stations).some(s => s?.cache_stale);
+  const history = (monitorData?.history || []).filter((h) => h.item_type !== 'custom_text');
 
   return (
     <div>
@@ -603,8 +591,12 @@ const RDSMonitorPage = () => {
         {/* Toolbar */}
         <div className="flex items-center justify-between flex-wrap gap-3">
           <div className="flex items-center gap-2 text-[13px] text-zinc-500">
-            <span className="tabular-nums">{monitorData?.timestamp_formatted}</span>
-            {lastAutoSync && <span className="text-zinc-400">· synced {lastAutoSync.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}</span>}
+            <span className="tabular-nums">
+              {[
+                monitorData?.timestamp_formatted && `Updated ${monitorData.timestamp_formatted}`,
+                lastAutoSync && `synced ${lastAutoSync.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}`,
+              ].filter(Boolean).join(' · ')}
+            </span>
           </div>
           <div className="flex items-center gap-1 p-1 rounded-full bg-zinc-100">
             <button type="button" onClick={() => setAutoRefresh(!autoRefresh)} className={`h-8 px-3 rounded-full text-[12.5px] font-medium inline-flex items-center gap-1.5 ${autoRefresh ? 'bg-white text-zinc-900 shadow-sm' : 'text-zinc-500 hover:text-zinc-900'}`} data-testid="auto-refresh-toggle" title="Refresh every 5 seconds">
@@ -613,8 +605,8 @@ const RDSMonitorPage = () => {
             <button type="button" onClick={() => setAutoSync(!autoSync)} className={`h-8 px-3 rounded-full text-[12.5px] font-medium inline-flex items-center gap-1.5 ${autoSync ? 'bg-white text-zinc-900 shadow-sm' : 'text-zinc-500 hover:text-zinc-900'}`} data-testid="auto-sync-toggle" title="Rebuild a stale show cache automatically">
               Auto-sync
             </button>
-            <button type="button" onClick={fetchMonitorData} className="h-8 w-8 rounded-full text-zinc-500 hover:text-zinc-900 hover:bg-white inline-flex items-center justify-center" data-testid="manual-refresh" title="Refresh now">
-              <RefreshCw className="w-3.5 h-3.5" />
+            <button type="button" onClick={fetchMonitorData} className="h-8 px-3 rounded-full text-[12.5px] font-medium text-zinc-600 hover:text-zinc-900 hover:bg-white" data-testid="manual-refresh" title="Refresh now">
+              Refresh
             </button>
             <button type="button" onClick={() => forceRefresh(false)} disabled={forceRefreshing} className="h-8 px-3 rounded-full text-[12.5px] font-medium text-zinc-600 hover:text-zinc-900 hover:bg-white inline-flex items-center gap-1.5 disabled:opacity-50" data-testid="force-refresh-btn" title="Rebuild the show cache and RDS text now">
               Force refresh
@@ -638,7 +630,7 @@ const RDSMonitorPage = () => {
         )}
 
         {/* Station Cards */}
-        <div className={`grid grid-cols-1 ${stations.length > 1 ? 'lg:grid-cols-2' : ''} gap-6`}>
+        <div className={`grid grid-cols-1 ${stations.length > 1 ? 'xl:grid-cols-2' : 'max-w-3xl'} gap-5`}>
           {(stations.length > 0
             ? stations
             : Object.keys(monitorData?.stations || {}).map(code => ({ code, name: code.toUpperCase() }))
@@ -655,59 +647,39 @@ const RDSMonitorPage = () => {
           ))}
         </div>
 
-        {/* History Section */}
-        <div className="bg-white/80 backdrop-blur rounded-xl p-6">
-          <div className="flex items-center gap-2 mb-4">
-            <h2 className="text-lg font-semibold text-zinc-900">Recent Changes</h2>
-            <span className="text-sm text-zinc-500">
-              ({monitorData?.history?.filter(h => h.item_type !== 'custom_text')?.length || 0} entries)
-            </span>
+        {/* History */}
+        <section>
+          <div className="flex items-baseline gap-2 mb-3 px-1">
+            <h2 className="text-[15px] font-semibold text-zinc-900">Recent changes</h2>
+            <span className="text-xs text-zinc-400 tabular-nums">{history.length}</span>
           </div>
-
-          {monitorData?.history?.filter(h => h.item_type !== 'custom_text')?.length > 0 ? (
-            <div className="overflow-x-auto">
-              <table className="w-full">
-                <thead>
-                  <tr className="text-left text-xs text-zinc-500 uppercase tracking-wider border-b border-zinc-200">
-                    <th className="pb-3 pr-4">Time</th>
-                    <th className="pb-3 pr-4">Station</th>
-                    <th className="pb-3 pr-4">Type</th>
-                    <th className="pb-3 pr-4">Text</th>
-                    <th className="pb-3 pr-4">Presenters</th>
-                    <th className="pb-3">Reason</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-zinc-800">
-                  {monitorData.history.filter(h => h.item_type !== 'custom_text').slice(0, 20).map((entry, index) => (
-                    <tr key={entry.id || index} className="text-sm">
-                      <td className="py-3 pr-4 text-zinc-400 whitespace-nowrap">{entry.timestamp_formatted}</td>
-                      <td className="py-3 pr-4">
-                        <span className="px-2 py-0.5 rounded text-xs font-medium bg-zinc-100 text-zinc-700">
-                          {entry.station?.toUpperCase()}
-                        </span>
-                      </td>
-                      <td className="py-3 pr-4">
-                        <span className="flex items-center gap-1 text-zinc-600">
-                          {getItemTypeIcon(entry.item_type)}
-                          {getItemTypeLabel(entry.item_type)}
-                        </span>
-                      </td>
-                      <td className="py-3 pr-4 text-zinc-900 max-w-xs truncate">{entry.text}</td>
-                      <td className="py-3 pr-4 text-zinc-400 max-w-xs truncate">
-                        {entry.presenters?.length > 0 ? entry.presenters.join(', ') : '-'}
-                      </td>
-                      <td className="py-3 text-zinc-500">{entry.reason}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+          {history.length > 0 ? (
+            <ul className="clara-card divide-y divide-zinc-100 overflow-hidden clara-stagger" data-testid="rds-history">
+              {history.slice(0, 20).map((entry, index) => (
+                <li key={entry.id || index} className="flex items-center gap-4 px-5 py-3 text-sm">
+                  <span className="w-12 shrink-0 text-xs text-zinc-400 tabular-nums">{entry.timestamp_formatted}</span>
+                  <span className="w-20 shrink-0">
+                    <span className="inline-flex h-5 px-2 items-center rounded-full bg-zinc-100 text-[10.5px] font-semibold tracking-wide text-zinc-600">
+                      {entry.station?.toUpperCase()}
+                    </span>
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate text-zinc-900">{entry.text}</span>
+                    <span className="block text-xs text-zinc-400 truncate">
+                      {getItemTypeLabel(entry.item_type)}
+                      {entry.presenters?.length > 0 && ` · ${entry.presenters.join(', ')}`}
+                      {entry.reason && ` · ${entry.reason}`}
+                    </span>
+                  </span>
+                </li>
+              ))}
+            </ul>
           ) : (
-            <p className="text-zinc-500 text-center py-8">
-              No history yet. Changes will appear here as the RDS rotates.
-            </p>
+            <div className="clara-card px-6 py-10 text-center text-sm text-zinc-500">
+              No history yet. Changes show up here as the RDS rotates.
+            </div>
           )}
-        </div>
+        </section>
       </div>
     </div>
   );

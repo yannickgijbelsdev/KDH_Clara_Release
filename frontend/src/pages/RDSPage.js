@@ -220,7 +220,7 @@ export default function RDSPage() {
         onTab={change}
       />
 
-      {tab !== 'settings' && <OnAirStrip stations={stations} />}
+      {(tab === 'builder' || tab === 'scheduler') && <OnAirStrip stations={stations} />}
 
       {tab === 'receivers' ? <Receivers stations={stations} /> : <Active />}
     </div>
