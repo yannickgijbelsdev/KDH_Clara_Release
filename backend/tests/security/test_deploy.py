@@ -10,4 +10,5 @@ def test_deploy_endpoints_are_gone(client, tokens):
 
 def test_no_route_mentions_vdc():
     import server
-    assert not [r.path for r in server.app.routes if "vdc" in getattr(r, "path", "")]
+    from helpers import all_routes
+    assert not [r.path for r in all_routes(server.app) if "vdc" in getattr(r, "path", "")]
