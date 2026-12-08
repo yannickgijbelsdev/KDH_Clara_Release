@@ -60,7 +60,7 @@ class TestAuthenticatedRDSEndpoints:
         """Get authentication token and return headers"""
         login_response = requests.post(
             f"{BASE_URL}/api/auth/login",
-            json={"email": "yannick.gijbels@koodh.com", "password": "password123"}
+            json={"email": "yannick.gijbels@koodh.com", "password": os.environ.get("TEST_USER_PASSWORD", "")}
         )
         if login_response.status_code != 200:
             pytest.skip("Login failed - skipping authenticated tests")
@@ -183,7 +183,7 @@ class TestWordPressAudioFormat:
         """Get authentication token and return headers"""
         login_response = requests.post(
             f"{BASE_URL}/api/auth/login",
-            json={"email": "yannick.gijbels@koodh.com", "password": "password123"}
+            json={"email": "yannick.gijbels@koodh.com", "password": os.environ.get("TEST_USER_PASSWORD", "")}
         )
         if login_response.status_code != 200:
             pytest.skip("Login failed - skipping authenticated tests")

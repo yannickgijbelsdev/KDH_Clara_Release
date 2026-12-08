@@ -10,7 +10,7 @@ import os
 BASE_URL = os.environ.get('REACT_APP_BACKEND_URL', '').rstrip('/')
 
 # Test credentials
-NETWORK_ADMIN = {"email": "admkoodh@koodh.com", "password": os.environ.get("CLARA_TEST_ADMIN_PASSWORD", "")}
+NETWORK_ADMIN = {"email": os.environ.get("TEST_ADMIN_EMAIL", ""), "password": os.environ.get("TEST_ADMIN_PASSWORD", "")}
 
 # Main site IDs from context
 RADIOGROEP_MAIN_SITE_ID = "db23c31a-7776-4805-a4a5-bd019dd7c2be"

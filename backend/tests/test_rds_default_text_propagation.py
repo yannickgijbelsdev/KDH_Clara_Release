@@ -25,8 +25,8 @@ BASE_URL = os.environ.get("REACT_APP_BACKEND_URL", "").rstrip("/")
 MONGO_URL = os.environ.get("MONGO_URL", "mongodb://localhost:27017")
 DB_NAME = os.environ.get("DB_NAME", "test_database")
 
-ADMIN_EMAIL = "admkoodh@koodh.com"
-ADMIN_PASS = os.environ.get("CLARA_TEST_ADMIN_PASSWORD", "")
+ADMIN_EMAIL = os.environ.get("TEST_ADMIN_EMAIL", "")
+ADMIN_PASS = os.environ.get("TEST_ADMIN_PASSWORD", "")
 
 LEGACY_DEFAULTS = {"grk": "the feelgood station", "mfy": "altijd dichtbij"}
 

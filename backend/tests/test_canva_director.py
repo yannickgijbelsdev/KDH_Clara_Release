@@ -10,8 +10,8 @@ BASE_URL = os.environ.get('REACT_APP_BACKEND_URL', 'http://localhost:8001').rstr
 MAIN_SITE_ID = "9d51a9a0-90ea-41c5-8324-d240fedbd99c"  # clara-xml-server
 
 # Test credentials
-TEST_EMAIL = "admkoodh@koodh.com"
-TEST_PASSWORD = os.environ.get("CLARA_TEST_ADMIN_PASSWORD", "")
+TEST_EMAIL = os.environ.get("TEST_ADMIN_EMAIL", "")
+TEST_PASSWORD = os.environ.get("TEST_ADMIN_PASSWORD", "")
 
 
 @pytest.fixture(scope="module")

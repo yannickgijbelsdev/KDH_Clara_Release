@@ -24,7 +24,7 @@ def _login(email, pw):
 
 @pytest.fixture(scope="module")
 def admin():
-    return _login("admkoodh@koodh.com", os.environ.get("CLARA_TEST_ADMIN_PASSWORD", ""))
+    return _login(os.environ.get("TEST_ADMIN_EMAIL", ""), os.environ.get("TEST_ADMIN_PASSWORD", ""))
 
 
 @pytest.fixture(scope="module")

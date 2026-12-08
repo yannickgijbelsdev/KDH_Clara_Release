@@ -15,8 +15,8 @@ import time
 BASE_URL = os.environ.get('REACT_APP_BACKEND_URL', '').rstrip('/')
 
 # Test credentials from review request
-NETWORK_ADMIN_EMAIL = "admkoodh@koodh.com"
-NETWORK_ADMIN_PASSWORD = os.environ.get("CLARA_TEST_ADMIN_PASSWORD", "")
+NETWORK_ADMIN_EMAIL = os.environ.get("TEST_ADMIN_EMAIL", "")
+NETWORK_ADMIN_PASSWORD = os.environ.get("TEST_ADMIN_PASSWORD", "")
 MAIN_SITE_ID = "db23c31a-7776-4805-a4a5-bd019dd7c2be"
 
 # Expected endpoint groups from ENDPOINT_GROUPS dict

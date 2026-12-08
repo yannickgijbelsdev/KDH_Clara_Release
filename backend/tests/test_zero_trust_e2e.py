@@ -26,8 +26,8 @@ BASE = os.environ.get("ZT_TEST_BASE_URL", "http://localhost:8001").rstrip("/")
 # Generous timeouts for bcrypt-based login
 T = 60
 
-ADMIN_EMAIL = "admkoodh@koodh.com"
-ADMIN_PASS = os.environ.get("CLARA_TEST_ADMIN_PASSWORD", "")
+ADMIN_EMAIL = os.environ.get("TEST_ADMIN_EMAIL", "")
+ADMIN_PASS = os.environ.get("TEST_ADMIN_PASSWORD", "")
 LOCK_EMAIL = "locktest-zt@example.com"  # non-existing email
 
 

@@ -20,7 +20,7 @@ class TestDragDropMedia:
         # Login to get token
         response = self.session.post(f"{BASE_URL}/api/auth/login", json={
             "email": "yannick.gijbels@koodh.com",
-            "password": "password123"
+            "password": os.environ.get("TEST_USER_PASSWORD", "")
         })
         assert response.status_code == 200, f"Login failed: {response.text}"
         token = response.json().get("token")

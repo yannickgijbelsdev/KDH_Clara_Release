@@ -18,8 +18,8 @@ from datetime import timezone
 BASE_URL = os.environ.get('REACT_APP_BACKEND_URL', '').rstrip('/')
 
 # Test credentials
-TEST_EMAIL = "admkoodh@koodh.com"
-TEST_PASSWORD = os.environ.get("CLARA_TEST_ADMIN_PASSWORD", "")
+TEST_EMAIL = os.environ.get("TEST_ADMIN_EMAIL", "")
+TEST_PASSWORD = os.environ.get("TEST_ADMIN_PASSWORD", "")
 
 
 @pytest.fixture(scope="module")

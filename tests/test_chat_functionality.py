@@ -20,7 +20,7 @@ class TestChatAuthentication:
         """Get authentication token"""
         response = requests.post(f"{BASE_URL}/api/auth/login", json={
             "email": "demo@radio.com",
-            "password": "password123"
+            "password": os.environ.get("TEST_USER_PASSWORD", "")
         })
         assert response.status_code == 200, f"Login failed: {response.text}"
         data = response.json()
@@ -39,7 +39,7 @@ class TestChatAuthentication:
         """Test login with valid credentials"""
         response = requests.post(f"{BASE_URL}/api/auth/login", json={
             "email": "demo@radio.com",
-            "password": "password123"
+            "password": os.environ.get("TEST_USER_PASSWORD", "")
         })
         assert response.status_code == 200
         data = response.json()
@@ -55,7 +55,7 @@ class TestChatThreads:
         """Get authentication headers"""
         response = requests.post(f"{BASE_URL}/api/auth/login", json={
             "email": "demo@radio.com",
-            "password": "password123"
+            "password": os.environ.get("TEST_USER_PASSWORD", "")
         })
         assert response.status_code == 200
         token = response.json()["token"]
@@ -121,7 +121,7 @@ class TestChatMessages:
         """Get authentication headers"""
         response = requests.post(f"{BASE_URL}/api/auth/login", json={
             "email": "demo@radio.com",
-            "password": "password123"
+            "password": os.environ.get("TEST_USER_PASSWORD", "")
         })
         assert response.status_code == 200
         token = response.json()["token"]
@@ -203,7 +203,7 @@ class TestRealTimePolling:
         """Get authentication headers"""
         response = requests.post(f"{BASE_URL}/api/auth/login", json={
             "email": "demo@radio.com",
-            "password": "password123"
+            "password": os.environ.get("TEST_USER_PASSWORD", "")
         })
         assert response.status_code == 200
         token = response.json()["token"]
@@ -291,7 +291,7 @@ class TestPrivateAndGroupChats:
         """Get authentication headers"""
         response = requests.post(f"{BASE_URL}/api/auth/login", json={
             "email": "demo@radio.com",
-            "password": "password123"
+            "password": os.environ.get("TEST_USER_PASSWORD", "")
         })
         assert response.status_code == 200
         token = response.json()["token"]
@@ -362,7 +362,7 @@ class TestMessagePreviewContent:
         """Get authentication headers"""
         response = requests.post(f"{BASE_URL}/api/auth/login", json={
             "email": "demo@radio.com",
-            "password": "password123"
+            "password": os.environ.get("TEST_USER_PASSWORD", "")
         })
         assert response.status_code == 200
         token = response.json()["token"]

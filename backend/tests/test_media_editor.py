@@ -21,7 +21,7 @@ CREATED = []
 
 @pytest.fixture(scope="module")
 def s():
-    r = requests.post(f"{API}/auth/login", json={"email": "admkoodh@koodh.com", "password": os.environ.get("CLARA_TEST_ADMIN_PASSWORD", "")})
+    r = requests.post(f"{API}/auth/login", json={"email": os.environ.get("TEST_ADMIN_EMAIL", ""), "password": os.environ.get("TEST_ADMIN_PASSWORD", "")})
     if r.status_code != 200:
         pytest.skip("login failed")
     d = r.json()

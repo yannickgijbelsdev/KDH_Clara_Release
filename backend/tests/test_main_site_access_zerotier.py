@@ -10,8 +10,8 @@ import os
 BASE_URL = os.environ.get('REACT_APP_BACKEND_URL', '').rstrip('/')
 
 # Test credentials
-SYSTEM_ADMIN_EMAIL = "admkoodh@koodh.com"
-SYSTEM_ADMIN_PASSWORD = os.environ.get("CLARA_TEST_ADMIN_PASSWORD", "")
+SYSTEM_ADMIN_EMAIL = os.environ.get("TEST_ADMIN_EMAIL", "")
+SYSTEM_ADMIN_PASSWORD = os.environ.get("TEST_ADMIN_PASSWORD", "")
 
 # ZeroTier Monitor site ID
 ZEROTIER_SITE_ID = "8750b614-9b27-49a9-8da7-62380e5c46f8"

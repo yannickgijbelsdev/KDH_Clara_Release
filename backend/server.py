@@ -1309,6 +1309,9 @@ from middleware.no_cache_middleware import NoCacheMiddleware
 from middleware.security_headers import SecurityHeadersMiddleware
 app.add_middleware(FirewallMiddleware, jwt_secret=JWT_SECRET, jwt_algorithm=JWT_ALGORITHM)
 app.add_middleware(PermissionMiddleware, jwt_secret=JWT_SECRET, jwt_algorithm=JWT_ALGORITHM)
+# Runs before the permission check: X-Main-Site-ID must be a site the user belongs to
+from middleware.site_access import SiteAccessMiddleware
+app.add_middleware(SiteAccessMiddleware, jwt_secret=JWT_SECRET, jwt_algorithm=JWT_ALGORITHM)
 from middleware.audit_middleware import AuditMiddleware
 app.add_middleware(AuditMiddleware, jwt_secret=JWT_SECRET, jwt_algorithm=JWT_ALGORITHM)
 app.add_middleware(NoCacheMiddleware)

@@ -17,8 +17,8 @@ class TestClaraTestAgent:
     @pytest.fixture(autouse=True)
     def setup(self):
         """Setup test fixtures"""
-        self.admin_email = "admkoodh@koodh.com"
-        self.admin_password = os.environ.get("CLARA_TEST_ADMIN_PASSWORD", "")
+        self.admin_email = os.environ.get("TEST_ADMIN_EMAIL", "")
+        self.admin_password = os.environ.get("TEST_ADMIN_PASSWORD", "")
         self.token = None
         
     def get_auth_token(self):

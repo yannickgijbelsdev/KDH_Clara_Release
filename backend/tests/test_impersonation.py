@@ -13,8 +13,8 @@ if not BASE_URL:
                 BASE_URL = line.split("=", 1)[1].strip().rstrip("/")
                 break
 
-ADMIN_EMAIL = "admkoodh@koodh.com"
-ADMIN_PASSWORD = os.environ.get("CLARA_TEST_ADMIN_PASSWORD", "")
+ADMIN_EMAIL = os.environ.get("TEST_ADMIN_EMAIL", "")
+ADMIN_PASSWORD = os.environ.get("TEST_ADMIN_PASSWORD", "")
 TARGET_EMAIL = "yannick.gijbels@koodh.com"
 TARGET_PASSWORD = "test"
 SITE_SLUG = "radiogroep"

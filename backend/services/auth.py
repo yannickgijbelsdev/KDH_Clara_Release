@@ -164,23 +164,65 @@ async def require_network_admin(current_user: dict = Depends(get_current_user)):
     return current_user
 
 
+def _is_network_admin(user: dict) -> bool:
+    return bool(user.get("is_network_admin") or user.get("is_system_admin"))
+
+
+async def _site_role(request, user: dict):
+    """The user's role on the site in X-Main-Site-ID, or None outside a site."""
+    main_site_id = request.headers.get("X-Main-Site-ID") if request else None
+    if not main_site_id:
+        return None
+    access = await db.main_site_users.find_one(
+        {"user_id": user["id"], "main_site_id": main_site_id}, {"_id": 0, "role": 1}
+    )
+    return (access or {}).get("role", "")
+
+
+async def _has_route_permission(request, user: dict, action: str = None) -> bool:
+    """Does the user's role on this site grant the route's feature + action?
+
+    The action defaults to the one the HTTP method stands for. An explicit
+    `admin` action on a feature (e.g. content_library.admin) also counts.
+    """
+    if not request or not request.headers.get("X-Main-Site-ID"):
+        return False
+    from middleware.permission_middleware import METHOD_TO_ACTION, feature_for_path
+    from services.permissions import get_user_permissions, has_permission
+    feature = feature_for_path(request.url.path)
+    if not feature:
+        return False
+    permissions = await get_user_permissions(request, user)
+    return has_permission(permissions, feature, action or METHOD_TO_ACTION.get(request.method, "view"))
+
+
+async def _role_allows(request, user: dict, roles) -> bool:
+    if _is_network_admin(user):
+        return True
+    site_role = await _site_role(request, user)
+    return (site_role if site_role is not None else user.get("role")) in roles
+
+
 async def require_admin(request: Request = None, current_user: dict = Depends(get_current_user)):
-    # If the permission middleware already approved this request (role-based), allow it
-    if request and getattr(request.state, 'permission_approved', False):
+    """Admin on the current site (or, outside a site, the admin role).
+
+    A role that may create or edit a feature is not an admin of it; that
+    takes the admin role on the site or an explicit `<feature>.admin` right.
+    """
+    if await _role_allows(request, current_user, ("admin",)):
         return current_user
-    if current_user.get('role') != 'admin':
-        raise HTTPException(status_code=403, detail="Admin access required")
-    return current_user
+    if await _has_route_permission(request, current_user, "admin"):
+        return current_user
+    raise HTTPException(status_code=403, detail="Admin access required")
 
 
 async def require_editor_or_admin(request: Request = None, current_user: dict = Depends(get_current_user)):
     """Editors, News Admins, and Admins have full content editing access."""
-    # If the permission middleware already approved this request (role-based), allow it
-    if request and getattr(request.state, 'permission_approved', False):
+    if await _role_allows(request, current_user, ("admin", "news_admin", "editor")):
         return current_user
-    if current_user.get('role') not in ['admin', 'news_admin', 'editor']:
-        raise HTTPException(status_code=403, detail="Editor or admin access required")
-    return current_user
+    if await _has_route_permission(request, current_user):
+        return current_user
+    raise HTTPException(status_code=403, detail="Editor or admin access required")
 
 
 async def require_upload_access(current_user: dict = Depends(get_current_user)):
@@ -190,20 +232,20 @@ async def require_upload_access(current_user: dict = Depends(get_current_user)):
 
 async def require_can_approve_content(request: Request = None, current_user: dict = Depends(get_current_user)):
     """Only Admins and News Admins can approve/reject content."""
-    if request and getattr(request.state, 'permission_approved', False):
+    if await _role_allows(request, current_user, ("admin", "news_admin")):
         return current_user
-    if current_user.get('role') not in ['admin', 'news_admin']:
-        raise HTTPException(status_code=403, detail="Content approval access required")
-    return current_user
+    if await _has_route_permission(request, current_user):
+        return current_user
+    raise HTTPException(status_code=403, detail="Content approval access required")
 
 
 async def require_can_edit_content(request: Request = None, current_user: dict = Depends(get_current_user)):
     """Editors, News Admins, Presenters, and Admins can manage content/media."""
-    if request and getattr(request.state, 'permission_approved', False):
+    if await _role_allows(request, current_user, ("admin", "news_admin", "editor", "presenter")):
         return current_user
-    if current_user.get('role') not in ['admin', 'news_admin', 'editor', 'presenter']:
-        raise HTTPException(status_code=403, detail="Content editing access required")
-    return current_user
+    if await _has_route_permission(request, current_user):
+        return current_user
+    raise HTTPException(status_code=403, detail="Content editing access required")
 
 
 async def check_show_assignment(show_id: str, user: dict) -> bool:

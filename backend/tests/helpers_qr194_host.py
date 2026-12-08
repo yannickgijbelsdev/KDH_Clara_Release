@@ -4,8 +4,8 @@ from dotenv import load_dotenv
 load_dotenv('/app/frontend/.env')
 BASE = os.environ["REACT_APP_BACKEND_URL"].rstrip("/")
 MAIN_SITE = "63154708-3320-444c-932d-aa3642b5090c"
-totp = subprocess.check_output(["python3", "/app/backend/scripts/totp_code.py", "admkoodh@koodh.com"]).decode().strip()
-r = requests.post(f"{BASE}/api/auth/login", json={"email": "admkoodh@koodh.com", "password": os.environ.get("CLARA_TEST_ADMIN_PASSWORD", ""), "totp_code": totp})
+totp = subprocess.check_output(["python3", "/app/backend/scripts/totp_code.py", os.environ.get("TEST_ADMIN_EMAIL", "")]).decode().strip()
+r = requests.post(f"{BASE}/api/auth/login", json={"email": os.environ.get("TEST_ADMIN_EMAIL", ""), "password": os.environ.get("TEST_ADMIN_PASSWORD", ""), "totp_code": totp})
 print("login", r.status_code)
 h = {"Authorization": f"Bearer {r.json()['token']}", "X-Main-Site-ID": MAIN_SITE}
 if sys.argv[1] == "create":

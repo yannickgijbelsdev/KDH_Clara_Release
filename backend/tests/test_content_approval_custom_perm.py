@@ -16,7 +16,7 @@ Covered:
 NOTE: In this environment the test user yannick.gijbels is actually a global
 `role=admin` and is `admin` in every main_site. To exercise the bug fix the
 test temporarily downgrades yannick's roles (global + site) to `editor` and
-restores them on teardown. Password comes from CLARA_TEST_ADMIN_PASSWORD (not `test`
+restores them on teardown. Password comes from TEST_ADMIN_PASSWORD (not `test`
 as in memory/test_credentials.md — flagged in the test report).
 """
 from __future__ import annotations
@@ -34,10 +34,10 @@ from pymongo import MongoClient
 BASE_URL = os.environ.get("BACKEND_TEST_URL", "http://localhost:8001").rstrip("/")
 API = f"{BASE_URL}/api"
 
-ADMIN_EMAIL = "admkoodh@koodh.com"
-ADMIN_PASS = os.environ.get("CLARA_TEST_ADMIN_PASSWORD", "")
+ADMIN_EMAIL = os.environ.get("TEST_ADMIN_EMAIL", "")
+ADMIN_PASS = os.environ.get("TEST_ADMIN_PASSWORD", "")
 MEMBER_EMAIL = "yannick.gijbels@koodh.com"
-MEMBER_PASS = os.environ.get("CLARA_TEST_ADMIN_PASSWORD", "")  # real DB password (see note above)
+MEMBER_PASS = os.environ.get("TEST_ADMIN_PASSWORD", "")  # real DB password (see note above)
 MAIN_SITE_SLUG = "radiogroep"
 MAIN_SITE_ID = "63154708-3320-444c-932d-aa3642b5090c"
 MEMBER_USER_ID = "6102f41f-3306-4449-bae6-28f64f97d916"

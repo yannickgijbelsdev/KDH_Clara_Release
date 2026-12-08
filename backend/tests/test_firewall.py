@@ -33,8 +33,8 @@ def get_base_url():
 BASE_URL = get_base_url()
 
 # Test credentials
-NETWORK_ADMIN_EMAIL = "admkoodh@koodh.com"
-NETWORK_ADMIN_PASSWORD = os.environ.get("CLARA_TEST_ADMIN_PASSWORD", "")
+NETWORK_ADMIN_EMAIL = os.environ.get("TEST_ADMIN_EMAIL", "")
+NETWORK_ADMIN_PASSWORD = os.environ.get("TEST_ADMIN_PASSWORD", "")
 MAIN_SITE_ID = "fc37cb22-b93e-4fc8-9d77-818b3af45d35"
 MAIN_SITE_SLUG = "radiogroep"
 

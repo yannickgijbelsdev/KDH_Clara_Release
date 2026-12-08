@@ -14,8 +14,8 @@ import pytest
 import requests
 
 BASE_URL = os.environ.get("REACT_APP_BACKEND_URL").rstrip("/")
-EMAIL = "admkoodh@koodh.com"
-PASSWORD = os.environ.get("CLARA_TEST_ADMIN_PASSWORD", "")
+EMAIL = os.environ.get("TEST_ADMIN_EMAIL", "")
+PASSWORD = os.environ.get("TEST_ADMIN_PASSWORD", "")
 DBNT_SITE_ID = "05bb673c-11eb-4932-9046-22697f89ab3e"
 DBNT_SLUG = "dbnt"
 

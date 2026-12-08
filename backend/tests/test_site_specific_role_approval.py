@@ -34,8 +34,8 @@ class TestSiteSpecificRoleApproval:
             try:
                 # Login as network admin to clean up
                 login_resp = self.session.post(f"{BASE_URL}/api/auth/login", json={
-                    "email": "admkoodh@koodh.com",
-                    "password": os.environ.get("CLARA_TEST_ADMIN_PASSWORD", "")
+                    "email": os.environ.get("TEST_ADMIN_EMAIL", ""),
+                    "password": os.environ.get("TEST_ADMIN_PASSWORD", "")
                 })
                 if login_resp.status_code == 200:
                     token = login_resp.json().get('token')
@@ -51,7 +51,7 @@ class TestSiteSpecificRoleApproval:
         """Login as Eddy Thijs (presenter globally, admin on DBNT site)"""
         response = self.session.post(f"{BASE_URL}/api/auth/login", json={
             "email": "eddy.thijs@grk.fm",
-            "password": os.environ.get("CLARA_TEST_PRESENTER_PASSWORD", "")
+            "password": os.environ.get("TEST_PRESENTER_PASSWORD", "")
         })
         assert response.status_code == 200, f"Login failed: {response.text}"
         user = response.json().get('user', {})
@@ -61,8 +61,8 @@ class TestSiteSpecificRoleApproval:
     def login_as_network_admin(self):
         """Login as network admin"""
         response = self.session.post(f"{BASE_URL}/api/auth/login", json={
-            "email": "admkoodh@koodh.com",
-            "password": os.environ.get("CLARA_TEST_ADMIN_PASSWORD", "")
+            "email": os.environ.get("TEST_ADMIN_EMAIL", ""),
+            "password": os.environ.get("TEST_ADMIN_PASSWORD", "")
         })
         assert response.status_code == 200, f"Login failed: {response.text}"
         return response.json().get('token')
@@ -70,7 +70,7 @@ class TestSiteSpecificRoleApproval:
     def login_as_yannick(self):
         """Login as Yannick (global admin)"""
         # Try known passwords
-        for password in ["password123", "test123", "admin123"]:
+        for password in [os.environ.get("TEST_USER_PASSWORD", ""), "test123", "admin123"]:
             response = self.session.post(f"{BASE_URL}/api/auth/login", json={
                 "email": "yannick.gijbels@koodh.com",
                 "password": password
@@ -103,7 +103,7 @@ class TestSiteSpecificRoleApproval:
         """Verify Eddy's global role is presenter"""
         response = self.session.post(f"{BASE_URL}/api/auth/login", json={
             "email": "eddy.thijs@grk.fm",
-            "password": os.environ.get("CLARA_TEST_PRESENTER_PASSWORD", "")
+            "password": os.environ.get("TEST_PRESENTER_PASSWORD", "")
         })
         assert response.status_code == 200
         user = response.json().get('user')
@@ -274,7 +274,7 @@ class TestSiteRoleEdgeCases:
         """Invalid site ID should still process (but may return empty or 200)"""
         response = self.session.post(f"{BASE_URL}/api/auth/login", json={
             "email": "eddy.thijs@grk.fm",
-            "password": os.environ.get("CLARA_TEST_PRESENTER_PASSWORD", "")
+            "password": os.environ.get("TEST_PRESENTER_PASSWORD", "")
         })
         token = response.json().get('token')
         
@@ -294,7 +294,7 @@ class TestSiteRoleEdgeCases:
         # Login as Eddy
         response = self.session.post(f"{BASE_URL}/api/auth/login", json={
             "email": "eddy.thijs@grk.fm",
-            "password": os.environ.get("CLARA_TEST_PRESENTER_PASSWORD", "")
+            "password": os.environ.get("TEST_PRESENTER_PASSWORD", "")
         })
         token = response.json().get('token')
         

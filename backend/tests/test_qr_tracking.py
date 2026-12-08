@@ -22,7 +22,7 @@ def _login(email, pw):
 @pytest.fixture(scope="module")
 def admin():
     s = requests.Session()
-    s.headers["Authorization"] = f"Bearer {_login('admkoodh@koodh.com', os.environ.get("CLARA_TEST_ADMIN_PASSWORD", ""))}"
+    s.headers["Authorization"] = f"Bearer {_login(os.environ.get("TEST_ADMIN_EMAIL", ""), os.environ.get("TEST_ADMIN_PASSWORD", ""))}"
     return s
 
 

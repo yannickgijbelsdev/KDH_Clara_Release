@@ -67,6 +67,23 @@ METHOD_TO_ACTION = {
 }
 
 
+def feature_for_path(path: str):
+    """The permission feature a route belongs to, or None."""
+    # Show management sub-routes (titles, studios) have their own feature
+    if "/shows/titles" in path or "/shows/studios" in path:
+        return "show_management"
+    # Content approval sub-routes map to `content_approval`, not the whole
+    # library, so admins can grant approve/reject rights on their own.
+    if path.startswith("/api/content/pending-approval") or path.startswith("/api/content/admin/pending-approval") or path.endswith("/approval"):
+        return "content_approval"
+    if "/rundown" in path:
+        return "rundown"
+    for prefix, feat in ROUTE_PERMISSIONS.items():
+        if path.startswith(prefix):
+            return feat
+    return None
+
+
 class PermissionMiddleware(BaseHTTPMiddleware):
     def __init__(self, app, jwt_secret: str, jwt_algorithm: str = "HS256"):
         super().__init__(app)
@@ -107,27 +124,7 @@ class PermissionMiddleware(BaseHTTPMiddleware):
         if method == "POST" and path.rstrip("/") == "/api/media":
             return await call_next(request)
 
-        # Find matching feature for this route
-        feature = None
-
-        # Check for show management sub-routes (titles, studios need show_management permission)
-        if "/shows/titles" in path or "/shows/studios" in path:
-            feature = "show_management"
-        # Content approval sub-routes map to the `content_approval` feature,
-        # not the generic `content_library` feature — this lets admins grant
-        # approve/reject rights via custom permissions without opening up the
-        # whole library.
-        elif path.startswith("/api/content/pending-approval") or path.startswith("/api/content/admin/pending-approval") or path.endswith("/approval"):
-            feature = "content_approval"
-        # Check for rundown-specific sub-routes (more specific match)
-        elif "/rundown" in path:
-            feature = "rundown"
-        else:
-            for prefix, feat in ROUTE_PERMISSIONS.items():
-                if path.startswith(prefix):
-                    feature = feat
-                    break
-
+        feature = feature_for_path(path)
         if not feature:
             return await call_next(request)
 
@@ -150,8 +147,11 @@ class PermissionMiddleware(BaseHTTPMiddleware):
             return await call_next(request)
 
         # Check if network admin (always allowed)
-        user = await db.users.find_one({"id": user_id}, {"_id": 0, "is_network_admin": 1, "email": 1})
-        if user and user.get("is_network_admin"):
+        user = await db.users.find_one(
+            {"id": user_id},
+            {"_id": 0, "is_network_admin": 1, "is_system_admin": 1, "is_primary_network_admin": 1, "email": 1},
+        )
+        if user and (user.get("is_network_admin") or user.get("is_system_admin") or user.get("is_primary_network_admin")):
             return await call_next(request)
 
         user_email = user.get("email", "") if user else ""
@@ -168,14 +168,14 @@ class PermissionMiddleware(BaseHTTPMiddleware):
             {"_id": 0, "role": 1, "custom_permissions": 1},
         )
         if not site_access:
-            return await call_next(request)
+            # SiteAccessMiddleware already refuses non-members; this is the backstop.
+            return JSONResponse(status_code=403, content={"detail": "You don't have access to this site"})
 
         role_slug = site_access.get("role", "viewer")
         overrides = site_access.get("custom_permissions") or {}
 
         # Admin role always has access
         if role_slug == "admin":
-            request.state.permission_approved = True
             return await call_next(request)
 
         # Look up role permissions
@@ -216,14 +216,12 @@ class PermissionMiddleware(BaseHTTPMiddleware):
 
         # Check primary feature permission
         if feature_perms.get(action, False):
-            request.state.permission_approved = True
             return await call_next(request)
 
         # Check alias features (e.g. "calendar" also grants access to "shows" and vice versa)
         for alias_feature in FEATURE_ALIASES.get(feature, []):
             alias_perms = permissions.get(alias_feature, {})
             if alias_perms.get(action, False):
-                request.state.permission_approved = True
                 return await call_next(request)
 
         # Everyone may remove their own media uploads.
@@ -237,5 +235,3 @@ class PermissionMiddleware(BaseHTTPMiddleware):
             status_code=403,
             content={"detail": f"You don't have {action} permission for {feature}"},
         )
-
-        return await call_next(request)

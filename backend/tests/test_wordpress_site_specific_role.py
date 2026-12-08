@@ -17,13 +17,13 @@ DBNT_MAIN_SITE_ID = "fc37cb22-b93e-4fc8-9d77-818b3af45d35"
 
 # Test users
 NETWORK_ADMIN = {
-    "email": "admkoodh@koodh.com",
-    "password": os.environ.get("CLARA_TEST_ADMIN_PASSWORD", "")
+    "email": os.environ.get("TEST_ADMIN_EMAIL", ""),
+    "password": os.environ.get("TEST_ADMIN_PASSWORD", "")
 }
 
 SITE_ADMIN_ON_DBNT = {
     "email": "eddy.thijs@grk.fm",
-    "password": os.environ.get("CLARA_TEST_PRESENTER_PASSWORD", ""),
+    "password": os.environ.get("TEST_PRESENTER_PASSWORD", ""),
     "global_role": "presenter",  
     "site_role_on_dbnt": "admin"  
 }

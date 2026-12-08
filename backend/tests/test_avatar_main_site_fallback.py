@@ -17,8 +17,8 @@ from io import BytesIO
 BASE_URL = os.environ.get('REACT_APP_BACKEND_URL', '').rstrip('/')
 
 # Test credentials from request
-NETWORK_ADMIN_EMAIL = "admkoodh@koodh.com"
-NETWORK_ADMIN_PASSWORD = os.environ.get("CLARA_TEST_ADMIN_PASSWORD", "")
+NETWORK_ADMIN_EMAIL = os.environ.get("TEST_ADMIN_EMAIL", "")
+NETWORK_ADMIN_PASSWORD = os.environ.get("TEST_ADMIN_PASSWORD", "")
 EDDY_THIJS_ID = "6cd6f3df-3f22-422d-ba07-5e33a045478e"
 DBNT_MAIN_SITE_ID = "fc37cb22-b93e-4fc8-9d77-818b3af45d35"
 

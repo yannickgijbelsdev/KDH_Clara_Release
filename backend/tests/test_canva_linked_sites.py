@@ -11,8 +11,8 @@ CANVA_SERVER_SITE_ID = "9d51a9a0-90ea-41c5-8324-d240fedbd99c"  # clara-xml-serve
 RADIOGROEP_SITE_ID = "db23c31a-7776-4805-a4a5-bd019dd7c2be"  # Radiogroep MFY/GRK (target site to link)
 
 # Test credentials
-TEST_EMAIL = "admkoodh@koodh.com"
-TEST_PASSWORD = os.environ.get("CLARA_TEST_ADMIN_PASSWORD", "")
+TEST_EMAIL = os.environ.get("TEST_ADMIN_EMAIL", "")
+TEST_PASSWORD = os.environ.get("TEST_ADMIN_PASSWORD", "")
 
 
 @pytest.fixture(scope="module")

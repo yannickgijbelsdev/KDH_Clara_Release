@@ -15,7 +15,7 @@ BASE_URL = os.environ.get('REACT_APP_BACKEND_URL', '').rstrip('/')
 
 # Test credentials
 ADMIN_EMAIL = "demo@radio.com"
-ADMIN_PASSWORD = "password123"
+ADMIN_PASSWORD = os.environ.get("TEST_USER_PASSWORD", "")
 
 # Test image file path
 TEST_IMAGE_PATH = "/tmp/test_featured.jpg"

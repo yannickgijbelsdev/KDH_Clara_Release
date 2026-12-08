@@ -37,8 +37,8 @@ DB_NAME = os.environ["DB_NAME"]
 # through Cloudflare. Timeouts + a small retry helper mitigate flakes.
 TIMEOUT = 120
 
-ADMIN_EMAIL = "admkoodh@koodh.com"
-ADMIN_PASSWORD = os.environ.get("CLARA_TEST_ADMIN_PASSWORD", "")
+ADMIN_EMAIL = os.environ.get("TEST_ADMIN_EMAIL", "")
+ADMIN_PASSWORD = os.environ.get("TEST_ADMIN_PASSWORD", "")
 MAIN_SITE_ID = "63154708-3320-444c-932d-aa3642b5090c"  # Radiogroep MFY/GRK
 
 _mongo = MongoClient(MONGO_URL)

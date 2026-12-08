@@ -13,8 +13,8 @@ import os
 BASE_URL = os.environ.get('REACT_APP_BACKEND_URL', '').rstrip('/')
 
 # Test credentials - Primary Network Admin
-PRIMARY_ADMIN_EMAIL = "admkoodh@koodh.com"
-PRIMARY_ADMIN_PASSWORD = os.environ.get("CLARA_TEST_ADMIN_PASSWORD", "")
+PRIMARY_ADMIN_EMAIL = os.environ.get("TEST_ADMIN_EMAIL", "")
+PRIMARY_ADMIN_PASSWORD = os.environ.get("TEST_ADMIN_PASSWORD", "")
 
 
 class TestNetworkAdminFeatures:

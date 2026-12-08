@@ -73,8 +73,8 @@ class TestAuthFlow:
     def auth_token(self):
         """Get authentication token for System Admin"""
         response = requests.post(f"{BASE_URL}/api/auth/login", json={
-            "email": "admkoodh@koodh.com",
-            "password": os.environ.get("CLARA_TEST_ADMIN_PASSWORD", "")
+            "email": os.environ.get("TEST_ADMIN_EMAIL", ""),
+            "password": os.environ.get("TEST_ADMIN_PASSWORD", "")
         })
         assert response.status_code == 200, f"Login failed: {response.text}"
         data = response.json()
@@ -87,7 +87,7 @@ class TestAuthFlow:
         user = auth_token["user"]
         
         # Verify this is the System Administrator user
-        assert user.get("email") == "admkoodh@koodh.com", f"Wrong email: {user.get('email')}"
+        assert user.get("email") == os.environ.get("TEST_ADMIN_EMAIL", ""), f"Wrong email: {user.get('email')}"
         assert user.get("name") == "System Administrator", f"Wrong name: {user.get('name')}"
         assert user.get("is_network_admin"), "Expected is_network_admin=True"
         
@@ -96,8 +96,8 @@ class TestAuthFlow:
     def test_login_response_has_cache_headers(self):
         """Verify POST /api/auth/login has anti-cache headers"""
         response = requests.post(f"{BASE_URL}/api/auth/login", json={
-            "email": "admkoodh@koodh.com",
-            "password": os.environ.get("CLARA_TEST_ADMIN_PASSWORD", "")
+            "email": os.environ.get("TEST_ADMIN_EMAIL", ""),
+            "password": os.environ.get("TEST_ADMIN_PASSWORD", "")
         })
         assert response.status_code == 200
         
@@ -154,8 +154,8 @@ class TestProtectedEndpointsCacheHeaders:
         """Create authenticated session"""
         session = requests.Session()
         response = session.post(f"{BASE_URL}/api/auth/login", json={
-            "email": "admkoodh@koodh.com",
-            "password": os.environ.get("CLARA_TEST_ADMIN_PASSWORD", "")
+            "email": os.environ.get("TEST_ADMIN_EMAIL", ""),
+            "password": os.environ.get("TEST_ADMIN_PASSWORD", "")
         })
         assert response.status_code == 200
         token = response.json()["token"]
@@ -202,8 +202,8 @@ class TestImpersonationValidation:
         """Create authenticated admin session"""
         session = requests.Session()
         response = session.post(f"{BASE_URL}/api/auth/login", json={
-            "email": "admkoodh@koodh.com",
-            "password": os.environ.get("CLARA_TEST_ADMIN_PASSWORD", "")
+            "email": os.environ.get("TEST_ADMIN_EMAIL", ""),
+            "password": os.environ.get("TEST_ADMIN_PASSWORD", "")
         })
         assert response.status_code == 200
         data = response.json()
@@ -265,8 +265,8 @@ class TestDomainManagerAccessible:
         """Create authenticated admin session"""
         session = requests.Session()
         response = session.post(f"{BASE_URL}/api/auth/login", json={
-            "email": "admkoodh@koodh.com",
-            "password": os.environ.get("CLARA_TEST_ADMIN_PASSWORD", "")
+            "email": os.environ.get("TEST_ADMIN_EMAIL", ""),
+            "password": os.environ.get("TEST_ADMIN_PASSWORD", "")
         })
         assert response.status_code == 200
         data = response.json()
@@ -294,8 +294,8 @@ class TestLicenseManagerAccessible:
         """Create authenticated admin session"""
         session = requests.Session()
         response = session.post(f"{BASE_URL}/api/auth/login", json={
-            "email": "admkoodh@koodh.com",
-            "password": os.environ.get("CLARA_TEST_ADMIN_PASSWORD", "")
+            "email": os.environ.get("TEST_ADMIN_EMAIL", ""),
+            "password": os.environ.get("TEST_ADMIN_PASSWORD", "")
         })
         assert response.status_code == 200
         data = response.json()

@@ -12,7 +12,7 @@ from pymongo import MongoClient
 load_dotenv('/app/backend/.env')
 load_dotenv('/app/frontend/.env')
 BASE_URL = os.environ.get("REACT_APP_BACKEND_URL").rstrip("/")
-ADMIN_EMAIL, ADMIN_PW = "admkoodh@koodh.com", os.environ.get("CLARA_TEST_ADMIN_PASSWORD", "")
+ADMIN_EMAIL, ADMIN_PW = os.environ.get("TEST_ADMIN_EMAIL", ""), os.environ.get("TEST_ADMIN_PASSWORD", "")
 UA = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/120.0 Safari/537.36"}
 
 mdb = MongoClient(os.environ['MONGO_URL'])[os.environ['DB_NAME']]

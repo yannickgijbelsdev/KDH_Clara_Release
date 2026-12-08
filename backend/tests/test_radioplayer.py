@@ -10,8 +10,8 @@ import os
 BASE_URL = os.environ.get('REACT_APP_BACKEND_URL', '').rstrip('/')
 
 # Test credentials
-ADMIN_EMAIL = "admkoodh@koodh.com"
-ADMIN_PASSWORD = os.environ.get("CLARA_TEST_ADMIN_PASSWORD", "")
+ADMIN_EMAIL = os.environ.get("TEST_ADMIN_EMAIL", "")
+ADMIN_PASSWORD = os.environ.get("TEST_ADMIN_PASSWORD", "")
 
 
 @pytest.fixture(scope="module")
@@ -83,7 +83,7 @@ class TestRadioplayerConfig:
         config_update = {
             "enabled": True,
             "username": "eddy.thijs@grk.fm",
-            "password": os.environ.get("CLARA_TEST_ADMIN_PASSWORD", ""),
+            "password": os.environ.get("TEST_ADMIN_PASSWORD", ""),
             "rpid": "056028",
             "country_code": "056",
             "ingest_base_url": "https://core-ingest.radioplayer.cloud",

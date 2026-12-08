@@ -18,8 +18,8 @@ TASK_SCHEDULER_SITE_SLUG = "project-manager"
 def auth_token():
     """Get authentication token for admin user (network_admin)"""
     response = requests.post(f"{BASE_URL}/api/auth/login", json={
-        "email": "admkoodh@koodh.com",
-        "password": os.environ.get("CLARA_TEST_ADMIN_PASSWORD", "")
+        "email": os.environ.get("TEST_ADMIN_EMAIL", ""),
+        "password": os.environ.get("TEST_ADMIN_PASSWORD", "")
     })
     assert response.status_code == 200, f"Login failed: {response.text}"
     return response.json()["token"]

@@ -14,8 +14,8 @@ import os
 BASE_URL = os.environ.get('REACT_APP_BACKEND_URL', '').rstrip('/')
 
 # Test credentials
-TEST_ADMIN_EMAIL = "admkoodh@koodh.com"
-TEST_ADMIN_PASSWORD = os.environ.get("CLARA_TEST_ADMIN_PASSWORD", "")
+TEST_ADMIN_EMAIL = os.environ.get("TEST_ADMIN_EMAIL", "")
+TEST_ADMIN_PASSWORD = os.environ.get("TEST_ADMIN_PASSWORD", "")
 
 # main_site_id for testing (main_site from the context)
 MAIN_SITE_ID = "db23c31a-7776-4805-a4a5-bd019dd7c2be"

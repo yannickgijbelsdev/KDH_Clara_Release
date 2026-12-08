@@ -10,8 +10,8 @@ import time
 BASE_URL = os.environ.get('REACT_APP_BACKEND_URL', '').rstrip('/')
 
 # Test credentials
-NETWORK_ADMIN_EMAIL = "admkoodh@koodh.com"
-NETWORK_ADMIN_PASSWORD = os.environ.get("CLARA_TEST_ADMIN_PASSWORD", "")
+NETWORK_ADMIN_EMAIL = os.environ.get("TEST_ADMIN_EMAIL", "")
+NETWORK_ADMIN_PASSWORD = os.environ.get("TEST_ADMIN_PASSWORD", "")
 
 # Pre-existing test data
 SERVER_SITE_ID = "9d51a9a0-90ea-41c5-8324-d240fedbd99c"

@@ -1115,10 +1115,11 @@ async def get_public_routes():
         {"_id": 0, "subdomain": 1, "target_path": 1, "route_type": 1, "label": 1}
     ).to_list(100)
     
-    # Also include site domain configs (koodh subdomains)
+    # Also include the koodh subdomains of sites. Only the name: which site
+    # sits behind it is nobody's business outside Clara.
     site_configs = await db.domain_configs.find(
         {"domain_type": "koodh"},
-        {"_id": 0, "subdomain": 1, "main_site_id": 1}
+        {"_id": 0, "subdomain": 1}
     ).to_list(500)
     
     return {

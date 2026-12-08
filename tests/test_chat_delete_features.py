@@ -19,7 +19,7 @@ class TestDeletePrivateChat:
         """Get authentication headers for demo user"""
         response = requests.post(f"{BASE_URL}/api/auth/login", json={
             "email": "demo@radio.com",
-            "password": "password123"
+            "password": os.environ.get("TEST_USER_PASSWORD", "")
         })
         assert response.status_code == 200, f"Login failed: {response.text}"
         token = response.json()["token"]
@@ -112,7 +112,7 @@ class TestDeleteIndividualMessages:
         """Get authentication headers"""
         response = requests.post(f"{BASE_URL}/api/auth/login", json={
             "email": "demo@radio.com",
-            "password": "password123"
+            "password": os.environ.get("TEST_USER_PASSWORD", "")
         })
         assert response.status_code == 200
         token = response.json()["token"]
@@ -179,7 +179,7 @@ class TestDeleteGroupChat:
         """Get authentication headers"""
         response = requests.post(f"{BASE_URL}/api/auth/login", json={
             "email": "demo@radio.com",
-            "password": "password123"
+            "password": os.environ.get("TEST_USER_PASSWORD", "")
         })
         assert response.status_code == 200
         token = response.json()["token"]
@@ -255,7 +255,7 @@ class TestMessageDeletionInPrivateChat:
         """Get authentication headers"""
         response = requests.post(f"{BASE_URL}/api/auth/login", json={
             "email": "demo@radio.com",
-            "password": "password123"
+            "password": os.environ.get("TEST_USER_PASSWORD", "")
         })
         assert response.status_code == 200
         token = response.json()["token"]
@@ -337,7 +337,7 @@ class TestDeleteEndpointValidation:
         """Get authentication headers"""
         response = requests.post(f"{BASE_URL}/api/auth/login", json={
             "email": "demo@radio.com",
-            "password": "password123"
+            "password": os.environ.get("TEST_USER_PASSWORD", "")
         })
         assert response.status_code == 200
         token = response.json()["token"]
