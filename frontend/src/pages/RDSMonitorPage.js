@@ -167,13 +167,6 @@ const showProgress = (show) => {
   return Math.min(1, Math.max(0, (Date.now() - start) / (end - start)));
 };
 
-/** Small level meter that moves while the stream is up. */
-const LevelMeter = ({ active }) => (
-  <span className={`rds-eq ${active ? '' : 'rds-eq-off'}`} aria-hidden="true">
-    <span /><span /><span /><span />
-  </span>
-);
-
 const Fact = ({ label, aside, children, testId }) => (
   <div className="min-w-0 px-6 py-4" data-testid={testId}>
     <div className="flex items-center justify-between gap-2 text-[11px] font-medium uppercase tracking-wider text-zinc-400">
@@ -263,8 +256,8 @@ const StationCard = memo(({ station, data, stationName, staleCountdown, showEndC
           </div>
         </div>
 
-        <div className="relative mt-6 flex items-end gap-4">
-          <div className="min-w-0 flex-1">
+        <div className="relative mt-6">
+          <div className="min-w-0">
             <div className="flex items-center gap-2 text-[10.5px] uppercase tracking-[0.16em] text-[#8a93ad]">
               <span>{getItemTypeLabel(displayType)}</span>
               {data?.scheduled_text_active && <span className="text-amber-300">· Scheduled text</span>}
@@ -275,7 +268,6 @@ const StationCard = memo(({ station, data, stationName, staleCountdown, showEndC
             </p>
             {presenters.length > 0 && <p className="mt-1 text-[13px] text-[#a3abc2] truncate">{presenters.join(', ')}</p>}
           </div>
-          <LevelMeter active={streamOnline && rdsActive} />
         </div>
       </div>
 
