@@ -54,7 +54,7 @@
   "test_credentials": {
     "network_admin": {
       "email": "admkoodh@koodh.com",
-      "password": "KYLovie13monx"
+      "password": "***"
     }
   },
   "seed_data_creation": "Test images created programmatically via canvas API during testing: 82MB PNG (random noise), 4.5MB JPEG (gradient), 2.24KB JPEG (solid color)",

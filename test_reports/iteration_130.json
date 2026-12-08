@@ -35,7 +35,7 @@
     "backend": "94% (16/17 tests passed, 1 transient 502 error)",
     "frontend": "100% (all UI elements verified)"
   },
-  "test_credentials": "admkoodh@koodh.com / KYLovie13monx (System Admin - WORKING)",
+  "test_credentials": "admkoodh@koodh.com / *** (System Admin - WORKING)",
   "seed_data_creation": "",
   "retest_needed": false,
   "should_main_agent_self_test": false,

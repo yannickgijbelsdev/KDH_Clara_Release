@@ -29,7 +29,7 @@
   },
   "test_credentials": {
     "email": "admkoodh@koodh.com",
-    "password": "KYLovie13monx"
+    "password": "***"
   },
   "seed_data_creation": "Created and deleted 'Test Wizard Site' (/test-wizard-site) for SetupWizard testing",
   "retest_needed": false,

@@ -15,7 +15,7 @@ MAIN_SITE_ID = "db23c31a-7776-4805-a4a5-bd019dd7c2be"
 
 # Test credentials
 NETWORK_ADMIN_EMAIL = "admkoodh@koodh.com"
-NETWORK_ADMIN_PASSWORD = "KYLovie13monx"
+NETWORK_ADMIN_PASSWORD = os.environ.get("CLARA_TEST_ADMIN_PASSWORD", "")
 PRESENTER_EMAIL = "testpresenter@test.com"
 PRESENTER_PASSWORD = "cWqapknVwbChAw3-"
 

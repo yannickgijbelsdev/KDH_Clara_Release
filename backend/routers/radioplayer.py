@@ -5,7 +5,9 @@ from pydantic import BaseModel
 from typing import Optional
 from database import db
 from services.auth import require_admin
+from services.security.encryption import encrypt_dict
 from services.radioplayer import (
+    SECRET_FIELDS,
     push_now_playing,
     auto_push_schedule_for_grk,
     get_radioplayer_config,
@@ -62,6 +64,7 @@ async def update_config(data: RadioplayerConfigUpdate, current_user: dict = Depe
     if data.api_key and data.api_key.startswith("..."):
         update_data["api_key"] = existing.get("api_key", "")
 
+    encrypt_dict(update_data, SECRET_FIELDS)
     await db.radioplayer_config.update_one(
         {},
         {"$set": update_data},

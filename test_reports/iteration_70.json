@@ -23,7 +23,7 @@
     "frontend": "100% (All P0 UI components working)"
   },
   "test_credentials": {
-    "network_admin": {"email": "admkoodh@koodh.com", "password": "KYLovie13monx"},
+    "network_admin": {"email": "admkoodh@koodh.com", "password": "***"},
     "presenter": {"email": "testpresenter@test.com", "password": "TestPassword123!"}
   },
   "seed_data_creation": "No new seed data - test tickets cleaned up after tests",

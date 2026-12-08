@@ -12,7 +12,7 @@ BASE_URL = os.environ.get('REACT_APP_BACKEND_URL', '').rstrip('/')
 NETWORK_ADMIN_EMAIL = "yannick.gijbels@koodh.com"
 NETWORK_ADMIN_PASSWORD = "test"
 SYSTEM_ADMIN_EMAIL = "admkoodh@koodh.com"
-SYSTEM_ADMIN_PASSWORD = "KYLovie13monx"
+SYSTEM_ADMIN_PASSWORD = os.environ.get("CLARA_TEST_ADMIN_PASSWORD", "")
 
 
 class TestFirewallEnableRack:

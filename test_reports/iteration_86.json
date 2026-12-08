@@ -44,8 +44,8 @@
     "frontend": "95% - Page functional, nav link not visible due to feature not being enabled"
   },
   "test_credentials": {
-    "network_admin": "admkoodh@koodh.com / KYLovie13monx",
-    "radioplayer_credentials": "eddy.thijs@grk.fm / KYLovie13monx (returns HTTP 403 - needs Radioplayer support verification)",
+    "network_admin": "admkoodh@koodh.com / ***",
+    "radioplayer_credentials": "eddy.thijs@grk.fm / *** (returns HTTP 403 - needs Radioplayer support verification)",
     "rpid": "056028",
     "main_site_slug": "radiogroep"
   },

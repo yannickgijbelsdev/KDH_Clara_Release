@@ -12,7 +12,7 @@ BASE_URL = os.environ.get('REACT_APP_BACKEND_URL', '').rstrip('/')
 
 # Test credentials - System Admin
 SYSTEM_ADMIN_EMAIL = "admkoodh@koodh.com"
-SYSTEM_ADMIN_PASSWORD = "KYLovie13monx"
+SYSTEM_ADMIN_PASSWORD = os.environ.get("CLARA_TEST_ADMIN_PASSWORD", "")
 
 # Known staging site ID from context
 STAGING_SITE_ID = "d144acc8-1843-4624-9832-93e35a4cd34e"

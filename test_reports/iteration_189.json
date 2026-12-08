@@ -39,7 +39,7 @@
   ],
   "updated_files": ["/app/backend/tests/test_security_hardening_iter189.py"],
   "success_rate": {"backend": "100% (15/15) - 1 functional bug found (double upload scan)", "frontend": "100% of requested flows work; design and minor issues listed"},
-  "test_credentials": "admkoodh@koodh.com / KYLovie13monx + TOTP works. yannick.gijbels@koodh.com / test FAILS (invalid credentials, pre-existing).",
+  "test_credentials": "admkoodh@koodh.com / *** + TOTP works. yannick.gijbels@koodh.com / test FAILS (invalid credentials, pre-existing).",
   "seed_data_creation": "None kept. Created and revoked TEST_ geo exceptions (ES) for yannick through the API and the UI, blocked and unblocked 203.0.113.77, set Yannick Test to BE+NL and restored it to BE, uploaded TEST_clean.png and deleted it (the EICAR upload was blocked). The US exceptions are untouched. A pre-existing 'TEST_QR article – image 1.png' media asset from an earlier iteration is still in the DB; I did not create it.",
   "retest_needed": true,
   "should_main_agent_self_test": true,

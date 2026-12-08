@@ -25,7 +25,7 @@
   "test_credentials": {
     "admin": {
       "email": "admkoodh@koodh.com",
-      "password": "KYLovie13monx"
+      "password": "***"
     },
     "task_scheduler_site_id": "90f0d458-977d-4bb7-a1c1-4c490f36c380",
     "task_scheduler_site_slug": "project-manager"

@@ -38,7 +38,7 @@
   ],
   "updated_files": ["/app/backend/tests/test_video_uploads_chunked.py"],
   "success_rate": {"backend": "95% (18/19 run; 1 skipped: audio-trigger router not mounted; 1 flaky timeout seen in 1 of 3 runs)", "frontend": "90% (3/3 flows functionally work; the RTE progress overlay is not visible to the user)"},
-  "test_credentials": "Admin admkoodh@koodh.com / KYLovie13monx works. Network admin yannick.gijbels@koodh.com / test returns 401 Invalid credentials, so /app/memory/test_credentials.md is stale for this user (DB role is 'editor').",
+  "test_credentials": "Admin admkoodh@koodh.com / *** works. Network admin yannick.gijbels@koodh.com / test returns 401 Invalid credentials, so /app/memory/test_credentials.md is stale for this user (DB role is 'editor').",
   "seed_data_creation": "Created and then deleted the content item TEST_liveblog_video_article (radiogroep site). Compressed test MP4s remain in S3 under videos/, liveblog/ and editor/videos/ (about 3 MB each). Cancelled the orphaned 'uploading' video_uploads rows.",
   "flaky_tests": ["test_small_article_target_not_upscaled: one 30s read timeout on GET poll (1 of 3 runs, environment stall)"],
   "retest_needed": true,

@@ -35,7 +35,7 @@
   },
   "test_credentials": {
     "email": "admkoodh@koodh.com",
-    "password": "KYLovie13monx",
+    "password": "***",
     "main_site_slug": "radiogroep"
   },
   "seed_data_creation": "Created various test files during backend tests (MP3, WAV, M4A, MP4, WebM, JPEG, PNG) - uploaded to S3 storage",

@@ -68,7 +68,7 @@
   "test_credentials": {
     "primary_network_admin": {
       "email": "admkoodh@koodh.com",
-      "password": "KYLovie13monx"
+      "password": "***"
     }
   },
   "notes": "All requested features working correctly. View mode toggle uses data-testid='view-mode-grid' and 'view-mode-list'. Network Admins button uses data-testid='network-admins-btn'. Add admin dialog uses data-testid='add-admin-dialog'. Permission toggles use data-testid='perm-toggle-{category_id}' and 'read-only-toggle'."

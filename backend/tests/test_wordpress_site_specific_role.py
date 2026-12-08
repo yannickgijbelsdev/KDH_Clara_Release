@@ -7,6 +7,7 @@ User: Deborah Baeten (or test user eddy.thijs@grk.fm)
 - Site role on DBNT: admin
 - Should be able to access WordPress settings when X-Main-Site-ID header is set
 """
+import os
 import pytest
 import requests
 import uuid
@@ -17,12 +18,12 @@ DBNT_MAIN_SITE_ID = "fc37cb22-b93e-4fc8-9d77-818b3af45d35"
 # Test users
 NETWORK_ADMIN = {
     "email": "admkoodh@koodh.com",
-    "password": "KYLovie13monx"
+    "password": os.environ.get("CLARA_TEST_ADMIN_PASSWORD", "")
 }
 
 SITE_ADMIN_ON_DBNT = {
     "email": "eddy.thijs@grk.fm",
-    "password": "8aP7QiJAKuouw-SM",
+    "password": os.environ.get("CLARA_TEST_PRESENTER_PASSWORD", ""),
     "global_role": "presenter",  
     "site_role_on_dbnt": "admin"  
 }

@@ -32,7 +32,7 @@
   },
   "test_credentials": {
     "email": "admkoodh@koodh.com",
-    "password": "KYLovie13monx"
+    "password": "***"
   },
   "seed_data_creation": "None - used existing source site db23c31a-7776-4805-a4a5-bd019dd7c2be",
   "retest_needed": false,

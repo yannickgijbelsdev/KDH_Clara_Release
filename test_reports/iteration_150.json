@@ -30,7 +30,7 @@
     "/app/backend/tests/test_clara_custom_and_recent_fixes.py (new)"
   ],
   "success_rate": {"backend": "100% (10/10 executed, 1 skipped)", "frontend": "100% smoke pass"},
-  "test_credentials": "admkoodh@koodh.com / KYLovie13monx (System Administrator)",
+  "test_credentials": "admkoodh@koodh.com / *** (System Administrator)",
   "seed_data_creation": "Created TEST_ClaraCustom main site (auto-cleaned in fixture teardown) with 1 httpbin.org API entry. Created+deleted one extra clara_custom_apis row.",
   "retest_needed": false,
   "main_agent_can_self_test": true,

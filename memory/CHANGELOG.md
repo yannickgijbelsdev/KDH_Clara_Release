@@ -56,7 +56,6 @@ Op ShowDetailPage klapte de "Send to Video Endpoint"-pill terug naar de neutrale
 - Frontend E2E — 12/12 Playwright assertions groen: pill label survives `page.reload()` en toont exact de endpoint-naam, `pick-endpoint-none` werkt.
 
 ### Deploy
-- VDC: `d8a81102-e6a9-4a36-94a1-88c8745af9e6` (pending approval).
 
 
 ## 2026-06-27 — Video Endpoint preview modal overflow fix
@@ -72,7 +71,6 @@ Custom-iframe preview (Video Endpoints → Vimeo GRK → 👁) puilde uit de rec
 - 14/14 frontend assertions (iteration_165) — verified in-browser: iframe rect 718×403.875 (16:9 exact) binnen modal 768×687.9 met 25px padding aan alle kanten, geen page horizontal overflow. Regressie op create-dialog: `.clara-video-preview` scope leaked niet.
 
 ### Deploy
-- VDC: `f9497c0c-f03f-4f2c-b1e5-b124b5cc610a` (pending approval).
 
 
 ## 2026-06-27 — Dynamic padding + per-output opt-in voor two-lines
@@ -99,7 +97,6 @@ Custom-iframe preview (Video Endpoints → Vimeo GRK → 👁) puilde uit de rec
 - Full regression: 121/121 executed groen (iter-164: 45 nieuw + 76 uit iter-161→163).
 
 ### Deploy
-- VDC: `eb00f008-27f6-458a-bae2-7df020ebcf47` (pending approval).
 
 
 ## 2026-06-27 — Now Playing artiest + titel op aparte regels
@@ -119,7 +116,6 @@ Moderne DAB/MagicRDS firmware rendert `\n` als fysieke line-break. Oudere receiv
 - Totaal RDS Settings regression: 74/74 executed groen (2 pre-existing skips unrelated).
 
 ### Deploy
-- VDC: `ef0c0e66-6c0a-42c3-8500-5390211ce250` (pending approval).
 
 
 ## 2026-06-27 — Per-station Now Playing casing selector
@@ -138,7 +134,6 @@ Bij mixed-mode kickte de `is_unformatted_title` safety net soms in en gaf de bui
 - 46/46 groen (iter-162: 30 nieuw + 16 regression uit iter-161).
 
 ### Deploy
-- VDC: `9f175ceb-85ee-4a35-bf11-fdde4d8b7467` (pending approval).
 
 
 ## 2026-06-27 — RDS Monitor volgt nu de editable Default show text
@@ -157,7 +152,6 @@ De feature van iteration 159 wijzigde alléén het `/api/rds/{station}/live` pla
 - Totaal: 16/16 groen (iteration_161). Regression + propagation + refinement gates allemaal covered.
 
 ### Deploy
-- VDC: `c82f9f18-4fa8-4c4c-bb08-beab4214985d` (pending approval).
 
 
 ## 2026-06-27 — Default show text (no live show) is nu editable via RDS Settings
@@ -174,7 +168,6 @@ Hardcoded `DEFAULT_STATION_NAMES = {'grk': 'the feelgood station', 'mfy': 'altij
 - `backend/tests/test_rds_default_show_text.py` — 7/7 pytest green (iteration_159). Verifieert DB-value → live endpoint output, fallback naar hardcoded map wanneer leeg, whitespace trim, live show heeft voorrang, en originele waardes gerestored na teardown.
 
 ### Deploy
-- VDC: `490cecf4-95a5-460f-bbd3-6763ec267ad7` (pending approval).
 
 
 ## 2026-06-27 — News API prefix-fallback voor truncated slug-URLs
@@ -192,7 +185,6 @@ Hardcoded `DEFAULT_STATION_NAMES = {'grk': 'the feelgood station', 'mfy': 'altij
 - `backend/tests/test_news_article_prefix_fallback.py` — 8/8 pytest cases green (iteration_158). Inclusief de exacte real-world slug uit de bug.
 
 ### Deploy
-- VDC: `5410cf1b-bd99-418c-aa96-fffa0c437733` (pending approval).
 
 
 ## 2026-06-27 — RDS Monitor Troubleshoot endpoint + UI
@@ -224,7 +216,6 @@ GRK stond op "Offline" in de RDS Monitor zonder uitleg waarom.
 - `backend/tests/test_rds_troubleshoot.py` — 9/9 pytest cases groen (1 skipped door non-admin lockout, niet feature-gerelateerd). Iteration_157.
 
 ### Deploy
-- VDC: `3cfb70da-dd1a-463b-b740-52d70bdb4aa8` (pending approval).
 
 
 ## 2026-06-27 — Liveblog timestamp timezone bugfix
@@ -243,7 +234,6 @@ Editor picked 20:06 Brussels → field showed 18:06 na re-open en API kreeg de v
 - Backend regressie 16/16 green (`test_liveblog_body_html.py` + `test_liveblog_publish_flow.py`), iteration_156.
 
 ### Deploy
-- VDC: `41aa44a0-22b9-4171-9967-fe6441370e43` (pending approval).
 
 
 ## 2026-06-27 — Liveblog timeline visuele polish
@@ -258,7 +248,6 @@ Editor picked 20:06 Brussels → field showed 18:06 na re-open en API kreeg de v
 - 16/16 pytest cases green (iteration_155, ~138s).
 
 ### Deploy
-- VDC auto-deploy: `3a880698-ec3a-48b7-8389-2499de8212e5` (pending approval).
 
 
 ## 2026-06-27 — Liveblog timeline rendered IN article body (consumer compat)
@@ -276,7 +265,6 @@ grk.fm (en mfy.fm/dbnt.be) renderen alléén het `body` HTML-veld uit de News AP
 - `backend/tests/test_liveblog_body_html.py` — 8 pytest cases, 100% green (123s): structuur, lege state, drafts-hidden, ended-header, video-embed + url, regression op featured caption + inline figcaption, unpublish.
 
 ### Deploy
-- VDC auto-deploy: `e544c64e-3f83-4ff6-af74-e2dd8884eb78` (pending approval).
 
 
 ## 2026-06-27 — Liveblog Save-as-draft root cause + auto-publish fix (P0)
@@ -298,7 +286,6 @@ Editors meldden dat de public News API niets toonde van entries die ze net hadde
 - `backend/tests/test_liveblog_publish_flow.py` — 8 pytest cases, 100% green (15.8s): auto-publish default, expliciete draft override, image-rights gate (single + bulk), public news endpoints zien wel/geen drafts, regressie op single publish endpoint 409.
 
 ### Deploy
-- VDC auto-deploy: `f2fece6b-f2bd-4871-94c8-845496e4ecb1` (pending approval).
 
 
 ## 2026-06-27 — S3 `/None/` cleanup admin endpoint
@@ -307,7 +294,6 @@ Editors meldden dat de public News API niets toonde van entries die ze net hadde
 - `POST /api/content/admin/cleanup-none-images?dry_run=true|false` (editor/admin, main-site scoped). Wist alleen velden die nog naar corrupt `/None/` of `/None_` paden wijzen op `featured_image{.s3_url,.url}`, `featured_image_url`, `image_url`, `cover_image_url`, `external_featured_image`, `imported_image_url`. Dry run by default; audit log bij echte cleanup.
 
 ### Deploy
-- VDC: `c3080c3e-3049-4f0f-b684-f1952bcaf583` (pending approval).
 
 
 ## 2026-06-07 — Image Copyright / Attribution enforcement (P0)

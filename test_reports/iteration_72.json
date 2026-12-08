@@ -36,7 +36,7 @@
   "test_credentials": {
     "network_admin": {
       "email": "admkoodh@koodh.com",
-      "password": "KYLovie13monx"
+      "password": "***"
     },
     "server_site_id": "9d51a9a0-90ea-41c5-8324-d240fedbd99c",
     "server_site_slug": "clara-xml-server"

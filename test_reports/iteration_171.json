@@ -43,7 +43,7 @@
   ],
   "updated_files": [],
   "success_rate": {"backend": "N/A (frontend only)", "frontend": "100% on review acceptance criteria (5/5 items)"},
-  "test_credentials": "admin: admkoodh@koodh.com / KYLovie13monx (works)",
+  "test_credentials": "admin: admkoodh@koodh.com / *** (works)",
   "seed_data_creation": "none",
   "retest_needed": false,
   "main_agent_can_self_test": true,

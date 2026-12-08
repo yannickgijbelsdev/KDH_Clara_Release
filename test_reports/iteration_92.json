@@ -49,7 +49,7 @@
   },
   "test_credentials": {
     "admin_email": "admkoodh@koodh.com",
-    "admin_password": "KYLovie13monx",
+    "admin_password": "***",
     "production_env_id": "found via GET /api/environments where is_default=true",
     "staging_env_id": "08ba8bd4-a1e1-437f-9ec9-d557f13cdb63",
     "staging_site_slug": "staging-radiogroep"

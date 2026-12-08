@@ -27,7 +27,7 @@ BASE = os.environ.get("ZT_TEST_BASE_URL", "http://localhost:8001").rstrip("/")
 T = 60
 
 ADMIN_EMAIL = "admkoodh@koodh.com"
-ADMIN_PASS = "KYLovie13monx"
+ADMIN_PASS = os.environ.get("CLARA_TEST_ADMIN_PASSWORD", "")
 LOCK_EMAIL = "locktest-zt@example.com"  # non-existing email
 
 

@@ -28,7 +28,7 @@
     "/app/backend/tests/test_rds_now_playing_case.py"
   ],
   "success_rate": {"backend": "100% (30/30 new + 16/16 regression = 46/46)", "frontend": "N/A (backend only)"},
-  "test_credentials": "admkoodh@koodh.com / KYLovie13monx (from /app/memory/test_credentials.md)",
+  "test_credentials": "admkoodh@koodh.com / *** (from /app/memory/test_credentials.md)",
   "seed_data_creation": "Autouse module-scope fixture `snapshot_case` snapshots now_playing_case for grk/mfy and the shoutcast_cache doc for grk; restores everything on teardown via PUT + direct mongo write. Individual tests transiently mutate shoutcast_cache.song_title/raw_song_title and rds_stations.now_playing_case; no leftovers on the shared preview env (verified post-run: grk/mfy now_playing_case='mixed', shoutcast_cache song_title back to real live value 'TOY DOLLS - Nelly The Elephant').",
   "retest_needed": false,
   "main_agent_can_self_test": true,

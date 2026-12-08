@@ -26,7 +26,7 @@
     "/app/backend/tests/test_rds_default_text_propagation.py"
   ],
   "success_rate": {"backend": "100% (16/16 — 7 iter-159 regression + 6 iter-160 propagation + 3 new iter-161 refinement)", "frontend": "N/A (backend only)"},
-  "test_credentials": "admkoodh@koodh.com / KYLovie13monx (from /app/memory/test_credentials.md)",
+  "test_credentials": "admkoodh@koodh.com / *** (from /app/memory/test_credentials.md)",
   "seed_data_creation": "The autouse module-scope fixture snapshots grk/mfy default_text + rds_builder_output docs + active rds_cached_rundowns, forces current_item_type='show_name' during the run, and restores all state on teardown (default_text via PUT, rds_builder_output via direct update, live rundowns re-activated). The 3 new tests each apply their own transient state (presenter_name / now_playing / cleared-empty) and restore before assertions. Post-run DB verification: rds_stations{grk,mfy}.default_text = legacy values; rds_builder_output{grk,mfy}.current_item_type='show_name'; 0 fixture leftovers in rds_cached_rundowns.",
   "retest_needed": false,
   "main_agent_can_self_test": true,

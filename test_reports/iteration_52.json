@@ -63,7 +63,7 @@
   "test_credentials": {
     "network_admin": {
       "email": "admkoodh@koodh.com",
-      "password": "KYLovie13monx",
+      "password": "***",
       "note": "User has exceeded 2FA skip limit - totp_skip_count >= 3"
     }
   },

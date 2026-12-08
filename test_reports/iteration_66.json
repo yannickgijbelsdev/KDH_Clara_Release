@@ -72,7 +72,7 @@
   "test_credentials": {
     "network_admin": {
       "email": "admkoodh@koodh.com",
-      "password": "KYLovie13monx"
+      "password": "***"
     }
   },
   "notes": "SMTP test connection will fail because no real SMTP server is configured - this is expected. The test verifies the endpoint returns proper response format. Frontend uses data-testid attributes consistently for testing. Console shows 405 errors for some favicon/resource requests but these don't affect functionality."

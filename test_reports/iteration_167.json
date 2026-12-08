@@ -38,7 +38,7 @@
     "/app/frontend/src/hooks/useMainSite.js (new, unblocks the frontend compile — see action items)"
   ],
   "success_rate": {"backend": "100% (19/19)", "frontend": "100% of admin smoke assertions on RoomBookings page + dialog + Ruimtes tab"},
-  "test_credentials": "admkoodh@koodh.com / KYLovie13monx (system admin — valid). Yannick's password 'test' in the test_credentials file DOES NOT match the DB — login returns 401 'Invalid credentials' because their password_changed_at is set to 2026-03-13. Testing agent worked around by seeding a fresh TEST_editor* user via pymongo + bcrypt for every non-admin test path (see fixtures in test_room_bookings.py).",
+  "test_credentials": "admkoodh@koodh.com / *** (system admin — valid). Yannick's password 'test' in the test_credentials file DOES NOT match the DB — login returns 401 'Invalid credentials' because their password_changed_at is set to 2026-03-13. Testing agent worked around by seeding a fresh TEST_editor* user via pymongo + bcrypt for every non-admin test path (see fixtures in test_room_bookings.py).",
   "seed_data_creation": "Per-run: 1 TEST_room, 1 TEST_editor1 user, 1 TEST_editor2 user, multiple TEST_booking_*, TEST_recurring_weekly + siblings, TEST_show_no_block, TEST_show_blocks (rejected), TEST_blocker_future. Autouse session fixture cleanup_test_data purges every `^TEST_` prefixed row in studios, room_bookings, shows and TEST_editor* users at both start and end of the suite — final DB is clean (verified: db.room_bookings.count_documents({'title': /^TEST_/}) == 0 after run).",
   "retest_needed": false,
   "main_agent_can_self_test": true,

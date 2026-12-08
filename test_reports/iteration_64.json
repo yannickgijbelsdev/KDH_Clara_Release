@@ -59,7 +59,7 @@
   "test_credentials": {
     "network_admin": {
       "email": "admkoodh@koodh.com",
-      "password": "KYLovie13monx"
+      "password": "***"
     }
   },
   "notes": "ZeroTier member fetching requires real ZeroTier Central API token. Without valid token, member/network endpoints correctly return 401. This is expected behavior, not a bug."

@@ -26,7 +26,7 @@
     "/app/backend/tests/test_custom_permissions.py (new)"
   ],
   "success_rate": {"backend": "100%", "frontend": "not tested"},
-  "test_credentials": "admin: admkoodh@koodh.com / KYLovie13monx. A disposable viewer user (TEST_custperm_<rand>@example.com / TestPass123!) is created and deleted by the test module.",
+  "test_credentials": "admin: admkoodh@koodh.com / ***. A disposable viewer user (TEST_custperm_<rand>@example.com / TestPass123!) is created and deleted by the test module.",
   "seed_data_creation": "Module-scope fixture creates one users doc + one main_site_users doc (role=viewer) in radiogroep via pymongo, teardown deletes both.",
   "retest_needed": false,
   "should_main_agent_self_test": false,

@@ -34,7 +34,7 @@
   },
   "test_credentials": {
     "email": "admkoodh@koodh.com",
-    "password": "KYLovie13monx"
+    "password": "***"
   },
   "seed_data_creation": "None - used existing custom roles in test database",
   "retest_needed": false,

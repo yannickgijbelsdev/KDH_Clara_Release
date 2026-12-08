@@ -29,7 +29,7 @@
     "backend": "100% (8/8)",
     "frontend": "not tested (backend-only request)"
   },
-  "test_credentials": "admkoodh@koodh.com / KYLovie13monx",
+  "test_credentials": "admkoodh@koodh.com / ***",
   "seed_data_creation": "Created one TEST_Liveblog_* content_item per pytest module run, flipped is_liveblog=true via PUT, then forced status=published / approval_status=approved directly in Mongo (the task description explicitly allowed this since publish-clara requires a featured image with rights). All entries + the article are torn down via the module-scoped fixture, so no leftover test data.",
   "retest_needed": false,
   "main_agent_can_self_test": true,

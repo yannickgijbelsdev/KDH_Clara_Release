@@ -18,7 +18,7 @@ PNG = "/tmp/at/s.png"
 
 @pytest.fixture(scope="module")
 def admin():
-    r = requests.post(f"{API}/auth/login", json={"email": "admkoodh@koodh.com", "password": "KYLovie13monx"}, timeout=30)
+    r = requests.post(f"{API}/auth/login", json={"email": "admkoodh@koodh.com", "password": os.environ.get("CLARA_TEST_ADMIN_PASSWORD", "")}, timeout=30)
     if r.status_code != 200:
         pytest.skip("admin login failed")
     return {"Authorization": f"Bearer {r.json()['token']}", "X-Main-Site-ID": MAIN_SITE}

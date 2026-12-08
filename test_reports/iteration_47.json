@@ -60,13 +60,13 @@
   "test_credentials": {
     "site_admin_on_dbnt": {
       "email": "eddy.thijs@grk.fm",
-      "password": "8aP7QiJAKuouw-SM",
+      "password": "***",
       "global_role": "presenter",
       "dbnt_site_role": "admin"
     },
     "network_admin": {
       "email": "admkoodh@koodh.com",
-      "password": "KYLovie13monx"
+      "password": "***"
     },
     "dbnt_main_site_id": "fc37cb22-b93e-4fc8-9d77-818b3af45d35"
   },

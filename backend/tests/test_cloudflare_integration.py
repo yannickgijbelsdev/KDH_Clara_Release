@@ -20,7 +20,7 @@ BASE_URL = os.environ.get('REACT_APP_BACKEND_URL', '').rstrip('/')
 
 # Test credentials
 SYSTEM_ADMIN_EMAIL = "admkoodh@koodh.com"
-SYSTEM_ADMIN_PASSWORD = "KYLovie13monx"
+SYSTEM_ADMIN_PASSWORD = os.environ.get("CLARA_TEST_ADMIN_PASSWORD", "")
 
 
 @pytest.fixture(scope="module")

@@ -38,7 +38,7 @@ Multi-environment SaaS platform for radio station management built with React fr
 ```
 
 ## Credentials
-- System Admin: admkoodh@koodh.com / KYLovie13monx
+- System Admin: admkoodh@koodh.com / ***
 - Network Admin: yannick.gijbels@koodh.com / test
 
 ## RDS Custom Stream Scheduler (Jun 2026)
@@ -85,16 +85,6 @@ Multi-environment SaaS platform for radio station management built with React fr
 - 2FA auto-fix moved from AUTO_FIXABLE to CONFIRM_FIXABLE — shows confirmation dialog with Skip/Enable 2FA buttons
 - Re-run scans button added to expanded view header (⟳) and footer ("Re-run") — resets all state and re-runs health + system scan
 - Component: `frontend/src/components/ClaraScanWidget.js`
-
-## VDC Deployment Module (Apr 2026)
-- Encrypted deployment of source code + MongoDB database to Clara Host VDC (https://vdc.koodh.com)
-- Encryption: RSA-4096 (key exchange) + AES-256-GCM (data encryption, 12-byte nonce)
-- Chunked upload: 4MB per chunk, background async processing
-- Backend: `backend/routers/vdc_deploy.py` — `/api/vdc-deploy/start`, `/api/vdc-deploy/status`
-- Frontend: `frontend/src/pages/Network/VDCDeployPanel.js` — accessible via More → Deploy to VDC
-- 6-step flow: Handshake → Public Key → Prepare Data → Init Session → Upload Chunks → Finalize
-- Real-time progress polling with phase indicators
-- Only accessible by system admins
 
 ## Backlog
 ### P0
@@ -144,7 +134,7 @@ Multi-environment SaaS platform for radio station management built with React fr
   - Wizard: `CreateMainSiteWizard.js` step "Clara Custom APIs" (`StepClaraCustom`) for adding/editing endpoint rows during site creation.
   - Dashboard: `frontend/src/pages/ClaraCustomPage.js` — lists APIs with live connectivity badges (green/red/yellow).
 - **Notification Broadcast System**: `/preview` page (`Network/NotificationBroadcast.js`) for composing network-wide alerts with severity styling and a live maintenance banner / email layout preview. Endpoints: `POST /api/notifications/broadcast`, preview helpers in `routers/notifications.py`. `MaintenanceBanner.js` component renders site-wide banners.
-- **Login Page redesign**: 4 HD fullscreen Nano Banana-generated animated scenes, centered logo, exact background colors. White background, no black edges, no "VDC Deploy" text.
+- **Login Page redesign**: 4 HD fullscreen Nano Banana-generated animated scenes, centered logo, exact background colors. White background, no black edges.
 - **Status icon styling**: White/outlined status icons in `ContentDetailPage.js` & content library replaced legacy color badges.
 
 ## 2026-05-14 — Wizard Runtime Error Fix
@@ -185,7 +175,6 @@ Tests:
 - Backend health: ✅ running
 - Encryption available: ✅ (verified via `/api/security/overview`)
 - ProRadio: removed
-- Auto-deploy push to VDC: queued (deployment_id `7a7e6f09-…`)
 
 
 ## 2026-07-07 — Room Bookings System
@@ -205,7 +194,6 @@ Tests:
 - Backend: ✅ 19/19 room-booking pytests green.
 - Frontend: ✅ admin room-bookings smoke green (page renders, tabs work, dialog contains every new field).
 - Not yet manually verified: non-admin UI restriction on the Rooms tab + ShowDetailPage save flow (API-level 403s + conflict responses are covered by pytest).
-- Next: VDC push once user greenlights.
 
 
 ## 2026-10-03 — Clara Campaigns Layout + Koodh Avatar
@@ -479,7 +467,7 @@ Chrome then silently blocked those `<img>` requests → the Programma's page sho
 - DONE: Uploads for every user (audio/video/images) + article S3 files mirrored into the Media Library (Artikels/<article>).
 - DONE: Media Library shows in which articles each file is used; deleting is blocked while in use.
 - DONE: Media editor: audio/video multitrack (cut, move, volume, fades) and image editor (crop, rotate, flip, resize, colours, text); always asks new vs overwrite.
-- Backlog: P1 Radio Automation Phase 2, P1 Calendar integration (Google/Outlook), P2 Payments for License Manager, P2 Stream Monitor VU meters, P2 split large components, re-mount audio_trigger_router (decision needed), VDC auto-deploy upstream 404 (blocked).
+- Backlog: P1 Radio Automation Phase 2, P1 Calendar integration (Google/Outlook), P2 Payments for License Manager, P2 Stream Monitor VU meters, P2 split large components, re-mount audio_trigger_router (decision needed).
 
 ## Security (2026-06)
 - Requirements: per-rack visible firewall; default all countries blocked except Belgium (login + dashboard), configurable per server; temporary per-user exceptions; mandatory 2FA; local malware scan with audit; full audit log; security report in Clara Scan results; OWASP ASVS L2 hardening.

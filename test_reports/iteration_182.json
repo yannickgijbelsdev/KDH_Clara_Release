@@ -28,7 +28,7 @@
   ],
   "updated_files": ["/app/backend/tests/test_qr_editor_raw.py"],
   "success_rate": {"backend": "100%", "frontend": "95% (all QR flows pass; 1 integration issue with image-rights)"},
-  "test_credentials": "Admin admkoodh@koodh.com / KYLovie13monx (from /app/memory/test_credentials.md)",
+  "test_credentials": "Admin admkoodh@koodh.com / *** (from /app/memory/test_credentials.md)",
   "seed_data_creation": "Created the article 'TEST_QR article' (radiogroep) via the API for testing and deleted it afterwards. Uploaded a few small test PNGs to S3 editor/ (not cleaned up). The Create dialog article was not saved.",
   "retest_needed": false,
   "should_main_agent_self_test": true,

@@ -16,7 +16,7 @@
   ],
   "updated_files": [],
   "success_rate": {"backend": "N/A (frontend-only test)", "frontend": "100% (14/14 assertions pass across 2 endpoints + regression)"},
-  "test_credentials": "admkoodh@koodh.com / KYLovie13monx (from /app/memory/test_credentials.md)",
+  "test_credentials": "admkoodh@koodh.com / *** (from /app/memory/test_credentials.md)",
   "seed_data_creation": "Seeded 2 TEST_ rows into db.video_endpoints under main_site_id=cd60a9fb-b669-4a7d-bff9-4ed7c2211118 (GRK): 'Vimeo GRK' with the exact <iframe height=\"450\" width=\"100%\"> from the user report, and 'TEST YouTube' with hardcoded 560x315. IMPORTANT: created_at/updated_at MUST be ISO strings (initial attempt with datetime objects caused ResponseValidationError 500). After test, both rows deleted; final count in db.video_endpoints = 0. No production data touched.",
   "retest_needed": false,
   "main_agent_can_self_test": true,

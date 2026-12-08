@@ -29,7 +29,7 @@
   },
   "test_credentials": {
     "email": "admkoodh@koodh.com",
-    "password": "KYLovie13monx"
+    "password": "***"
   },
   "seed_data_creation": "Created test invite 'Test Invite from Playwright' during frontend testing",
   "retest_needed": false,

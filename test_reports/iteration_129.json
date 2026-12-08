@@ -35,7 +35,7 @@
     "backend": "85% (7/8 core tests passed, 1 credential issue)",
     "frontend": "100% (all UI elements verified)"
   },
-  "test_credentials": "admkoodh@koodh.com / KYLovie13monx (System Admin - WORKING), yannick.gijbels@koodh.com / test (Network Admin - NOT WORKING)",
+  "test_credentials": "admkoodh@koodh.com / *** (System Admin - WORKING), yannick.gijbels@koodh.com / test (Network Admin - NOT WORKING)",
   "seed_data_creation": "",
   "retest_needed": false,
   "should_main_agent_self_test": false,

@@ -25,7 +25,7 @@
     "/app/backend/tests/test_rds_default_text_propagation.py"
   ],
   "success_rate": {"backend": "100% (13/13 — 6 new + 7 regression)", "frontend": "N/A (backend only)"},
-  "test_credentials": "admkoodh@koodh.com / KYLovie13monx (from /app/memory/test_credentials.md)",
+  "test_credentials": "admkoodh@koodh.com / *** (from /app/memory/test_credentials.md)",
   "seed_data_creation": "Test file uses an autouse module-scoped fixture that: (1) snapshots grk/mfy default_text from rds_stations, (2) deactivates any live rds_cached_rundowns for grk/mfy/both, (3) snapshots rds_builder_output docs for grk/mfy (or creates a temporary one with current_item_id='test-fixture' if missing) and forces current_item_type='show_name' so the PUT fast-path can fire. On teardown all mutations are reversed: default_text values restored via PUT, active rundowns re-activated, rds_builder_output docs restored (or deleted if newly-created), and any live-show fixture inserted by TestLiveShowPrecedence is deleted. Post-run DB verification confirmed grk.default_text='the feelgood station' and mfy.default_text='altijd dichtbij' with 0 leftover fixture docs.",
   "retest_needed": false,
   "main_agent_can_self_test": true,

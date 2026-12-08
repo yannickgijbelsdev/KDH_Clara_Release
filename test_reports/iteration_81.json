@@ -28,7 +28,7 @@
   },
   "test_credentials": {
     "admin_email": "admkoodh@koodh.com",
-    "admin_password": "KYLovie13monx"
+    "admin_password": "***"
   },
   "seed_data_creation": "Fixed test data - set main_site_id on task_columns collection (was null), cleaned up duplicate columns",
   "retest_needed": false,

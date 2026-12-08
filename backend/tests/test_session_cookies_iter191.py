@@ -15,7 +15,7 @@ load_dotenv('/app/frontend/.env')
 load_dotenv('/app/backend/.env')
 BASE_URL = os.environ.get('REACT_APP_BACKEND_URL').rstrip('/')
 ADMIN_EMAIL = "admkoodh@koodh.com"
-ADMIN_PW = "KYLovie13monx"
+ADMIN_PW = os.environ.get("CLARA_TEST_ADMIN_PASSWORD", "")
 MAIN_SITE_ID = "63154708-3320-444c-932d-aa3642b5090c"
 TARGET_USER = "6102f41f-3306-4449-bae6-28f64f97d916"
 XRW = {"X-Requested-With": "XMLHttpRequest"}

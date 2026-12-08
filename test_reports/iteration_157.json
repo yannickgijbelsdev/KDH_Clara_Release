@@ -35,7 +35,7 @@
     "backend": "100% (9/9 executed, 1 skipped due to account lockout unrelated to this feature)",
     "frontend": "N/A — smoke skipped per review-request; data-testid hooks confirmed by grep"
   },
-  "test_credentials": "Admin: admkoodh@koodh.com / KYLovie13monx (worked). Non-admin: yannick.gijbels@koodh.com / test (currently 429 — Account temporarily locked due to failed attempts. Retry in 73s — confirmed via curl).",
+  "test_credentials": "Admin: admkoodh@koodh.com / *** (worked). Non-admin: yannick.gijbels@koodh.com / test (currently 429 — Account temporarily locked due to failed attempts. Retry in 73s — confirmed via curl).",
   "seed_data_creation": "None — read-only diagnostic endpoint; no DB writes by the test suite.",
   "retest_needed": false,
   "main_agent_can_self_test": true,

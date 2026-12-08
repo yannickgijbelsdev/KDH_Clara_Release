@@ -30,7 +30,7 @@
     "/app/backend/tests/test_show_video_endpoint_enrichment.py (created)"
   ],
   "success_rate": {"backend": "100% (6/6 pytest)", "frontend": "100% (12/12 Playwright assertions)"},
-  "test_credentials": "admkoodh@koodh.com / KYLovie13monx (from /app/memory/test_credentials.md — login returned requires_2fa=false despite totp_enabled=true; documented, not a bug)",
+  "test_credentials": "admkoodh@koodh.com / *** (from /app/memory/test_credentials.md — login returned requires_2fa=false despite totp_enabled=true; documented, not a bug)",
   "seed_data_creation": "Seeded 1 video_endpoint 'TEST_iter167_Vimeo_GRK' + 1 show 'TEST_iter167_show' under main_site_id=63154708-3320-444c-932d-aa3642b5090c (Radiogroep). Created directly via pymongo (ISO string timestamps — datetime objects break VideoEndpointResponse validation, learned from iter-165). All test data deleted post-run — final db.video_endpoints count = 0, no TEST_iter167* shows remain.",
   "retest_needed": false,
   "main_agent_can_self_test": true,

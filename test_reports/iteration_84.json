@@ -29,7 +29,7 @@
     "frontend": "100% - all code review verified, UI elements correctly conditional on ZT configured state"
   },
   "test_credentials": {
-    "network_admin": "admkoodh@koodh.com / KYLovie13monx",
+    "network_admin": "admkoodh@koodh.com / ***",
     "zt_main_site_id": "8750b614-9b27-49a9-8da7-62380e5c46f8",
     "zt_main_site_slug": "zt-monitor"
   },

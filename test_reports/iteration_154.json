@@ -29,7 +29,7 @@
     "backend": "100% (8/8)",
     "frontend": "not tested (backend-only request)"
   },
-  "test_credentials": "admkoodh@koodh.com / KYLovie13monx",
+  "test_credentials": "admkoodh@koodh.com / ***",
   "seed_data_creation": "Each test creates its own TEST_LBHTML_* content_item (via POST /api/content + PUT is_liveblog=true) and force-publishes it directly in Mongo (status=published, approval_status=approved). Module-scoped cleanup fixture tracks every created article id and tears down all liveblog_entries + content_items at session end.",
   "retest_needed": false,
   "main_agent_can_self_test": true,

@@ -33,7 +33,7 @@
     "/app/test_reports/pytest/iteration_169.xml"
   ],
   "success_rate": {"backend": "100% (6/6 assertions pass)", "frontend": "N/A - backend only"},
-  "test_credentials": "admin: admkoodh@koodh.com / KYLovie13monx",
+  "test_credentials": "admin: admkoodh@koodh.com / ***",
   "seed_data_creation": "Per-test: transient TEST169_* users (with seeded avatar_url), show_titles, shows, and rds_cached_rundowns scoped to main_site_id 63154708-3320-444c-932d-aa3642b5090c (Radiogroep MFY/GRK) on station 'grk'. Cleanup fixture verified — 0 leftover docs after the run.",
   "retest_needed": false,
   "should_main_agent_self_test": false,

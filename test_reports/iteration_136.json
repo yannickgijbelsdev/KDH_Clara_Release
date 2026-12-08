@@ -95,7 +95,7 @@
     "backend": "100% (13/13 tests passed)",
     "frontend": "100% (code review verified all components)"
   },
-  "test_credentials": "admkoodh@koodh.com / KYLovie13monx (has 2FA enabled, is_network_admin=true)",
+  "test_credentials": "admkoodh@koodh.com / *** (has 2FA enabled, is_network_admin=true)",
   "seed_data_creation": "None",
   "retest_needed": false,
   "should_main_agent_self_test": false,

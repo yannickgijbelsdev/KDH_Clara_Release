@@ -81,9 +81,7 @@ from routers.support_tickets import support_router
 from routers.enterprise_assistant import enterprise_router
 from routers.rds_stations import rds_stations_router
 from routers.clara_test_agent import clara_test_router
-from routers.vdc_deploy import vdc_deploy_router
 from routers.data_transfer import data_transfer_router
-from routers.vdc_quick_deploy import vdc_quick_router
 from routers.news_public import news_public_router
 from routers.clara_flows import clara_flows_router
 from routers.video_endpoints import video_router, public_video_router
@@ -180,9 +178,7 @@ api_router.include_router(domains_router)
 api_router.include_router(wp_security_router)
 api_router.include_router(support_router)
 api_router.include_router(enterprise_router)
-api_router.include_router(vdc_deploy_router)
 api_router.include_router(data_transfer_router)
-api_router.include_router(vdc_quick_router)
 api_router.include_router(video_router)
 api_router.include_router(public_video_router)
 api_router.include_router(liveblog_router)
@@ -1582,21 +1578,11 @@ async def startup_db_client():
     except Exception as e:
         logger.warning(f"Anomaly scheduler start failed: {e}")
 
-    # Initialize Radioplayer config if not exists
+    # Radioplayer: credentials are entered in the Radioplayer settings and kept encrypted
     try:
-        existing_rp = await db.radioplayer_config.find_one({})
-        if not existing_rp:
-            await db.radioplayer_config.insert_one({
-                "enabled": True,
-                "username": "eddy.thijs@grk.fm",
-                "password": "KYLovie13monx",
-                "rpid": "056028",
-                "country_code": "056",
-                "ingest_base_url": "https://core-ingest.radioplayer.cloud",
-                "auto_np": True,
-                "auto_schedule": True,
-            })
-            logger.info("Radioplayer config initialized")
+        from services.radioplayer import encrypt_stored_credentials
+        if await encrypt_stored_credentials():
+            logger.info("Radioplayer credentials encrypted at rest")
         # Add radioplayer feature to all main sites that have streaming features
         await db.main_sites.update_many(
             {"enabled_features": {"$in": ["rds", "rds_settings", "rds_builder", "rds_monitor", "stream_monitor"]}},

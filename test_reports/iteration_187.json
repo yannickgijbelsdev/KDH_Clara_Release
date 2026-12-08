@@ -30,7 +30,7 @@
     "/app/frontend/src/pages/MediaLibraryPage.js (added data-testid asset-menu-<id> and delete-asset-<id>)"
   ],
   "success_rate": {"backend": "89% (8/9)", "frontend": "100%"},
-  "test_credentials": "admkoodh@koodh.com / KYLovie13monx (from /app/memory/test_credentials.md)",
+  "test_credentials": "admkoodh@koodh.com / *** (from /app/memory/test_credentials.md)",
   "seed_data_creation": "Created TEST_usage_* and TEST_ui_* assets and articles; all removed afterwards.",
   "retest_needed": false,
   "should_main_agent_self_test": true,

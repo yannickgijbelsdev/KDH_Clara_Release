@@ -31,7 +31,7 @@
   ],
   "updated_files": ["/app/backend/tests/test_upload_access_all_roles.py (new)", "/app/backend/tests/test_video_uploads_chunked.py (chunk-count assertion now computed from file size; complete status accepts queued)"],
   "success_rate": {"backend": "97.5% (39/40 new); regressions 41/44, with the 3 failures being stale tests", "frontend": "100% of tested admin flows (Media Library small + large audio, TinyMCE small + large audio)"},
-  "test_credentials": "Admin admkoodh@koodh.com / KYLovie13monx. Role JWTs minted with /tmp/mint.py (services.auth.create_token) for redactie 7aba2fdb..., presentator 3d82563a..., viewer e7058f69..., presenter 6cd6f3df...",
+  "test_credentials": "Admin admkoodh@koodh.com / ***. Role JWTs minted with /tmp/mint.py (services.auth.create_token) for redactie 7aba2fdb..., presentator 3d82563a..., viewer e7058f69..., presenter 6cd6f3df...",
   "seed_data_creation": "None. TEST_ media_assets and the UI-created big.wav/small.mp3 assets were deleted from the DB (the S3 objects remain). The liveblog article 9f3cdbc2 was not saved, because only the TinyMCE media dialog was used.",
   "retest_needed": false,
   "should_main_agent_self_test": true,

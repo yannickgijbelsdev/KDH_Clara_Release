@@ -27,7 +27,7 @@
     "backend": "100% (16/16)",
     "frontend": "100% on the two affected helper functions (8/8 Node assertions under TZ=Europe/Brussels). End-to-end Playwright drive skipped per review-request fallback clause."
   },
-  "test_credentials": "admkoodh@koodh.com / KYLovie13monx (loaded from /app/memory/test_credentials.md but not used — no e2e login was needed for this iteration)",
+  "test_credentials": "admkoodh@koodh.com / *** (loaded from /app/memory/test_credentials.md but not used — no e2e login was needed for this iteration)",
   "seed_data_creation": "None (helper test is hermetic; backend regression suites manage their own TEST_LBHTML_* / TEST_LIVEBLOG_* content_items with their own teardown).",
   "retest_needed": false,
   "main_agent_can_self_test": true,

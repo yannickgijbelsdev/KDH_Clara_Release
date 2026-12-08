@@ -12,7 +12,7 @@
   "test_results": {
     "login_flow": {
       "status": "PASS",
-      "credential_used": "admkoodh@koodh.com / KYLovie13monx",
+      "credential_used": "admkoodh@koodh.com / ***",
       "is_network_admin": true
     },
     "main_sites_list": {
@@ -91,7 +91,7 @@
   },
   "test_credentials": {
     "network_admin_email": "admkoodh@koodh.com",
-    "network_admin_password": "KYLovie13monx"
+    "network_admin_password": "***"
   },
   "test_report_links": [
     "/app/backend/tests/test_multisite_hotfix.py",

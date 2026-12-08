@@ -31,7 +31,7 @@
     "frontend": "100%"
   },
   "test_credentials": {
-    "system_admin": "admkoodh@koodh.com / KYLovie13monx",
+    "system_admin": "admkoodh@koodh.com / ***",
     "network_admin": "yannick.gijbels@koodh.com / test"
   },
   "seed_data_creation": "Created voice support sessions during testing (auto-cleaned by user scope)",

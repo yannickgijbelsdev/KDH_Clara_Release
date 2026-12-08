@@ -24,7 +24,7 @@
     "/app/backend/tests/test_show_title_update.py (new)"
   ],
   "success_rate": {"backend": "100%", "frontend": "not tested"},
-  "test_credentials": "admkoodh@koodh.com / KYLovie13monx (admin, X-Main-Site: radiogroep)",
+  "test_credentials": "admkoodh@koodh.com / *** (admin, X-Main-Site: radiogroep)",
   "seed_data_creation": "None. Tests pick the first two existing show titles, mutate, and restore original name/presenters.",
   "retest_needed": false,
   "should_main_agent_self_test": false,

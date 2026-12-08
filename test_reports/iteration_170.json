@@ -19,7 +19,7 @@
     "/app/test_reports/pytest/iteration_170.xml"
   ],
   "success_rate": {"backend": "100% (7/7)", "frontend": "N/A - backend only"},
-  "test_credentials": "admin: admkoodh@koodh.com / KYLovie13monx",
+  "test_credentials": "admin: admkoodh@koodh.com / ***",
   "seed_data_creation": "Per-run under tag TEST170_{6-hex}: transient users (with `avatar` sub-doc having file_key pointing to freshly-written PNGs in /app/backend/uploads/avatars/), shows, show_titles, and rds_cached_rundowns scoped to main_site 63154708-3320-444c-932d-aa3642b5090c on station 'grk'. Active live rundowns temporarily deactivated with marker _test170_was_active and restored in teardown. Avatar PNG files written to disk are removed after the run. Verified 0 leftover TEST170_* docs.",
   "retest_needed": false,
   "should_main_agent_self_test": false,

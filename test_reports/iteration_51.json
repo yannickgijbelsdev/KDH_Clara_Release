@@ -51,7 +51,7 @@
   "test_credentials": {
     "network_admin": {
       "email": "admkoodh@koodh.com",
-      "password": "KYLovie13monx"
+      "password": "***"
     }
   },
   "seed_data_creation": "totp_skip_count reset to 0 after testing",

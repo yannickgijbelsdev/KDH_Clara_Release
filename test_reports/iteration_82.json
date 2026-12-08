@@ -28,7 +28,7 @@
     "frontend": "N/A (backend only testing requested)"
   },
   "test_credentials": {
-    "admin": "admkoodh@koodh.com / KYLovie13monx",
+    "admin": "admkoodh@koodh.com / ***",
     "presenter_redactie_verantwoordelijke": "testpresenter@test.com / TestPassword123!",
     "viewer_only": "testviewer@test.com / ViewerPass123!"
   },

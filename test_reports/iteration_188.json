@@ -44,5 +44,5 @@
   "retest_needed": true,
   "should_main_agent_self_test": true,
   "context_for_next_testing_agent": "Use the EDITORTEST_ta.mp3 (9f6f547d...), tb.mp3 (dcc2f44f...) and tv.mp4 (70776953...) assets in site 63154708-3320-444c-932d-aa3642b5090c with X-Main-Site-ID. The library Select list is long, so click options with get_by_role('option', name=..., exact=True) and without force, otherwise the wrong option may be hit. A clip is 40px/s at the default zoom. The second admin credential (yannick) returns invalid credentials, so cross-user job ownership was not tested live (the code filters by user_id).",
-  "test_credentials": "Admin admkoodh@koodh.com / KYLovie13monx works. yannick.gijbels@koodh.com / test from test_credentials.md returns 'Invalid credentials'."
+  "test_credentials": "Admin admkoodh@koodh.com / *** works. yannick.gijbels@koodh.com / test from test_credentials.md returns 'Invalid credentials'."
 }

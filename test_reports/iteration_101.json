@@ -34,7 +34,7 @@
   },
   "test_credentials": {
     "email": "admkoodh@koodh.com",
-    "password": "KYLovie13monx"
+    "password": "***"
   },
   "seed_data_creation": "Temporarily enabled demo mode on clara-xml-server (9d51a9a0-90ea-41c5-8324-d240fedbd99c) for testing. Disabled after tests completed.",
   "retest_needed": false,

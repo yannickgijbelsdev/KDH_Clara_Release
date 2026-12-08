@@ -13,7 +13,7 @@ BASE_URL = os.environ.get('REACT_APP_BACKEND_URL', '').rstrip('/')
 
 # Test credentials - System Admin (is_system_admin=true, is_network_admin=true)
 SYSTEM_ADMIN_EMAIL = "admkoodh@koodh.com"
-SYSTEM_ADMIN_PASSWORD = "KYLovie13monx"
+SYSTEM_ADMIN_PASSWORD = os.environ.get("CLARA_TEST_ADMIN_PASSWORD", "")
 
 # Source site for copy test (Radiogroep MFY/GRK - has 5 subsites, 8 roles, 10 users, 416 shows)
 SOURCE_SITE_ID = "db23c31a-7776-4805-a4a5-bd019dd7c2be"

@@ -32,7 +32,7 @@
   },
   "test_credentials": {
     "email": "admkoodh@koodh.com",
-    "password": "KYLovie13monx"
+    "password": "***"
   },
   "seed_data_creation": "Exchange tokens created during testing are single-use and auto-expire in 30 seconds",
   "retest_needed": false,

@@ -74,7 +74,7 @@ class TestAuthFlow:
         """Get authentication token for System Admin"""
         response = requests.post(f"{BASE_URL}/api/auth/login", json={
             "email": "admkoodh@koodh.com",
-            "password": "KYLovie13monx"
+            "password": os.environ.get("CLARA_TEST_ADMIN_PASSWORD", "")
         })
         assert response.status_code == 200, f"Login failed: {response.text}"
         data = response.json()
@@ -97,7 +97,7 @@ class TestAuthFlow:
         """Verify POST /api/auth/login has anti-cache headers"""
         response = requests.post(f"{BASE_URL}/api/auth/login", json={
             "email": "admkoodh@koodh.com",
-            "password": "KYLovie13monx"
+            "password": os.environ.get("CLARA_TEST_ADMIN_PASSWORD", "")
         })
         assert response.status_code == 200
         
@@ -155,7 +155,7 @@ class TestProtectedEndpointsCacheHeaders:
         session = requests.Session()
         response = session.post(f"{BASE_URL}/api/auth/login", json={
             "email": "admkoodh@koodh.com",
-            "password": "KYLovie13monx"
+            "password": os.environ.get("CLARA_TEST_ADMIN_PASSWORD", "")
         })
         assert response.status_code == 200
         token = response.json()["token"]
@@ -203,7 +203,7 @@ class TestImpersonationValidation:
         session = requests.Session()
         response = session.post(f"{BASE_URL}/api/auth/login", json={
             "email": "admkoodh@koodh.com",
-            "password": "KYLovie13monx"
+            "password": os.environ.get("CLARA_TEST_ADMIN_PASSWORD", "")
         })
         assert response.status_code == 200
         data = response.json()
@@ -266,7 +266,7 @@ class TestDomainManagerAccessible:
         session = requests.Session()
         response = session.post(f"{BASE_URL}/api/auth/login", json={
             "email": "admkoodh@koodh.com",
-            "password": "KYLovie13monx"
+            "password": os.environ.get("CLARA_TEST_ADMIN_PASSWORD", "")
         })
         assert response.status_code == 200
         data = response.json()
@@ -295,7 +295,7 @@ class TestLicenseManagerAccessible:
         session = requests.Session()
         response = session.post(f"{BASE_URL}/api/auth/login", json={
             "email": "admkoodh@koodh.com",
-            "password": "KYLovie13monx"
+            "password": os.environ.get("CLARA_TEST_ADMIN_PASSWORD", "")
         })
         assert response.status_code == 200
         data = response.json()

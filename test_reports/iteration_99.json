@@ -30,7 +30,7 @@
   },
   "test_credentials": {
     "email": "admkoodh@koodh.com",
-    "password": "KYLovie13monx"
+    "password": "***"
   },
   "seed_data_creation": "Created multiple TEST sites during testing (all cleaned up)",
   "retest_needed": false,

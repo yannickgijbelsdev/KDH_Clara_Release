@@ -35,7 +35,7 @@
   ],
   "updated_files": ["/app/backend/services/email_service.py", "/app/backend/tests/test_qr_tracking.py"],
   "success_rate": {"backend": "100% (11/11 executed, 1 skipped; cross-team verified manually)", "frontend": "100%"},
-  "test_credentials": "admkoodh@koodh.com / KYLovie13monx works. yannick.gijbels@koodh.com was brute-force locked (429/401) during this run.",
+  "test_credentials": "admkoodh@koodh.com / *** works. yannick.gijbels@koodh.com was brute-force locked (429/401) during this run.",
   "seed_data_creation": "None kept. TEST_ QR records and the UI-created ui-track-*/ui-dl-* QR records + scans were deleted. Article ffb6a31a-... (TEST_QR article) was not saved/modified.",
   "retest_needed": false,
   "should_main_agent_self_test": true,

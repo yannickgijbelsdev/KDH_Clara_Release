@@ -1824,7 +1824,6 @@ def _build_extra_public_endpoint_groups(base_url: str, site: dict, existing_grou
     # even when auth-less, because they're operational/internal or per-token.
     excluded_prefixes = (
         "/api/migration", "/api/debug", "/api/internal", "/api/test",
-        "/api/vdc",                # deployment internals
         "/api/auth/",              # all auth flows live in their own group already
         "/api/branding/upload",    # admin uploads
         "/api/canva/auth",         # OAuth callbacks, not browsable

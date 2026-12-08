@@ -84,7 +84,7 @@
     "frontend": "100% (all UI tests passed)"
   },
   "test_credentials": {
-    "system_admin": "admkoodh@koodh.com / KYLovie13monx (bypasses license check)",
+    "system_admin": "admkoodh@koodh.com / *** (bypasses license check)",
     "network_admin": "yannick.gijbels@koodh.com / test (sees license block on unlicensed sites)"
   },
   "test_sites": {

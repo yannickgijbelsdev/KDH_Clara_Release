@@ -22,7 +22,7 @@
     "backend": "100% (13/13 tests passed)",
     "frontend": "100% (all UI features verified)"
   },
-  "test_credentials": "Admin: admkoodh@koodh.com / KYLovie13monx",
+  "test_credentials": "Admin: admkoodh@koodh.com / ***",
   "seed_data_creation": "None - used existing test data",
   "retest_needed": false,
   "should_main_agent_self_test": false,

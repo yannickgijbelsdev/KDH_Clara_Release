@@ -4,6 +4,7 @@ import httpx
 from datetime import datetime, timezone, timedelta
 from xml.etree.ElementTree import Element, SubElement, tostring
 from database import db
+from services.security.encryption import decrypt_dict, encrypt_dict, is_encrypted
 
 logger = logging.getLogger(__name__)
 
@@ -11,10 +12,24 @@ logger = logging.getLogger(__name__)
 DEFAULT_INGEST_BASE = "https://core-ingest.radioplayer.cloud"
 
 
+SECRET_FIELDS = ["password", "api_key"]
+
+
 async def get_radioplayer_config():
-    """Get Radioplayer configuration from DB."""
+    """Get Radioplayer configuration from DB, with the credentials decrypted."""
     config = await db.radioplayer_config.find_one({}, {"_id": 0})
-    return config or {}
+    return decrypt_dict(config, SECRET_FIELDS) if config else {}
+
+
+async def encrypt_stored_credentials():
+    """Encrypt credentials that were saved before they were encrypted at rest."""
+    config = await db.radioplayer_config.find_one({}, {"_id": 0, "password": 1, "api_key": 1})
+    if not config:
+        return 0
+    plain = {k: v for k, v in config.items() if k in SECRET_FIELDS and v and not is_encrypted(v)}
+    if plain:
+        await db.radioplayer_config.update_one({}, {"$set": encrypt_dict(plain, list(plain))})
+    return len(plain)
 
 
 async def _get_auth():

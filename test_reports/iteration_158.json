@@ -32,7 +32,7 @@
     "backend": "100% (8/8)",
     "frontend": "N/A — backend-only review per request"
   },
-  "test_credentials": "Admin: admkoodh@koodh.com / KYLovie13monx (worked).",
+  "test_credentials": "Admin: admkoodh@koodh.com / *** (worked).",
   "seed_data_creation": "All test articles are prefixed 'TEST_PFX_' in title and are deleted by the module-scoped cleanup fixture (mongo_db.content_items.delete_one). No drafts left behind.",
   "retest_needed": false,
   "main_agent_can_self_test": true,

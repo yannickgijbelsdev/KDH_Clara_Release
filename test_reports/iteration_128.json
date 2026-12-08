@@ -33,7 +33,7 @@
     "backend": "N/A (frontend only test)",
     "frontend": "100%"
   },
-  "test_credentials": "admkoodh@koodh.com / KYLovie13monx",
+  "test_credentials": "admkoodh@koodh.com / ***",
   "seed_data_creation": "",
   "retest_needed": false,
   "should_main_agent_self_test": false,

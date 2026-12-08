@@ -24,7 +24,7 @@
   ],
   "updated_files": ["/app/backend/tests/test_impersonation.py"],
   "success_rate": {"backend": "6 passed / 0 failed / 1 skipped (100% of executed)", "frontend": "not tested (backend-only)"},
-  "test_credentials": "Admin admkoodh@koodh.com / KYLovie13monx works. Non-admin yannick.gijbels@koodh.com / 'test' still does NOT authenticate.",
+  "test_credentials": "Admin admkoodh@koodh.com / *** works. Non-admin yannick.gijbels@koodh.com / 'test' still does NOT authenticate.",
   "seed_data_creation": "db.users.update_one({email:'admkoodh@koodh.com'}, {$unset:{is_blocked:''}}) — explicit unset to reproduce the bug's trigger condition before testing. Verified admin doc has no is_blocked field.",
   "retest_needed": false,
   "main_agent_can_self_test": true,

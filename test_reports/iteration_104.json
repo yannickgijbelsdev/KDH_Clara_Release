@@ -28,7 +28,7 @@
   },
   "test_credentials": {
     "email": "admkoodh@koodh.com",
-    "password": "KYLovie13monx"
+    "password": "***"
   },
   "seed_data_creation": "Backend tests created temporary domain configs and routes, cleaned up after tests",
   "retest_needed": false,
