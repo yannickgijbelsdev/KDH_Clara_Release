@@ -14,6 +14,7 @@ import {
   X,
 } from 'lucide-react';
 import axios from 'axios';
+import { escapeHtml } from '../lib/sanitize';
 
 const API = process.env.REACT_APP_BACKEND_URL;
 
@@ -46,7 +47,8 @@ function extractCodeBlock(text) {
 }
 
 function formatMarkdown(text) {
-  return text
+  // Escape first: the answer is text, only our own markdown becomes HTML.
+  return escapeHtml(text)
     .replace(/```html\n?([\s\S]*?)```/g, '<pre class="bg-zinc-100 rounded-lg p-3 text-xs font-mono overflow-x-auto my-2 border border-zinc-200"><code>$1</code></pre>')
     .replace(/```(\w*)\n?([\s\S]*?)```/g, '<pre class="bg-zinc-100 rounded-lg p-3 text-xs font-mono overflow-x-auto my-2 border border-zinc-200"><code>$2</code></pre>')
     .replace(/`([^`]+)`/g, '<code class="bg-zinc-100 px-1 py-0.5 rounded text-xs font-mono">$1</code>')

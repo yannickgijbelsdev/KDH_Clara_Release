@@ -4,6 +4,7 @@ from typing import Optional, List
 from datetime import datetime, timezone
 import uuid
 import os
+import re
 
 from database import db
 from models.chat import (
@@ -869,14 +870,42 @@ async def upload_chat_attachment(
     raise HTTPException(status_code=503, detail="Object storage is not configured")
 
 
+async def _may_see_thread(user: dict, thread: dict) -> bool:
+    if user.get("is_network_admin") or user.get("is_system_admin"):
+        return True
+    if thread.get("type") in ("team", "show"):
+        if thread.get("main_site_id"):
+            return await db.main_site_users.find_one(
+                {"user_id": user["id"], "main_site_id": thread["main_site_id"]}, {"_id": 1}
+            ) is not None
+        return bool(thread.get("team_id")) and thread.get("team_id") == user.get("team_id")
+    return user["id"] in (thread.get("member_ids") or [])
+
+
 @chat_router.get("/files/{filename}")
-async def get_chat_file(filename: str):
-    """Serve uploaded chat files from local storage."""
+async def get_chat_file(filename: str, request: Request, auth: Optional[str] = None):
+    """Serve a chat attachment that was stored on disk (before S3).
+
+    Needs a signed-in user (header, or ?auth= for <img> tags) who can see
+    the conversation the file was sent in.
+    """
     from fastapi.responses import FileResponse
-    
+    from services.auth import validate_query_token
+
+    header = request.headers.get("authorization", "").removeprefix("Bearer ").strip()
+    viewer = await validate_query_token(auth or header)
+
+    if not re.fullmatch(r"[A-Za-z0-9_-]+(\.[A-Za-z0-9]{1,8})?", filename):
+        raise HTTPException(status_code=404, detail="File not found")
+    message = await db.chat_messages.find_one(
+        {"attachment_url": {"$regex": f"/files/{re.escape(filename)}$"}}, {"_id": 0, "thread_id": 1}
+    )
+    thread = await db.chat_threads.find_one({"id": (message or {}).get("thread_id")}, {"_id": 0})
+    if not thread or not await _may_see_thread(viewer, thread):
+        raise HTTPException(status_code=403, detail="Access denied")
+
     file_path = os.path.join(UPLOAD_DIR, filename)
     if not os.path.exists(file_path):
         raise HTTPException(status_code=404, detail="File not found")
-    
     return FileResponse(file_path)
 

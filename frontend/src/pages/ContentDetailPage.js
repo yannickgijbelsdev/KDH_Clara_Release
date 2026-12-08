@@ -63,6 +63,7 @@ import ArticleCollab from '../components/content/ArticleCollab';
 import { Notice } from '../components/ui/notice';
 import { getAvatarUrl } from '../utils/avatar';
 import { confirmAction, promptText } from '../lib/dialogs';
+import { sanitizeEmbed } from '../lib/sanitize';
 
 const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
 
@@ -1424,7 +1425,7 @@ const ContentDetailPage = () => {
                 {content.body ? (
                   <div 
                     className="text-zinc-600 content-body-display"
-                    dangerouslySetInnerHTML={{ __html: content.body }}
+                    dangerouslySetInnerHTML={{ __html: sanitizeEmbed(content.body) }}
                   />
                 ) : (
                   <span className="text-zinc-500 italic">No content</span>

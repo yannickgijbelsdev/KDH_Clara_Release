@@ -124,11 +124,13 @@ def build_embed_html(detection: dict) -> str:
     """Render a ready-to-paste ``<iframe>`` from a ``detect_platform`` result."""
     if not detection:
         return ""
+    from services.html_clean import clean_html, is_allowed_embed
     if detection.get("raw") and not detection.get("embed_url"):
-        # User pasted a raw snippet we couldn't normalise; return as-is.
-        return detection["raw"]
+        # A pasted snippet we couldn't normalise: keep it only once it is clean,
+        # and only with a player from an allowed host.
+        return clean_html(detection["raw"])
     src = detection.get("embed_url")
-    if not src:
+    if not src or not is_allowed_embed(src):
         return ""
     safe = _html.escape(src, quote=True)
     return (

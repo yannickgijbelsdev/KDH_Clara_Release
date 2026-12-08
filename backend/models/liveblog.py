@@ -9,7 +9,8 @@ from datetime import datetime, timezone
 from typing import List, Optional, Literal
 from uuid import uuid4
 
-from pydantic import BaseModel, ConfigDict, Field
+from services.html_clean import clean_html
+from pydantic import BaseModel, ConfigDict, field_validator, Field
 
 
 class LiveblogImage(BaseModel):
@@ -45,6 +46,11 @@ class LiveblogEntryCreate(BaseModel):
     videos: Optional[List[LiveblogVideo]] = None
     publish: Optional[bool] = None   # default true on create; set false for explicit draft
 
+    @field_validator("body")
+    @classmethod
+    def _clean_body(cls, v):
+        return clean_html(v)
+
 
 class LiveblogEntryUpdate(BaseModel):
     title: Optional[str] = None
@@ -52,6 +58,11 @@ class LiveblogEntryUpdate(BaseModel):
     timestamp: Optional[str] = None
     images: Optional[List[LiveblogImage]] = None
     videos: Optional[List[LiveblogVideo]] = None
+
+    @field_validator("body")
+    @classmethod
+    def _clean_body(cls, v):
+        return clean_html(v)
 
 
 class LiveblogEntryResponse(BaseModel):

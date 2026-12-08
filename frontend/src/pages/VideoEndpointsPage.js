@@ -46,6 +46,7 @@ import { Switch } from '../components/ui/switch';
 import usePageTitle from '../hooks/usePageTitle';
 import { confirmAction, promptText } from '../lib/dialogs';
 import { PageHeader, HeaderButton, PageTabs } from '../components/shell/PageHeader';
+import { sanitizeEmbed } from '../lib/sanitize';
 
 const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
 
@@ -543,7 +544,7 @@ export default function VideoEndpointsPage() {
               className="relative w-full rounded-lg overflow-hidden bg-black clara-video-preview"
               style={{ aspectRatio: '16 / 9' }}
               // eslint-disable-next-line react/no-danger
-              dangerouslySetInnerHTML={{ __html: previewItem.embed_html }}
+              dangerouslySetInnerHTML={{ __html: sanitizeEmbed(previewItem.embed_html) }}
             />
           )}
           <div className="mt-3">

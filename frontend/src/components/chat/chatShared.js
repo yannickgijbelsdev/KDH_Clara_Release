@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import axios from 'axios';
+import { getAuthToken } from '../../lib/authToken';
 
 export const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
 export const FILE_BASE = process.env.REACT_APP_BACKEND_URL || '';
@@ -23,7 +24,10 @@ export function threadSubtitle(thread, userId) {
 
 export function attachmentUrl(url) {
   if (!url) return '';
-  return url.startsWith('http') ? url : `${FILE_BASE}${url}`;
+  if (url.startsWith('http')) return url;
+  // Older attachments live on the server and need the session token.
+  const token = url.startsWith('/api/chat/files/') ? getAuthToken() : null;
+  return `${FILE_BASE}${url}${token ? `?auth=${encodeURIComponent(token)}` : ''}`;
 }
 
 // Uploads get an automatic "Sent image" style body; don't show that as text.

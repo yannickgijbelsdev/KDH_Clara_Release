@@ -38,6 +38,7 @@ import { Textarea } from '../components/ui/textarea';
 import { uploadLargeVideo, isVideo } from '../utils/videoUpload';
 import { VideoUploadProgress } from './VideoUploadProgress';
 import { confirmAction, promptText } from '../lib/dialogs';
+import { sanitizeEmbed } from '../lib/sanitize';
 
 const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
 const WS_BASE = process.env.REACT_APP_BACKEND_URL?.replace(/^https/, 'wss').replace(/^http/, 'ws');
@@ -373,7 +374,7 @@ const EntryCard = ({ entry, canEdit, onEdit, onDelete, onTogglePublish }) => {
         )}
       </div>
       {entry.title && <h3 className="font-semibold text-zinc-900 mb-1">{entry.title}</h3>}
-      {entry.body && <div className="text-sm text-zinc-700 prose prose-sm max-w-none" dangerouslySetInnerHTML={{ __html: entry.body }} />}
+      {entry.body && <div className="text-sm text-zinc-700 prose prose-sm max-w-none" dangerouslySetInnerHTML={{ __html: sanitizeEmbed(entry.body) }} />}
       {(entry.images || []).length > 0 && (
         <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 mt-3">
           {entry.images.map((img, i) => (
@@ -395,7 +396,7 @@ const EntryCard = ({ entry, canEdit, onEdit, onDelete, onTogglePublish }) => {
               <div
                 key={i}
                 className="aspect-video w-full max-w-md rounded overflow-hidden bg-black [&>iframe]:w-full [&>iframe]:h-full [&>iframe]:block"
-                dangerouslySetInnerHTML={{ __html: v.embed_html }}
+                dangerouslySetInnerHTML={{ __html: sanitizeEmbed(v.embed_html) }}
               />
             ) : v.url ? (
               <video key={i} src={v.url} controls className="w-full max-w-md rounded aspect-video bg-black" />

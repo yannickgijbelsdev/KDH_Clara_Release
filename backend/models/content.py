@@ -1,5 +1,6 @@
 """Content library models."""
-from pydantic import BaseModel, ConfigDict
+from services.html_clean import clean_html
+from pydantic import BaseModel, ConfigDict, field_validator
 from typing import Optional, List, Literal
 
 
@@ -12,6 +13,11 @@ class ContentItemCreate(BaseModel):
     category_id: Optional[str] = None
     status: Literal["draft", "ready"] = "draft"
 
+    @field_validator("body")
+    @classmethod
+    def _clean_body(cls, v):
+        return clean_html(v)
+
 
 class ContentItemUpdate(BaseModel):
     title: Optional[str] = None
@@ -22,6 +28,11 @@ class ContentItemUpdate(BaseModel):
     category_id: Optional[str] = None
     status: Optional[Literal["draft", "ready", "published"]] = None
     is_liveblog: Optional[bool] = None
+
+    @field_validator("body")
+    @classmethod
+    def _clean_body(cls, v):
+        return clean_html(v)
 
 
 class ContentApprovalUpdate(BaseModel):
