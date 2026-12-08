@@ -11,7 +11,6 @@ import {
   X,
   Zap,
   Check,
-  Crown,
 } from 'lucide-react';
 import { toast } from 'sonner';
 import WizardStepIndicator from './WizardStepIndicator';
@@ -190,9 +189,6 @@ function StepAdmin({ adminId, onAdminChange, users, token }) {
             !adminId ? 'bg-blue-500/10 border-blue-500/30' : 'bg-white border-zinc-200 hover:border-zinc-300'
           }`}
         >
-          <div className={`w-9 h-9 rounded-full flex items-center justify-center ${!adminId ? 'bg-blue-500 text-white' : 'bg-zinc-100 text-zinc-400'}`}>
-            <Crown className="w-4 h-4" />
-          </div>
           <div>
             <span className="text-sm font-medium text-zinc-900">No specific admin</span>
             <p className="text-xs text-zinc-400">System admins will manage</p>

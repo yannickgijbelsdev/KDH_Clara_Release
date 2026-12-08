@@ -15,7 +15,6 @@ import {
   Mic,
   Loader2,
   FileCheck,
-  CircleDot,
   ChevronLeft,
   X,
   Zap,
@@ -205,10 +204,6 @@ const TeamSettingsPage = () => {
 
 
   // Helper: get icon for a role slug
-  const getRoleIcon = useCallback((slug) => {
-    return SYSTEM_ROLE_ICONS[slug] || CircleDot;
-  }, []);
-
   // Helper: get display label for a role slug
   const getRoleLabel = useCallback((slug) => {
     const role = availableRoles.find(r => r.slug === slug);
@@ -738,7 +733,6 @@ const TeamSettingsPage = () => {
                   <Label className="text-zinc-700 font-medium">Role</Label>
                   <div className="space-y-2">
                     {availableRoles.map((role) => {
-                      const Icon = getRoleIcon(role.slug);
                       const isActive = inviteData.role === role.slug;
                       return (
                         <button
@@ -749,9 +743,6 @@ const TeamSettingsPage = () => {
                             isActive ? 'border-zinc-900 bg-zinc-50' : 'border-zinc-200 hover:border-zinc-300'
                           }`}
                         >
-                          <div className={`w-9 h-9 rounded-lg flex items-center justify-center ${isActive ? 'bg-zinc-900' : 'bg-zinc-100'}`}>
-                            <Icon className={`w-4 h-4 ${isActive ? 'text-white' : 'text-zinc-400'}`} style={isActive ? {} : { color: role.color }} />
-                          </div>
                           <div className="flex-1">
                             <span className={`text-sm font-semibold ${isActive ? 'text-zinc-900' : 'text-zinc-600'}`}>{role.name}</span>
                             {role.description && <p className="text-xs text-zinc-400">{role.description}</p>}

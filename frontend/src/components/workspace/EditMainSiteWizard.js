@@ -904,9 +904,6 @@ export default function EditMainSiteWizard({ open, onClose, site, onUpdated }) {
                       className={`w-full flex items-center gap-3 p-3 rounded-xl border text-left transition-all ${
                         selectedPackageId === pkg.id ? 'border-[#7380b6]/40 bg-[#7380b6]/10 ring-1 ring-[#7380b6]/50' : 'border-zinc-200 bg-zinc-50 hover:border-zinc-300'
                       }`} data-testid={`license-pkg-${pkg.slug || pkg.id}`}>
-                      <div className={`w-8 h-8 rounded-lg flex items-center justify-center ${selectedPackageId === pkg.id ? 'bg-[#7380b6]/15' : 'bg-zinc-100'}`}>
-                        <CreditCard className={`w-4 h-4 ${selectedPackageId === pkg.id ? 'text-[#7380b6]' : 'text-zinc-400'}`} />
-                      </div>
                       <div className="flex-1 min-w-0">
                         <div className="text-sm font-medium text-zinc-800">{pkg.name}</div>
                         {pkg.description && <div className="text-[11px] text-zinc-400 truncate">{pkg.description}</div>}

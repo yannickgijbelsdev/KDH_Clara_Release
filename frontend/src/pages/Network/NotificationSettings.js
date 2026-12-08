@@ -392,9 +392,6 @@ export default function NotificationSettings({ open, onClose, inline = false, ma
 
             <div className="flex items-center justify-between p-4 rounded-2xl bg-white ring-1 ring-black/[0.06]">
               <div className="flex items-center gap-3">
-                <div className={`p-2 rounded-lg ${systemAlert.enabled ? 'bg-emerald-500/10' : 'bg-zinc-100'}`}>
-                  <Bell className={`w-5 h-5 ${systemAlert.enabled ? 'text-emerald-400' : 'text-zinc-500'}`} />
-                </div>
                 <div>
                   <p className="text-sm font-medium text-zinc-900">System Alert Email</p>
                   <p className="text-xs text-zinc-500">{systemAlert.enabled ? 'Active — receiving all notifications' : 'Disabled'}</p>

@@ -7,10 +7,6 @@ import { formatInTimeZone } from 'date-fns-tz';
 import {
   Copy,
   Check,
-  Clock,
-  AlertCircle,
-  CheckCircle,
-  XCircle,
   Loader2,
   Trash2,
 } from 'lucide-react';
@@ -386,17 +382,9 @@ const RDSSettingsPage = () => {
     setTimeout(() => setCopiedUrl(null), 2000);
   };
 
-  const getStatusIcon = (status) => {
-    switch (status) {
-      case 'success':
-        return <CheckCircle className="w-4 h-4 text-green-500" />;
-      case 'failed':
-        return <XCircle className="w-4 h-4 text-[#7380b6]" />;
-      case 'no_show':
-        return <AlertCircle className="w-4 h-4 text-yellow-500" />;
-      default:
-        return <Clock className="w-4 h-4 text-zinc-500" />;
-    }
+  const statusDot = (status) => {
+    const tone = { success: 'bg-emerald-500', failed: 'bg-rose-500', no_show: 'bg-amber-400' }[status] || 'bg-zinc-300';
+    return <span className={`mt-1.5 w-2 h-2 rounded-full shrink-0 ${tone}`} title={status} />;
   };
 
   const getStatusLabel = (status) => {
@@ -643,7 +631,7 @@ const RDSSettingsPage = () => {
                 key={log.id}
                 className="flex items-start gap-3 p-3 bg-zinc-50 rounded-lg"
               >
-                {getStatusIcon(log.status)}
+                {statusDot(log.status)}
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2 mb-1">
                     <span className="text-zinc-700 text-sm font-medium">

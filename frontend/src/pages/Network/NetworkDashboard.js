@@ -1113,9 +1113,6 @@ export default function NetworkDashboard() {
                         className={`w-full flex items-center gap-4 p-3 rounded-2xl border text-left transition-all ${
                           formData.site_type === pkg.type ? `${PACKAGE_COLORS[pkg.color]} border-2` : 'bg-zinc-100/50 border-zinc-300 hover:border-zinc-600'
                         }`}>
-                        <div className={`w-10 h-10 rounded-lg flex items-center justify-center ${formData.site_type === pkg.type ? 'bg-white/10' : 'bg-zinc-700/50'}`}>
-                          <pkg.icon className={`w-5 h-5 ${formData.site_type === pkg.type ? PACKAGE_ICON_COLORS[pkg.color] : 'text-zinc-500'}`} />
-                        </div>
                         <div className="flex-1 min-w-0">
                           <div className="text-sm font-medium text-zinc-100">Clara {pkg.name}</div>
                           <div className="text-[10px] text-zinc-500">{pkg.desc}</div>

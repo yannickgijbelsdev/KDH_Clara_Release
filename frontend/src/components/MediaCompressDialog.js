@@ -96,9 +96,6 @@ const MediaCompressDialog = ({ file, open, onClose, onCompressed, onSkip }) => {
           {/* File info */}
           <div className="bg-zinc-50 rounded-lg p-4 space-y-2">
             <div className="flex items-center gap-3 mb-3">
-              <div className={`p-2 rounded-lg ${isAudio ? 'bg-amber-500/20' : 'bg-purple-500/20'}`}>
-                <Icon className={`w-5 h-5 ${isAudio ? 'text-amber-500' : 'text-purple-500'}`} />
-              </div>
               <span className="text-zinc-900 font-medium truncate">{file.name}</span>
             </div>
             <div className="flex justify-between text-sm">

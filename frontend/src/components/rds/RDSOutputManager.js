@@ -66,9 +66,6 @@ const OutputItemRow = ({ item, index, onUpdate }) => {
       />
 
       {/* Type icon */}
-      <div className={`p-2 rounded-lg ${item.enabled ? 'bg-zinc-700' : 'bg-zinc-100'}`}>
-        <TypeIcon className="w-4 h-4 text-zinc-400" />
-      </div>
 
       {/* Type label */}
       <span className="text-sm font-medium text-zinc-900 w-28">{typeConfig.label}</span>

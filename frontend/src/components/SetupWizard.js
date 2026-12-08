@@ -62,15 +62,6 @@ export default function SetupWizard({ open, onClose, siteType = 'radio', siteNam
 
         <div className="p-8 flex flex-col items-center text-center">
           {/* Animated icon */}
-          <div className={`w-16 h-16 rounded-2xl flex items-center justify-center mb-6 transition-all duration-500 ${
-            completed
-              ? 'bg-emerald-50 border border-emerald-200'
-              : 'bg-[#7380b6]/10 border border-[#7380b6]/30'
-          }`}>
-            <Icon className={`w-8 h-8 transition-all duration-500 ${
-              completed ? 'text-emerald-600' : 'text-[#7380b6]'
-            } ${!completed ? 'animate-pulse' : ''}`} />
-          </div>
 
           {/* Site name */}
           {siteName && (

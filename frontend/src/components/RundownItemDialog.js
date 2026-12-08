@@ -200,9 +200,6 @@ const RundownItemDialog = ({ open, onOpenChange, showId, editingItem, onSaved, s
                               className={`p-4 rounded-2xl border-2 text-left transition-all ${
                                 isActive ? 'border-zinc-900 bg-zinc-50' : 'border-zinc-200 hover:border-zinc-300'
                               }`}>
-                              <div className={`w-10 h-10 rounded-xl flex items-center justify-center mb-2 ${isActive ? 'bg-zinc-900' : 'bg-zinc-100'}`}>
-                                <Icon className={`w-5 h-5 ${isActive ? 'text-white' : 'text-zinc-400'}`} />
-                              </div>
                               <span className={`text-sm font-semibold ${isActive ? 'text-zinc-900' : 'text-zinc-600'}`}>{type.label}</span>
                               <p className="text-xs text-zinc-400 mt-0.5">{type.desc}</p>
                             </button>

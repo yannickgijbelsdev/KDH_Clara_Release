@@ -12,7 +12,6 @@ import {
   Check,
   ChevronRight,
   ChevronLeft,
-  Lock,
   Zap,
   Loader2,
   X,
@@ -594,9 +593,6 @@ const StepSecurity = ({ require2FA, onToggle2FA, claraEnterprise, onToggleEnterp
             require2FA ? 'border-zinc-900 bg-zinc-50' : 'border-zinc-200 hover:border-zinc-400'
           }`}
         >
-          <div className={`w-10 h-10 rounded-xl flex items-center justify-center ${require2FA ? 'bg-emerald-500/15' : 'bg-zinc-100'}`}>
-            <Shield className={`w-5 h-5 ${require2FA ? 'text-emerald-600' : 'text-zinc-400'}`} />
-          </div>
           <div className="flex-1">
             <span className="text-sm font-semibold text-zinc-900">Enforce 2FA</span>
             <p className="text-[11px] text-zinc-500 mt-0.5">All users must enable 2FA</p>
@@ -610,9 +606,6 @@ const StepSecurity = ({ require2FA, onToggle2FA, claraEnterprise, onToggleEnterp
             !require2FA ? 'border-zinc-900 bg-zinc-50' : 'border-zinc-200 hover:border-zinc-400'
           }`}
         >
-          <div className={`w-10 h-10 rounded-xl flex items-center justify-center ${!require2FA ? 'bg-amber-500/15' : 'bg-zinc-100'}`}>
-            <Lock className={`w-5 h-5 ${!require2FA ? 'text-amber-600' : 'text-zinc-400'}`} />
-          </div>
           <div className="flex-1">
             <span className="text-sm font-semibold text-zinc-900">Optional 2FA</span>
             <p className="text-[11px] text-zinc-500 mt-0.5">Users choose on their own</p>
@@ -633,9 +626,6 @@ const StepSecurity = ({ require2FA, onToggle2FA, claraEnterprise, onToggleEnterp
               claraEnterprise ? 'border-zinc-900 bg-zinc-50' : 'border-zinc-200 hover:border-zinc-400'
             }`}
           >
-            <div className={`w-10 h-10 rounded-xl flex items-center justify-center ${claraEnterprise ? 'bg-violet-500/15' : 'bg-zinc-100'}`}>
-              <Zap className={`w-5 h-5 ${claraEnterprise ? 'text-violet-600' : 'text-zinc-400'}`} />
-            </div>
             <div className="flex-1">
               <span className="text-sm font-semibold text-zinc-900">Enterprise Enabled</span>
               <p className="text-[11px] text-zinc-500 mt-0.5">AI assistant, voice support, code review</p>
@@ -649,9 +639,6 @@ const StepSecurity = ({ require2FA, onToggle2FA, claraEnterprise, onToggleEnterp
               !claraEnterprise ? 'border-zinc-900 bg-zinc-50' : 'border-zinc-200 hover:border-zinc-400'
             }`}
           >
-            <div className={`w-10 h-10 rounded-xl flex items-center justify-center ${!claraEnterprise ? 'bg-zinc-100' : 'bg-zinc-100'}`}>
-              <Lock className={`w-5 h-5 text-zinc-400`} />
-            </div>
             <div className="flex-1">
               <span className="text-sm font-semibold text-zinc-900">Standard</span>
               <p className="text-[11px] text-zinc-500 mt-0.5">No enterprise features</p>
@@ -993,9 +980,6 @@ const StepImportDataset = ({ token, onDone, onBack }) => {
                   isSelected ? 'border-zinc-900 bg-zinc-50' : 'border-zinc-100 hover:border-zinc-300'
                 }`}
               >
-                <div className={`w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0 ${isSelected ? 'bg-zinc-900' : 'bg-zinc-100'}`}>
-                  <HardDrive className={`w-4 h-4 ${isSelected ? 'text-white' : 'text-zinc-400'}`} />
-                </div>
                 <div className="flex-1 min-w-0">
                   <div className="text-sm font-semibold text-zinc-800 truncate">{site.name}</div>
                   <div className="text-[11px] text-zinc-400">{site.user_count} users &middot; {site.total_documents} docs &middot; {site.collection_count} collections</div>

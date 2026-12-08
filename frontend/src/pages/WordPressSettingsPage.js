@@ -309,9 +309,6 @@ const WordPressSettingsPage = () => {
               >
                 <div className="flex items-start justify-between">
                   <div className="flex items-start gap-4">
-                    <div className={`p-2.5 rounded-lg ${site.is_active ? 'bg-violet-500/20' : 'bg-zinc-100'}`}>
-                      <Globe className={`w-5 h-5 ${site.is_active ? 'text-violet-500' : 'text-zinc-500'}`} />
-                    </div>
                     <div>
                       <div className="flex items-center gap-3 mb-1">
                         <h3 className="text-lg font-semibold text-zinc-900">{site.name}</h3>
