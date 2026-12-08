@@ -1,14 +1,14 @@
 # Clara Subdomain Router — Cloudflare Worker Deployment Guide
 
 ## What does this do?
-This Cloudflare Worker makes subdomains like `login.koodh.com`, `global.koodh.com`, etc. work with your Clara app on Emergent servers. The Worker sits between the user and your server, proxying requests transparently.
+This Cloudflare Worker makes subdomains like `login.koodh.com`, `global.koodh.com`, etc. work with your Clara app. The Worker sits between the user and your server, proxying requests transparently.
 
 ```
 User visits login.koodh.com
        ↓
 Cloudflare Worker (intercepts, proxies to origin)
        ↓
-Clara app on Emergent (receives normal request)
+Clara app (receives normal request)
        ↓
 React app detects subdomain → shows /login page
        ↓
@@ -160,7 +160,7 @@ This is more than enough for most radio station networks. If you exceed this, th
                     └───────────┬─────────────┘
                                 │
                     ┌───────────▼─────────────┐
-                    │   Emergent Server        │
+                    │   Clara Server           │
                     │   (clara.koodh.com)      │
                     │                         │
                     │   React App detects      │

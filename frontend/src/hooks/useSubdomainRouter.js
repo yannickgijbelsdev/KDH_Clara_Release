@@ -28,7 +28,7 @@ export function useSubdomainRouter() {
     const hostname = window.location.hostname;
 
     // Skip on localhost and preview environments
-    if (hostname === 'localhost' || hostname.includes('preview.emergentagent.com') || hostname.includes('127.0.0.1')) {
+    if (hostname === 'localhost' || hostname.includes('127.0.0.1')) {
       setResolved(true);
       return;
     }

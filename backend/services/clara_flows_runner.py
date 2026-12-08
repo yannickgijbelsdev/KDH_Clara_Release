@@ -11,7 +11,7 @@ Supported step types (MVP-1):
                         SMTP credentials.
 * ``http``           — Generic HTTP request (GET/POST/PUT/PATCH/DELETE).
 * ``in_app_notify``  — Insert an in-app notification document.
-* ``ai_llm``         — Emergent Universal Key (Claude / GPT / Gemini text).
+* ``ai_llm``         — Claude / GPT / Gemini text, with the provider's own API key.
 * ``slack``          — Slack incoming-webhook payload.
 * ``telegram``       — Telegram bot ``sendMessage`` API.
 
@@ -174,23 +174,16 @@ async def _step_in_app_notify(cfg: Dict[str, Any], main_site_id: str) -> Dict[st
 
 
 async def _step_ai_llm(cfg: Dict[str, Any]) -> Dict[str, Any]:
-    import os
-    api_key = os.environ.get("EMERGENT_LLM_KEY") or ""
-    if not api_key:
-        raise RuntimeError("EMERGENT_LLM_KEY env var missing.")
+    from services.llm import LlmChat, UserMessage, is_configured
     provider = (cfg.get("provider") or "anthropic").lower()
     model = (cfg.get("model") or "claude-sonnet-4-5-20251022").strip()
     prompt = (cfg.get("prompt") or "").strip()
     if not prompt:
         raise RuntimeError("AI step requires a `prompt`.")
-    try:
-        from emergentintegrations.llm.chat import LlmChat, UserMessage
-    except Exception as e:
-        raise RuntimeError(
-            "emergentintegrations not installed — `pip install emergentintegrations`."
-        ) from e
+    if not is_configured(provider):
+        raise RuntimeError(f"No API key set for {provider}.")
     chat = (
-        LlmChat(api_key=api_key, session_id=f"clara-flows-{uuid.uuid4()}", system_message="You are Clara Flows.")
+        LlmChat(session_id=f"clara-flows-{uuid.uuid4()}", system_message="You are Clara Flows.")
         .with_model(provider, model)
     )
     resp = await chat.send_message(UserMessage(text=prompt))

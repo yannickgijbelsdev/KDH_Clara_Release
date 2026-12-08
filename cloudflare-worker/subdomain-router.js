@@ -29,8 +29,7 @@ const CONFIG = {
 
   // Origin URL of your Clara app
   // Option 1: Use clara.koodh.com (works, adds 1 extra Cloudflare hop)
-  // Option 2: Use your direct Emergent URL for better performance
-  //           e.g. 'https://clara-radio.emergentagent.com'
+  // Option 2: Use the server's own address for better performance
   ORIGIN: 'https://clara.koodh.com',
 
   // Public API that returns the route table (no auth needed)

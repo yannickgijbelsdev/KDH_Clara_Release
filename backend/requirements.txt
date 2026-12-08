@@ -30,7 +30,6 @@ dnspython==2.8.0
 ecdsa==0.19.2
 elevenlabs==2.42.0
 email-validator==2.3.0
-emergentintegrations==0.1.1
 fastapi==0.110.1
 fastuuid==0.14.0
 filelock==3.25.2
@@ -68,7 +67,7 @@ jsonschema-specifications==2025.9.1
 lazy_loader==0.4
 librosa==0.11.0
 librt==0.7.4
-litellm @ https://customer-assets.emergentagent.com/internal-asset/library/litellm-1.80.0-py3-none-any.whl#sha256=adf398c513273de9341f61822296c6b2145f7f2dc4a69daf3ac04829f5bde3f8
+litellm==1.80.0
 llvmlite==0.46.0
 markdown-it-py==4.0.0
 MarkupSafe==3.0.3

@@ -19,7 +19,7 @@ const API = process.env.REACT_APP_BACKEND_URL;
  */
 export function getCurrentSubdomain(baseDomain) {
   const hostname = window.location.hostname;
-  if (!baseDomain || hostname === 'localhost' || hostname.includes('preview.emergentagent.com')) {
+  if (!baseDomain || hostname === 'localhost') {
     return null; // Not on a subdomain setup
   }
   if (hostname.endsWith(`.${baseDomain}`)) {

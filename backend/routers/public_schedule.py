@@ -53,7 +53,7 @@ public_schedule_router = APIRouter(prefix="/public", tags=["Public Schedule"])
 def _public_base_url(request) -> str:
     """Build an absolute origin URL that external consumers can actually
     reach. Behind a reverse proxy, `request.base_url` carries the upstream
-    internal hostname (e.g. `cluster-5.preview.emergentcf.cloud`) which is
+    internal hostname of the upstream server, which is
     useless for CDN'd `<img src>` references. Prefer `X-Forwarded-Host`
     and `X-Forwarded-Proto` so we emit `https://clr.koodh.com/...` when
     grk.fm hits `clr.koodh.com`, and fall back to the request's own host

@@ -9,13 +9,12 @@ from dotenv import load_dotenv
 
 load_dotenv()
 
-from emergentintegrations.llm.chat import LlmChat, UserMessage
+from services.llm import LlmChat, UserMessage, is_configured
 from database import db
 from services.auth import get_current_user
 
 enterprise_router = APIRouter(prefix="/enterprise-assistant", tags=["enterprise-assistant"])
 
-EMERGENT_KEY = os.environ.get("EMERGENT_LLM_KEY")
 
 # ─── Available site endpoints the Code Assistant can reference ──────────────
 SITE_ENDPOINTS = [
@@ -193,6 +192,9 @@ async def enterprise_chat(body: ChatRequest, current_user: dict = Depends(get_cu
     session_id = body.session_id or str(uuid.uuid4())
     chat_key = f"{session_id}_{body.mode}"
 
+    if not is_configured("anthropic"):
+        raise HTTPException(status_code=500, detail="AI service not configured")
+
     # Get or create LlmChat instance
     if chat_key not in _chat_sessions:
         base_url = os.environ.get("PUBLIC_BASE_URL", "")
@@ -200,14 +202,12 @@ async def enterprise_chat(body: ChatRequest, current_user: dict = Depends(get_cu
             available_eps = _get_available_endpoints(main_site)
             system_msg = get_code_system_prompt(main_site, available_eps, base_url)
             chat = LlmChat(
-                api_key=EMERGENT_KEY,
                 session_id=chat_key,
                 system_message=system_msg
             ).with_model("anthropic", "claude-sonnet-4-5-20250929")
         else:
             system_msg = ENTERPRISE_SUPPORT_PROMPT
             chat = LlmChat(
-                api_key=EMERGENT_KEY,
                 session_id=chat_key,
                 system_message=system_msg
             ).with_model("anthropic", "claude-sonnet-4-5-20250929")

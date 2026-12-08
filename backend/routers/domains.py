@@ -936,7 +936,7 @@ async def verify_custom_domain(
             target = str(rdata.target).rstrip(".")
             main_cname_target = target
             main_dns_mode = "cname"
-            if "koodh.com" in target or "emergentagent.com" in target:
+            if "koodh.com" in target:
                 main_cname_ok = True
                 break
     except Exception:

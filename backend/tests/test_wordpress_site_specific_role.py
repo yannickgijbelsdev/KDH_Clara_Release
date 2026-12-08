@@ -12,7 +12,7 @@ import pytest
 import requests
 import uuid
 
-BASE_URL = "https://api-turbo.preview.emergentagent.com"
+BASE_URL = "http://localhost:8001"
 DBNT_MAIN_SITE_ID = "fc37cb22-b93e-4fc8-9d77-818b3af45d35"
 
 # Test users

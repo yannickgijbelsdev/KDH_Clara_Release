@@ -22,7 +22,7 @@ _EXTRA_CONNECT = os.environ.get("CSP_EXTRA_CONNECT", "")
 _EXTRA_IMG = os.environ.get("CSP_EXTRA_IMG", "")
 _EXTRA_FRAME = os.environ.get("CSP_EXTRA_FRAME", "")
 
-# Build a CSP that supports React (inline styles), websockets, and Emergent S3.
+# Build a CSP that supports React (inline styles), websockets and S3.
 _CSP_POLICY = "; ".join([
     "default-src 'self'",
     # 'unsafe-inline' for styles is required by many UI libs; we keep it but

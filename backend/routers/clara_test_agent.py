@@ -12,13 +12,12 @@ from fastapi import APIRouter, Depends, HTTPException, Header, Request
 from database import db
 from services.auth import get_current_user
 from services.redis_cache import cache_get, cache_set
-from emergentintegrations.llm.chat import LlmChat, UserMessage
+from services.llm import LlmChat, UserMessage, is_configured
 
 logger = logging.getLogger(__name__)
 
 clara_test_router = APIRouter(prefix="/clara-test", tags=["Clara Test Agent"])
 
-EMERGENT_KEY = os.environ.get("EMERGENT_LLM_KEY")
 
 DIAGNOSE_SYSTEM = """You are Clara, a diagnostic assistant for a radio station management platform.
 When given test results from WordPress or RDS stream connections, you:
@@ -121,7 +120,6 @@ async def _test_rds_stream(station: dict) -> dict:
 
 def _get_diagnose_chat() -> LlmChat:
     chat = LlmChat(
-        api_key=EMERGENT_KEY,
         session_id=f"clara-diag-{uuid.uuid4().hex[:8]}",
         system_message=DIAGNOSE_SYSTEM,
     )
@@ -137,7 +135,7 @@ async def diagnose_connection(
     current_user: dict = Depends(get_current_user),
 ):
     """Run a connection test and get Clara's AI diagnosis."""
-    if not EMERGENT_KEY:
+    if not is_configured("openai"):
         raise HTTPException(status_code=500, detail="AI service not configured")
 
     prompt = f"""I just tested a {req.test_type} connection for "{req.site_name}".
@@ -162,7 +160,7 @@ async def test_wordpress_with_clara(
 ):
     """Test a WordPress connection by providing credentials directly (no saved site needed).
     Used by the wizard before saving."""
-    if not EMERGENT_KEY:
+    if not is_configured("openai"):
         raise HTTPException(status_code=500, detail="AI service not configured")
 
     body = await request.json()
@@ -201,7 +199,7 @@ async def test_rds_stream_with_clara(
     current_user: dict = Depends(get_current_user),
 ):
     """Test an RDS stream URL and get Clara's diagnosis."""
-    if not EMERGENT_KEY:
+    if not is_configured("openai"):
         raise HTTPException(status_code=500, detail="AI service not configured")
 
     body = await request.json()
@@ -365,7 +363,7 @@ async def retest_single_check(
     current_user: dict = Depends(get_current_user),
 ):
     """Re-test a single WordPress or RDS connection and get Clara's updated diagnosis."""
-    if not EMERGENT_KEY:
+    if not is_configured("openai"):
         raise HTTPException(status_code=500, detail="AI service not configured")
 
     body = await request.json()

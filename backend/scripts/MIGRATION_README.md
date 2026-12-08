@@ -113,4 +113,4 @@ db.main_site_users.find({ user_id: "user-id-hier" })
 
 ## Support
 
-Als je problemen tegenkomt, neem contact op of check de logs in de Emergent console.
+Als je problemen tegenkomt, kijk dan in de logs van de backend.

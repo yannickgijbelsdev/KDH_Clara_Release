@@ -19,7 +19,7 @@ from pymongo import MongoClient
 from services.auth import hash_password
 
 BASE_URL = os.environ.get(
-    "REACT_APP_BACKEND_URL", "https://api-turbo.preview.emergentagent.com"
+    "REACT_APP_BACKEND_URL", "http://localhost:8001"
 ).rstrip("/")
 ADMIN_EMAIL = "admkoodh@koodh.com"
 ADMIN_PASSWORD = os.environ.get("CLARA_TEST_ADMIN_PASSWORD", "")
