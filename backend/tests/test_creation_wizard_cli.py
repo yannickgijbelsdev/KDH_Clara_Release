@@ -13,7 +13,7 @@ BASE_URL = os.environ.get('REACT_APP_BACKEND_URL', '').rstrip('/')
 
 # Test credentials
 TEST_EMAIL = "admkoodh@koodh.com"
-TEST_PASSWORD = "KYLovie13monx"
+TEST_PASSWORD = os.environ.get("CLARA_TEST_ADMIN_PASSWORD", "")
 
 # Known main_site_id for testing (Radiogroep MFY/GRK, type radio)
 TEST_MAIN_SITE_ID = "db23c31a-7776-4805-a4a5-bd019dd7c2be"

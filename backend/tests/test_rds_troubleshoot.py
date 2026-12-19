@@ -5,7 +5,7 @@ import requests
 
 BASE_URL = os.environ.get("REACT_APP_BACKEND_URL", "https://api-turbo.preview.emergentagent.com").rstrip("/")
 ADMIN_EMAIL = "admkoodh@koodh.com"
-ADMIN_PASSWORD = "KYLovie13monx"
+ADMIN_PASSWORD = os.environ.get("CLARA_TEST_ADMIN_PASSWORD", "")
 NONADMIN_EMAIL = "yannick.gijbels@koodh.com"
 NONADMIN_PASSWORD = "test"
 

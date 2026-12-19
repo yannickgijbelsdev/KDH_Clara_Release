@@ -11,7 +11,7 @@ MAIN_SITE_ID = "9d51a9a0-90ea-41c5-8324-d240fedbd99c"  # clara-xml-server
 
 # Test credentials
 TEST_EMAIL = "admkoodh@koodh.com"
-TEST_PASSWORD = "KYLovie13monx"
+TEST_PASSWORD = os.environ.get("CLARA_TEST_ADMIN_PASSWORD", "")
 
 
 @pytest.fixture(scope="module")

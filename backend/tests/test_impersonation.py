@@ -14,7 +14,7 @@ if not BASE_URL:
                 break
 
 ADMIN_EMAIL = "admkoodh@koodh.com"
-ADMIN_PASSWORD = "KYLovie13monx"
+ADMIN_PASSWORD = os.environ.get("CLARA_TEST_ADMIN_PASSWORD", "")
 TARGET_EMAIL = "yannick.gijbels@koodh.com"
 TARGET_PASSWORD = "test"
 SITE_SLUG = "radiogroep"

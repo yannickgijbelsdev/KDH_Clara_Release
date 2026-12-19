@@ -18,7 +18,7 @@ class TestClaraTestAgent:
     def setup(self):
         """Setup test fixtures"""
         self.admin_email = "admkoodh@koodh.com"
-        self.admin_password = "KYLovie13monx"
+        self.admin_password = os.environ.get("CLARA_TEST_ADMIN_PASSWORD", "")
         self.token = None
         
     def get_auth_token(self):

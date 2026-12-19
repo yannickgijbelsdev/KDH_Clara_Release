@@ -10,7 +10,7 @@ BASE_URL = os.environ.get('REACT_APP_BACKEND_URL')
 
 # Test credentials
 ADMIN_EMAIL = "admkoodh@koodh.com"
-ADMIN_PASSWORD = "KYLovie13monx"
+ADMIN_PASSWORD = os.environ.get("CLARA_TEST_ADMIN_PASSWORD", "")
 MAIN_SITE_ID = "db23c31a-7776-4805-a4a5-bd019dd7c2be"
 MAIN_SITE_SLUG = "radiogroep"
 SHOW_WITH_MEMBERS = "f95b9165-0311-42e7-b85b-3e846dde974f"

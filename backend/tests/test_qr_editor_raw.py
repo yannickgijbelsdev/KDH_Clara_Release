@@ -8,7 +8,7 @@ import pytest
 import requests
 
 BASE_URL = os.environ.get('REACT_APP_BACKEND_URL').rstrip('/')
-ADMIN = {"email": "admkoodh@koodh.com", "password": "KYLovie13monx"}
+ADMIN = {"email": "admkoodh@koodh.com", "password": os.environ.get("CLARA_TEST_ADMIN_PASSWORD", "")}
 
 
 def _png_bytes():

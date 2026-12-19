@@ -1471,8 +1471,8 @@ async def startup_db_client():
         if not existing_rp:
             await db.radioplayer_config.insert_one({
                 "enabled": True,
-                "username": "eddy.thijs@grk.fm",
-                "password": "KYLovie13monx",
+                "username": os.environ.get("RADIOPLAYER_USERNAME", ""),
+                "password": os.environ.get("RADIOPLAYER_PASSWORD", ""),
                 "rpid": "056028",
                 "country_code": "056",
                 "ingest_base_url": "https://core-ingest.radioplayer.cloud",
