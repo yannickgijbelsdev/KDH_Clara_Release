@@ -376,6 +376,12 @@ async def register_integration(data: dict, background: BackgroundTasks):
     now = _now_iso()
     # Preserve 'connected' status if re-registering (e.g. external project redeploy)
     new_status = integ.get("status") if integ.get("status") in ("connected",) else "pending_approval"
+    # A connected integration that re-registers with a DIFFERENT base_url needs
+    # admin re-approval, so a leaked integration_token cannot silently redirect
+    # content pushes (and the shared secret) to another host.
+    previous_base = (integ.get("base_url") or "").rstrip("/")
+    if new_status == "connected" and previous_base and previous_base != base_url:
+        new_status = "pending_approval"
 
     update = {
         "base_url": base_url,

@@ -382,8 +382,10 @@ async def serve_file(storage_path: str, auth: Optional[str] = Query(None)):
     # Validate token
     from services.auth import decode_token
     try:
-        decode_token(auth)
+        payload = decode_token(auth)
     except Exception:
+        raise HTTPException(status_code=401, detail="Invalid token")
+    if payload.get("purpose") or payload.get("type") not in (None, "access"):
         raise HTTPException(status_code=401, detail="Invalid token")
 
     try:

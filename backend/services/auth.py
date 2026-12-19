@@ -101,6 +101,18 @@ def decode_token(token: str) -> dict:
         raise HTTPException(status_code=401, detail="Invalid token")
 
 
+def decode_access_token_raw(token: str) -> dict:
+    """Decode a JWT and only accept regular access tokens.
+
+    Raises jwt.InvalidTokenError for 2FA step-up ("purpose") and refresh tokens so
+    callers that catch PyJWT exceptions (websockets, print views) reject them.
+    """
+    payload = jwt.decode(token, JWT_SECRET, algorithms=[JWT_ALGORITHM])
+    if payload.get('purpose') or payload.get('type') not in (None, 'access'):
+        raise jwt.InvalidTokenError("Not an access token")
+    return payload
+
+
 def generate_temp_password() -> str:
     return secrets.token_urlsafe(12)
 
