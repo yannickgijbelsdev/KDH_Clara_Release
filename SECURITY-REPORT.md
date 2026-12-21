@@ -2,6 +2,7 @@
 **Type run:** volledig (nachtelijke run)
 **Repository:** `yannickgijbelsdev/KDH_Clara_Release` (publiek) – gescand op commit `cc453dcbd38497bf6cb79c0cf122e77f39daba5d`
 **Branch met fixes:** `security/pentest-2026-12-19-0338`
+**Bijgewerkt:** 21-12-2026 03:38 (volledige run) – `main` ongewijzigd sinds 28-11; één nieuwe bevinding (#25), opgelost. Deze run gebruikte geen gitleaks of semgrep: de download werd door de beveiliging van de sessie geblokkeerd. In de plaats kwam een eigen patroonzoektocht over de volledige git-historie. Die leverde geen nieuwe geheimen op ten opzichte van de vorige run.
 
 ## Samenvatting
 
@@ -9,7 +10,7 @@
 |---|---|---|
 | Kritiek | 6 | 5 in de code (4 geheimen-bevindingen vragen nog rotatie) |
 | Hoog | 1 | 1 |
-| Middel | 6 | 1 |
+| Middel | 7 | 2 |
 | Laag | 7 | 0 |
 | Info | 4 | – |
 
@@ -269,7 +270,15 @@ Geheimen worden in dit rapport altijd gemaskeerd (eerste 4 + laatste 4 tekens).
   - `postMessage`-handler zonder origin-controle in `frontend/src/pages/CanvaDirectorPage.js` regel 143. Die handler ververst alleen de status.
   - `chmod` in `vdc_deploy.py` (zie bevinding 18).
 
+### 25. [Middel] Geüpload SVG-bestand kan script uitvoeren op het domein van Clara – OPGELOST (run 21-12-2026)
+- **Bestand:** `backend/middleware/security_headers.py` (CSP voor alle antwoorden), `backend/server.py` functie `get_editor_file_raw` (`/api/uploads/editor-files/raw/…`) en de andere `/api/uploads/…`-routes die lokaal opgeslagen bestanden serveren, `backend/services/global_protect.py` (`SUSPICIOUS_PATTERNS`) en `backend/services/security/malware_engines.py` (`SVG_Active_Content`)
+- **Wat is het risico?** Elke gebruiker met uploadrecht mag SVG's opladen. De uploadscan zoekt daarin naar een vaste lijst van gevaarlijke woorden (`<script`, `onload`, `onclick`, …). Andere eventhandlers staan niet op die lijst en komen erdoor. De `raw`-route serveert het bestand vanaf het domein van Clara zelf, met een CSP die inline scripts toelaat. Wie zo'n bestand als pagina opent, voert het script uit binnen Clara, met de eigen sessie.
+- **Hoe zou een aanvaller dit gebruiken (concept):** een gewone gebruiker laadt een aangepaste SVG op en stuurt de link naar een beheerder. Opent de beheerder die link, dan kan het script namens hem API-calls doen.
+- **Fix:** elk SVG-antwoord krijgt nu een eigen CSP met `sandbox` en zonder scripts. Hetzelfde geldt voor HTML en XML uit de uploadmappen. Afbeeldingen via `<img>` blijven gewoon werken. Bestanden die via een S3-link geopend worden, staan op een ander domein en vielen al buiten dit risico.
+- **Getest:** in een lokale Chromium met een proefbestand: met de oude header draait het script, met de nieuwe niet, en de afbeelding wordt nog getoond. De middleware is lokaal getest op zes soorten antwoorden (SVG, HTML uit uploads, PNG, gewone HTML): alleen de uploaddocumenten krijgen de sandbox.
+
 ## Build- en testresultaten (na de fix)
+- **Run 21-12-2026:** `py_compile` op `security_headers.py`: OK. De volledige app is deze run niet opnieuw gestart, alleen de gewijzigde middleware. `pip-audit`: dezelfde pakketten als in bevinding 12, plus `soupsieve 2.8.4` en `oauthlib 3.3.1` (aanbeveling: meenemen in dezelfde update).
 - `python -m py_compile` op alle 131 gewijzigde Python-bestanden: OK.
 - Importcheck `import server` (in een venv met `requirements.txt`, zonder de privé-pakketten `litellm` en `emergentintegrations`; die laatste is lokaal gestubd): OK op `main` en op de branch, telkens 790 routes.
 - `ruff check backend/`: 2926 meldingen op `main` en 2926 op de branch. Er komen geen nieuwe meldingen bij.
