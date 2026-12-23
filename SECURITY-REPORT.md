@@ -4,6 +4,8 @@
 **Branch met fixes:** `security/pentest-2026-12-19-0338`
 **Bijgewerkt:** 21-12-2026 03:38 (volledige run) – `main` ongewijzigd sinds 28-11; één nieuwe bevinding (#25), opgelost. Deze run gebruikte geen gitleaks of semgrep: de download werd door de beveiliging van de sessie geblokkeerd. In de plaats kwam een eigen patroonzoektocht over de volledige git-historie. Die leverde geen nieuwe geheimen op ten opzichte van de vorige run.
 
+**Bijgewerkt:** 23-12-2026 03:38 (volledige run) – `main` ongewijzigd sinds 28-11 (commit `cc453dc`). Deze keer opnieuw met gitleaks (werkboom en volledige historie): geen nieuwe geheimen ten opzichte van de bekende bevindingen (de treffers in `backend/tests/` zijn het bekende wachtwoord van bevinding 1, al vervangen in deze branch). pip-audit: 203 meldingen (was 202). Nieuw: bevinding 26 (Info), 27 (Info) en 28 (Laag). Geen nieuwe code-fixes. De samenvattingstabel hieronder telt de bevindingen van vóór deze update.
+
 ## Samenvatting
 
 | Ernst | Aantal | Opgelost in deze branch |
@@ -277,6 +279,24 @@ Geheimen worden in dit rapport altijd gemaskeerd (eerste 4 + laatste 4 tekens).
 - **Fix:** elk SVG-antwoord krijgt nu een eigen CSP met `sandbox` en zonder scripts. Hetzelfde geldt voor HTML en XML uit de uploadmappen. Afbeeldingen via `<img>` blijven gewoon werken. Bestanden die via een S3-link geopend worden, staan op een ander domein en vielen al buiten dit risico.
 - **Getest:** in een lokale Chromium met een proefbestand: met de oude header draait het script, met de nieuwe niet, en de afbeelding wordt nog getoond. De middleware is lokaal getest op zes soorten antwoorden (SVG, HTML uit uploads, PNG, gewone HTML): alleen de uploaddocumenten krijgen de sandbox.
 
+### 26. [Info] Nieuwe domutils-adviezen in de build-tooling (react-scripts) – AANBEVELING (run 23-12-2026)
+- **Bestand:** `frontend/package.json` (`react-scripts 5.0.1`); er staat geen lockfile in de repo, dus afgeleid uit de afhankelijkheden van `react-scripts 5.0.1`. Dat is dezelfde keten als in GRK, Noxdock en KDH_Clara_NEW, waar `yarn audit` het bevestigt. De bestaande `resolutions` (o.a. `**/postcss-svgo/svgo: 2.8.4`) brengen `domutils` niet boven 2.x.
+- **Wat is het risico?** Op 22-12-2026, na de vorige run, verschenen vijf nieuwe adviezen voor `domutils` tot en met 4.0.2: GHSA-42h4-gpjh-8xhf en GHSA-67qx-9g9r-35qr (hoog) en GHSA-pvqx-4ghw-x6gp, GHSA-5pwf-qwq7-cwxj en GHSA-f3vc-4w2g-4762 (middel). Het gaat telkens om veel CPU-gebruik of een stack overflow bij het verwerken van extreem diep geneste of brede HTML/XML. `domutils` komt hier alleen binnen via de build-keten van `react-scripts` (`svgo` → `css-select` en `html-webpack-plugin` → `pretty-error` → `renderkid` → `css-select`). Die code draait alleen tijdens `yarn build`/`yarn start` op de eigen SVG-, CSS- en HTML-bestanden van het project en zit niet in de bundle die bezoekers krijgen.
+- **Hoe zou een aanvaller dit gebruiken (concept):** alleen door een kwaadaardig, extreem genest SVG- of HTML-bestand in het project of in een dependency te krijgen, zodat de build vastloopt of crasht. Geen risico voor bezoekers of voor de draaiende app.
+- **Fix (aanbeveling):** de fix zit pas in `domutils` 4.1.0, een major-sprong ten opzichte van de 1.x/2.x die `css-select` hier verwacht. Een geforceerde `resolutions`-regel kan de build breken, dus niet toegepast. Neem dit mee in de geplande overstap van CRA/`react-scripts` naar Vite (zie bevinding 19).
+
+### 27. [Info] Nieuw Pillow-advies zonder fix (CVE-2026-137940 / GHSA-rr9w-vmjp-9cg9) – GEEN ACTIE NU (run 23-12-2026)
+- **Bestand:** `backend/requirements.txt` regel 91 (`pillow==12.3.0`).
+- **Wat is het risico?** pip-audit telt nu 203 meldingen in 19 pakketten (vorige run 202). De extra melding is een nieuw Pillow-advies: in `ImageMath` kan een deling of modulo van de kleinste 32-bit-waarde door -1 het proces laten crashen, via een speciaal gemaakte TIFF. Het advies geldt ook voor Pillow 13.0.0, dus de aanbevolen upgrade uit bevinding 12 lost dit niet op. Clara gebruikt Pillow in `routers/users.py`, `routers/media_editor.py` en `routers/rds.py`, maar nergens `ImageMath` (gecontroleerd met grep in de hele repo).
+- **Hoe zou een aanvaller dit gebruiken (concept):** een gemanipuleerde TIFF uploaden naar code die `ImageMath` gebruikt. Die code bestaat hier niet.
+- **Fix:** er is nog geen Pillow-versie met een fix. Neem de eerstvolgende Pillow-release mee in de dependency-update van bevinding 12.
+
+### 28. [Laag] `litellm 1.80.0` heeft bekende kwetsbaarheden – AANBEVELING (run 23-12-2026)
+- **Bestand:** `backend/requirements.txt` regel 71 (`litellm @ https://customer-assets.emergentagent.com/…/litellm-1.80.0-…whl`).
+- **Wat is het risico?** Deze wheel komt van een privé-bron van Emergent en werd in eerdere runs daarom overgeslagen door pip-audit. Een aparte controle van versie 1.80.0 geeft 34 adviezen (o.a. SSRF, SSTI, path traversal, rol-escalatie en auth-bypass), opgelost in 1.82–1.96. Bijna allemaal gaan ze over de **LiteLLM-proxyserver** (zijn eigen HTTP-endpoints zoals `/config/update`, `/user/update`, `/mcp-rest/…`). Clara gebruikt LiteLLM alleen als bibliotheek via `emergentintegrations.llm.chat` (`routers/clara_assistant.py`, `clara_custom.py`, `clara_test_agent.py`, `enterprise_assistant.py`, `services/clara_flows_runner.py`) en start nergens de proxyserver. De concrete blootstelling is daarom klein.
+- **Hoe zou een aanvaller dit gebruiken (concept):** vandaag niet rechtstreeks, want de kwetsbare proxy-endpoints draaien niet. Het wordt relevant als iemand ooit de LiteLLM-proxy activeert.
+- **Fix (aanbeveling):** bij Emergent een recentere `litellm`-wheel vragen (≥ 1.96) of LiteLLM rechtstreeks van PyPI installeren, en meenemen in de dependency-update van bevinding 12. Niet aangepast: de wheel komt van een privé-bron en de AI-functies zijn hier niet te testen.
+
 ## Build- en testresultaten (na de fix)
 - **Run 21-12-2026:** `py_compile` op `security_headers.py`: OK. De volledige app is deze run niet opnieuw gestart, alleen de gewijzigde middleware. `pip-audit`: dezelfde pakketten als in bevinding 12, plus `soupsieve 2.8.4` en `oauthlib 3.3.1` (aanbeveling: meenemen in dezelfde update).
 - `python -m py_compile` op alle 131 gewijzigde Python-bestanden: OK.
@@ -318,6 +338,8 @@ Geheimen worden in dit rapport altijd gemaskeerd (eerste 4 + laatste 4 tekens).
    - 13 (lege filter);
    - 14–20.
 6. Overweeg om `memory/`, `test_reports/`, `test_result.md` en `backend_test_results.json` niet in een publieke repo te bewaren.
+7. Aanbeveling: nieuwe `domutils`-adviezen (bevinding 26) meenemen in de overstap naar Vite.
+8. Aanbeveling: `litellm` naar ≥ 1.96 brengen (bevinding 28); de eerstvolgende Pillow-release meenemen (bevinding 27).
 
 ---
 ⚠️ Niet mergen of deployen zonder akkoord van Yannick.
