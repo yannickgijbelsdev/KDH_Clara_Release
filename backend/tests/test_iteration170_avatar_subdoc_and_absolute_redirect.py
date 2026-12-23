@@ -29,7 +29,7 @@ from motor.motor_asyncio import AsyncIOMotorClient  # noqa: E402
 
 BASE_URL = os.environ["REACT_APP_BACKEND_URL"].rstrip("/")
 ADMIN_EMAIL = "admkoodh@koodh.com"
-ADMIN_PASSWORD = "KYLovie13monx"
+ADMIN_PASSWORD = os.environ.get("CLARA_TEST_ADMIN_PASSWORD", "")
 MAIN_SITE_ID = "63154708-3320-444c-932d-aa3642b5090c"
 STATION = "grk"
 UPLOADS_AVATARS = Path("/app/backend/uploads/avatars")

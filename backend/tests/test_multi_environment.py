@@ -10,7 +10,7 @@ BASE_URL = os.environ.get('REACT_APP_BACKEND_URL', '').rstrip('/')
 
 # Test credentials
 ADMIN_EMAIL = "admkoodh@koodh.com"
-ADMIN_PASSWORD = "KYLovie13monx"
+ADMIN_PASSWORD = os.environ.get("CLARA_TEST_ADMIN_PASSWORD", "")
 
 # Known IDs from context
 STAGING_ENV_ID = "08ba8bd4-a1e1-437f-9ec9-d557f13cdb63"

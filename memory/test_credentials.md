@@ -2,7 +2,7 @@
 
 ## System Administrator
 - Email: admkoodh@koodh.com
-- Password: KYLovie13monx
+- Password: <REDACTED:CLARA_TEST_ADMIN_PASSWORD>
 - 2FA (TOTP) is MANDATORY. Generate the current code with: `python3 /app/backend/scripts/totp_code.py admkoodh@koodh.com`
   (script reads `totp_secret` from MongoDB `users` and prints `pyotp.TOTP(secret).now()`; recreate if /tmp was wiped:
   load MONGO_URL/DB_NAME from /app/backend/.env, find user by email, print pyotp.TOTP(user['totp_secret']).now()).

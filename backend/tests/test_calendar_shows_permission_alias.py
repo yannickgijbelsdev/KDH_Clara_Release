@@ -14,7 +14,7 @@ MAIN_SITE_ID = "db23c31a-7776-4805-a4a5-bd019dd7c2be"  # radiogroep
 
 # Test credentials
 ADMIN_EMAIL = "admkoodh@koodh.com"
-ADMIN_PASSWORD = "KYLovie13monx"
+ADMIN_PASSWORD = os.environ.get("CLARA_TEST_ADMIN_PASSWORD", "")
 
 # Redactie Verantwoordelijke - has Calendar permissions (view, create, edit, delete)
 PRESENTER_EMAIL = "testpresenter@test.com"

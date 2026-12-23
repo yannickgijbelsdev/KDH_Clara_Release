@@ -55,6 +55,21 @@ FEATURE_ALIASES = {
     "calendar": ["shows"],
 }
 
+# Paths where X-Main-Site-ID is not used for tenant scoping (login/session
+# flows, the site switcher itself and public endpoints). Every other /api
+# request that carries X-Main-Site-ID must come from a member of that site.
+SITE_MEMBERSHIP_EXEMPT_PREFIXES = (
+    "/api/auth",
+    "/api/main-sites",
+    "/api/health",
+    "/api/public",
+    "/api/branding",
+    "/api/config",
+    "/api/share",
+    "/api/uploads",
+    "/api/calls/join",
+)
+
 METHOD_TO_ACTION = {
     "GET": "view",
     "HEAD": "view",
@@ -91,6 +106,39 @@ class PermissionMiddleware(BaseHTTPMiddleware):
         except Exception as e:
             logger.error(f"Failed to log permission denial: {e}")
 
+    async def _site_membership_denied(self, request, path):
+        """Return a 403 response when a logged-in non-network-admin sends an
+        X-Main-Site-ID header for a main site they are not a member of."""
+        main_site_id = request.headers.get("X-Main-Site-ID")
+        if not main_site_id or any(path.startswith(p) for p in SITE_MEMBERSHIP_EXEMPT_PREFIXES):
+            return None
+        auth_header = request.headers.get("Authorization", "")
+        if not auth_header.startswith("Bearer "):
+            return None  # unauthenticated: the route's own auth dependency decides
+        try:
+            payload = jwt.decode(auth_header.split(" ", 1)[1], self.jwt_secret, algorithms=[self.jwt_algorithm])
+        except jwt.PyJWTError:
+            return None  # invalid token: get_current_user returns 401
+        user_id = payload.get("user_id")
+        if not user_id:
+            return None
+        user = await db.users.find_one(
+            {"id": user_id},
+            {"_id": 0, "id": 1, "is_network_admin": 1, "is_system_admin": 1, "is_primary_network_admin": 1},
+        )
+        if not user:
+            return None
+        if user.get("is_network_admin") or user.get("is_system_admin") or user.get("is_primary_network_admin"):
+            return None
+        access = await db.main_site_users.find_one(
+            {"user_id": user_id, "main_site_id": main_site_id}, {"_id": 1}
+        )
+        if access:
+            return None
+        client_ip = request.headers.get("X-Forwarded-For", request.client.host if request.client else "")
+        await self._log_denial(user_id, "", None, main_site_id, "main_site_access", "access", path, request.method, client_ip)
+        return JSONResponse(status_code=403, content={"detail": "You don't have access to this main site"})
+
     async def dispatch(self, request, call_next):
         path = request.url.path
         method = request.method
@@ -98,6 +146,13 @@ class PermissionMiddleware(BaseHTTPMiddleware):
         # Skip non-API, WebSocket, and exempt paths
         if not path.startswith("/api"):
             return await call_next(request)
+
+        # Tenant isolation: many routes scope their queries purely on the
+        # client-supplied X-Main-Site-ID header. Refuse the header for
+        # authenticated users that are not a member of that main site.
+        denied = await self._site_membership_denied(request, path)
+        if denied is not None:
+            return denied
 
         if any(path.startswith(prefix) for prefix in SKIP_PREFIXES):
             return await call_next(request)

@@ -13,7 +13,7 @@ Mogelijke oorzaken:
 
 **Open je andere Emergent-project** (`media-group-web`), start een nieuwe chat, en plak de **complete prompt hieronder** als allereerste bericht.
 
-De prompt bevat al jouw **bestaande integration token** (`b9059dc8498f13170a3d0c69dc3739c49356d1319892d961`). Dat betekent: zodra het project opnieuw deploy't en zelf-registreert bij Clara, blijft de bestaande integratie gewoon **connected** — je hoeft niets opnieuw goed te keuren.
+De prompt bevat al jouw **bestaande integration token** (`<CLARA_INTEGRATION_TOKEN — vraag de Clara-admin, nooit committen>`). Dat betekent: zodra het project opnieuw deploy't en zelf-registreert bij Clara, blijft de bestaande integratie gewoon **connected** — je hoeft niets opnieuw goed te keuren.
 
 > 💡 **Tip**: je kan voortaan deze prompt ook in Clara opvragen via de nieuwe knop **"Prompt"** op de integration-rij (Koodh Media Group → Clara Custom → tab "Feature Integrations").
 
@@ -39,7 +39,7 @@ Add to `backend/.env`:
 
 ```
 CLARA_FEATURE_SECRET=<choose-a-long-random-string-and-tell-the-Clara-admin-so-they-can-store-it-on-their-side>
-CLARA_INTEGRATION_TOKEN=b9059dc8498f13170a3d0c69dc3739c49356d1319892d961
+CLARA_INTEGRATION_TOKEN=<CLARA_INTEGRATION_TOKEN — vraag de Clara-admin, nooit committen>
 CLARA_INTEGRATION_CALLBACK=https://api-turbo.preview.emergentagent.com/api/clara-custom/integrations/register
 SITE_PUBLIC_URL=https://media-group-web.preview.emergentagent.com
 ```

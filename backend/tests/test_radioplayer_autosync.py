@@ -24,7 +24,7 @@ class TestRadioplayerAutoSync:
         # Login to get auth token
         login_response = self.session.post(f"{BASE_URL}/api/auth/login", json={
             "email": "admkoodh@koodh.com",
-            "password": "KYLovie13monx"
+            "password": os.environ.get("CLARA_TEST_ADMIN_PASSWORD", "")
         })
         assert login_response.status_code == 200, f"Login failed: {login_response.text}"
         token = login_response.json().get("token")

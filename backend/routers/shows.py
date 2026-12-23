@@ -20,7 +20,7 @@ from models.shows import (
 )
 from models.content import ContentItemResponse
 from models.media import AttachMediaRequest, RundownItemMediaResponse
-from services.auth import get_current_user, require_editor_or_admin, require_admin
+from services.auth import get_current_user, require_editor_or_admin, require_admin, decode_access_token_raw
 from services.websocket import ws_manager
 from services.helpers import get_content_with_publish_statuses
 from services.s3_storage import upload_file_to_s3, delete_file_from_s3, is_s3_configured
@@ -1937,7 +1937,7 @@ async def get_show_rundown_print_view(
     """
     if token:
         try:
-            payload = jwt.decode(token, JWT_SECRET, algorithms=["HS256"])
+            payload = decode_access_token_raw(token)
             user_id = payload.get("user_id")
             current_user = await db.users.find_one({"id": user_id}, {"_id": 0, "password_hash": 0})
             if not current_user:

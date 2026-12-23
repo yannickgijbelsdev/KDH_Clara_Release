@@ -20,7 +20,7 @@ if not BASE_URL:
             if line.startswith("REACT_APP_BACKEND_URL="):
                 BASE_URL = line.split("=", 1)[1].strip().rstrip("/")
 
-ADMIN = ("admkoodh@koodh.com", "KYLovie13monx")
+ADMIN = ("admkoodh@koodh.com", os.environ.get("CLARA_TEST_ADMIN_PASSWORD", ""))
 MEDIA_SITE = "63154708-3320-444c-932d-aa3642b5090c"
 
 
