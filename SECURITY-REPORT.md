@@ -6,6 +6,8 @@
 
 **Bijgewerkt:** 23-12-2026 03:38 (volledige run) – `main` ongewijzigd sinds 28-11 (commit `cc453dc`). Deze keer opnieuw met gitleaks (werkboom en volledige historie): geen nieuwe geheimen ten opzichte van de bekende bevindingen (de treffers in `backend/tests/` zijn het bekende wachtwoord van bevinding 1, al vervangen in deze branch). pip-audit: 203 meldingen (was 202). Nieuw: bevinding 26 (Info), 27 (Info) en 28 (Laag). Geen nieuwe code-fixes. De samenvattingstabel hieronder telt de bevindingen van vóór deze update.
 
+**Bijgewerkt:** 29-12-2026 03:38 (volledige run) – `main` ongewijzigd sinds de vorige run (commit `cc453dc`). Opnieuw gescand met gitleaks (werkboom en volledige historie van alle branches: geen nieuwe geheimen, alleen de bekende treffers) en pip-audit (geen nieuwe adviezen ten opzichte van de vorige run). Nieuw: **bevinding 29 (Info, aanbeveling)**. Geen nieuwe code-fixes, dus geen nieuwe build nodig. De samenvattingstabel hieronder telt de bevindingen van vóór deze update.
+
 ## Samenvatting
 
 | Ernst | Aantal | Opgelost in deze branch |
@@ -297,6 +299,12 @@ Geheimen worden in dit rapport altijd gemaskeerd (eerste 4 + laatste 4 tekens).
 - **Hoe zou een aanvaller dit gebruiken (concept):** vandaag niet rechtstreeks, want de kwetsbare proxy-endpoints draaien niet. Het wordt relevant als iemand ooit de LiteLLM-proxy activeert.
 - **Fix (aanbeveling):** bij Emergent een recentere `litellm`-wheel vragen (≥ 1.96) of LiteLLM rechtstreeks van PyPI installeren, en meenemen in de dependency-update van bevinding 12. Niet aangepast: de wheel komt van een privé-bron en de AI-functies zijn hier niet te testen.
 
+### 29. [Info] Nieuw advies voor webpack-dev-middleware in de dev-server (react-scripts) – AANBEVELING (run 29-12-2026)
+- **Bestand:** `frontend/package.json` (`react-scripts 5.0.1` → `webpack-dev-server 4` → `webpack-dev-middleware 5.3.4`); vastgesteld met `npm audit` op een tijdelijk gegenereerde lockfile (de repo heeft er geen).
+- **Wat is het risico?** GHSA-g84c-rxfj-3j2c (hoog volgens de advisory): path traversal in webpack-dev-middleware vóór 7.4.6 als `publicPath` niet op een `/` eindigt. Dit pakket draait alleen tijdens `yarn start` (de lokale dev-server) en zit niet in de productiebuild die bezoekers krijgen. CRA zet `publicPath` standaard op `/`, dus de kwetsbare situatie doet zich hier normaal niet voor.
+- **Hoe zou een aanvaller dit gebruiken (concept):** iemand die de dev-server van een ontwikkelaar kan bereiken (bv. op hetzelfde netwerk) vraagt met een gemanipuleerd pad bestanden buiten de buildmap op. Niet van toepassing op productie.
+- **Fix (aanbeveling):** de fix zit pas in de 7.x-reeks, die niet samengaat met `webpack-dev-server 4` uit `react-scripts`. Een geforceerde `resolutions`-regel breekt de dev-server, dus niet toegepast. Meenemen in de overstap van CRA naar Vite; tot dan de dev-server niet op een publiek of gedeeld netwerk draaien.
+
 ## Build- en testresultaten (na de fix)
 - **Run 21-12-2026:** `py_compile` op `security_headers.py`: OK. De volledige app is deze run niet opnieuw gestart, alleen de gewijzigde middleware. `pip-audit`: dezelfde pakketten als in bevinding 12, plus `soupsieve 2.8.4` en `oauthlib 3.3.1` (aanbeveling: meenemen in dezelfde update).
 - `python -m py_compile` op alle 131 gewijzigde Python-bestanden: OK.
@@ -340,6 +348,7 @@ Geheimen worden in dit rapport altijd gemaskeerd (eerste 4 + laatste 4 tekens).
 6. Overweeg om `memory/`, `test_reports/`, `test_result.md` en `backend_test_results.json` niet in een publieke repo te bewaren.
 7. Aanbeveling: nieuwe `domutils`-adviezen (bevinding 26) meenemen in de overstap naar Vite.
 8. Aanbeveling: `litellm` naar ≥ 1.96 brengen (bevinding 28); de eerstvolgende Pillow-release meenemen (bevinding 27).
+- Aanbeveling (run 29-12-2026): het nieuwe webpack-dev-middleware-advies (GHSA-g84c-rxfj-3j2c) meenemen in de overstap van CRA/`react-scripts` naar Vite.
 
 ---
 ⚠️ Niet mergen of deployen zonder akkoord van Yannick.
