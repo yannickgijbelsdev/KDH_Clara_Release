@@ -6,13 +6,33 @@ code pull from this pod once VDC schedules the deployment.
 """
 import os
 import httpx
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, HTTPException, Request
 
 vdc_quick_router = APIRouter(prefix="/vdc", tags=["vdc"])
 
 
+_LOOPBACK_HOSTS = {"127.0.0.1", "::1", "localhost"}
+
+
+def _is_local_unproxied_call(request: Request) -> bool:
+    """Only the in-pod agent script (curl http://localhost:8001/...) may trigger a deploy.
+
+    Requests that arrive through the ingress/reverse proxy carry forwarding headers
+    or a non-loopback peer address and are refused.
+    """
+    host = request.client.host if request.client else ""
+    if host not in _LOOPBACK_HOSTS:
+        return False
+    for h in ("x-forwarded-for", "x-real-ip", "forwarded", "x-forwarded-host"):
+        if request.headers.get(h):
+            return False
+    return True
+
+
 @vdc_quick_router.post("/deploy")
-async def trigger_vdc_deploy():
+async def trigger_vdc_deploy(request: Request):
+    if not _is_local_unproxied_call(request):
+        raise HTTPException(status_code=403, detail="Forbidden")
     base_url = os.environ.get("VDC_BASE_URL")
     api_key = os.environ.get("VDC_API_KEY")
     application_id = os.environ.get("VDC_APPLICATION_ID")

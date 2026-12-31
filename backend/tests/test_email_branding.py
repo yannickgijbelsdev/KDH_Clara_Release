@@ -23,7 +23,7 @@ BASE_URL = os.environ.get('REACT_APP_BACKEND_URL', 'https://api-turbo.preview.em
 
 # Test credentials
 TEST_EMAIL = "admkoodh@koodh.com"
-TEST_PASSWORD = "KYLovie13monx"
+TEST_PASSWORD = os.environ.get("CLARA_TEST_ADMIN_PASSWORD", "")
 
 
 # Event loop fixture for async tests

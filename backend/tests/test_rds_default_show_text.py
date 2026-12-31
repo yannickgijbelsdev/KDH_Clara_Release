@@ -17,7 +17,7 @@ import requests
 
 BASE_URL = os.environ.get("REACT_APP_BACKEND_URL", "https://api-turbo.preview.emergentagent.com").rstrip("/")
 ADMIN_EMAIL = "admkoodh@koodh.com"
-ADMIN_PASS = "KYLovie13monx"
+ADMIN_PASS = os.environ.get("CLARA_TEST_ADMIN_PASSWORD", "")
 
 LEGACY_DEFAULTS = {"grk": "the feelgood station", "mfy": "altijd dichtbij"}
 

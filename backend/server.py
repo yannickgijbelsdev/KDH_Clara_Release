@@ -92,7 +92,7 @@ from routers.bookings import bookings_router
 from routers.security import security_router
 from routers.security_center import security_center_router
 from models.wordpress import PublishToWordPressRequest, PublishResponse
-from services.auth import get_current_user, require_editor_or_admin, require_admin
+from services.auth import get_current_user, require_editor_or_admin, require_admin, decode_access_token_raw
 from services.call_signaling import call_signaling
 from routers.shows import resolve_avatar_url
 
@@ -469,7 +469,25 @@ async def switch_to_user(
     if not target_user:
         from fastapi import HTTPException
         raise HTTPException(status_code=404, detail="User not found")
-    
+
+    # Privilege checks: a site admin may only impersonate users of a main site
+    # they administer, and never a (network/system) admin account.
+    from fastapi import HTTPException
+    actor_is_platform_admin = bool(current_user.get('is_network_admin') or current_user.get('is_system_admin'))
+    if not actor_is_platform_admin:
+        if main_site_id:
+            actor_access = await db.main_site_users.find_one(
+                {"user_id": current_user['id'], "main_site_id": main_site_id}, {"_id": 0, "role": 1}
+            )
+            if not actor_access or actor_access.get("role") != "admin":
+                raise HTTPException(status_code=403, detail="Admin access to this main site required")
+        if (target_user.get('is_network_admin') or target_user.get('is_system_admin')
+                or target_user.get('is_primary_network_admin')):
+            raise HTTPException(status_code=403, detail="Cannot switch to a network or system admin account")
+    elif not current_user.get('is_system_admin') and (
+            target_user.get('is_system_admin') or target_user.get('is_primary_network_admin')):
+        raise HTTPException(status_code=403, detail="Cannot switch to a system admin account")
+
     # Impersonation lives inside the admin's own server session (cookie refresh keeps it going)
     from services.auth import create_token, decode_token
     from services.security.session_cookies import ACCESS_MINUTES
@@ -943,7 +961,7 @@ async def rundown_websocket(
         return
     
     try:
-        payload = jwt.decode(token, JWT_SECRET, algorithms=["HS256"])
+        payload = decode_access_token_raw(token)
         user_id = payload.get("user_id")
         user = await db.users.find_one({"id": user_id}, {"_id": 0, "password_hash": 0})
         if not user:
@@ -1008,7 +1026,7 @@ async def show_rundown_websocket(
         return
     
     try:
-        payload = jwt.decode(token, JWT_SECRET, algorithms=["HS256"])
+        payload = decode_access_token_raw(token)
         user_id = payload.get("user_id")
         user = await db.users.find_one({"id": user_id}, {"_id": 0, "password_hash": 0})
         if not user:
@@ -1077,7 +1095,7 @@ async def liveblog_websocket(websocket: WebSocket, content_id: str):
         await websocket.close(code=4001, reason="Missing authentication token")
         return
     try:
-        payload = jwt.decode(token, JWT_SECRET, algorithms=["HS256"])
+        payload = decode_access_token_raw(token)
         user_id = payload.get("user_id")
         user = await db.users.find_one({"id": user_id}, {"_id": 0, "password_hash": 0})
         if not user:
@@ -1132,7 +1150,7 @@ async def call_signaling_websocket(websocket: WebSocket, room_id: str):
             await websocket.close(code=4001, reason="Missing token")
             return
         try:
-            payload = jwt.decode(token, JWT_SECRET, algorithms=["HS256"])
+            payload = decode_access_token_raw(token)
             user_id = payload.get("user_id")
             if not user_id:
                 await websocket.close(code=4001, reason="Invalid token")
@@ -1471,8 +1489,8 @@ async def startup_db_client():
         if not existing_rp:
             await db.radioplayer_config.insert_one({
                 "enabled": True,
-                "username": "eddy.thijs@grk.fm",
-                "password": "KYLovie13monx",
+                "username": os.environ.get("RADIOPLAYER_USERNAME", ""),
+                "password": os.environ.get("RADIOPLAYER_PASSWORD", ""),
                 "rpid": "056028",
                 "country_code": "056",
                 "ingest_base_url": "https://core-ingest.radioplayer.cloud",

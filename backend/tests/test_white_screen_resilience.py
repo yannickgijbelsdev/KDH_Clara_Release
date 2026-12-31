@@ -9,7 +9,7 @@ from PIL import Image
 
 BASE_URL = os.environ.get("REACT_APP_BACKEND_URL").rstrip("/")
 SHOW_ID = "675a5238-8ab7-478d-882d-dad3734cf628"
-ADMIN = {"email": "admkoodh@koodh.com", "password": "KYLovie13monx"}
+ADMIN = {"email": "admkoodh@koodh.com", "password": os.environ.get("CLARA_TEST_ADMIN_PASSWORD", "")}
 
 
 @pytest.fixture(scope="module")

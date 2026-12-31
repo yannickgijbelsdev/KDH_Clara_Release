@@ -15,7 +15,7 @@ BASE_URL = os.environ.get('REACT_APP_BACKEND_URL').rstrip('/')
 
 # Test credentials
 NETWORK_ADMIN_EMAIL = "admkoodh@koodh.com"
-NETWORK_ADMIN_PASSWORD = "KYLovie13monx"
+NETWORK_ADMIN_PASSWORD = os.environ.get("CLARA_TEST_ADMIN_PASSWORD", "")
 # Technical site for ZeroTier testing
 ZT_MAIN_SITE_ID = "8750b614-9b27-49a9-8da7-62380e5c46f8"
 ZT_MAIN_SITE_SLUG = "zt-monitor"

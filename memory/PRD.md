@@ -38,7 +38,7 @@ Multi-environment SaaS platform for radio station management built with React fr
 ```
 
 ## Credentials
-- System Admin: admkoodh@koodh.com / KYLovie13monx
+- System Admin: admkoodh@koodh.com / <REDACTED:CLARA_TEST_ADMIN_PASSWORD>
 - Network Admin: yannick.gijbels@koodh.com / test
 
 ## RDS Custom Stream Scheduler (Jun 2026)

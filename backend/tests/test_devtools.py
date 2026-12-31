@@ -8,7 +8,7 @@ BASE_URL = os.environ.get('REACT_APP_BACKEND_URL', '').rstrip('/')
 # Test credentials
 NETWORK_ADMIN = {
     "email": "admkoodh@koodh.com",
-    "password": "KYLovie13monx"
+    "password": os.environ.get("CLARA_TEST_ADMIN_PASSWORD", "")
 }
 
 # Clone site info

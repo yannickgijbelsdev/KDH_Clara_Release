@@ -12,7 +12,7 @@ API_URL = f"{BASE_URL}/api"
 
 # Admin credentials
 ADMIN_EMAIL = "admkoodh@koodh.com"
-ADMIN_PASSWORD = "KYLovie13monx"
+ADMIN_PASSWORD = os.environ.get("CLARA_TEST_ADMIN_PASSWORD", "")
 
 
 @pytest.fixture(scope="module")

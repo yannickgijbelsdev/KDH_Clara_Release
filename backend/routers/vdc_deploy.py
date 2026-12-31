@@ -21,7 +21,7 @@ logger = logging.getLogger(__name__)
 vdc_deploy_router = APIRouter(prefix="/vdc-deploy", tags=["VDC Deploy"])
 
 VDC_BASE = "https://vdc.koodh.com"
-VDC_API_KEY = "clara_tRlglPrl91Dvb9fNmK7WOMkjM4Mtn-6LusJmAcFf69w"
+VDC_API_KEY = os.environ.get("VDC_API_KEY", "")
 VDC_PUBLIC_KEY = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIDMafSgoZYCmATRAyRsu14sXvU6+eGaHIliVPUqxT7Va clarahost-deploy@emergent"
 TUNNEL_KEY_PATH = "/root/.ssh/vdc_tunnel_key"
 TUNNEL_HOST = "docker.koodh.com"

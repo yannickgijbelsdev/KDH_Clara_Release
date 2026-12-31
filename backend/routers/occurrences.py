@@ -11,7 +11,7 @@ from models.series import (
     ShowOccurrenceCreate, ShowOccurrenceUpdate, ShowOccurrenceResponse
 )
 from models.shows import RundownItemCreate, RundownItemUpdate, RundownItemResponse, ReorderRequest
-from services.auth import get_current_user, require_admin, check_occurrence_assignment
+from services.auth import get_current_user, require_admin, check_occurrence_assignment, decode_access_token_raw
 from services.websocket import ws_manager
 from services.main_site_context import get_main_site_id_from_header
 
@@ -376,7 +376,7 @@ async def get_rundown_print_view(
     """Get print-friendly HTML view of a rundown."""
     if token:
         try:
-            payload = jwt.decode(token, JWT_SECRET, algorithms=["HS256"])
+            payload = decode_access_token_raw(token)
             user_id = payload.get("user_id")
             current_user = await db.users.find_one({"id": user_id}, {"_id": 0, "password_hash": 0})
             if not current_user:

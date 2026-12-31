@@ -12,7 +12,7 @@ BASE_URL = os.environ.get('REACT_APP_BACKEND_URL', '').rstrip('/')
 
 # Test credentials
 TEST_EMAIL = "admkoodh@koodh.com"
-TEST_PASSWORD = "KYLovie13monx"
+TEST_PASSWORD = os.environ.get("CLARA_TEST_ADMIN_PASSWORD", "")
 
 # Known site IDs from the test context
 RADIO_BALA_ID = "9a05843f-1c1e-41cb-b19e-9350902e050b"  # firewall enabled

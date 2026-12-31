@@ -49,11 +49,11 @@
   "test_credentials": {
     "network_admin": {
       "email": "admkoodh@koodh.com",
-      "password": "KYLovie13monx"
+      "password": "<REDACTED:CLARA_TEST_ADMIN_PASSWORD>"
     },
     "presenter": {
       "email": "testpresenter@test.com",
-      "password": "cWqapknVwbChAw3-",
+      "password": "<REDACTED:CLARA_TEST_PRESENTER_PASSWORD>",
       "note": "2FA mandatory - has used all skips"
     }
   },

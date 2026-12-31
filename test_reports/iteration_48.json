@@ -41,11 +41,11 @@
   "test_credentials": {
     "network_admin": {
       "email": "admkoodh@koodh.com",
-      "password": "KYLovie13monx"
+      "password": "<REDACTED:CLARA_TEST_ADMIN_PASSWORD>"
     },
     "site_admin_on_dbnt": {
       "email": "eddy.thijs@grk.fm",
-      "password": "8aP7QiJAKuouw-SM",
+      "password": "<REDACTED:CLARA_TEST_USER_PASSWORD>",
       "global_role": "presenter",
       "dbnt_site_role": "admin"
     },

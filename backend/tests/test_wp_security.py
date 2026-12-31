@@ -22,7 +22,7 @@ BASE_URL = os.environ.get('REACT_APP_BACKEND_URL', '').rstrip('/')
 
 # Test credentials
 TEST_EMAIL = "admkoodh@koodh.com"
-TEST_PASSWORD = "KYLovie13monx"
+TEST_PASSWORD = os.environ.get("CLARA_TEST_ADMIN_PASSWORD", "")
 WP_SECURITY_SITE_ID = "5d407d27-d697-442e-b877-4772aaf88791"
 
 # Test data

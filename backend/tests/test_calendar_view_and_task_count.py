@@ -12,7 +12,7 @@ import os
 BASE_URL = os.environ.get('REACT_APP_BACKEND_URL', '').rstrip('/')
 TEST_CREDENTIALS = {
     "email": "admkoodh@koodh.com",
-    "password": "KYLovie13monx"
+    "password": os.environ.get("CLARA_TEST_ADMIN_PASSWORD", "")
 }
 SITE_ID = "db23c31a-7776-4805-a4a5-bd019dd7c2be"
 BOARD_ID = "aafd21b9-2c9b-42a9-bc23-630d98c1432e"

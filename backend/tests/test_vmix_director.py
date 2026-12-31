@@ -17,7 +17,7 @@ class TestVmixConfig:
         """Authenticate before each test"""
         response = requests.post(f"{BASE_URL}/api/auth/login", json={
             "email": "admkoodh@koodh.com",
-            "password": "KYLovie13monx"
+            "password": os.environ.get("CLARA_TEST_ADMIN_PASSWORD", "")
         })
         assert response.status_code == 200, f"Login failed: {response.text}"
         self.token = response.json()["token"]
@@ -93,7 +93,7 @@ class TestLogoUpload:
         """Authenticate before each test"""
         response = requests.post(f"{BASE_URL}/api/auth/login", json={
             "email": "admkoodh@koodh.com",
-            "password": "KYLovie13monx"
+            "password": os.environ.get("CLARA_TEST_ADMIN_PASSWORD", "")
         })
         assert response.status_code == 200
         self.token = response.json()["token"]
@@ -131,7 +131,7 @@ class TestTickerMessages:
         """Authenticate before each test"""
         response = requests.post(f"{BASE_URL}/api/auth/login", json={
             "email": "admkoodh@koodh.com",
-            "password": "KYLovie13monx"
+            "password": os.environ.get("CLARA_TEST_ADMIN_PASSWORD", "")
         })
         assert response.status_code == 200
         self.token = response.json()["token"]
@@ -287,7 +287,7 @@ class TestXmlServersEndpoint:
         """Authenticate before each test"""
         response = requests.post(f"{BASE_URL}/api/auth/login", json={
             "email": "admkoodh@koodh.com",
-            "password": "KYLovie13monx"
+            "password": os.environ.get("CLARA_TEST_ADMIN_PASSWORD", "")
         })
         assert response.status_code == 200
         self.token = response.json()["token"]
